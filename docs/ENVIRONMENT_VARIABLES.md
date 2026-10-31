@@ -89,6 +89,13 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Required**: No
 - **Example**: `https://your-forum.com/account/upgrades`
 
+### TRACKER_SHOW_ALLOWED_ORGS
+- **Purpose**: Whether event cards list the organizations allowed to attend, until a trooper toggles it (kept per browser in a cookie)
+- **Required**: No
+- **Default**: `true`
+- **Values**: `true`, `false`
+- **When to change**: Set to `false` if most of your events are open to the same organizations
+
 ### TRACKER_CALENDAR_TIMEZONE
 - **Purpose**: Timezone for event dates and scheduling
 - **Required**: Yes

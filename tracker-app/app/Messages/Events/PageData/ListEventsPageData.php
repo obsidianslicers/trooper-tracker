@@ -43,6 +43,7 @@ final class ListEventsPageData extends Message
             ),
             'notices' => $this->getNotices(),
             'has_map' => (bool) config('services.google.maps_api_key'),
+            'show_allowed_orgs' => (bool) config('tracker.show_allowed_orgs'),
             'support' => $this->getSupport(),
         ];
     }

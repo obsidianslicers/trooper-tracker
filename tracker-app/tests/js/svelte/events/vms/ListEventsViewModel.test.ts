@@ -179,6 +179,14 @@ describe('ListEventsViewModel', () => {
         expect(vm.show_allowed_orgs).toBe(false);
     });
 
+    it('uses the garrison default for allowed orgs until the trooper picks', () => {
+        expect(new ListEventsViewModel({ ...pageData([]), show_allowed_orgs: false }).show_allowed_orgs).toBe(false);
+
+        cookies.set('display_allowed_orgs', '1');
+
+        expect(new ListEventsViewModel({ ...pageData([]), show_allowed_orgs: false }).show_allowed_orgs).toBe(true);
+    });
+
     it('clears every filter at once', () => {
         const vm = new ListEventsViewModel(pageData([event()]));
         vm.setSearch('x');
