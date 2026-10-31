@@ -96,6 +96,13 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Values**: `true`, `false`
 - **When to change**: Set to `false` if most of your events are open to the same organizations
 
+### TRACKER_NAVBAR_ICON
+- **Purpose**: Garrison emblem shown at the top left of every page
+- **Required**: No
+- **Default**: `img/icons/troop-tracker-32x32.png`
+- **Values**: A path under `public/` or a full URL
+- **When to change**: Set to your garrison's emblem (shown at 24×24)
+
 ### TRACKER_CALENDAR_TIMEZONE
 - **Purpose**: Timezone for event dates and scheduling
 - **Required**: Yes
