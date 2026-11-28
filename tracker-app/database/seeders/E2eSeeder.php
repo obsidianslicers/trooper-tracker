@@ -101,6 +101,58 @@ class E2eSeeder extends Seeder
         $this->trooperAdmin($legion);
         $this->costumeCredits($legion);
         $this->serviceRecords($legion);
+        $this->troopCorrections($legion);
+    }
+
+    /**
+     * A trooper with a costume and three completed troops they never signed up for: two the
+     * E2E Event Coordinator ran, and one with no coordinator, for troop credit requests.
+     * Weeks back, so no other seeded event is within a day of them.
+     */
+    private function troopCorrections(Organization $legion): void
+    {
+        $seeker = $this->persona('credit-seeker@e2e.test', 'E2E Credit Seeker', MembershipRole::MEMBER);
+        $this->assign($seeker, $legion, is_moderator: false);
+        $this->trooperCostume($seeker, $legion, 'E2E Seeker Armor');
+
+        $coordinator = Trooper::where(Trooper::EMAIL, 'event-coordinator@e2e.test')->firstOrFail();
+
+        $this->completedEvent($legion, 'E2E Credit Confirmed Troop', days_ago: 30, coordinator: $coordinator, venue: 'E2E Science Museum');
+        $this->completedEvent($legion, 'E2E Credit Disputed Troop', days_ago: 33, coordinator: $coordinator);
+        $this->completedEvent($legion, 'E2E Credit Unrun Troop', days_ago: 36);
+    }
+
+    /**
+     * A closed troop nobody signed up for.
+     */
+    private function completedEvent(
+        Organization $organization,
+        string $name,
+        int $days_ago,
+        ?Trooper $coordinator = null,
+        ?string $venue = null
+    ): void {
+        $start = now()->subDays($days_ago)->setTime(10, 0);
+
+        $event = Event::factory()->create([
+            Event::ORGANIZATION_ID => $organization->id,
+            Event::PRIMARY_ORGANIZATION_ID => $organization->id,
+            Event::NAME => $name,
+            Event::VENUE => $venue,
+            Event::STATUS => EventStatus::CLOSED,
+            Event::EVENT_START => $start,
+            Event::EVENT_END => $start->copy()->addHours(4),
+            Event::COORDINATOR_TROOPER_ID => $coordinator?->id,
+        ]);
+
+        EventShift::factory()->create([
+            EventShift::EVENT_ID => $event->id,
+            EventShift::SHIFT_STARTS_AT => $start,
+            EventShift::SHIFT_ENDS_AT => $start->copy()->addHours(4),
+            EventShift::STATUS => EventStatus::CLOSED,
+        ]);
+
+        $this->canAttend($event, $organization);
     }
 
     /**
