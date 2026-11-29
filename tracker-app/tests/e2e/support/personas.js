@@ -93,4 +93,9 @@ export const seeded = {
     sortSecondType: 'E2E Sort Second',
     retiringType: 'E2E Retiring Type',
     unusedType: 'E2E Unused Type',
+    creditSeeker: { email: 'credit-seeker@e2e.test', name: 'E2E Credit Seeker' },
+    seekerCostume: 'E2E Seeker Armor',
+    confirmedTroop: { name: 'E2E Credit Confirmed Troop', daysAgo: 30, venue: 'E2E Science Museum' },
+    disputedTroop: 'E2E Credit Disputed Troop',
+    unrunTroop: 'E2E Credit Unrun Troop',
 };

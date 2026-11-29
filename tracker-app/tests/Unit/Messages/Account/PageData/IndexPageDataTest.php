@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Messages\Account\PageData;
 
 use App\Enums\AdministrativeNotifications;
+use App\Enums\TroopCorrectionStatus;
 use App\Enums\TrooperNotifications;
 use App\Messages\Account\PageData\IndexPageData;
+use App\Models\EventTrooper;
+use App\Models\TroopCorrection;
 use App\Models\Trooper;
 use App\Plugins\PluginNotifications;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -106,6 +109,33 @@ class IndexPageDataTest extends TestCase
             ['mail' => true, 'fcm' => true, 'database' => true],
             $moderator['notifications']['notification_preferences']['forum_reply'],
         );
+    }
+
+    public function test_handle_lists_the_troopers_own_credit_requests_newest_first(): void
+    {
+        $trooper = Trooper::factory()->asMember()->create();
+        $older = TroopCorrection::factory()
+            ->forEventTrooper(EventTrooper::factory()->forTrooper($trooper)->create())
+            ->create([TroopCorrection::CREATED_AT => now()->subDays(3)]);
+        $denied = TroopCorrection::factory()
+            ->forEventTrooper(EventTrooper::factory()->forTrooper($trooper)->create())
+            ->create([TroopCorrection::STATUS => TroopCorrectionStatus::DENIED, TroopCorrection::DECIDED_AT => now()]);
+        TroopCorrection::factory()->forEventTrooper(EventTrooper::factory()->create())->create();
+
+        $payload = $this->payload(new IndexPageData($trooper));
+
+        $this->assertSame([$denied->id, $older->id], array_column($payload['credit_requests'], 'id'));
+        $this->assertSame('denied', $payload['credit_requests'][0]['status']);
+        $this->assertNotNull($payload['credit_requests'][0]['decided_on']);
+        $this->assertNull($payload['credit_requests'][1]['decided_on']);
+        $this->assertSame(route('events.troop-correction', $denied), $payload['credit_requests'][0]['url']);
+    }
+
+    public function test_handle_sends_an_empty_list_before_any_credit_request(): void
+    {
+        $payload = $this->payload(new IndexPageData(Trooper::factory()->asMember()->create()));
+
+        $this->assertSame([], $payload['credit_requests']);
     }
 
     /**

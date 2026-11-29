@@ -10,6 +10,7 @@ use App\Enums\OrganizationType;
 use App\Enums\TrooperNotifications;
 use App\Messages\Account\Queries\GetOrganizationNotifications;
 use App\Messages\Account\Resources\AccountNotificationsResource;
+use App\Messages\Account\Resources\CreditRequestCollection;
 use App\Messages\Account\Resources\MembershipOrganizationCollection;
 use App\Messages\Account\Resources\OrganizationNotificationCollection;
 use App\Messages\Account\Resources\TrooperCostumeCollection;
@@ -18,6 +19,7 @@ use App\Messages\Account\Resources\TrooperFriendCollection;
 use App\Messages\Account\Resources\TrooperMembershipCollection;
 use App\Messages\Account\Resources\TrooperMinorCollection;
 use App\Messages\Account\Resources\TrooperRequestCollection;
+use App\Messages\Events\Queries\Corrections\GetTroopCorrectionsForTrooper;
 use App\Messages\Organizations\Queries\GetOrganizationHierarchy;
 use App\Messages\Organizations\Resources\OrganizationOptions;
 use App\Messages\Troopers\Queries\Costumes\GetTrooperCostumes;
@@ -66,6 +68,7 @@ final class IndexPageData extends Message
             'notifications' => $this->getNotifications(),
             'costumes' => $this->getCostumes(),
             'memberships' => $this->getMemberships(),
+            'credit_requests' => $this->getCreditRequests(),
             'friends' => $this->getFriends(),
             'minors' => $this->getMinors(),
         ];
@@ -184,6 +187,13 @@ final class IndexPageData extends Message
         $collection = GetOrganizationNotifications::call(trooper: $this->actor);
 
         return new OrganizationNotificationCollection($collection);
+    }
+
+    private function getCreditRequests(): CreditRequestCollection
+    {
+        $collection = GetTroopCorrectionsForTrooper::call(trooper_id: $this->actor->id);
+
+        return new CreditRequestCollection($collection);
     }
 
     private function getFriends(): TrooperFriendCollection
