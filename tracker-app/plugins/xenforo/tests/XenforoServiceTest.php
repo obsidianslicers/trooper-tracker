@@ -79,6 +79,21 @@ class XenforoServiceTest extends TestCase
         });
     }
 
+    public function test_create_thread_does_nothing_when_the_forum_is_not_configured(): void
+    {
+        config([
+            'plugins.xenforo.base_url' => '',
+            'plugins.xenforo.api_key' => '',
+        ]);
+
+        Http::fake();
+
+        $result = (new XenforoService)->create_thread(10, 'Thread', 'Body');
+
+        $this->assertSame(['status' => 0, 'body' => null], $result);
+        Http::assertNothingSent();
+    }
+
     public function test_create_thread_uses_explicit_user_and_prefix_and_extra_fields(): void
     {
         config([

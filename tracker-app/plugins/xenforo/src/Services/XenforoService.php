@@ -436,6 +436,14 @@ class XenforoService
         ?int $prefix_id = null,
         array $extra_fields = []
     ): array {
+        if (empty($this->base_url) || empty($this->api_key))
+        {
+            return [
+                'status' => 0,
+                'body' => null,
+            ];
+        }
+
         // If no explicit XenForo user ID was provided, attempt to resolve it
         // from the currently authenticated trooper's linked XenForo account.
         if ($user_id === null)
