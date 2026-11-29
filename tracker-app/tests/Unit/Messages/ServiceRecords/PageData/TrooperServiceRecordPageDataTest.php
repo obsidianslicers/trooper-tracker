@@ -35,6 +35,7 @@ class TrooperServiceRecordPageDataTest extends TestCase
         $this->assertSame('$15.00', $result['summary']['total_donated']);
         $this->assertSame(1, $result['summary']['donation_months']);
         $this->assertNull($result['summary']['donor_image_url']);
+        $this->assertNull($result['summary']['donor_url']);
         $this->assertNull($result['trooper']['missing_credit_url']);
         $this->assertNull($result['trooper']['edit_url']);
         $this->assertTrue($result['trooper']['is_self']);
