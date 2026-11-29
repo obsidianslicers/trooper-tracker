@@ -44,6 +44,17 @@ class ListEventsPageDataTest extends TestCase
         $this->assertStringEndsWith('#shift-'.$other->id, $shifts[$other->id]['url']);
     }
 
+    public function test_handle_sends_the_garrison_default_for_allowed_orgs(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+
+        $this->assertTrue($this->resolve((new ListEventsPageData($trooper))->handle())['show_allowed_orgs']);
+
+        config(['tracker.show_allowed_orgs' => false]);
+
+        $this->assertFalse($this->resolve((new ListEventsPageData($trooper))->handle())['show_allowed_orgs']);
+    }
+
     public function test_handle_sends_the_month_and_date_parts_for_grouping(): void
     {
         $trooper = Trooper::factory()->asActive()->create();
