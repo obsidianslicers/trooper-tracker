@@ -1,5 +1,6 @@
 import { ViewModel } from "$lib/domains/types.svelte";
 import { formatDate, formatDateTime } from "$lib/utils";
+import type { CreditRequest } from "../types";
 import type { CostumesPageData } from "./CostumesViewModel.svelte";
 import type { DetailsPageData } from "./DetailsViewModel.svelte";
 import type { FriendsPageData } from "./FriendsViewModel.svelte";
@@ -15,6 +16,7 @@ export type IndexPageData = {
     details: DetailsPageData;
     notifications: NotificationsPageData;
     memberships: MembershipsPageData;
+    credit_requests: CreditRequest[];
     costumes: CostumesPageData;
     friends: FriendsPageData;
     minors: MinorsPageData;

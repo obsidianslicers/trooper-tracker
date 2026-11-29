@@ -106,8 +106,7 @@ class TroopCorrection extends BaseTroopCorrection
 
     /**
      * Who may look at the request: the trooper who asked, the coordinator asked to verify it,
-     * and whoever may edit the trooper (command staff, their moderators), the same people
-     * who see it on the trooper's service record.
+     * and whoever may edit the trooper (command staff, their moderators).
      */
     public function isVisibleTo(Trooper $trooper): bool
     {

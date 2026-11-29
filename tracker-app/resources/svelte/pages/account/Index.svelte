@@ -11,6 +11,7 @@
     import { usePage } from "@inertiajs/svelte";
     import CancelDeletion from "./components/CancelDeletion.svelte";
     import Costumes from "./components/Costumes.svelte";
+    import CreditRequests from "./components/CreditRequests.svelte";
     import Details from "./components/Details.svelte";
     import Friends from "./components/Friends.svelte";
     import Memberships from "./components/Memberships.svelte";
@@ -46,6 +47,7 @@
             <Tab id="costumes">{t("Costumes")}</Tab>
         {/if}
         <Tab id="memberships">{t("Memberships")}</Tab>
+        <Tab id="credit-requests">{t("Credit Requests")}</Tab>
         {#if vm.has_friends}
             <Tab id="friends">{t("Friends")}</Tab>
         {/if}
@@ -77,6 +79,9 @@
                 is_visitor={vm.pageData?.is_visitor}
                 memberships={vm.pageData?.memberships}
             />
+        </TabPanel>
+        <TabPanel id="credit-requests">
+            <CreditRequests requests={vm.pageData?.credit_requests ?? []} />
         </TabPanel>
         <TabPanel id="friends">
             <Friends friends={vm.pageData?.friends} />

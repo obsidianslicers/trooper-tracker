@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { page } = vi.hoisted(() => ({ page: { props: {} as Record<string, any>, url: '/account' } }));
@@ -55,6 +55,7 @@ const props = (overrides: Record<string, unknown> = {}) => ({
         organization_memberships: [],
         organization_requests: [],
     },
+    credit_requests: [],
     costumes: [],
     friends: [],
     minors: [],
@@ -65,6 +66,8 @@ describe('Account Index', () => {
     beforeEach(() => {
         page.props = props();
         page.url = '/account';
+        //  a picked tab scrolls into view in the tab bar; jsdom has no scrollTo
+        Element.prototype.scrollTo = vi.fn() as typeof Element.prototype.scrollTo;
     });
 
     it('shows the standard account tabs', () => {
@@ -73,6 +76,38 @@ describe('Account Index', () => {
         for (const name of ['Profile', 'Notifications', 'Costumes', 'Memberships', 'Delete Account']) {
             expect(screen.getAllByText(name).length).toBeGreaterThan(0);
         }
+    });
+
+    it('puts Credit Requests between Memberships and Delete Account, listing each request and its outcome', async () => {
+        page.props = props({
+            credit_requests: [
+                { id: 2, event_name: 'Parade of Lights', troop_date: 'Sep 29, 2026', requested_on: 'Nov 27, 2026', status: 'denied', decided_on: 'Nov 28, 2026', url: '/events/troop-corrections/2' },
+                { id: 1, event_name: 'Library Day', troop_date: 'Sep 1, 2026', requested_on: 'Nov 20, 2026', status: 'awaiting_coordinator', decided_on: null, url: '/events/troop-corrections/1' },
+            ],
+        });
+
+        render(Index);
+
+        const tabs = Array.from(document.querySelectorAll('.nav-link')).map((tab) => tab.textContent?.trim());
+        expect(tabs.indexOf('Credit Requests')).toBe(tabs.indexOf('Memberships') + 1);
+        expect(tabs.indexOf('Delete Account')).toBeGreaterThan(tabs.indexOf('Credit Requests'));
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Credit Requests' }));
+
+        expect(screen.getByRole('link', { name: 'Parade of Lights' }).getAttribute('href')).toBe('/events/troop-corrections/2');
+        expect(screen.getByText('Denied')).toBeTruthy();
+        expect(screen.getByText('Decided Nov 28, 2026')).toBeTruthy();
+        expect(screen.getByText('Waiting for the event coordinator')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Request Troop Credit' }).getAttribute('href')).toBe('/events.troop-correction-form');
+    });
+
+    it('shows the Credit Requests tab before any request, with a way to ask', async () => {
+        render(Index);
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Credit Requests' }));
+
+        expect(screen.getByText('No credit requests.')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Request Troop Credit' })).toBeTruthy();
     });
 
     it('hides the costumes tab from handlers', () => {

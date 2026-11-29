@@ -4,7 +4,6 @@
 import { test, expect } from '@playwright/test';
 import { personas, seeded } from './support/personas.js';
 import { signInAndLeaveLogin } from './support/auth.js';
-import { tinker } from './support/artisan.js';
 
 const PHOTOS = 'https://example.com/e2e/troop-photos';
 
@@ -52,11 +51,10 @@ async function openRequestFromBell(page, event) {
     await expect(page).toHaveURL(/\/events\/troop-corrections\/\d+$/);
 }
 
+// The Credit Requests tab on the trooper's account.
 async function openCreditRequests(page) {
-    await page.goto('/events');
-    await page.getByRole('button', { name: 'Service Records' }).click();
-    await page.getByRole('link', { name: 'My Service', exact: true }).click();
-    await page.getByRole('tab', { name: 'Credit Requests' }).click();
+    await page.goto('/account');
+    await page.locator('#app button.nav-link').filter({ hasText: 'Credit Requests' }).click();
 }
 
 function creditRequest(page, event) {
@@ -174,19 +172,6 @@ test('a troop with no coordinator goes straight to moderators, asked from its ev
     await openCreditRequests(seeker.page);
     await expect(creditRequest(seeker.page, seeded.unrunTroop)).toContainText('Approved');
 
-    //  command staff see someone else's requests, but only for a trooper who has some
-    const seeker_id = tinker(`echo App\\Models\\Trooper::where('email', '${seeded.creditSeeker.email}')->value('id');`);
-    await moderator.page.goto(`/service-records/trooper/${seeker_id}`);
-    await moderator.page.getByRole('tab', { name: 'Credit Requests' }).click();
-    await expect(creditRequest(moderator.page, seeded.unrunTroop)).toContainText('Approved');
-    //  asking for another is only offered on your own record
-    await expect(moderator.page.getByText('Trooped an event but never signed up for it? Ask for credit.')).toHaveCount(0);
-
-    const veteran_id = tinker(`echo App\\Models\\Trooper::where('display_name', '${seeded.veteran}')->value('id');`);
-    await moderator.page.goto(`/service-records/trooper/${veteran_id}`);
-    await expect(moderator.page.getByRole('tab', { name: 'History' })).toBeVisible();
-    await expect(moderator.page.getByRole('tab', { name: 'Credit Requests' })).toHaveCount(0);
-
     await seeker.context.close();
     await moderator.context.close();
 });
@@ -202,12 +187,17 @@ test.describe('as a member', () => {
         await expect(page.getByText('Can\'t find your troop? Contact command staff.')).toBeVisible();
     });
 
-    test('another trooper\'s credit requests are not on their record', async ({ page }) => {
-        const seeker_id = tinker(`echo App\\Models\\Trooper::where('email', '${seeded.creditSeeker.email}')->value('id');`);
-        await page.goto(`/service-records/trooper/${seeker_id}`);
+    test('the account\'s Credit Requests tab sits after Memberships and offers a way to ask', async ({ page }) => {
+        await page.goto('/account');
 
-        await expect(page.getByRole('tab', { name: 'History' })).toBeVisible();
-        await expect(page.getByRole('tab', { name: 'Credit Requests' })).toHaveCount(0);
+        const tabs = page.locator('#app button.nav-link');
+        await expect(tabs.filter({ hasText: 'Memberships' }).locator('xpath=../following-sibling::li[1]/button'))
+            .toHaveText('Credit Requests');
+
+        await tabs.filter({ hasText: 'Credit Requests' }).click();
+        await expect(page.getByText('No credit requests.')).toBeVisible();
+        await page.locator('#app').getByRole('link', { name: 'Request Troop Credit' }).click();
+        await expect(page).toHaveURL(/\/events\/request-credit$/);
     });
 });
 

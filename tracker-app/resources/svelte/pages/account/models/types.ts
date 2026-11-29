@@ -33,3 +33,14 @@ export type PushNotificationsPageData = {
     notifications: PushNotification[];
     troops_to_confirm: TroopToConfirm[];
 };
+
+/** One request for troop credit on the Credit Requests tab (CreditRequestCollection). */
+export type CreditRequest = {
+    id: number;
+    event_name: string;
+    troop_date: string | null;
+    requested_on: string | null;
+    status: "awaiting_coordinator" | "awaiting_moderator" | "approved" | "denied";
+    decided_on: string | null;
+    url: string;
+};
