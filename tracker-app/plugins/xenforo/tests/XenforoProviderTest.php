@@ -44,7 +44,8 @@ class XenforoProviderTest extends TestCase
 
         $this->assertStringContainsString('https://xf.test/index.php?oauth/authorize', $url);
         $this->assertStringContainsString('state=abc123', $url);
-        $this->assertStringContainsString('scope=user%3Aread%20user%3Awrite', $url);
+        $this->assertStringContainsString('scope=user%3Aread', $url);
+        $this->assertStringNotContainsString('user%3Awrite', $url);
     }
 
     public function test_get_token_url_uses_configured_token_path(): void
