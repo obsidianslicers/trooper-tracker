@@ -24,6 +24,7 @@ export type ServiceSummary = {
     donation_months: number | null;
     milestones: { description: string; icon: string; is_501st: boolean }[];
     donor_image_url: string | null;
+    donor_url: string | null;
 };
 
 /** A pill beside a past shift that added no troop, with why on hover. */

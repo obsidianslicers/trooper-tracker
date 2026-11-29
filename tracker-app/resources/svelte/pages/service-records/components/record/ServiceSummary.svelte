@@ -95,9 +95,13 @@
     </ul>
     {#if summary.donor_image_url}
         <div class="card-body text-center pt-3 pb-2">
-            <a href="https://www.fl501st.com/boards/account/upgrades" target="_blank" rel="noopener noreferrer">
+            {#if summary.donor_url}
+                <a href={summary.donor_url} target="_blank" rel="noopener noreferrer">
+                    <img src={summary.donor_image_url} alt={t("Active Donor")} class="img-fluid donor" />
+                </a>
+            {:else}
                 <img src={summary.donor_image_url} alt={t("Active Donor")} class="img-fluid donor" />
-            </a>
+            {/if}
         </div>
     {/if}
 </div>

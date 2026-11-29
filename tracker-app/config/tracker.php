@@ -101,12 +101,14 @@ return [
     |--------------------------------------------------------------------------
     |
     | URL of the image displayed on a trooper's profile when they are an active
-    | donor. Set TRACKER_DONOR_IMAGE_URL in your .env to customise this.
+    | donor. Set TRACKER_DONOR_IMAGE_URL in your .env to customise this. The
+    | badge links to TRACKER_DONOR_URL (your forum's upgrades page) when set.
     |
     */
 
     'donor' => [
         'image_url' => env('TRACKER_DONOR_IMAGE_URL'),
+        'url' => env('TRACKER_DONOR_URL'),
     ],
 
     /*

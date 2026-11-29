@@ -65,6 +65,7 @@ class ServiceSummaryResource extends JsonResource
                 ])
                 ->all(),
             'donor_image_url' => $this->is_active_donor ? config('tracker.donor.image_url') : null,
+            'donor_url' => config('tracker.donor.url') ?: null,
         ];
     }
 

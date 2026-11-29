@@ -55,6 +55,7 @@ const props = (overrides: Partial<ServiceRecordPageData> = {}): ServiceRecordPag
         donation_months: null,
         milestones: [{ description: '10 troops', icon: 'fa-star', is_501st: true }],
         donor_image_url: null,
+        donor_url: null,
     },
     upcoming_shifts: [],
     recent_shifts: [recent()],
@@ -81,6 +82,16 @@ describe('Trooper service record', () => {
         expect(screen.getByText('// Recruit')).toBeTruthy();
         expect(screen.getByText('10 troops')).toBeTruthy();
         expect(screen.getByText('$1.2K')).toBeTruthy();
+    });
+
+    it('links the donor badge only when the garrison sets a donor page', () => {
+        const summary = props().summary;
+        const { unmount } = render(Trooper, props({ summary: { ...summary, donor_image_url: '/donor.png' } }));
+        expect(screen.getByAltText('Active Donor').closest('a')).toBeNull();
+        unmount();
+
+        render(Trooper, props({ summary: { ...summary, donor_image_url: '/donor.png', donor_url: 'https://forum.example.com/upgrades' } }));
+        expect(screen.getByAltText('Active Donor').closest('a')?.getAttribute('href')).toBe('https://forum.example.com/upgrades');
     });
 
     it('offers Edit and Fix Missing Credit only when the page sends their links', () => {
