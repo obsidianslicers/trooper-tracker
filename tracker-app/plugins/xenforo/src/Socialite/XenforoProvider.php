@@ -30,7 +30,6 @@ class XenforoProvider extends AbstractProvider implements ProviderInterface
      */
     protected $scopes = [
         'user:read',
-        'user:write',
     ];
 
     /**
