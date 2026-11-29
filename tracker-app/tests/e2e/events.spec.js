@@ -308,12 +308,18 @@ test.describe('around the event page', () => {
     test("on a phone, the sign-up bar leaves the footer readable at the end of the page", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await openEvent(page, seeded.signupEvent);
-        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 
-        const footer = await page.getByText('Logged in as:').boundingBox();
-        const bar = await page.locator('.my-signup-bar').boundingBox();
+        // The page can still grow after the first scroll (images, lazy content), so keep
+        // scrolling to the end until the footer clears the bar.
+        await expect
+            .poll(async () => {
+                await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+                const footer = await page.getByText('Logged in as:').boundingBox();
+                const bar = await page.locator('.my-signup-bar').boundingBox();
 
-        expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
+                return footer.y + footer.height <= bar.y;
+            })
+            .toBe(true);
     });
 });
 
