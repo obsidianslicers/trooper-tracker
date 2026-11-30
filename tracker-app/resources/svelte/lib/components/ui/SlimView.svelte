@@ -13,7 +13,7 @@
 >
     <div
         class={wide
-            ? "col-lg-8 col-md-9 col-sm-12"
+            ? "col-12 col-md-9 col-lg-8"
             : "col-12 col-md-6 col-lg-4"}
     >
         {@render children?.()}
