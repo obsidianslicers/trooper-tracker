@@ -1164,6 +1164,36 @@ html body .btn.btn-secondary-action {
     }
 }
 
+//  the navbar search box
+.navbar-search .form-control {
+    min-width: 180px;
+}
+
+//  the top menu once it's laid out in one row: the search box gives up its width first, then
+//  links that still don't fit (long translations, plugin links) wrap instead of running off
+//  the right edge
+@media (min-width: 992px) {
+    .navbar-search {
+        flex-shrink: 100;
+        min-width: 0;
+
+        .form-control {
+            width: 180px;
+            min-width: 8rem;
+        }
+    }
+
+    .navbar-links {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        min-width: 0;
+
+        .nav-link {
+            white-space: nowrap;
+        }
+    }
+}
+
 //  the bell's dropdown in the navbar; scrolls once it outgrows the screen
 .notifications-menu {
     width: 24rem;

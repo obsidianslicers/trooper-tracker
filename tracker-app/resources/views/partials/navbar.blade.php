@@ -1,4 +1,4 @@
-<div class="navbar navbar-expand-md navbar-dark bg-dark">
+<div class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
         @include('partials.inc.navbar-brand')
         <button class="navbar-toggler"
@@ -13,7 +13,7 @@
                 @if(Auth::user()->membership_status?->value === 'active')
                     <form method="GET"
                           action="{{ route('search.all') }}"
-                          class="d-flex ms-2 me-auto my-1 my-md-0 allow-enter-keypress"
+                          class="navbar-search d-flex ms-2 me-auto my-1 my-lg-0 allow-enter-keypress"
                           role="search">
                         <div class="input-group input-group-sm flex-nowrap">
                             <input type="search"
@@ -21,7 +21,6 @@
                                    value="{{ request()->query('q') }}"
                                    placeholder="{{ __('layout.Search troopers, events, IDs...') }}"
                                    class="form-control form-control-sm"
-                                   style="min-width: 180px;"
                                    aria-label="{{ __('layout.Search') }}" />
                             <button type="submit"
                                     class="btn btn-outline-secondary btn-sm">
@@ -31,7 +30,7 @@
                     </form>
                 @endif
             @endauth
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav navbar-links ms-auto">
                 @include('partials.inc.navbar-events')
                 @include('partials.inc.navbar-service-records')
                 @auth
