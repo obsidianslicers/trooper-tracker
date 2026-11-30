@@ -22,20 +22,18 @@
     {#if vm.lookup}
         {#if vm.lookup.identifier == null}
             <Alert>
-                <p>
-                    {t("No identifier provided. Unable to perform membership lookup.")}
-                </p>
+                {t("No identifier provided. Unable to perform membership lookup.")}
             </Alert>
         {:else}
             {#if vm.lookup.service_name == null}
                 <Alert type="warning">
-                    <p>{t("No service Lookup registered provided.")}</p>
+                    {t("No service Lookup registered provided.")}
                 </Alert>
             {/if}
             {#if vm.lookup.existing_trooper_membership}
                 <Alert type="danger">
                     <b>{t("Duplicate Identifier Found")}</b>
-                    <p>
+                    <p class="mb-0">
                         <a href={vm.existing_trooper_route} target="_blank">
                             {vm.lookup.existing_trooper_membership.legal_name}
                         </a>
@@ -120,13 +118,11 @@
                 </Alert>
             {:else if vm.lookup.service_name && !vm.lookup.member && !vm.lookup.existing_trooper_membership}
                 <Alert type="warning">
-                    <p>
-                        <b>{t("Not found")}</b> &mdash;
-                        {t("No member with identifier :identifier was found in :organization.", {
-                            identifier: vm.lookup.identifier,
-                            organization: vm.lookup.primary_organization.name,
-                        })}
-                    </p>
+                    <b>{t("Not found")}</b> &mdash;
+                    {t("No member with identifier :identifier was found in :organization.", {
+                        identifier: vm.lookup.identifier,
+                        organization: vm.lookup.primary_organization.name,
+                    })}
                 </Alert>
             {/if}
         {/if}

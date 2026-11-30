@@ -16,27 +16,29 @@
 </script>
 
 <div class="card h-100">
-    <div class="card-header text-uppercase d-flex justify-content-between">
+    <div
+        class="card-header text-uppercase d-flex justify-content-between align-items-start gap-2"
+    >
         {vm.request.trooper.legal_name}
-        <span class="badge bg-secondary ms-2">
+        <span class="badge bg-secondary">
             {vm.request.primary_organization.name}
         </span>
     </div>
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-4">{t("Legal Name:")}</dt>
-            <dd class="col-8">{vm.request.trooper.legal_name}</dd>
-            <dt class="col-4">{t("Display Name:")}</dt>
-            <dd class="col-8">{vm.request.trooper.display_name}</dd>
-            <dt class="col-4">{t("Email:")}</dt>
-            <dd class="col-8">{vm.request.trooper.email}</dd>
-            <dt class="col-4">{t("Phone:")}</dt>
-            <dd class="col-8">{vm.request.trooper.phone ?? "n/a"}</dd>
-            <dt class="col-4">{t("Primary Organization:")}</dt>
-            <dd class="col-8">{vm.request.primary_organization.name}</dd>
+    <div class="card-body details-list-box">
+        <dl class="details-list">
+            <dt>{t("Legal Name:")}</dt>
+            <dd>{vm.request.trooper.legal_name}</dd>
+            <dt>{t("Display Name:")}</dt>
+            <dd>{vm.request.trooper.display_name}</dd>
+            <dt>{t("Email:")}</dt>
+            <dd>{vm.request.trooper.email}</dd>
+            <dt>{t("Phone:")}</dt>
+            <dd>{vm.request.trooper.phone ?? "n/a"}</dd>
+            <dt>{t("Primary Organization:")}</dt>
+            <dd>{vm.request.primary_organization.name}</dd>
             {#if vm.request.organization.id !== vm.request.primary_organization.id}
-                <dt class="col-4">{t("Requested Unit:")}</dt>
-                <dd class="col-8">
+                <dt>{t("Requested Unit:")}</dt>
+                <dd>
                     {#if vm.request.organization.parent_name}
                         {vm.request.organization.parent_name} —
                     {/if}
@@ -44,12 +46,12 @@
                 </dd>
             {/if}
             {#if vm.request.identifier}
-                <dt class="col-4">{t("Identifier:")}</dt>
-                <dd class="col-8">{vm.request.identifier}</dd>
+                <dt>{t("Identifier:")}</dt>
+                <dd>{vm.request.identifier}</dd>
             {/if}
             {#if vm.request.denial_reason}
-                <dt class="col-4">{t("Denial Reason:")}</dt>
-                <dd class="col-8">{vm.request.denial_reason}</dd>
+                <dt>{t("Denial Reason:")}</dt>
+                <dd>{vm.request.denial_reason}</dd>
             {/if}
         </dl>
         <MembershipLookup trooper_request_id={vm.request.id} />
