@@ -13,7 +13,7 @@
 <SectionTitle>{t("Trooper Quotas")}</SectionTitle>
 {#if quotas.is_unlimited}
     <!-- the per-club list would only repeat "a lot / a lot" -->
-    <p class="mb-1">{t("No limits")}</p>
+    <p class="mb-1">{t("No trooper limits")}</p>
     {#if closed_clubs.length > 0}
         <div class="small">
             {#each closed_clubs as club (club.id)}

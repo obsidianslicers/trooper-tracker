@@ -222,7 +222,7 @@ return [
     'No costume selected' => 'No costume selected',
     'No events match your filters.' => 'No events match your filters.',
     'No images were uploaded. Please try JPG, PNG, WEBP, or HEIC images that are :size or smaller.' => 'No images were uploaded. Please try JPG, PNG, WEBP, or HEIC images that are :size or smaller.',
-    'No limits' => 'No limits',
+    'No trooper limits' => 'No trooper limits',
     'No upcoming events yet. Check back soon.' => 'No upcoming events yet. Check back soon.',
     'No, deny' => 'No, deny',
     'Not signed up' => 'Not signed up',
