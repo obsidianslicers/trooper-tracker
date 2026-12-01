@@ -320,8 +320,8 @@ class ShowEventControllerTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
             ->where('event.quotas.is_unlimited', true)
-            ->where('event.quotas.closed_names', fn ($names) => collect($names)->contains('Sith Club')
-                && !collect($names)->contains('Clone Club')));
+            ->where('event.quotas.clubs', fn ($clubs) => collect($clubs)->firstWhere('name', 'Sith Club')['can_attend'] === false
+                && collect($clubs)->firstWhere('name', 'Clone Club')['can_attend'] === true));
     }
 
     public function test_invoke_lists_the_clubs_when_one_is_limited(): void
