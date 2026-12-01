@@ -7,17 +7,17 @@
 
     let { quotas }: { quotas: EventDetails["quotas"] } = $props();
 
-    const has_closed = $derived(quotas.clubs.some((club) => !club.can_attend));
+    const closed_clubs = $derived(quotas.clubs.filter((club) => !club.can_attend));
 </script>
 
 <SectionTitle>{t("Trooper Quotas")}</SectionTitle>
 {#if quotas.is_unlimited}
     <!-- the per-club list would only repeat "a lot / a lot" -->
     <p class="mb-1">{t("No limits")}</p>
-    {#if has_closed}
+    {#if closed_clubs.length > 0}
         <div class="small">
-            {#each quotas.clubs as club (club.id)}
-                <ClubBadge name={club.name} can_attend={club.can_attend} />
+            {#each closed_clubs as club (club.id)}
+                <ClubBadge name={club.name} can_attend={false} />
             {/each}
         </div>
     {/if}
