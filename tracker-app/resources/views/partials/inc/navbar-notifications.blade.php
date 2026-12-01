@@ -15,7 +15,7 @@
                     </span>
                 @endif
             </span>
-            <span class="d-md-none ms-1">{{ __('layout.Notifications') }}</span>
+            <span class="d-lg-none ms-1">{{ __('layout.Notifications') }}</span>
         </a>
 
         <div class="dropdown-menu dropdown-menu-end p-0 notifications-menu">
