@@ -7,6 +7,7 @@ namespace TroopTracker\Plugins\Xenforo\Tests;
 use App\Enums\EventTrooperStatus;
 use App\Models\Costume;
 use App\Models\Event;
+use App\Models\EventGuest;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Trooper;
@@ -62,5 +63,32 @@ class ForumThreadMessageServiceTest extends TestCase
         $this->assertStringContainsString('[b]👥 Event Roster[/b]', $result);
         $this->assertStringContainsString('[tr][td]TK-421[/td][td]Shadow Trooper[/td][td][i]Stand By[/i][/td][/tr]', $result);
         $this->assertStringContainsString('[url="'.url('/events/details/'.$event->id).'"]', $result);
+    }
+
+    public function test_build_thread_message_lists_guests_after_the_roster_not_in_it(): void
+    {
+        $event = Event::factory()
+            ->forForumBbcodeTemplate()
+            ->create();
+
+        $shift = EventShift::factory()
+            ->forEvent($event)
+            ->create();
+
+        $trooper = Trooper::factory()
+            ->withDisplayName('TK-421')
+            ->create();
+
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asGoing()->create();
+        EventGuest::factory()->forEventShift($shift)->forTrooper($trooper)->withName('Leia Organa')->asGoing()->create();
+
+        $result = (new ForumThreadMessageService)->buildThreadMessage($event);
+
+        $roster_end = strpos($result, '[/table]', strpos($result, 'Event Roster'));
+        $guests_heading = strpos($result, '[b]🎟️ Guests[/b]');
+
+        $this->assertNotFalse($guests_heading);
+        $this->assertLessThan($guests_heading, $roster_end);
+        $this->assertGreaterThan($guests_heading, strpos($result, '[tr][td]Leia Organa[/td][td]TK-421[/td][td][i]Going[/i][/td][/tr]'));
     }
 }

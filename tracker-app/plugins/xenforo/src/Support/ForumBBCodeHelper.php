@@ -2,8 +2,10 @@
 
 namespace TroopTracker\Plugins\Xenforo\Support;
 
+use App\Enums\EventGuestStatus;
 use App\Enums\EventTrooperStatus;
 use App\Models\Event;
+use App\Models\EventGuest;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use Illuminate\Support\Collection;
@@ -13,7 +15,7 @@ class ForumBBCodeHelper
     /**
      * Generate BBCode for a forum thread for an event.
      */
-    public static function threadTemplate(Event $event, string $roster = ''): string
+    public static function threadTemplate(Event $event, string $roster = '', string $guests = ''): string
     {
         $bb = '[size=6][b]'.MarkdownToBBCode::escape($event->name).'[/b][/size]';
 
@@ -73,6 +75,14 @@ class ForumBBCodeHelper
             $bb .= "\n".$roster;
         }
 
+        //  a section of its own, so the roster's rows still count the troopers
+        if ($guests)
+        {
+            $bb .= "\n\n[hr][/hr]";
+            $bb .= "\n[size=5][b]🎟️ Guests[/b][/size]";
+            $bb .= "\n".$guests;
+        }
+
         // Add sign-up link
         $bb .= "\n\n[hr][/hr]";
         $bb .= "\n[center][size=6][url=\"".url('/events/details/'.$event->id).'"]'
@@ -119,6 +129,35 @@ class ForumBBCodeHelper
         }
 
         return implode("\n", $sections);
+    }
+
+    /**
+     * The guests troopers have brought, in sign-up order, or an empty string when there are none.
+     * Multi-shift events get one table per shift that has guests, headed like the roster's.
+     */
+    public static function guestSummary(Event $event): string
+    {
+        $event->loadMissing('event_shifts.event_guests.added_by_trooper');
+
+        $shifts = $event->event_shifts
+            ->sortBy(EventShift::SHIFT_STARTS_AT)
+            ->filter(fn (EventShift $shift) => $shift->event_guests->isNotEmpty())
+            ->values();
+
+        if ($shifts->isEmpty())
+        {
+            return '';
+        }
+
+        if ($event->event_shifts->count() === 1)
+        {
+            return self::guestTable($shifts->first()->event_guests);
+        }
+
+        return $shifts
+            ->map(fn (EventShift $shift) => '[b][u]'.$shift->time_display."[/u][/b]\n"
+                .self::guestTable($shift->event_guests))
+            ->implode("\n");
     }
 
     /**
@@ -218,6 +257,33 @@ class ForumBBCodeHelper
             $bb .= "\n[tr][td]".MarkdownToBBCode::escape($name).'[/td]'
                 .($with_costumes ? '[td]'.MarkdownToBBCode::escape($costume_label).'[/td]' : '')
                 .'[td][i]'.$status_label.'[/i][/td][/tr]';
+        }
+
+        return $bb."\n[/table]";
+    }
+
+    /**
+     * Render a table with one row per guest, ordered by sign-up time.
+     */
+    private static function guestTable(Collection $event_guests): string
+    {
+        $event_guests = $event_guests
+            ->sortBy(fn (EventGuest $event_guest) => $event_guest->signed_up_at)
+            ->values();
+
+        $bb = '[table][tr][td][b]Guest Name[/b][/td][td][b]Guest Of[/b][/td][td][b]Status[/b][/td][/tr]';
+
+        foreach ($event_guests as $event_guest)
+        {
+            $status = $event_guest->status instanceof EventGuestStatus
+                ? $event_guest->status
+                : EventGuestStatus::from((string) $event_guest->status);
+
+            $host = $event_guest->added_by_trooper?->display_name ?? 'Unknown Trooper';
+
+            $bb .= "\n[tr][td]".MarkdownToBBCode::escape($event_guest->name).'[/td]'
+                .'[td]'.MarkdownToBBCode::escape($host).'[/td]'
+                .'[td][i]'.to_title($status->name)->toString().'[/i][/td][/tr]';
         }
 
         return $bb."\n[/table]";

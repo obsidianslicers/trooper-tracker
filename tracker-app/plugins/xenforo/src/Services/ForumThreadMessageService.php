@@ -27,6 +27,6 @@ class ForumThreadMessageService
     {
         $roster = $this->buildRosterSummary($event);
 
-        return ForumBBCodeHelper::threadTemplate($event, $roster);
+        return ForumBBCodeHelper::threadTemplate($event, $roster, ForumBBCodeHelper::guestSummary($event));
     }
 }
