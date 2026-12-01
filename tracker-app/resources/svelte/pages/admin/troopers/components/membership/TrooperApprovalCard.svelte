@@ -17,39 +17,41 @@
 </script>
 
 <div class="card h-100 shadow-sm">
-    <div class="card-header text-uppercase d-flex justify-content-between">
+    <div
+        class="card-header text-uppercase d-flex justify-content-between align-items-start gap-2"
+    >
         {vm.approval.legal_name}
         {#if vm.approval.is_visitor}
-            <span class="badge bg-info ms-2 float-end">{t("Visitor")}</span>
+            <span class="badge bg-info">{t("Visitor")}</span>
         {:else}
-            <span class="badge bg-secondary ms-2 float-end">
+            <span class="badge bg-secondary">
                 {vm.approval.membership_role}
             </span>
         {/if}
     </div>
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-md-4">{t("Legal Name:")}</dt>
-            <dd class="col-md-8">{vm.approval.legal_name}</dd>
-            <dt class="col-md-4">{t("Display Name:")}</dt>
-            <dd class="col-md-8">{vm.approval.display_name}</dd>
-            <dt class="col-md-4">{t("Email:")}</dt>
-            <dd class="col-md-8 text-wrap">{vm.approval.email}</dd>
-            <dt class="col-md-4">{t("Phone:")}</dt>
-            <dd class="col-md-8">{vm.approval.phone ?? "n/a"}</dd>
-            <dt class="col-md-4">{t("Role:")}</dt>
-            <dd class="col-md-8">{vm.approval.membership_role}</dd>
+    <div class="card-body details-list-box">
+        <dl class="details-list mb-0">
+            <dt>{t("Legal Name:")}</dt>
+            <dd>{vm.approval.legal_name}</dd>
+            <dt>{t("Display Name:")}</dt>
+            <dd>{vm.approval.display_name}</dd>
+            <dt>{t("Email:")}</dt>
+            <dd>{vm.approval.email}</dd>
+            <dt>{t("Phone:")}</dt>
+            <dd>{vm.approval.phone ?? "n/a"}</dd>
+            <dt>{t("Role:")}</dt>
+            <dd>{vm.approval.membership_role}</dd>
             {#if vm.approval.is_minor && vm.approval.guardian}
-                <dt class="col-md-4 text-warning fw-bold">{t("Parent/Guardian:")}</dt>
-                <dd class="col-md-8 text-warning">
+                <dt class="text-warning fw-bold">{t("Parent/Guardian:")}</dt>
+                <dd class="text-warning">
                     {vm.approval.guardian.email}
                 </dd>
-                <dt class="col-md-4 text-warning fw-bold">{t("Legal Name:")}</dt>
-                <dd class="col-md-8 text-warning">
+                <dt class="text-warning fw-bold">{t("Legal Name:")}</dt>
+                <dd class="text-warning">
                     {vm.approval.guardian.legal_name}
                 </dd>
-                <dt class="col-md-4 text-warning fw-bold">{t("Display Name:")}</dt>
-                <dd class="col-md-8 text-warning">
+                <dt class="text-warning fw-bold">{t("Display Name:")}</dt>
+                <dd class="text-warning">
                     {vm.approval.guardian.display_name}
                 </dd>
             {/if}
@@ -64,26 +66,26 @@
         {#if vm.approval.trooper_requests.length > 0}
             <h6 class="text-uppercase mb-2">{t("Membership Requests")}</h6>
             {#each vm.approval.trooper_requests as request}
-                <div class="border rounded p-2 mb-2">
-                    <dl class="row mb-0 small">
-                        <dt class="col-4">{t("Primary Organization:")}</dt>
-                        <dd class="col-8">
+                <div class="details-list-box border rounded p-2 mb-2">
+                    <dl class="details-list mb-0 small">
+                        <dt>{t("Primary Organization:")}</dt>
+                        <dd>
                             {#if request.primary_organization.requires_guardian}
                                 <i
-                                    class="fa-solid fa-shield-halved text-warning my-1 me-1"
+                                    class="fa-solid fa-shield-halved text-warning me-1"
                                 ></i>
                             {/if}
                             {request.primary_organization.name}
                         </dd>
-                        <dt class="col-4">{t("Requested Unit:")}</dt>
-                        <dd class="col-8">
+                        <dt>{t("Requested Unit:")}</dt>
+                        <dd>
                             {#if request.organization.parent_name}
                                 {request.organization.parent_name} —
                             {/if}
                             {request.organization.name}
                         </dd>
-                        <dt class="col-4">{t("Identifier:")}</dt>
-                        <dd class="col-8 mb-0">
+                        <dt>{t("Identifier:")}</dt>
+                        <dd>
                             {request.identifier || "n/a"}
                         </dd>
                     </dl>
