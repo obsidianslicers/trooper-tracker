@@ -1,0 +1,13 @@
+{
+    "slug": "of-our-own",
+    "name": "Of Our Own",
+    "version": "0.1.0",
+    "description": "A reader for the novel, open to anyone.",
+    "author": "",
+    "namespace": "TroopTracker\\Plugins\\OfOurOwn",
+    "provider": "TroopTracker\\Plugins\\OfOurOwn\\OfOurOwnServiceProvider",
+    "capabilities": [],
+    "requires": {
+        "trooptracker": "^1.0"
+    }
+}
