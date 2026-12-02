@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
 use App\Models\Event;
+use App\Models\EventGuest;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\EventType;
@@ -266,6 +267,111 @@ class ForumBBCodeHelperTest extends TestCase
         $result = ForumBBCodeHelper::threadTemplate($event);
 
         $this->assertStringNotContainsString('Event Roster', $result);
+    }
+
+    public function test_thread_template_puts_guests_in_their_own_section_after_the_roster(): void
+    {
+        $event = Event::factory()
+            ->forForumBbcodeTemplate()
+            ->create();
+
+        $roster = "[table][tr][td]TK-12345[/td][/tr]\n[/table]";
+        $guests = "[table][tr][td]Leia Organa[/td][/tr]\n[/table]";
+
+        $result = ForumBBCodeHelper::threadTemplate($event, $roster, $guests);
+
+        $this->assertStringContainsString(
+            $roster."\n\n[hr][/hr]\n[size=5][b]🎟️ Guests[/b][/size]\n".$guests,
+            $result
+        );
+        $this->assertLessThan(strpos($result, 'CLICK HERE TO SIGN UP'), strpos($result, $guests));
+    }
+
+    public function test_thread_template_leaves_out_the_guests_heading_without_guests(): void
+    {
+        $event = Event::factory()
+            ->forForumBbcodeTemplate()
+            ->create();
+
+        $result = ForumBBCodeHelper::threadTemplate($event, "[table][tr][td]TK-12345[/td][/tr]\n[/table]");
+
+        $this->assertStringNotContainsString('Guests', $result);
+    }
+
+    public function test_guest_summary_is_empty_without_guests(): void
+    {
+        $event = Event::factory()->create();
+        $shift = EventShift::factory()->forEvent($event)->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper(Trooper::factory()->create())->asGoing()->create();
+
+        $this->assertSame('', ForumBBCodeHelper::guestSummary($event));
+    }
+
+    public function test_guest_summary_lists_single_shift_guests_with_their_host_in_sign_up_order(): void
+    {
+        $event = Event::factory()->create();
+        $shift = EventShift::factory()->forEvent($event)->create();
+        $host = Trooper::factory()->withDisplayName('TK-421')->create();
+
+        EventGuest::factory()
+            ->forEventShift($shift)
+            ->forTrooper($host)
+            ->withName('Han Solo')
+            ->asCancelled()
+            ->withSignedUpAt(Carbon::now()->subHour())
+            ->create();
+        EventGuest::factory()
+            ->forEventShift($shift)
+            ->forTrooper($host)
+            ->withName('Leia Organa')
+            ->asGoing()
+            ->withSignedUpAt(Carbon::now()->subHours(2))
+            ->create();
+
+        $result = ForumBBCodeHelper::guestSummary($event);
+
+        $this->assertSame(
+            '[table][tr][td][b]Guest Name[/b][/td][td][b]Guest Of[/b][/td][td][b]Status[/b][/td][/tr]'
+                ."\n[tr][td]Leia Organa[/td][td]TK-421[/td][td][i]Going[/i][/td][/tr]"
+                ."\n[tr][td]Han Solo[/td][td]TK-421[/td][td][i]Cancelled[/i][/td][/tr]"
+                ."\n[/table]",
+            $result
+        );
+    }
+
+    public function test_guest_summary_heads_only_the_shifts_that_have_guests(): void
+    {
+        $event = Event::factory()->create();
+
+        $later_shift = EventShift::factory()
+            ->forEvent($event)
+            ->withShiftStartsAt(Carbon::parse('2026-07-11 12:00'))
+            ->withShiftEndsAt(Carbon::parse('2026-07-11 16:00'))
+            ->create();
+        $earlier_shift = EventShift::factory()
+            ->forEvent($event)
+            ->withShiftStartsAt(Carbon::parse('2026-07-10 12:00'))
+            ->withShiftEndsAt(Carbon::parse('2026-07-10 16:00'))
+            ->create();
+        $empty_shift = EventShift::factory()
+            ->forEvent($event)
+            ->withShiftStartsAt(Carbon::parse('2026-07-12 12:00'))
+            ->withShiftEndsAt(Carbon::parse('2026-07-12 16:00'))
+            ->create();
+
+        EventGuest::factory()->forEventShift($later_shift)->withName('Han Solo')->create();
+        EventGuest::factory()->forEventShift($earlier_shift)->withName('Leia Organa')->create();
+
+        $result = ForumBBCodeHelper::guestSummary($event);
+
+        $earlier_section = '[b][u]'.$earlier_shift->time_display."[/u][/b]\n[table]";
+        $later_section = '[b][u]'.$later_shift->time_display."[/u][/b]\n[table]";
+
+        $this->assertStringContainsString($earlier_section, $result);
+        $this->assertStringContainsString($later_section, $result);
+        $this->assertLessThan(strpos($result, $later_section), strpos($result, $earlier_section));
+        $this->assertLessThan(strpos($result, 'Han Solo'), strpos($result, 'Leia Organa'));
+        $this->assertStringNotContainsString($empty_shift->time_display, $result);
     }
 
     public function test_roster_summary_returns_fallback_when_no_signups(): void
