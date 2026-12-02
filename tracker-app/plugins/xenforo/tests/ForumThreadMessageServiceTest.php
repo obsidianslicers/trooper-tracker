@@ -39,6 +39,7 @@ class ForumThreadMessageServiceTest extends TestCase
 
         $trooper = Trooper::factory()
             ->withDisplayName('TK-421')
+            ->withLegalName('Jane Doe')
             ->create();
 
         $costume = Costume::factory()
@@ -61,7 +62,7 @@ class ForumThreadMessageServiceTest extends TestCase
         $result = $subject->buildThreadMessage($event);
 
         $this->assertStringContainsString('[b]👥 Event Roster[/b]', $result);
-        $this->assertStringContainsString('[tr][td]TK-421[/td][td]Shadow Trooper[/td][td][i]Stand By[/i][/td][/tr]', $result);
+        $this->assertStringContainsString('[tr][td]Jane Doe (TK-421)[/td][td]Shadow Trooper[/td][td][i]Stand By[/i][/td][/tr]', $result);
         $this->assertStringContainsString('[url="'.url('/events/details/'.$event->id).'"]', $result);
     }
 
@@ -76,7 +77,7 @@ class ForumThreadMessageServiceTest extends TestCase
             ->create();
 
         $trooper = Trooper::factory()
-            ->withDisplayName('TK-421')
+            ->withDisplayName('TK-421')->withLegalName('Jane Doe')
             ->create();
 
         EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asGoing()->create();
@@ -89,6 +90,6 @@ class ForumThreadMessageServiceTest extends TestCase
 
         $this->assertNotFalse($guests_heading);
         $this->assertLessThan($guests_heading, $roster_end);
-        $this->assertGreaterThan($guests_heading, strpos($result, '[tr][td]Leia Organa[/td][td]TK-421[/td][td][i]Going[/i][/td][/tr]'));
+        $this->assertGreaterThan($guests_heading, strpos($result, '[tr][td]Leia Organa[/td][td]Jane Doe (TK-421)[/td][td][i]Going[/i][/td][/tr]'));
     }
 }
