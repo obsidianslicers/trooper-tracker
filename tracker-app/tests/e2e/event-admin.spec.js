@@ -144,7 +144,8 @@ test.describe('event details', () => {
         const memberPage = await member.newPage();
         await memberPage.goto(page.url());
         await expect(memberPage.getByRole('heading', { name: seeded.commandEvent })).toBeVisible();
-        await expect(memberPage.getByRole('link', { name: 'Edit' })).toHaveCount(0);
+        // By its URL: a name match is a substring one, and the seeded website can contain "edit".
+        await expect(memberPage.locator('a[href$="/edit"]')).toHaveCount(0);
         await member.close();
     });
 });

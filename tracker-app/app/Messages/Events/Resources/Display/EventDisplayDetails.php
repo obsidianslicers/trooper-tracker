@@ -187,18 +187,16 @@ class EventDisplayDetails extends JsonResource
     /**
      * Every club, open or not, and whether the open ones have their own limits.
      *
-     * @return array{is_unlimited: bool, closed_names: list<string>, clubs: list<array<string, mixed>>}
+     * @return array{is_unlimited: bool, clubs: list<array<string, mixed>>}
      */
     private function quotas(): array
     {
         $open = $this->organizations->filter(fn (Organization $o) => $o->pivot->can_attend ?? false);
-        $closed = $this->organizations->reject(fn (Organization $o) => $o->pivot->can_attend ?? false);
 
         return [
             'is_unlimited' => $open->isNotEmpty() && $open->every(
                 fn (Organization $o) => $o->pivot->troopers_allowed === null && $o->pivot->handlers_allowed === null
             ),
-            'closed_names' => $closed->pluck(Organization::NAME)->values()->all(),
             'clubs' => $this->organizations->map(fn (Organization $o) => [
                 'id' => $o->id,
                 'name' => $o->name,

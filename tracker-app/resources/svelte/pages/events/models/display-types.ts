@@ -40,7 +40,6 @@ export type EventDetails = {
     };
     quotas: {
         is_unlimited: boolean;
-        closed_names: string[];
         clubs: {
             id: number;
             name: string;

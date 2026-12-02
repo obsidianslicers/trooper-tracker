@@ -1,6 +1,7 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
     import type { EventSummary, ListEventsViewModel } from "../models";
+    import ClubBadge from "./ClubBadge.svelte";
     import ShiftRow from "./ShiftRow.svelte";
 
     let { vm, event }: { vm: ListEventsViewModel; event: EventSummary } = $props();
@@ -101,17 +102,7 @@
             <div class="card-footer small allowed-orgs">
                 <span class="text-muted me-1">{t("Who can troop:")}</span>
                 {#each event.organizations as organization (organization.id)}
-                    {#if organization.can_attend}
-                        <span class="badge rounded-pill text-bg-success me-1" data-can-attend="1">
-                            <i class="fa fa-fw fa-check"></i>{organization.name}
-                            <span class="visually-hidden">{t("can attend")}</span>
-                        </span>
-                    {:else}
-                        <span class="badge rounded-pill border border-danger text-danger me-1" data-can-attend="0">
-                            <i class="fa fa-fw fa-xmark"></i>{organization.name}
-                            <span class="visually-hidden">{t("can't attend")}</span>
-                        </span>
-                    {/if}
+                    <ClubBadge name={organization.name} can_attend={organization.can_attend} />
                 {/each}
             </div>
         {/if}
