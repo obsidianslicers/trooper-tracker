@@ -16,7 +16,7 @@ A light starts to glow deep inside it. A pinprick, then a bloom. I think it's my
 
 No sound. Not yet. Just the light ripping it to shreds. That's it, then. Nothing left for me here.
 
-Pieces of it come down through the atmosphere, burning, long bright streaks splintering across the dark. I can hear the smallest ones hitting the leaves above me. It's odd how soft it sounds. Like rain. Not clean rain. The oily, dirty kind, the kind that never washed anything off.
+Pieces of it come down through the atmosphere, burning, long bright streaks splintering across the dark. I can hear the smallest ones hitting the leaves above me. It's odd how soft it sounds. Like rain. Not clean rain. It reminds me of the oily, dirty kind, the kind that never washed anything off.
 
 Vexis. I haven't thought about Vexis in years.
 
