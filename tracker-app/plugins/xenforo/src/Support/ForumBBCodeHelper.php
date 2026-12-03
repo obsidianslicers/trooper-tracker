@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\EventGuest;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
+use App\Models\Trooper;
 use Illuminate\Support\Collection;
 
 class ForumBBCodeHelper
@@ -239,7 +240,7 @@ class ForumBBCodeHelper
 
             $status_label = to_title($status->name)->toString();
 
-            $name = $event_trooper->trooper?->display_name ?? 'Unknown Trooper';
+            $name = self::trooperName($event_trooper->trooper);
 
             if ($event_trooper->is_handler)
             {
@@ -279,7 +280,7 @@ class ForumBBCodeHelper
                 ? $event_guest->status
                 : EventGuestStatus::from((string) $event_guest->status);
 
-            $host = $event_guest->added_by_trooper?->display_name ?? 'Unknown Trooper';
+            $host = self::trooperName($event_guest->added_by_trooper);
 
             $bb .= "\n[tr][td]".MarkdownToBBCode::escape($event_guest->name).'[/td]'
                 .'[td]'.MarkdownToBBCode::escape($host).'[/td]'
@@ -287,5 +288,26 @@ class ForumBBCodeHelper
         }
 
         return $bb."\n[/table]";
+    }
+
+    /**
+     * A trooper's real name with their username after it, as "Jane Doe (TK-421)", so members
+     * who know each other by either can find them. The username stands alone when the two match.
+     */
+    private static function trooperName(?Trooper $trooper): string
+    {
+        if ($trooper === null)
+        {
+            return 'Unknown Trooper';
+        }
+
+        $legal_name = trim((string) $trooper->legal_name);
+
+        if ($legal_name === '' || $legal_name === $trooper->display_name)
+        {
+            return $trooper->display_name;
+        }
+
+        return $legal_name.' ('.$trooper->display_name.')';
     }
 }

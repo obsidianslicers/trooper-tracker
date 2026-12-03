@@ -311,7 +311,7 @@ class ForumBBCodeHelperTest extends TestCase
     {
         $event = Event::factory()->create();
         $shift = EventShift::factory()->forEvent($event)->create();
-        $host = Trooper::factory()->withDisplayName('TK-421')->create();
+        $host = Trooper::factory()->withDisplayName('TK-421')->withLegalName('Jane Doe')->create();
 
         EventGuest::factory()
             ->forEventShift($shift)
@@ -332,8 +332,8 @@ class ForumBBCodeHelperTest extends TestCase
 
         $this->assertSame(
             '[table][tr][td][b]Guest Name[/b][/td][td][b]Guest Of[/b][/td][td][b]Status[/b][/td][/tr]'
-                ."\n[tr][td]Leia Organa[/td][td]TK-421[/td][td][i]Going[/i][/td][/tr]"
-                ."\n[tr][td]Han Solo[/td][td]TK-421[/td][td][i]Cancelled[/i][/td][/tr]"
+                ."\n[tr][td]Leia Organa[/td][td]Jane Doe (TK-421)[/td][td][i]Going[/i][/td][/tr]"
+                ."\n[tr][td]Han Solo[/td][td]Jane Doe (TK-421)[/td][td][i]Cancelled[/i][/td][/tr]"
                 ."\n[/table]",
             $result
         );
@@ -482,6 +482,44 @@ class ForumBBCodeHelperTest extends TestCase
             $result
         );
         $this->assertStringNotContainsString('Costume', $result);
+    }
+
+    public function test_roster_summary_puts_the_real_name_first_and_the_username_after_it(): void
+    {
+        $event = Event::factory()->create();
+        $shift = EventShift::factory()->forEvent($event)->create();
+        $trooper = Trooper::factory()->withLegalName('Jane Doe')->withDisplayName('TK-421')->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asGoing()->create();
+
+        $result = ForumBBCodeHelper::rosterSummary($event);
+
+        $this->assertStringContainsString('[tr][td]Jane Doe (TK-421)[/td]', $result);
+    }
+
+    public function test_roster_summary_shows_the_name_once_when_the_real_name_and_username_match(): void
+    {
+        $event = Event::factory()->create();
+        $shift = EventShift::factory()->forEvent($event)->create();
+        $trooper = Trooper::factory()->withLegalName('Jane Doe')->withDisplayName('Jane Doe')->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asGoing()->create();
+
+        $result = ForumBBCodeHelper::rosterSummary($event);
+
+        $this->assertStringContainsString('[tr][td]Jane Doe[/td]', $result);
+        $this->assertStringNotContainsString('(Jane Doe)', $result);
+    }
+
+    public function test_roster_summary_escapes_names_for_bbcode(): void
+    {
+        $event = Event::factory()->create();
+        $shift = EventShift::factory()->forEvent($event)->create();
+        $trooper = Trooper::factory()->withLegalName('Jane [b]Doe')->withDisplayName('TK-421')->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asGoing()->create();
+
+        $result = ForumBBCodeHelper::rosterSummary($event);
+
+        $this->assertStringNotContainsString('Jane [b]Doe', $result);
+        $this->assertStringContainsString('(TK-421)[/td]', $result);
     }
 
     public function test_roster_summary_notes_empty_shifts_in_multi_shift_events(): void
