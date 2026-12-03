@@ -15,6 +15,7 @@ use App\Models\EventType;
 use App\Models\Organization;
 use App\Models\Trooper;
 use Carbon\Carbon;
+use Database\Seeders\FloridaGarrison\Support\LegacyBBCode;
 use Database\Seeders\FloridaGarrison\Support\LegacyEventGroups;
 use Database\Seeders\FloridaGarrison\Support\LegacySignupCreditResolver;
 use Database\Seeders\FloridaGarrison\Traits\HasCostumeMaps;
@@ -319,7 +320,7 @@ class EventSeeder extends Seeder
         $event->parking_available = $legacy->parking ?? false;
         $event->accessible = $legacy->mobility ?? false;
         $event->amenities = $legacy->amenities;
-        $event->comments = $this->toMarkdown($legacy->comments);
+        $event->comments = LegacyBBCode::toMarkdown($legacy->comments);
         $event->referred_by = $legacy->referred;
 
         if ($legacy->limitedEvent)
@@ -388,111 +389,5 @@ class EventSeeder extends Seeder
         }
 
         return collect($events);
-    }
-
-    private function toMarkdown($text): string
-    {
-        // Normalize newlines
-        $text = str_replace(["\r\n", "\r"], "\n", $text);
-
-        // Protect code blocks first (so inner tags aren't transformed)
-        // [code]...[/code] -> triple backticks (preserve content verbatim)
-        $text = preg_replace_callback('/\[code\](.*?)\[\/code\]/is', function ($m)
-        {
-            $code = trim($m[1], "\n");
-
-            return "\n```"."\n".$code."\n"."```\n";
-        }, $text);
-
-        // Quotes
-        // [quote]...[/quote] -> blockquote
-        // [quote=Name]...[/quote] -> blockquote with header
-        $text = preg_replace_callback('/\[quote(?:=([^\]]+))?\](.*?)\[\/quote\]/is', function ($m)
-        {
-            $who = isset($m[1]) ? trim($m[1]) : null;
-            $body = trim($m[2]);
-            $quote = '';
-            if ($who)
-            {
-                $quote .= '> **'.$who.':**'."\n";
-            }
-            foreach (explode("\n", $body) as $line)
-            {
-                $quote .= '> '.$line."\n";
-            }
-
-            return "\n".rtrim($quote)."\n";
-        }, $text);
-
-        // Images
-        // [img]url[/img] -> ![](url)
-        $text = preg_replace('/\[img\]\s*(.*?)\s*\[\/img\]/is', '![]($1)', $text);
-
-        // Links
-        // [url]http://example[/url] -> <http://example>
-        // [url=http://example]text[/url] -> [text](http://example)
-        $text = preg_replace('/\[url\]\s*(.*?)\s*\[\/url\]/is', '<$1>', $text);
-        $text = preg_replace('/\[url=(.*?)\](.*?)\[\/url\]/is', '[$2]($1)', $text);
-
-        // Basic inline styles
-        $replacements = [
-            // [b]bold[/b] -> **bold**
-            '/\[b\](.*?)\[\/b\]/is' => '**$1**',
-            // [i]italic[/i] -> _italic_
-            '/\[i\](.*?)\[\/i\]/is' => '_$1_',
-            // [u]underline[/u] -> use <u> for lack of native MD underline
-            '/\[u\](.*?)\[\/u\]/is' => '<u>$1</u>',
-            // [s]strike[/s] -> ~~strike~~
-            '/\[s\](.*?)\[\/s\]/is' => '~~$1~~',
-            // [spoiler]...[/spoiler] -> collapsible via HTML details
-            '/\[spoiler\](.*?)\[\/spoiler\]/is' => "<details><summary>spoiler</summary>\n$1\n</details>",
-        ];
-        foreach ($replacements as $pattern => $replace)
-        {
-            $text = preg_replace($pattern, $replace, $text);
-        }
-
-        // Size and color (map to emphasis or inline HTML; Markdown has no native color/size)
-        $text = preg_replace('/\[size=(\d+)\](.*?)\[\/size\]/is', '<span style="font-size:$1px">$2</span>', $text);
-        $text = preg_replace('/\[color=([#a-zA-Z0-9]+)\](.*?)\[\/color\]/is', '<span style="color:$1">$2</span>', $text);
-
-        // Lists
-        // Unordered: [list] [*] item ... [/list]
-        $text = preg_replace_callback('/\[list\](.*?)\[\/list\]/is', function ($m)
-        {
-            $items = preg_split('/\s*\[\*\]\s*/', trim($m[1]));
-            $items = array_filter($items, fn ($i) => $i !== '');
-            if (!$items)
-            {
-                return '';
-            }
-
-            return "\n".implode("\n", array_map(fn ($i) => '- '.trim($i), $items))."\n";
-        }, $text);
-
-        // Ordered: [list=1] or [list=decimal|alpha] -> numbered list
-        $text = preg_replace_callback('/\[list=([^\]]+)\](.*?)\[\/list\]/is', function ($m)
-        {
-            $items = preg_split('/\s*\[\*\]\s*/', trim($m[2]));
-            $items = array_filter($items, fn ($i) => $i !== '');
-            if (!$items)
-            {
-                return '';
-            }
-
-            // Markdown doesn’t support starting index; keep simple 1..n
-            return "\n".implode("\n", array_map(fn ($i) => '1. '.trim($i), $items))."\n";
-        }, $text);
-
-        // Linebreaks: [br] -> newline
-        $text = preg_replace('/\[br\]/i', "\n", $text);
-
-        // Remove residual BBCode tags we don’t handle (light-touch)
-        $text = preg_replace('/\[(\/?)(left|right|center)\]/i', '', $text);
-
-        // Trim excess blank lines
-        $text = preg_replace("/\n{3,}/", "\n\n", $text);
-
-        return trim($text);
     }
 }
