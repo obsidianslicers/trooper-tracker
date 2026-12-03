@@ -26,7 +26,7 @@ class OfOurOwnServiceProvider extends PluginServiceProvider
     {
         $this->addToSlot(
             'navbar.links',
-            'of-our-own::navbar.novel-link',
+            'of-our-own::navbar.of-our-own-link',
             fn (): array => ['menu_title' => $this->app->make(Book::class)->title()],
         );
 
