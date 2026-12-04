@@ -35,7 +35,8 @@
                                         @if(!empty($post['post_date']))
                                             @php $posted_at = \Carbon\Carbon::createFromTimestamp((int) $post['post_date']); @endphp
                                             <span class="text-muted small ms-2"
-                                                  title="{{ \App\Support\ExactTime::of($posted_at) }}">
+                                                  data-bs-toggle="tooltip" tabindex="0"
+                                                  data-bs-title="{{ \App\Support\ExactTime::of($posted_at) }}">
                                                 {{ $posted_at->diffForHumans() }}
                                             </span>
                                         @endif

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { tooltip } from "$lib/actions/tooltip";
     import { t } from "$lib/i18n";
     import type { ProfileChange } from "../../models";
 
@@ -20,7 +21,7 @@
                 <td>{change.field}</td>
                 <td>{change.old_value ?? ""}</td>
                 <td>{change.new_value ?? ""}</td>
-                <td title={change.when_exact ?? undefined}>{change.when}</td>
+                <td use:tooltip={change.when_exact}>{change.when}</td>
                 <td>{change.who}</td>
             </tr>
         {:else}

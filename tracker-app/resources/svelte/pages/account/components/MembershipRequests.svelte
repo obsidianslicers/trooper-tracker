@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { tooltip } from "$lib/actions/tooltip";
     import { t } from "$lib/i18n";
     import { MembershipsViewModel } from "../models";
 
@@ -34,7 +35,7 @@
                             </span>
                         {/if}
                         <br />
-                        <i class="text-muted small" title={request.updated_exact ?? undefined}>
+                        <i class="text-muted small" use:tooltip={request.updated_exact}>
                             {t("updated :when", { when: request.updated })}
                         </i>
                     </td>

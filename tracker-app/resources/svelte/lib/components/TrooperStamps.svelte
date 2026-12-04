@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { tooltip } from "$lib/actions/tooltip";
     import { t } from "$lib/i18n";
     import { getRoute } from "$lib/utils";
 
@@ -29,7 +30,7 @@
             {name}
         </a>
     {/if}
-    <span title={exact ?? undefined}>{at}</span>
+    <span use:tooltip={exact}>{at}</span>
 {/snippet}
 
 <hr />

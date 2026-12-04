@@ -63,7 +63,8 @@
                             <div class="fw-normal small opacity-75 mt-1 text-break">{{ $notification->body }}</div>
                         </div>
                         <small class="fw-normal opacity-75 text-nowrap"
-                               title="{{ \App\Support\ExactTime::of($notification->created_at) }}">
+                               data-bs-toggle="tooltip" tabindex="0"
+                               data-bs-title="{{ \App\Support\ExactTime::of($notification->created_at) }}">
                             {{ $notification->created_at->diffForHumans(short: true) }}
                         </small>
                     </button>
