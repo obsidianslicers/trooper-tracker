@@ -20,6 +20,7 @@
                             @if(!empty($post['avatar_url']))
                                 <img src="{{ $post['avatar_url'] }}"
                                      alt="{{ $post['username'] }} avatar"
+                                     @if(!empty($post['legal_name'])) data-bs-toggle="tooltip" tabindex="0" data-bs-title="{{ $post['legal_name'] }}" @endif
                                      width="32"
                                      height="32"
                                      class="rounded-circle border" />
@@ -31,7 +32,7 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <strong>{{ $post['username'] ?? 'Unknown' }}</strong>
+                                        <strong @if(!empty($post['legal_name'])) data-bs-toggle="tooltip" tabindex="0" data-bs-title="{{ $post['legal_name'] }}" @endif>{{ $post['username'] ?? 'Unknown' }}</strong>
                                         @if(!empty($post['post_date']))
                                             <span class="text-muted small ms-2">
                                                 {{ \Carbon\Carbon::createFromTimestamp((int) $post['post_date'])->diffForHumans() }}

@@ -9,12 +9,14 @@ use App\Events\EventClosed;
 use App\Events\EventPosted;
 use App\Models\Event;
 use App\Models\EventType;
+use App\Models\OauthLogin;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\TestCase;
+use TroopTracker\Plugins\Xenforo\Auth\XenforoLoginProvider;
 use TroopTracker\Plugins\Xenforo\Listeners\ArchiveEventThread;
 use TroopTracker\Plugins\Xenforo\Listeners\CreateEventThread;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
@@ -202,6 +204,44 @@ class EventThreadsTest extends TestCase
                     && str_contains($discussion, 'action="'.route('events.forum-reply', $event).'"')
                     && str_contains($discussion, 'data-inertia-form')
                     && str_contains($share, 'https://forums.example.com/posts/654/');
+            }));
+    }
+
+    public function test_forum_comments_show_the_posters_real_name_on_hover(): void
+    {
+        $viewer = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $poster = Trooper::factory()->asActive()->create(['legal_name' => 'Luke Skywalker']);
+        OauthLogin::create([
+            OauthLogin::TROOPER_ID => $poster->id,
+            OauthLogin::PROVIDER => XenforoLoginProvider::KEY,
+            OauthLogin::PROVIDER_ID => '55',
+        ]);
+        $by_profile = Trooper::factory()->asActive()->create(['legal_name' => 'Han Solo']);
+        $event = $this->linkThread(Event::factory()->create(), 321, 654);
+
+        $this->mock(XenforoService::class, function (MockInterface $mock) use ($by_profile): void
+        {
+            $mock->shouldReceive('get_smilies')->andReturn([]);
+            $mock->shouldReceive('get_thread_posts')->andReturn([
+                // Known by their forum login.
+                ['post_id' => 1, 'user_id' => 55, 'username' => 'TK-421', 'avatar_url' => 'https://forums.example.com/a.png', 'message' => 'Known poster'],
+                // Known by the trackerid field on their forum profile.
+                ['post_id' => 2, 'user_id' => 77, 'tracker_id' => $by_profile->id, 'username' => 'Smuggler', 'message' => 'Profile poster'],
+                ['post_id' => 3, 'user_id' => 99, 'username' => 'Stranger', 'message' => 'Unknown poster'],
+            ]);
+        });
+
+        $response = $this->actingAs($viewer)->get(route('events.display', $event));
+
+        $response->assertInertia(fn ($page) => $page
+            ->where('event_slots', function ($slots): bool
+            {
+                $discussion = (string) collect($slots)->get('events.display.discussion');
+
+                // Once on the avatar and once on the username, and only for the poster the tracker knows.
+                return substr_count($discussion, 'data-bs-title="Luke Skywalker"') === 2
+                    && substr_count($discussion, 'data-bs-title="Han Solo"') === 1
+                    && str_contains($discussion, 'Stranger');
             }));
     }
 }
