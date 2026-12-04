@@ -21,6 +21,7 @@ export default defineConfig({
                 manualChunks(id) {
                     if (id.includes('resources/svelte')) {
                         if (
+                            id.includes('lib/actions') ||
                             id.includes('lib/components') ||
                             id.includes('lib/states') ||
                             id.includes('lib/constants') ||
