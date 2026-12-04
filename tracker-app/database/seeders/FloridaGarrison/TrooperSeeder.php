@@ -8,6 +8,7 @@ use App\Enums\MembershipRole;
 use App\Enums\MembershipStatus;
 use App\Enums\NotificationFrequency;
 use App\Models\Trooper;
+use Database\Seeders\FloridaGarrison\Support\LegacyGarrison;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -66,14 +67,56 @@ class TrooperSeeder extends Seeder
             {
                 0 => MembershipRole::MEMBER,
                 1 => MembershipRole::SYSTEM_OWNER,
-                2 => MembershipRole::MODERATOR,
+                2 => LegacyGarrison::isCommandStaff((int) $trooper->id)
+                    ? MembershipRole::MODERATOR
+                    : MembershipRole::EVENT_COORDINATOR,
                 //3 => MembershipRole::Retired,
                 4 => MembershipRole::HANDLER,
                 default => MembershipRole::MEMBER,
             };
 
+            if ($t->membership_role === MembershipRole::MEMBER && $this->isOnlyAHandler($trooper))
+            {
+                $t->membership_role = MembershipRole::HANDLER;
+            }
+
+            if ($t->membership_role === MembershipRole::MEMBER && $this->isVisitingMember($trooper))
+            {
+                $t->membership_role = MembershipRole::VISITOR;
+
+                if ($trooper->approved)
+                {
+                    //  the window a visitor gets on approval; an unapproved one gets it then
+                    $t->visitor_expires_at = now()->addMonths(6);
+                }
+            }
+
             $t->save();
         }
+    }
+
+    private function isOnlyAHandler($trooper): bool
+    {
+        if (LegacyGarrison::handlersAreMembers())
+        {
+            return false;
+        }
+
+        $flags = [];
+
+        foreach (['p501', 'pRebel', 'pDroid', 'pMando', 'pOther', 'pSG', 'pDE'] as $column)
+        {
+            $flags[] = (int) $trooper->{$column};
+        }
+
+        //  1 = regular, 2 = reserve, 4 = handler
+        return in_array(4, $flags, true) && array_intersect([1, 2], $flags) === [];
+    }
+
+    private function isVisitingMember($trooper): bool
+    {
+        return LegacyGarrison::visitorSquad() === (int) $trooper->squad
+            && in_array((int) $trooper->p501, [1, 2], true);
     }
 
     private function getDisplayName($trooper): string
