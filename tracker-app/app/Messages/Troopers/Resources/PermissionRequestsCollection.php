@@ -10,6 +10,7 @@ use App\Models\PermissionRequest;
 use App\Models\Trooper;
 use App\Plugins\PluginGuard;
 use App\Plugins\PluginPermissionRequests;
+use App\Support\ExactTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Support\Collection;
@@ -42,6 +43,7 @@ class PermissionRequestsCollection extends ResourceCollection
                 'note' => $permission_request->note,
                 'denial_reason' => $permission_request->denial_reason,
                 'created' => $permission_request->created_at?->diffForHumans(),
+                'created_exact' => ExactTime::of($permission_request->created_at),
                 'trooper' => [
                     Trooper::DISPLAY_NAME => $permission_request->trooper->display_name,
                     Trooper::LEGAL_NAME => $permission_request->trooper->legal_name,

@@ -4,6 +4,7 @@ namespace App\Messages\Troopers\Resources;
 
 use App\Models\Trooper;
 use App\Models\TrooperRequest;
+use App\Support\ExactTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
@@ -27,6 +28,7 @@ class PendingTrooperApprovalsCollection extends ResourceCollection
                 'phone' => $trooper->phone,
                 'visitor_expires_at' => $trooper->visitor_expires_at,
                 'visitor_expires_diff_for_humans' => $trooper->visitor_expires_at?->diffForHumans(),
+                'visitor_expires_exact' => ExactTime::of($trooper->visitor_expires_at),
                 'membership_role' => $trooper->membership_role,
                 'is_minor' => $trooper->is_minor,
                 'guardian' => $this->getGuardian($trooper),

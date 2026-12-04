@@ -12,6 +12,7 @@ export type TrooperApproval = {
     phone: string;
     visitor_expires_at: string | null;
     visitor_expires_diff_for_humans: string | null;
+    visitor_expires_exact: string | null;
     membership_role: string;
     is_minor: boolean;
     guardian: Guardian | null;

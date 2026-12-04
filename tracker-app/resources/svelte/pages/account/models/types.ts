@@ -18,6 +18,7 @@ export type PushNotification = {
     body: string;
     is_unread: boolean;
     sent_ago: string;
+    sent_exact: string | null;
 };
 
 /** A troop waiting for "did you make it?" (TroopToConfirmResource). */

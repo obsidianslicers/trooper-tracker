@@ -84,6 +84,7 @@ export type ProfileChange = {
     old_value: string | null;
     new_value: string | null;
     when: string;
+    when_exact: string | null;
     who: string;
 };
 

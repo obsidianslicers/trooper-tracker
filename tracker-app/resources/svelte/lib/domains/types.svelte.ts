@@ -33,12 +33,15 @@ export abstract class ViewModel {
 export interface ITrooperStamps {
     created_id: number;
     created_at: string;
+    created_exact: string | null;
     created_by: string;
     updated_id: number;
     updated_at: string;
+    updated_exact: string | null;
     updated_by: string;
     deleted_id: number;
     deleted_at: string;
+    deleted_exact: string | null;
     deleted_by: string;
 }
 

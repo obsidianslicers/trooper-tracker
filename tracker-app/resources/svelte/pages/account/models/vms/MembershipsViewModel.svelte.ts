@@ -14,6 +14,7 @@ export type OrganizationRequest = {
     membership_path: string;
     status: string;
     updated: string;
+    updated_exact: string | null;
     denial_reason: string;
     image_url: string;
 }
