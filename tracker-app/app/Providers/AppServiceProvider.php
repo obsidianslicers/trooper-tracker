@@ -35,6 +35,7 @@ use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 use Kreait\Firebase\Contract\Messaging;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mime\Address;
 use Throwable;
 use ValueError;
 
@@ -111,6 +112,9 @@ class AppServiceProvider extends ServiceProvider
                 $transport->setPingThreshold(10);
             }
         });
+
+        //  Registered before the budget, so a redirected message counts one recipient.
+        $this->redirectOutgoingMail();
 
         //
         //  OUTGOING MAIL BUDGET
@@ -201,6 +205,40 @@ class AppServiceProvider extends ServiceProvider
             });
 
             return $normalized->contains($user->membership_role);
+        });
+    }
+
+    /**
+     * With MAIL_REDIRECT_TO set, every message goes to that one address instead
+     * (a rehearsal on a copy of real data). Who it was meant for is kept in an
+     * X-Original-To header; Mail::alwaysTo would drop that.
+     */
+    private function redirectOutgoingMail(): void
+    {
+        Event::listen(MessageSending::class, function (MessageSending $event): void
+        {
+            $redirect_to = config('mail.redirect_to');
+
+            if (blank($redirect_to))
+            {
+                return;
+            }
+
+            $message = $event->message;
+            $original = array_merge($message->getTo(), $message->getCc(), $message->getBcc());
+
+            $headers = $message->getHeaders();
+            $headers->remove('Cc');
+            $headers->remove('Bcc');
+            $message->to($redirect_to);
+
+            if ($original !== [])
+            {
+                $headers->addTextHeader('X-Original-To', implode(', ', array_map(
+                    fn (Address $address): string => $address->toString(),
+                    $original
+                )));
+            }
         });
     }
 

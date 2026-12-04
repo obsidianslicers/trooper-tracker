@@ -352,6 +352,13 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Example**: `90` (DreamHost allows 100 recipients an hour per sending address and blocks the address when it goes over)
 - **When to change**: Set it a little under the cap when your mail goes through a host that limits sending. A big announcement then goes out over several hours. The cap is per address, so give the tracker its own sending address if the forum or anything else shares the host's mail.
 
+### MAIL_REDIRECT_TO
+- **Purpose**: Sends every outgoing message to this one address instead of its recipients (to, cc and bcc are all replaced). The intended recipients are listed in each message's `X-Original-To` header, so you can check that the right people would have been notified.
+- **Required**: No
+- **Default**: empty (mail goes to its real recipients)
+- **Example**: `webmaster@example.org`
+- **When to change**: For a rehearsal on a copy of real member data, such as a production install checked before go-live, where real mail must go out from the real sending address without reaching members. Clear it when you go live.
+
 ---
 
 ## OAuth Providers

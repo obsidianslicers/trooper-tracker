@@ -141,4 +141,17 @@ return [
     */
     'recipients_per_hour' => env('MAIL_RECIPIENTS_PER_HOUR'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Redirect All Mail
+    |--------------------------------------------------------------------------
+    |
+    | Send every message to this one address instead of its recipients, e.g.
+    | to rehearse a go-live on a copy of real data without emailing members.
+    | The intended recipients are listed in the X-Original-To header. Empty
+    | sends mail normally.
+    |
+    */
+    'redirect_to' => env('MAIL_REDIRECT_TO'),
+
 ];
