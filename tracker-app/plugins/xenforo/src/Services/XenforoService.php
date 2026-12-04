@@ -242,6 +242,7 @@ class XenforoService
 
                 $normalized[] = [
                     'post_id' => $post_id,
+                    'user_id' => isset($user['user_id']) ? (int) $user['user_id'] : (isset($post['user_id']) ? (int) $post['user_id'] : null),
                     'username' => $username,
                     'avatar_url' => is_string($avatar_url) ? $avatar_url : null,
                     'message' => $message_plain,
