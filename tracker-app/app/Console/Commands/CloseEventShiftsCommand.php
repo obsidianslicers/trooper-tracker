@@ -49,6 +49,8 @@ class CloseEventShiftsCommand extends Command
         foreach ($event_shifts as $event_shift)
         {
             $event_shift->status = EventStatus::CLOSED;
+            //  this notice is the first reminder: RemindClosedEventShiftsCommand waits 3 days from here
+            $event_shift->last_notified_at = now();
             $event_shift->save();
 
             //  EMAIL DAH TROOPAHZ!

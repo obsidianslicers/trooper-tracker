@@ -7,12 +7,14 @@ namespace Tests\Feature\Console\Commands;
 use App\Enums\EventStatus;
 use App\Enums\EventTrooperStatus;
 use App\Messages\Events\Queries\GetEventShiftsToClose;
+use App\Messages\Events\Queries\GetEventShiftsToRemind;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Trooper;
 use App\Notifications\Events\EventShiftCompletedNotification;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Mockery;
 use Tests\Concerns\FakesMessages;
 use Tests\TestCase;
@@ -309,6 +311,29 @@ class CloseEventShiftsCommandTest extends TestCase
         $shift2->refresh();
         $this->assertEquals(EventStatus::CLOSED, $shift1->status);
         $this->assertEquals(EventStatus::CLOSED, $shift2->status);
+    }
+
+    public function test_command_counts_closing_as_the_first_reminder(): void
+    {
+        Notification::fake();
+        $shift = EventShift::factory()->create([
+            EventShift::STATUS => EventStatus::OPEN,
+            EventShift::SHIFT_ENDS_AT => Carbon::now()->subHour(),
+        ]);
+        EventTrooper::factory()->create([
+            EventTrooper::EVENT_SHIFT_ID => $shift->id,
+            EventTrooper::STATUS => EventTrooperStatus::GOING,
+        ]);
+        $this->fakeMessages([
+            GetEventShiftsToClose::class => EventShift::with('event_troopers.trooper')
+                ->whereKey($shift->id)
+                ->get(),
+        ]);
+
+        $this->artisan('tracker:close-event-shifts')->assertExitCode(0);
+
+        $this->assertNotNull($shift->refresh()->last_notified_at);
+        $this->assertFalse((new GetEventShiftsToRemind())->handle()->contains($shift));
     }
 
     /**
