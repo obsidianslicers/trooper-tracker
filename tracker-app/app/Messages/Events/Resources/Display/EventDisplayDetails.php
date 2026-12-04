@@ -124,7 +124,7 @@ class EventDisplayDetails extends JsonResource
     }
 
     /**
-     * @return array{name: string, url: string}|null
+     * @return array{name: string, legal_name: string, url: string}|null
      */
     private function coordinator(): ?array
     {
@@ -132,6 +132,7 @@ class EventDisplayDetails extends JsonResource
 
         return $coordinator === null ? null : [
             'name' => $coordinator->display_name,
+            'legal_name' => $coordinator->legal_name,
             'url' => route('service-records.trooper', ['trooper' => $coordinator->id]),
         ];
     }

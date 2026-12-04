@@ -17,7 +17,7 @@ export type EventDetails = {
     one_troop_per_day_notice: string | null;
     venue: { name: string | null; address: string | null; map_url: string | null; website: string | null };
     contact: { name: string; phone: string | null; email: string | null } | null;
-    coordinator: { name: string; url: string } | null;
+    coordinator: { name: string; legal_name: string; url: string } | null;
     mission_brief: {
         html: string;
         is_required: boolean;

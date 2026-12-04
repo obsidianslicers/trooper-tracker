@@ -65,7 +65,7 @@ class ShowEventControllerTest extends TestCase
     public function test_invoke_shows_every_member_the_event_coordinator(): void
     {
         $member = Trooper::factory()->asActive()->withVerifiedEmail()->create();
-        $coordinator = Trooper::factory()->withDisplayName('TK-421 Coordinator')->create();
+        $coordinator = Trooper::factory()->withDisplayName('TK-421 Coordinator')->withLegalName('Jane Smith')->create();
         $event = Event::factory()->withCreatedByTrooper($coordinator)->create();
 
         $response = $this->actingAs($member)->get(route('events.display', ['event' => $event->id]));
@@ -73,6 +73,7 @@ class ShowEventControllerTest extends TestCase
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
             ->where('event.coordinator.name', 'TK-421 Coordinator')
+            ->where('event.coordinator.legal_name', 'Jane Smith')
             ->where('event.coordinator.url', route('service-records.trooper', ['trooper' => $coordinator->id])));
     }
 
