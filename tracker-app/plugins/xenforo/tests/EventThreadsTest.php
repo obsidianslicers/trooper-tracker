@@ -216,14 +216,18 @@ class EventThreadsTest extends TestCase
             OauthLogin::PROVIDER => XenforoLoginProvider::KEY,
             OauthLogin::PROVIDER_ID => '55',
         ]);
+        $by_profile = Trooper::factory()->asActive()->create(['legal_name' => 'Han Solo']);
         $event = $this->linkThread(Event::factory()->create(), 321, 654);
 
-        $this->mock(XenforoService::class, function (MockInterface $mock): void
+        $this->mock(XenforoService::class, function (MockInterface $mock) use ($by_profile): void
         {
             $mock->shouldReceive('get_smilies')->andReturn([]);
             $mock->shouldReceive('get_thread_posts')->andReturn([
-                ['user_id' => 55, 'username' => 'TK-421', 'avatar_url' => 'https://forums.example.com/a.png', 'message' => 'Known poster'],
-                ['user_id' => 99, 'username' => 'Stranger', 'message' => 'Unknown poster'],
+                // Known by their forum login.
+                ['post_id' => 1, 'user_id' => 55, 'username' => 'TK-421', 'avatar_url' => 'https://forums.example.com/a.png', 'message' => 'Known poster'],
+                // Known by the trackerid field on their forum profile.
+                ['post_id' => 2, 'user_id' => 77, 'tracker_id' => $by_profile->id, 'username' => 'Smuggler', 'message' => 'Profile poster'],
+                ['post_id' => 3, 'user_id' => 99, 'username' => 'Stranger', 'message' => 'Unknown poster'],
             ]);
         });
 
@@ -236,6 +240,7 @@ class EventThreadsTest extends TestCase
 
                 // Once on the avatar and once on the username, and only for the poster the tracker knows.
                 return substr_count($discussion, 'title="Luke Skywalker"') === 2
+                    && substr_count($discussion, 'title="Han Solo"') === 1
                     && str_contains($discussion, 'Stranger');
             }));
     }

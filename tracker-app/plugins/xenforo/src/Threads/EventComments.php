@@ -50,45 +50,46 @@ final class EventComments
             max_pages: 20,
         );
 
-        $legal_names = $this->legalNames(array_column($posts, 'user_id'));
+        $legal_names = $this->legalNames($posts);
 
         return array_map(
-            static fn (array $post): array => $post + ['legal_name' => $legal_names[$post['user_id'] ?? 0] ?? null],
+            static fn (array $post): array => $post + ['legal_name' => $legal_names[$post['post_id'] ?? 0] ?? null],
             $posts,
         );
     }
 
     /**
-     * @param  array<int, mixed>  $forum_user_ids
-     * @return array<int, string> real names keyed by forum user id
+     * A poster is the trooper their forum profile's `trackerid` field names (the user sync writes it), or
+     * else the trooper whose XenForo login is theirs.
+     *
+     * @param  array<int, array<string, mixed>>  $posts
+     * @return array<int, string> real names keyed by post id
      */
-    private function legalNames(array $forum_user_ids): array
+    private function legalNames(array $posts): array
     {
-        $forum_user_ids = array_values(array_unique(array_filter(array_map('intval', $forum_user_ids))));
+        $forum_user_ids = array_values(array_unique(array_filter(array_map('intval', array_column($posts, 'user_id')))));
 
-        if ($forum_user_ids === [])
+        $linked = $forum_user_ids === []
+            ? collect()
+            : OauthLogin::query()
+                ->where(OauthLogin::PROVIDER, 'xenforo')
+                ->whereIn(OauthLogin::PROVIDER_ID, $forum_user_ids)
+                ->pluck(OauthLogin::TROOPER_ID, OauthLogin::PROVIDER_ID);
+
+        $trooper_ids = [];
+        foreach ($posts as $post)
         {
-            return [];
+            $trooper_ids[$post['post_id'] ?? 0] = ($post['tracker_id'] ?? null) ?: $linked[$post['user_id'] ?? 0] ?? null;
         }
 
-        $trooper_ids = OauthLogin::query()
-            ->where(OauthLogin::PROVIDER, 'xenforo')
-            ->whereIn(OauthLogin::PROVIDER_ID, $forum_user_ids)
-            ->pluck(OauthLogin::TROOPER_ID, OauthLogin::PROVIDER_ID);
+        $names = Trooper::query()->whereIn('id', array_filter($trooper_ids))->pluck('legal_name', 'id');
 
-        $names = Trooper::query()->whereIn('id', $trooper_ids->values())->pluck('legal_name', 'id');
-
-        return $trooper_ids
-            ->mapWithKeys(fn ($trooper_id, $provider_id) => [(int) $provider_id => $names[$trooper_id] ?? null])
+        return collect($trooper_ids)
+            ->map(fn ($trooper_id) => $trooper_id === null ? null : $names[$trooper_id] ?? null)
             ->filter(fn (?string $name): bool => $name !== null && trim($name) !== '')
             ->all();
     }
 
-    /**
-     * The forum's smilies, for the reply box and the event comments editor.
-     *
-     * @return array<int, array<string, mixed>>
-     */
     public function smilies(): array
     {
         if (!XenforoService::isConfigured())
