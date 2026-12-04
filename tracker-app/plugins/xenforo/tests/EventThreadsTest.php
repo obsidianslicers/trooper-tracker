@@ -239,8 +239,8 @@ class EventThreadsTest extends TestCase
                 $discussion = (string) collect($slots)->get('events.display.discussion');
 
                 // Once on the avatar and once on the username, and only for the poster the tracker knows.
-                return substr_count($discussion, 'title="Luke Skywalker"') === 2
-                    && substr_count($discussion, 'title="Han Solo"') === 1
+                return substr_count($discussion, 'data-bs-title="Luke Skywalker"') === 2
+                    && substr_count($discussion, 'data-bs-title="Han Solo"') === 1
                     && str_contains($discussion, 'Stranger');
             }));
     }
