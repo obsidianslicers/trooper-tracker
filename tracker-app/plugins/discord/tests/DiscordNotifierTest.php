@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Discord\Tests;
 
+use App\Events\EventPosted;
+use App\Models\Event;
 use App\Models\Organization;
 use App\Plugins\PluginManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 use TroopTracker\Plugins\Discord\DiscordNotifier;
+use TroopTracker\Plugins\Discord\Listeners\AnnounceEventOnDiscord;
 use TroopTracker\Plugins\Discord\Models\DiscordOrganizationMention;
 
 class DiscordNotifierTest extends TestCase
@@ -116,6 +119,18 @@ class DiscordNotifierTest extends TestCase
         (new DiscordNotifier(webhook_url: 'https://discord.test/webhook'))->sendEventNotification(5, 'Hospital visit');
 
         Http::assertSent(fn ($request) => $request->data()['content'] === 'Hospital visit has been posted.');
+    }
+
+    public function test_the_announcement_title_starts_with_the_event_date(): void
+    {
+        Http::fake();
+
+        $event = Event::factory()->create([Event::NAME => 'Hospital visit', Event::EVENT_START => '2027-02-27 14:00:00']);
+        $notifier = new DiscordNotifier(webhook_url: 'https://discord.test/webhook');
+
+        (new AnnounceEventOnDiscord($notifier))->handle(new EventPosted($event));
+
+        Http::assertSent(fn ($request) => $request->data()['embeds'][0]['title'] === 'Sat, Feb 27, 2027 - Hospital visit');
     }
 
     private function organizationWithMention(string $name, string $mention): Organization

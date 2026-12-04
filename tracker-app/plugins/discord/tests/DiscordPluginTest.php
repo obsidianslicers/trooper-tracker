@@ -46,7 +46,7 @@ class DiscordPluginTest extends TestCase
 
         Http::assertSent(fn ($request): bool => $request->url() === 'https://discord.test/saved'
             && str_contains((string) $request->data()['content'], '<@&777>')
-            && $request->data()['embeds'][0]['title'] === $event->name);
+            && $request->data()['embeds'][0]['title'] === $event->event_start->localFormat('D, M j, Y').' - '.$event->name);
     }
 
     public function test_the_announcement_says_when_same_day_shifts_count_as_one_troop(): void
