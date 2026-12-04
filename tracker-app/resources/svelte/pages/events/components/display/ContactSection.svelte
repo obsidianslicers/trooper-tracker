@@ -32,6 +32,17 @@
             <p class="mb-1">
                 <a href={coordinator.url}><i class="fa fa-fw fa-user-shield me-2"></i>{coordinator.name}</a>
             </p>
+            {#if coordinator.legal_name}
+                <div class="coordinator-legal-name text-muted small">{coordinator.legal_name}</div>
+            {/if}
         </div>
     </div>
 {/if}
+
+<style>
+    /* Lines up under the name: the fixed-width icon (1.25em) plus its me-2 gap. */
+    .coordinator-legal-name {
+        margin-top: -0.25rem;
+        padding-left: 1.75rem;
+    }
+</style>
