@@ -20,7 +20,7 @@
         <dd class="col-8">{request.requester.display_name}</dd>
     {/if}
     <dt class="col-4">{t("Submitted:")}</dt>
-    <dd class="col-8">{request.created}</dd>
+    <dd class="col-8" title={request.created_exact ?? undefined}>{request.created}</dd>
     {#if request.membership_role_label}
         <dt class="col-4">{t("Role:")}</dt>
         <dd class="col-8">{request.membership_role_label}</dd>

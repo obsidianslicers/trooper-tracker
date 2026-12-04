@@ -34,7 +34,7 @@
                             </span>
                         {/if}
                         <br />
-                        <i class="text-muted small">
+                        <i class="text-muted small" title={request.updated_exact ?? undefined}>
                             {t("updated :when", { when: request.updated })}
                         </i>
                     </td>

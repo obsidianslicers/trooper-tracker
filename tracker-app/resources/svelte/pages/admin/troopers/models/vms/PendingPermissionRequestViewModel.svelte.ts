@@ -24,6 +24,7 @@ export type PermissionRequest = {
     note: string | null;
     denial_reason: string | null;
     created: string | null;
+    created_exact: string | null;
     trooper: { display_name: string; legal_name: string };
     requester: { display_name: string } | null;
 };

@@ -60,7 +60,7 @@
         {#if vm.visitation_expired}
             <Alert type="warning" icon="fa-solid fa-clock-rotate-left">
                 {t("Access renewal, previous access expired")}
-                <b>{vm.approval.visitor_expires_diff_for_humans}</b>.
+                <b title={vm.approval.visitor_expires_exact ?? undefined}>{vm.approval.visitor_expires_diff_for_humans}</b>.
             </Alert>
         {/if}
         {#if vm.approval.trooper_requests.length > 0}

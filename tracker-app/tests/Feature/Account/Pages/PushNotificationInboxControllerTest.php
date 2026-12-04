@@ -50,7 +50,8 @@ class PushNotificationInboxControllerTest extends TestCase
                 ->where('title', 'Holiday Parade is open')
                 ->where('body', 'Sign up now')
                 ->where('is_unread', true)
-                ->has('sent_ago')));
+                ->has('sent_ago')
+                ->has('sent_exact')));
     }
 
     public function test_troops_to_confirm_come_first_with_both_answers(): void

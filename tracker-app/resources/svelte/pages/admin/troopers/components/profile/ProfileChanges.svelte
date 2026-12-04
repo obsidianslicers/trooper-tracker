@@ -20,7 +20,7 @@
                 <td>{change.field}</td>
                 <td>{change.old_value ?? ""}</td>
                 <td>{change.new_value ?? ""}</td>
-                <td>{change.when}</td>
+                <td title={change.when_exact ?? undefined}>{change.when}</td>
                 <td>{change.who}</td>
             </tr>
         {:else}

@@ -6,12 +6,15 @@
         trooper_stamps: null | {
             created_id: number;
             created_at: string;
+            created_exact: string | null;
             created_by: string;
             updated_id: number;
             updated_at: string;
+            updated_exact: string | null;
             updated_by: string;
             deleted_id: number;
             deleted_at: string;
+            deleted_exact: string | null;
             deleted_by: string;
         };
     }
@@ -19,14 +22,14 @@
     let { trooper_stamps }: Props = $props();
 </script>
 
-{#snippet who(id: number, name: string, at: string)}
+{#snippet who(id: number, name: string, at: string, exact: string | null)}
     {#if name}
         {t("by")}
         <a href={getRoute("admin.troopers.show", { trooper: id })}>
             {name}
         </a>
     {/if}
-    {at}
+    <span title={exact ?? undefined}>{at}</span>
 {/snippet}
 
 <hr />
@@ -40,6 +43,7 @@
                         trooper_stamps.deleted_id,
                         trooper_stamps.deleted_by,
                         trooper_stamps.deleted_at,
+                        trooper_stamps.deleted_exact,
                     )}
                 </span>
             {:else if trooper_stamps.created_at == trooper_stamps.updated_at}
@@ -49,6 +53,7 @@
                         trooper_stamps.created_id,
                         trooper_stamps.created_by,
                         trooper_stamps.created_at,
+                        trooper_stamps.created_exact,
                     )}
                 </span>
             {:else}
@@ -58,6 +63,7 @@
                         trooper_stamps.updated_id,
                         trooper_stamps.updated_by,
                         trooper_stamps.updated_at,
+                        trooper_stamps.updated_exact,
                     )}
                 </span>
             {/if}

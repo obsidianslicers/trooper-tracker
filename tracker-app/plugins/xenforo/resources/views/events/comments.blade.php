@@ -33,8 +33,10 @@
                                     <div>
                                         <strong>{{ $post['username'] ?? 'Unknown' }}</strong>
                                         @if(!empty($post['post_date']))
-                                            <span class="text-muted small ms-2">
-                                                {{ \Carbon\Carbon::createFromTimestamp((int) $post['post_date'])->diffForHumans() }}
+                                            @php $posted_at = \Carbon\Carbon::createFromTimestamp((int) $post['post_date']); @endphp
+                                            <span class="text-muted small ms-2"
+                                                  title="{{ \App\Support\ExactTime::of($posted_at) }}">
+                                                {{ $posted_at->diffForHumans() }}
                                             </span>
                                         @endif
                                     </div>
