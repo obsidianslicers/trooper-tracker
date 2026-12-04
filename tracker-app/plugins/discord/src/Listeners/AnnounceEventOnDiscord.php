@@ -28,7 +28,7 @@ class AnnounceEventOnDiscord
         {
             $this->notifier->sendEventNotification(
                 $event->id,
-                $event->name,
+                $event->event_start->localFormat('D, M j, Y').' - '.$event->name,
                 $event->comments ?? null,
                 $event->organization,
                 $event->troopCreditNotice(),

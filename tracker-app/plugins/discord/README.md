@@ -24,7 +24,8 @@ Each organization can also have a **Discord Mention**, set on its edit page (for
 
 - **Event announcements.** A listener on `EventPosted` posts a message to the webhook:
   `<mention> <event name> has been posted.`, plus the event's troop credit notice when there is
-  one, and an embed with the event name, comments and a link to the event page. The bot name is
+  one, and an embed with the event's date and name (`Sat, Feb 27, 2027 - Name`), comments and a link
+  to the event page. The bot name is
   `<APP_NAME> Bot`. A failed post is logged as a warning and never stops the rest of the
   event-posted work.
 - **Organization form field.** A **Discord Mention** field (max 128 characters) on the
