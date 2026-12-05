@@ -18,6 +18,8 @@
     "include": [
         "resources/svelte/**/*.ts",
         "resources/svelte/**/*.d.ts",
-        "resources/svelte/**/*.svelte"
+        "resources/svelte/**/*.svelte",
+        "plugins/*/resources/svelte/**/*.ts",
+        "plugins/*/resources/svelte/**/*.svelte"
     ]
 }
