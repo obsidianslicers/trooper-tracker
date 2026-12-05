@@ -1,0 +1,18 @@
+<?php
+
+// Keys are the English text: plugin.json's description and setting labels and help,
+// plus labels the plugin registers. See docs/LOCALIZATION.md.
+
+return [
+    'Adds an Ask button to the navbar. Members type a question about the tracker and get a short answer from Claude, built from the FAQ and the tracker\'s own settings, with a button that opens the right page.' => 'Adds an Ask button to the navbar. Members type a question about the tracker and get a short answer from Claude, built from the FAQ and the tracker\'s own settings, with a button that opens the right page.',
+    'An Anthropic API key used only by this plugin. Give it its own spend limit in the Anthropic Console. Leave empty to use ANTHROPIC_API_KEY from the .env file.' => 'An Anthropic API key used only by this plugin. Give it its own spend limit in the Anthropic Console. Leave empty to use ANTHROPIC_API_KEY from the .env file.',
+    'Ask: a Claude API key is set' => 'Ask: a Claude API key is set',
+    'Ask: the anthropic-ai/sdk package is installed' => 'Ask: the anthropic-ai/sdk package is installed',
+    'Claude API key' => 'Claude API key',
+    'Model' => 'Model',
+    'Monthly spending cap (US dollars)' => 'Monthly spending cap (US dollars)',
+    'Questions per member per day' => 'Questions per member per day',
+    'Questions per member per minute' => 'Questions per member per minute',
+    'The Claude model that answers: claude-haiku-5-5 (cheapest), claude-sonnet-5-5 (default) or claude-opus-5-5.' => 'The Claude model that answers: claude-haiku-5-5 (cheapest), claude-sonnet-5-5 (default) or claude-opus-5-5.',
+    'When the month\'s estimated cost reaches this, Ask stops answering until the 1st of next month. 0 turns Ask off.' => 'When the month\'s estimated cost reaches this, Ask stops answering until the 1st of next month. 0 turns Ask off.',
+];

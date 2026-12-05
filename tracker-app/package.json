@@ -32,6 +32,7 @@
     "dependencies": {
         "@inertiajs/core": "^3.6.1",
         "@inertiajs/svelte": "^3.6.1",
+        "@laravel/stream-svelte": "^0.3.19",
         "bootstrap": "^5.2.3",
         "easymde": "^2.20.0",
         "sortablejs": "^1.15.7",
