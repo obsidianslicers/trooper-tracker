@@ -35,6 +35,14 @@ spend limit in the Anthropic Console, as a backstop to the cap below.
 | **Questions per member per minute** (`questions_per_minute`) | number | 5 | |
 | **Questions per member per day** (`questions_per_day`) | number | 20 | |
 
+**Hosts that hold back the stream.** Shared hosting that runs PHP through FastCGI may keep a
+response until a buffer fills (64 KB on DreamHost), so the answer, and the "Checking..." lines
+before it, only show once Ask has finished. Answers still work. To get the "Checking..." lines
+back, set `ASSISTANT_STREAM_PADDING` in `.env` to the buffer size (`65536` on DreamHost): each of
+those lines is then followed by that many bytes of blank padding, which pushes it through. That
+is about 64 KB per look-up, at most two or three per question; the answer itself is not padded.
+To see whether a host buffers, time a PHP script that sends a line every second.
+
 The plugin needs the `anthropic-ai/sdk` Composer package (the official Anthropic PHP SDK),
 declared in its own `composer.json`. When a site enables the plugin, the next deploy installs the
 package and turns the plugin on.

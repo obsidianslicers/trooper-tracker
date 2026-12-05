@@ -54,6 +54,27 @@ class AssistantRoutesTest extends TestCase
         ]], array_pop($events));
     }
 
+    public function test_pads_only_the_status_lines_when_the_host_buffers(): void
+    {
+        config(['plugins.assistant.stream_padding' => 1024]);
+        $this->claude->queue(
+            FakeClaudeClient::toolCall('search_faq', ['query' => 'costume']),
+            FakeClaudeClient::answer('Open My account, Costumes tab.', ['account']),
+        );
+
+        $content = $this->actingAs($this->trooper)
+            ->postJson(route('plugins.assistant.ask'), ['question' => 'How do I change my costume?'])
+            ->assertOk()
+            ->streamedContent();
+        $frames = array_values(array_filter(explode("\n\n", $content)));
+        $padding = ':'.str_repeat(' ', 1024);
+
+        $this->assertStringStartsWith('event: status', $frames[0]);
+        $this->assertSame($padding, $frames[1]);
+        $this->assertSame(1, substr_count($content, $padding));
+        $this->assertSame('done', $this->events($content)[count($this->events($content)) - 2]['event']);
+    }
+
     public function test_says_when_ask_is_resting_for_the_month(): void
     {
         $this->enableAssistant(['monthly_cap' => 1]);
@@ -144,6 +165,11 @@ class AssistantRoutesTest extends TestCase
 
         foreach (array_filter(explode("\n\n", $content)) as $frame)
         {
+            if (str_starts_with($frame, ':'))
+            {
+                continue;
+            }
+
             preg_match('/^event: (.*)\ndata: (.*)$/s', $frame, $match);
             $events[] = ['event' => $match[1], 'data' => json_decode($match[2], true) ?? $match[2]];
         }

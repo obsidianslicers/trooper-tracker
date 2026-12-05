@@ -18,6 +18,12 @@ return [
     // Seconds to wait for Claude before giving up.
     'timeout' => (float) env('ASSISTANT_TIMEOUT', 45),
 
+    // Some hosts hold back a response until a buffer fills (shared hosting running PHP through
+    // FastCGI: 64 KB on DreamHost), so the "Checking..." lines would only show once the answer is
+    // done. A number of bytes here adds that much blank padding after each of those lines, which
+    // pushes it through. Only the status lines are padded; 0 sends none.
+    'stream_padding' => min(max((int) env('ASSISTANT_STREAM_PADDING', 0), 0), 262144),
+
     // US dollars per million tokens, used to estimate spend for the monthly cap. A model not
     // listed here is costed at the most expensive rate, so the cap still holds.
     'pricing' => [

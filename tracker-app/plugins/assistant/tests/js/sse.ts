@@ -2,9 +2,11 @@
  * A server-sent event response like AskAssistantController's: each event as Laravel writes it,
  * then the "</stream>" end marker, delivered in small chunks so frames arrive split.
  */
-export function sse(events: Array<[event: string, data: unknown]>, chunkSize = 9): Response {
+export function sse(events: Array<[event: string, data: unknown]>, chunkSize = 9, statusPadding = 0): Response {
+    const padding = statusPadding > 0 ? `:${' '.repeat(statusPadding)}\n\n` : '';
     const text = [...events, ['update', '</stream>'] as [string, unknown]]
-        .map(([event, data]) => `event: ${event}\ndata: ${typeof data === 'string' ? data : JSON.stringify(data)}\n\n`)
+        .map(([event, data]) => `event: ${event}\ndata: ${typeof data === 'string' ? data : JSON.stringify(data)}\n\n`
+            + (event === 'status' ? padding : ''))
         .join('');
     const bytes = new TextEncoder().encode(text);
 

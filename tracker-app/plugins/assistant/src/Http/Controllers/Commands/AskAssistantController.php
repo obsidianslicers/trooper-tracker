@@ -38,7 +38,11 @@ class AskAssistantController extends Controller
                 question: $question,
                 history: $history,
                 on_answer_text: fn (string $text) => $this->send('delta', ['text' => $text]),
-                on_lookup: fn (string $tool, array $input) => $this->send('status', ['text' => $this->lookup($tool, $input)]),
+                on_lookup: fn (string $tool, array $input) => $this->send(
+                    'status',
+                    ['text' => $this->lookup($tool, $input)],
+                    (int) config('plugins.assistant.stream_padding'),
+                ),
             );
 
             $this->send('done', $this->payload($reply));
@@ -51,9 +55,12 @@ class AskAssistantController extends Controller
     }
 
     /**
+     * $padding bytes of blank comment after the event push it through a host's output buffer
+     * (config "stream_padding"); readers skip a frame with no data.
+     *
      * @param  array<string, mixed>|string  $data
      */
-    private function send(string $event, array|string $data): void
+    private function send(string $event, array|string $data, int $padding = 0): void
     {
         if (connection_aborted())
         {
@@ -62,6 +69,11 @@ class AskAssistantController extends Controller
 
         echo "event: {$event}\n";
         echo 'data: '.(is_string($data) ? $data : json_encode($data, JSON_THROW_ON_ERROR))."\n\n";
+
+        if ($padding > 0)
+        {
+            echo ':'.str_repeat(' ', $padding)."\n\n";
+        }
 
         if (ob_get_level() > 0)
         {

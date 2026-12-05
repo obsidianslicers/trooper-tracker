@@ -90,6 +90,27 @@ describe('AssistantViewModel', () => {
         expect(vm.status).toBeNull();
     });
 
+    it('reads a stream whose status lines are padded for a buffering host', async () => {
+        stubFetch(
+            sse(
+                [
+                    ['status', { text: 'Searching the Help page...' }],
+                    ['delta', { text: 'Open My account.' }],
+                    ['done', { status: 'answered', answer: 'Open My account.', pages: [] }],
+                ],
+                9,
+                300,
+            ),
+        );
+        const vm = new AssistantViewModel(props, vi.fn(), memoryStorage());
+
+        vm.draft = 'Hi?';
+        await vm.ask();
+
+        expect(vm.exchanges[0].answer).toBe('Open My account.');
+        expect(vm.exchanges[0].notice).toBeNull();
+    });
+
     it('replaces streamed text with the notice when the reply fails or is declined', async () => {
         stubFetch(sse([['delta', { text: 'Half an ans' }], ['done', { status: 'declined', message: 'Sorry.' }]]));
         const vm = new AssistantViewModel(props, vi.fn(), memoryStorage());
