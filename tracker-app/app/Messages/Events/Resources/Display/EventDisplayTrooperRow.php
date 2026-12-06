@@ -109,7 +109,8 @@ class EventDisplayTrooperRow extends JsonResource
 
     /**
      * The row's own buttons: Approve / Reject for moderators of manual-selection events, Sign up
-     * again once cancelled, and Made It / Missed It after the troop.
+     * again once cancelled (asking first when it overlaps your other sign-ups), and Made It /
+     * Missed It after the troop.
      *
      * @return array<string, mixed>
      */
@@ -131,6 +132,7 @@ class EventDisplayTrooperRow extends JsonResource
                 && $this->needsCostumeBeforeGoing()
                 ? EventDisplayStatus::of(EventTrooperStatus::PENDING) : null,
             'sign_up_again' => !$is_manual ? $this->signUpAgain() : null,
+            'overlap_warning' => $this->overlapWarning($is_manual),
             'attendance' => !$is_manual ? $this->attendance() : null,
         ];
     }
@@ -153,6 +155,21 @@ class EventDisplayTrooperRow extends JsonResource
         }
 
         return $this->canUpdateStatus($viewer) ? 'going' : null;
+    }
+
+    /**
+     * Asked before your own Sign up again, when the shift overlaps another of your sign-ups.
+     */
+    private function overlapWarning(bool $is_manual): ?string
+    {
+        $viewer = $this->context->viewer;
+
+        if ($is_manual || $this->trooper_id !== $viewer->id || $this->signUpAgain() === null)
+        {
+            return null;
+        }
+
+        return EventDisplayOverlapWarning::for($this->eventShift(), $viewer);
     }
 
     /**

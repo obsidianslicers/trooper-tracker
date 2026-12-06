@@ -100,6 +100,8 @@ export type TrooperRow = {
         reject: boolean;
         needs_costume_to_approve: SignUpStatus | null;
         sign_up_again: "reinstate" | "going" | null;
+        /** Your own Sign up again overlaps another of your sign-ups: asked first, not a block. */
+        overlap_warning: string | null;
         /** answer: what was already recorded, shown filled; null until answered */
         attendance: { url: string; answer: "attended" | "unabletoattend" | null } | null;
     };
@@ -134,6 +136,8 @@ export type SignUpForm = SignUpChoices & {
     url: string;
     is_full: boolean;
     hint: string | null;
+    /** They're already on another shift at the same time: asked before signing up, not a block. */
+    overlap_warning: string | null;
     plans: PickOption[];
 };
 

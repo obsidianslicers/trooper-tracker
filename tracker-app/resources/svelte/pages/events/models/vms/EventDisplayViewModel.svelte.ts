@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/svelte";
+import { t } from "$lib/i18n";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import type { DisplayShift } from "../display-types";
@@ -198,6 +199,25 @@ export class EventDisplayViewModel {
 
     confirm(confirmation: Confirmation): void {
         this.confirmation = confirmation;
+    }
+
+    /**
+     * Signing up for a shift that overlaps another of their sign-ups: ask whether to sign up
+     * anyway, then run. Without a warning it runs straight away. Never a block.
+     */
+    confirmOverlap(warning: string | null, run: () => void): void {
+        if (!warning) {
+            run();
+            return;
+        }
+
+        this.confirm({
+            title: t("Overlapping sign-up"),
+            message: warning,
+            label: t("Sign up anyway"),
+            danger: false,
+            run,
+        });
     }
 
     cancelConfirmation = () => {

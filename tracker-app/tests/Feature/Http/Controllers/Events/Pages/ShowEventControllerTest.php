@@ -389,7 +389,68 @@ class ShowEventControllerTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->where('shifts.0.sign_up.url', route('events.signup', ['event_shift' => $event_shift->id]))
             ->where('shifts.0.sign_up.requires_costume', false)
-            ->where('shifts.0.sign_up.default_costume', 'none'));
+            ->where('shifts.0.sign_up.default_costume', 'none')
+            ->where('shifts.0.sign_up.overlap_warning', null));
+    }
+
+    public function test_invoke_warns_before_signing_up_over_another_sign_up_at_the_same_time(): void
+    {
+        [$trooper, $event, $event_shift] = $this->shiftOverlappingAParade();
+
+        $response = $this->actingAs($trooper)->get(route('events.display', ['event' => $event->id]));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('shifts.0.sign_up.url', route('events.signup', ['event_shift' => $event_shift->id]))
+            ->where('shifts.0.sign_up.overlap_warning', fn (string $warning) => str_starts_with(
+                $warning,
+                "You're already signed up for Holiday Parade ("
+            )));
+    }
+
+    public function test_invoke_warns_before_signing_up_again_over_another_sign_up_at_the_same_time(): void
+    {
+        [$trooper, $event, $event_shift] = $this->shiftOverlappingAParade();
+        EventTrooper::factory()->forEventShift($event_shift)->forTrooper($trooper)
+            ->create([EventTrooper::STATUS => EventTrooperStatus::CANCELLED]);
+
+        $response = $this->actingAs($trooper)->get(route('events.display', ['event' => $event->id]));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('shifts.0.cancelled.0.actions.sign_up_again', fn (?string $again) => $again !== null)
+            ->where('shifts.0.cancelled.0.actions.overlap_warning', fn (string $warning) => str_contains(
+                $warning,
+                'Holiday Parade'
+            )));
+    }
+
+    /**
+     * A trooper going to "Holiday Parade", which overlaps the one shift of another event they
+     * could sign up for.
+     *
+     * @return array{0: Trooper, 1: Event, 2: EventShift}
+     */
+    private function shiftOverlappingAParade(): array
+    {
+        $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $organization = Organization::factory()->create();
+        TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($organization)->asMember()->create();
+        $event = Event::factory()->withOrganization($organization)->create([
+            Event::EVENT_TYPE_ID => EventType::factory()->withoutCostumes()->create()->id,
+        ]);
+        EventOrganization::factory()->forEvent($event)->forOrganization($organization)->create([
+            EventOrganization::CAN_ATTEND => true,
+        ]);
+        $event_shift = EventShift::factory()->forEvent($event)->create();
+        $parade_shift = EventShift::factory()
+            ->forEvent(Event::factory()->create([Event::NAME => 'Holiday Parade']))
+            ->withShiftStartsAt($event_shift->shift_starts_at->copy()->addHour())
+            ->withShiftEndsAt($event_shift->shift_ends_at->copy()->addHour())
+            ->create();
+        EventTrooper::factory()->forEventShift($parade_shift)->forTrooper($trooper)->asGoing()->create();
+
+        return [$trooper, $event, $event_shift];
     }
 
     /**
