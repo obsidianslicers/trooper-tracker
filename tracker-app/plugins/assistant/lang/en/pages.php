@@ -1,0 +1,38 @@
+<?php
+
+// Page names on Ask's "Take me there" buttons. Keys are the English text.
+
+return [
+    'Achievements' => 'Achievements',
+    'Awards' => 'Awards',
+    'Cancelled events' => 'Cancelled events',
+    'Command Staff' => 'Command Staff',
+    'Command staff members' => 'Command staff members',
+    'Costume approvals' => 'Costume approvals',
+    'Create an event' => 'Create an event',
+    'Edit the FAQ' => 'Edit the FAQ',
+    'Event calendar' => 'Event calendar',
+    'Event map' => 'Event map',
+    'Event types' => 'Event types',
+    'Help (FAQ)' => 'Help (FAQ)',
+    'HoloNet links' => 'HoloNet links',
+    'Leaderboard' => 'Leaderboard',
+    'Manage awards' => 'Manage awards',
+    'Manage events' => 'Manage events',
+    'Manage notices' => 'Manage notices',
+    'Missing credit' => 'Missing credit',
+    'My account' => 'My account',
+    'My service record' => 'My service record',
+    'Notices' => 'Notices',
+    'Past events' => 'Past events',
+    'Permission approvals' => 'Permission approvals',
+    'Phone notifications' => 'Phone notifications',
+    'Photo gallery' => 'Photo gallery',
+    'Reports' => 'Reports',
+    'Request permissions' => 'Request permissions',
+    'Request troop credit' => 'Request troop credit',
+    'Troop verifications' => 'Troop verifications',
+    'Trooper approvals' => 'Trooper approvals',
+    'Troopers' => 'Troopers',
+    'Upcoming events' => 'Upcoming events',
+];

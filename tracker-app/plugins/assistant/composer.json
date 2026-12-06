@@ -1,0 +1,8 @@
+{
+    "name": "trooptracker/assistant",
+    "description": "Composer packages the Ask plugin needs. The deploy installs them.",
+    "require": {
+        "php": "^8.2",
+        "anthropic-ai/sdk": "^1.17"
+    }
+}

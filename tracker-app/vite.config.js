@@ -1,7 +1,15 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import laravel from 'laravel-vite-plugin';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+
+// A bundled plugin can ship its own front end as plugins/<slug>/resources/svelte/<slug>.ts; it is
+// built with the app and loaded by the plugin's views with @vite (see docs/PLUGINS.md).
+const pluginEntries = readdirSync('plugins', { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `plugins/${entry.name}/resources/svelte/${entry.name}.ts`)
+    .filter((file) => existsSync(file));
 
 export default defineConfig({
     plugins: [
@@ -10,7 +18,8 @@ export default defineConfig({
             input: ['resources/css/app.scss',
                 'resources/js/app.js',
                 'resources/js/fcm-register.js',
-                'resources/svelte/app.ts',],
+                'resources/svelte/app.ts',
+                ...pluginEntries,],
             refresh: true,
         }),
     ],

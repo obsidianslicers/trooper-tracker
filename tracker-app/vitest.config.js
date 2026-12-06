@@ -9,7 +9,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
     plugins: [svelte(), svelteTesting()],
     test: {
-        include: ['tests/js/**/*.test.{js,ts}'],
+        include: ['tests/js/**/*.test.{js,ts}', 'plugins/*/tests/js/**/*.test.{js,ts}'],
         environment: 'node',
     },
     resolve: {

@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TroopTracker\Plugins\Assistant\Support;
+
+use App\Plugins\PluginManager;
+
+/**
+ * The plugin's settings from Admin > Plugins, with the .env and config fallbacks applied.
+ */
+final class AssistantSettings
+{
+    public const DEFAULT_MODEL = 'claude-sonnet-5-5';
+
+    public function __construct(private readonly PluginManager $plugins) {}
+
+    public function apiKey(): ?string
+    {
+        $key = $this->plugins->setting('assistant', 'api_key') ?: config('plugins.assistant.api_key');
+
+        return filled($key) ? (string) $key : null;
+    }
+
+    public function model(): string
+    {
+        $model = trim((string) $this->plugins->setting('assistant', 'model'));
+
+        return $model !== '' ? $model : self::DEFAULT_MODEL;
+    }
+
+    public function monthlyCap(): float
+    {
+        return max(0.0, (float) ($this->plugins->setting('assistant', 'monthly_cap') ?? 20));
+    }
+
+    public function questionsPerMinute(): int
+    {
+        return max(1, (int) ($this->plugins->setting('assistant', 'questions_per_minute') ?? 5));
+    }
+
+    public function questionsPerDay(): int
+    {
+        return max(1, (int) ($this->plugins->setting('assistant', 'questions_per_day') ?? 20));
+    }
+}

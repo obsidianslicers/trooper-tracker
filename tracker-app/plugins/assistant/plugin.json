@@ -1,0 +1,47 @@
+{
+    "slug": "assistant",
+    "name": "Ask (Help Assistant)",
+    "version": "0.1.0",
+    "description": "Adds an Ask button to the navbar. Members type a question about the tracker and get a short answer from Claude, built from the FAQ and the tracker's own settings, with a button that opens the right page.",
+    "author": "501st Legion Midwest Garrison",
+    "namespace": "TroopTracker\\Plugins\\Assistant",
+    "provider": "TroopTracker\\Plugins\\Assistant\\AssistantServiceProvider",
+    "capabilities": [],
+    "requires": {
+        "trooptracker": "^1.0"
+    },
+    "settings": [
+        {
+            "key": "api_key",
+            "label": "Claude API key",
+            "type": "secret",
+            "help": "An Anthropic API key used only by this plugin. Give it its own spend limit in the Anthropic Console. Leave empty to use ANTHROPIC_API_KEY from the .env file."
+        },
+        {
+            "key": "model",
+            "label": "Model",
+            "type": "text",
+            "default": "claude-sonnet-5-5",
+            "help": "The Claude model that answers: claude-haiku-5-5 (cheapest), claude-sonnet-5-5 (default) or claude-opus-5-5."
+        },
+        {
+            "key": "monthly_cap",
+            "label": "Monthly spending cap (US dollars)",
+            "type": "number",
+            "default": 20,
+            "help": "When the month's estimated cost reaches this, Ask stops answering until the 1st of next month. 0 turns Ask off."
+        },
+        {
+            "key": "questions_per_minute",
+            "label": "Questions per member per minute",
+            "type": "number",
+            "default": 5
+        },
+        {
+            "key": "questions_per_day",
+            "label": "Questions per member per day",
+            "type": "number",
+            "default": 20
+        }
+    ]
+}

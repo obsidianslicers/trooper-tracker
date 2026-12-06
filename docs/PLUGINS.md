@@ -242,6 +242,29 @@ Inside a plugin, follow the same conventions as core: Hyperdrive messages for bu
 
 Put the plugin's text in `lang/<locale>/<group>.php` inside the plugin folder, keyed by the English text, with every key in `lang/en`. The loader registers the folder under the plugin's slug, so `__('hello::greetings.Hello there')` works in PHP and Blade, and a Svelte slot can ask for `TranslationService::groups('hello::greetings')`. Put plugin.json's description and setting labels and help in `lang/<locale>/plugin.php`, and pass registered labels as keys (`'hello::plugin.Forum Reply'`). See [LOCALIZATION.md](LOCALIZATION.md#plugins).
 
+### Front-end code
+
+A bundled plugin can ship its own Svelte or TypeScript as `resources/svelte/<slug>.ts`. Vite
+builds it with the app (`vite.config.js` adds every such entry), so it can import Svelte and
+`$lib` like core code, and shares their chunks. Load it from one of the plugin's views:
+
+```blade
+{{-- resources/views/widget.blade.php, added to the page.scripts slot --}}
+<div id="hello-widget" data-props="{{ json_encode($props) }}"></div>
+@vite('plugins/hello/resources/svelte/hello.ts')
+```
+
+Mount components outside the Inertia root (as above) so they work the same on Blade and Svelte
+pages. `page.scripts` is only rendered on the first full page load of a Svelte page, so a
+component mounted there stays put while Inertia changes pages. Text comes in through the props
+(`TranslationService::groups('hello::widget')`) and goes through `translate()` from
+`$lib/translate`, since the page's `lang` prop doesn't have the plugin's groups. Vitest runs
+`plugins/*/tests/js/**/*.test.ts` and `npm run check` covers the plugin's files. Uploaded plugins
+aren't built, so this is for plugins in `tracker-app/plugins/` only. An npm package the plugin's
+front end imports goes in the app's `package.json`, since the app builds it; unlike a Composer
+package, every site installs it whether or not the plugin is on, so keep such packages small. The Ask plugin is
+an example (it uses `@laravel/stream-svelte` to read its streamed answers).
+
 ---
 
 ## Hooks
@@ -458,6 +481,7 @@ These plugins ship in `tracker-app/plugins`. Each has a README covering what it 
 
 | Plugin | Purpose | README |
 |--------|---------|--------|
+| Ask (`assistant`) | A navbar help drawer: Claude answers members' questions from the FAQ and the tracker's settings and links the right page | [README](../tracker-app/plugins/assistant/README.md) |
 | Discord (`discord`) | Announces newly posted events in a Discord channel, mentioning the hosting organization's role | [README](../tracker-app/plugins/discord/README.md) |
 | Google Sheets (`google-sheets`) | Lets the club synchronizers and member lookups read a club's roster from a Google Sheet | [README](../tracker-app/plugins/google-sheets/README.md) |
 | HoloNet (`holonet`) | Links garrison trackers, so a trooper's service record shows troops done on other trackers | [README](../tracker-app/plugins/holonet/README.md) |

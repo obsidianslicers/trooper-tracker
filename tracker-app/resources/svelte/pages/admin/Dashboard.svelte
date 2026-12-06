@@ -61,4 +61,21 @@
     .dashboard-cards :global(.plugin-slot) {
         display: contents;
     }
+
+    /* Bootstrap sizes columns with ".row > *" and ".row-cols-md-3 > *", which don't reach a
+       plugin's card inside the slot's wrapper, so give it the same width and gutters. */
+    .dashboard-cards :global(.plugin-slot > .col) {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        padding-right: calc(var(--bs-gutter-x) * 0.5);
+        padding-left: calc(var(--bs-gutter-x) * 0.5);
+        margin-top: var(--bs-gutter-y);
+    }
+
+    @media (min-width: 768px) {
+        .dashboard-cards :global(.plugin-slot > .col) {
+            width: 33.33333333%;
+        }
+    }
 </style>
