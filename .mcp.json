@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": ["tracker-app/artisan", "boost:mcp"]
+        },
+        "svelte": {
+            "command": "npx",
+            "args": ["-y", "@sveltejs/mcp"]
+        }
+    }
+}

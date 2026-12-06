@@ -550,6 +550,24 @@ Available policies: `AwardPolicy`, `EventPolicy`, `NoticePolicy`, `OrganizationP
 
 ---
 
+## MCP Servers
+
+`.mcp.json` (repo root) gives Claude Code two project MCP servers; approve them when Claude asks.
+
+| Server | What it's for |
+|--------|---------------|
+| `laravel-boost` | Laravel Boost (`php tracker-app/artisan boost:mcp`): version-matched Laravel/Inertia docs (`search-docs`), routes, config, schema, logs, `tinker` and read-only DB queries against your **local** `.env` database |
+| `svelte` | Svelte's official MCP (`npx -y @sveltejs/mcp`): Svelte 5 / SvelteKit docs and `svelte-autofixer` |
+
+- Search Boost's docs before guessing at a Laravel, Inertia or Pint API, and run new or changed
+  `.svelte` / `.svelte.ts` files through `svelte-autofixer` until it reports no issues.
+- Use Boost's `tinker` and database tools to look, not to change data. Tests and factories prove
+  behaviour.
+- The conventions in this file override Boost's and Svelte's generic advice where they differ.
+  Boost's own guidelines (`boost:install`) are deliberately not installed.
+
+---
+
 ## Full Documentation
 
 | Topic | File |
