@@ -2,6 +2,7 @@
 // bringing friends and guests, the mission brief, and saying whether they made it.
 import { test, expect } from '@playwright/test';
 import { personas, seeded } from './support/personas.js';
+import { tinker } from './support/artisan.js';
 
 test.use({ storageState: personas.trooper.storageState });
 
@@ -204,6 +205,72 @@ test.describe('signing up', () => {
         await confirmWith(page, 'Cancel my sign-up');
         await cancelledAgain;
         await expect(shift(page).locator('.trooper-status-cancelled')).toContainText(personas.trooper.name);
+    });
+
+    test('signing up over another troop at the same time asks first, and still signs up', async ({ page }) => {
+        // Every seeded open troop is at the same time, so going to one overlaps the others. A copy
+        // of the sign-up troop keeps the other tests' sign-ups out of this one.
+        const overlapTroop = 'E2E Overlap Troop';
+        const php = (body) => tinker(`
+            $trooper = App\\Models\\Trooper::where('email', '${personas.trooper.email}')->firstOrFail();
+            $shift = fn ($name) => App\\Models\\Event::where('name', $name)->firstOrFail()->event_shifts()->firstOrFail();
+            ${body}
+        `);
+        const overlapTroopId = php(`
+            if (!App\\Models\\Event::where('name', '${overlapTroop}')->exists()) {
+                $source = App\\Models\\Event::where('name', '${seeded.signupEvent}')->firstOrFail();
+                $copy = $source->replicate();
+                $copy->name = '${overlapTroop}';
+                $copy->save();
+                $source->event_shifts()->firstOrFail()->replicate()->fill(['event_id' => $copy->id])->save();
+                $source->event_organizations->each(fn ($o) => $o->replicate()->fill(['event_id' => $copy->id])->save());
+            }
+            App\\Models\\EventTrooper::where('trooper_id', $trooper->id)->where('event_shift_id', $shift('${overlapTroop}')->id)->delete();
+            App\\Models\\EventTrooper::create(['event_shift_id' => $shift('${seeded.longBriefEvent}')->id, 'trooper_id' => $trooper->id, 'status' => 'going', 'signed_up_at' => now()]);
+            echo $shift('${overlapTroop}')->event_id;
+        `);
+
+        try {
+            await page.goto(`/events/details/${overlapTroopId}`);
+            await expect(page.getByRole('heading', { name: overlapTroop })).toBeVisible();
+            const modal = page.locator('.modal.show');
+
+            // Sign Up asks first; Cancel leaves them off the shift.
+            await shift(page).getByRole('button', { name: 'Sign Up', exact: true }).click();
+            await expect(modal).toContainText(`You're already signed up for ${seeded.longBriefEvent} (`);
+            await modal.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await expect(modal).toBeHidden();
+            const form = shift(page).locator('.shift-signup .shift-signup-primary--form');
+            await expect(form).toBeHidden();
+
+            // "Sign up anyway" goes on to the choices, and Confirm doesn't ask again.
+            await shift(page).getByRole('button', { name: 'Sign Up', exact: true }).click();
+            await confirmWith(page, 'Sign up anyway');
+            await form.getByLabel('Costume', { exact: true }).selectOption({ label: seeded.trooperCostume });
+            const signedUp = page.waitForResponse((r) => r.url().includes('/events/signup/') && r.request().method() === 'POST');
+            await form.getByRole('button', { name: 'Confirm' }).click();
+            await signedUp;
+            await expect(shift(page).locator('.roster-row--mine')).toContainText('Going');
+
+            // Sign up again, after cancelling, asks the same.
+            const cancelled = page.waitForResponse((r) => r.url().includes('/events/update/') && r.request().method() === 'POST');
+            await shift(page).locator('.roster-row--mine').getByRole('button', { name: 'Edit' }).click();
+            await shift(page).locator('.roster-row--mine').getByRole('button', { name: 'Cancel my sign-up' }).click();
+            await confirmWith(page, 'Cancel my sign-up');
+            await cancelled;
+            const reinstated = page.waitForResponse((r) => r.url().includes('/events/update/') && r.request().method() === 'POST');
+            await shift(page).locator('.trooper-status-cancelled').getByRole('button', { name: 'Sign up again' }).click();
+            await expect(modal).toContainText(seeded.longBriefEvent);
+            await confirmWith(page, 'Sign up anyway');
+            await reinstated;
+            await expect(shift(page).locator('.roster-row--mine')).toContainText('Going');
+        } finally {
+            // Going nowhere new, so later sign-ups in this database don't overlap these.
+            php(`
+                App\\Models\\EventTrooper::where('trooper_id', $trooper->id)->where('event_shift_id', $shift('${overlapTroop}')->id)->update(['status' => 'cancelled']);
+                App\\Models\\EventTrooper::where('trooper_id', $trooper->id)->where('event_shift_id', $shift('${seeded.longBriefEvent}')->id)->delete();
+            `);
+        }
     });
 
     test('a troop with a required brief opens sign-up once it is acknowledged', async ({ page }) => {

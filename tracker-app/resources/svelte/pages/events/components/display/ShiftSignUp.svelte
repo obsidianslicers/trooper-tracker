@@ -2,6 +2,7 @@
     Sign up, at the end of the roster, where the new row will land. Pressing it shows what there
     is to choose (costume, preselected when we can guess it; plans where the event allows them;
     club or station when needed) and Confirm. With nothing to choose, it signs up straight away.
+    When the shift overlaps another of their sign-ups, it first asks whether to sign up anyway.
 -->
 <script lang="ts">
     import { t } from "$lib/i18n";
@@ -18,19 +19,27 @@
     let button: HTMLButtonElement | undefined = $state();
 
     const busy_key = $derived(`sign-up-${shift_id}`);
-    const confirm = () => vm.send(sign_up.url, form.payload(), { shift_id, busy: busy_key });
+    const send = () => vm.send(sign_up.url, form.payload(), { shift_id, busy: busy_key });
     const is_sending = $derived(vm.isBusy(busy_key));
 
-    const start = async () => {
-        if (!form.has_choices) {
-            confirm();
-            return;
-        }
+    //  Already on another shift at the same time: ask once, at Sign Up or else at Confirm.
+    let overlap_ok = false;
 
+    const checkOverlap = (then: () => void) =>
+        vm.confirmOverlap(overlap_ok ? null : sign_up.overlap_warning, () => {
+            overlap_ok = true;
+            then();
+        });
+
+    const confirm = () => checkOverlap(send);
+
+    const openForm = async () => {
         form.open();
         await tick();
         box?.querySelector("select")?.focus();
     };
+
+    const start = () => checkOverlap(form.has_choices ? () => void openForm() : send);
 
     //  Sign Up above a long roster: come into view ready to go. With nothing to choose, the
     //  trooper still presses Sign Up here, so nobody is signed up by the jump alone.

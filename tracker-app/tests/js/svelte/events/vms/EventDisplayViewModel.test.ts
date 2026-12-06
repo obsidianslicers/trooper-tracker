@@ -31,6 +31,7 @@ const row = (id: number, overrides: Partial<TrooperRow> = {}): TrooperRow => ({
         reject: false,
         needs_costume_to_approve: null,
         sign_up_again: null,
+        overlap_warning: null,
         attendance: null,
     },
     editor: null,
@@ -178,6 +179,22 @@ describe('EventDisplayViewModel', () => {
 
         expect(run).toHaveBeenCalledOnce();
         expect(vm.confirmation).toBeNull();
+    });
+
+    it('signs up straight away without an overlap, and asks first with one', () => {
+        const vm = new EventDisplayViewModel([]);
+        const run = vi.fn();
+
+        vm.confirmOverlap(null, run);
+        expect(run).toHaveBeenCalledOnce();
+        expect(vm.confirmation).toBeNull();
+
+        vm.confirmOverlap("You're already signed up for Parade.", run);
+        expect(run).toHaveBeenCalledOnce();
+        expect(vm.confirmation).toMatchObject({ message: "You're already signed up for Parade.", danger: false });
+
+        vm.runConfirmation();
+        expect(run).toHaveBeenCalledTimes(2);
     });
 
     it('opens the summary\'s sign-up row and the shifts to sign up for', async () => {

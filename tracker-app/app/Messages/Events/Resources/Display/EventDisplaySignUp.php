@@ -13,8 +13,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The viewer's own Sign Up for a shift, at the end of its roster: what there is to choose
- * (club, station, costume preselected when we can guess it, Going/Tentative) and the hint
- * beside the button. Null once they're signed up or can't sign up.
+ * (club, station, costume preselected when we can guess it, Going/Tentative), the hint
+ * beside the button, and what to confirm when it overlaps another of their sign-ups. Null once
+ * they're signed up or can't sign up.
  *
  * @mixin EventShift
  */
@@ -60,6 +61,7 @@ class EventDisplaySignUp extends JsonResource
             'url' => route('events.signup', ['event_shift' => $this->resource]),
             'is_full' => $is_full,
             'hint' => $this->hint($is_manual, $is_full, $spots_left),
+            'overlap_warning' => EventDisplayOverlapWarning::for($this->resource, $viewer),
             'organizations' => $this->organizationOptions(),
             'stations' => $this->stationOptions(),
             'requires_costume' => $event->requiresCostume(),
