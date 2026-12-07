@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Two\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class XenforoProviderTest extends TestCase
@@ -106,5 +111,46 @@ class XenforoProviderTest extends TestCase
 
         $this->assertSame('authorization_code', $fields['grant_type']);
         $this->assertSame('code-1', $fields['code']);
+    }
+
+    public function test_user_from_token_reads_the_forum_user_with_the_token(): void
+    {
+        config([
+            'plugins.xenforo.base_url' => 'https://xf.test',
+            'plugins.xenforo.me_path' => '/api/me',
+        ]);
+
+        $forum = new MockHandler([new Response(200, [], json_encode(['me' => ['user_id' => 25, 'username' => 'TK-421']]))]);
+        $subject = new TestableXenforoProvider(Request::create('/'), 'id', 'secret', 'https://app.test/callback');
+        $subject->setHttpClient(new Client(['handler' => HandlerStack::create($forum)]));
+
+        $user = $subject->userFromToken('token-1');
+
+        $this->assertSame(25, $user->id);
+        $this->assertSame('https://xf.test/api/me', (string) $forum->getLastRequest()->getUri());
+        $this->assertSame('Bearer token-1', $forum->getLastRequest()->getHeaderLine('Authorization'));
+    }
+
+    /**
+     * @param  array<string, string>  $avatar_urls
+     */
+    #[DataProvider('smaller_avatars')]
+    public function test_map_user_to_object_falls_back_to_smaller_avatars(array $avatar_urls, ?string $expected): void
+    {
+        $subject = new TestableXenforoProvider(Request::create('/'), 'id', 'secret', 'https://app.test/callback');
+
+        $this->assertSame($expected, $subject->publicMapUserToObject(['avatar_urls' => $avatar_urls])->avatar);
+    }
+
+    /**
+     * @return array<string, array{0: array<string, string>, 1: string|null}>
+     */
+    public static function smaller_avatars(): array
+    {
+        return [
+            'large' => [['l' => 'https://img/large.jpg', 'm' => 'https://img/medium.jpg'], 'https://img/large.jpg'],
+            'medium' => [['m' => 'https://img/medium.jpg'], 'https://img/medium.jpg'],
+            'none' => [[], null],
+        ];
     }
 }

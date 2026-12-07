@@ -7,9 +7,12 @@ namespace TroopTracker\Plugins\Xenforo\Tests;
 use App\Enums\MembershipStatus;
 use App\Enums\OrganizationType;
 use App\Models\Organization;
+use App\Models\OrganizationCostume;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
+use App\Models\TrooperCostume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -246,5 +249,199 @@ class XenforoUserSyncServiceTest extends TestCase
 
         $this->assertNull($debug['xenforo_user_id']);
         $this->assertFalse($debug['would_send']);
+    }
+
+    public function test_sync_trooper_takes_the_email_address_from_the_forum(): void
+    {
+        $trooper = Trooper::factory()->create([
+            Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value,
+            Trooper::EMAIL => 'old@example.test',
+            Trooper::EMAIL_VERIFIED_AT => null,
+        ]);
+
+        $this->xenforo->shouldReceive('get_user')
+            ->with(999)
+            ->andReturn(['status' => 200, 'body' => ['user' => ['email' => 'new@example.test']]]);
+        $this->sentPayload($trooper);
+
+        $trooper->refresh();
+        $this->assertSame('new@example.test', $trooper->email);
+        $this->assertNotNull($trooper->email_verified_at);
+    }
+
+    public function test_sync_trooper_keeps_the_email_address_when_the_forum_user_cannot_be_read(): void
+    {
+        $trooper = Trooper::factory()->create([
+            Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value,
+            Trooper::EMAIL => 'old@example.test',
+        ]);
+
+        $this->xenforo->shouldReceive('get_user')
+            ->andReturn(['status' => 500, 'body' => ['user' => ['email' => 'new@example.test']]]);
+        $this->sentPayload($trooper);
+
+        $this->assertSame('old@example.test', $trooper->refresh()->email);
+    }
+
+    public function test_sync_trooper_logs_a_rejected_update(): void
+    {
+        $trooper = Trooper::factory()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value]);
+
+        $this->xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(999);
+        $this->xenforo->shouldReceive('update_user')->andReturn(['status' => 403, 'body' => []]);
+
+        Log::shouldReceive('warning')->once()->with('Failed to sync trooper to XenForo user', [
+            'trooper_id' => $trooper->id,
+            'xenforo_user_id' => 999,
+            'status' => 403,
+        ]);
+
+        $this->subject->syncTrooper($trooper);
+    }
+
+    public function test_sync_trooper_sends_profile_fields_and_leaves_groups_alone_when_none_are_mapped(): void
+    {
+        $club = Organization::factory()->create([Organization::NAME => 'Club B']);
+        $other_club = Organization::factory()->create([Organization::NAME => 'Club A']);
+        $left_club = Organization::factory()->create([Organization::NAME => 'Club C']);
+        $trooper = Trooper::factory()->create([
+            Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value,
+            Trooper::LEGAL_NAME => 'Legal Name',
+        ]);
+        $trooper->organizations()->attach($club->id, ['membership_status' => 'active']);
+        $trooper->organizations()->attach($other_club->id, ['membership_status' => 'reserve']);
+        $trooper->organizations()->attach($left_club->id, ['membership_status' => 'retired']);
+
+        $this->xenforo->shouldNotReceive('getUserSecondaryGroupIds');
+
+        $this->assertSame([
+            'custom_fields[trackerid]' => (string) $trooper->id,
+            'custom_fields[fullname]' => 'Legal Name',
+            'custom_fields[organizations]' => 'Club A, Club B',
+        ], $this->sentPayload($trooper));
+    }
+
+    public function test_sync_trooper_falls_back_to_the_display_name(): void
+    {
+        $trooper = Trooper::factory()->create([
+            Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value,
+            Trooper::LEGAL_NAME => '  ',
+            Trooper::DISPLAY_NAME => 'Display Name',
+        ]);
+
+        $this->assertSame('Display Name', $this->sentPayload($trooper)['custom_fields[fullname]']);
+    }
+
+    public function test_sync_trooper_gives_a_reserve_member_the_reserve_group(): void
+    {
+        $org = $this->createForumOrganization([
+            OrganizationForum::ACTIVE_GROUP_ID => 10,
+            OrganizationForum::RESERVE_GROUP_ID => 11,
+        ]);
+        $trooper = Trooper::factory()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value]);
+        $trooper->organizations()->attach($org->id, ['membership_status' => 'reserve']);
+
+        $this->xenforo->shouldReceive('getUserSecondaryGroupIds')->andReturn([10]);
+
+        $this->assertSame([11], $this->sentPayload($trooper)['secondary_group_ids']);
+    }
+
+    public function test_sync_trooper_uses_the_chosen_costume_for_the_member_id(): void
+    {
+        [$trooper, $costumes] = $this->trooperWithCostumes(['TK', 'DZ']);
+        $trooper->update([Trooper::DISPLAY_COSTUME_ID => $costumes['TK']->id]);
+
+        $this->assertSame('TK12345', $this->sentPayload($trooper->fresh())['custom_fields[tkid]']);
+    }
+
+    public function test_sync_trooper_without_a_chosen_costume_uses_the_first_prefix_alphabetically(): void
+    {
+        [$trooper] = $this->trooperWithCostumes(['TK', 'DZ']);
+
+        $this->assertSame('DZ12345', $this->sentPayload($trooper)['custom_fields[tkid]']);
+    }
+
+    public function test_sync_trooper_sends_no_member_id_without_an_identifier(): void
+    {
+        [$trooper] = $this->trooperWithCostumes(['TK'], identifier: null);
+
+        $this->assertArrayNotHasKey('custom_fields[tkid]', $this->sentPayload($trooper));
+    }
+
+    public function test_debug_sync_reports_the_change_a_sync_would_make(): void
+    {
+        $org = $this->createForumOrganization([OrganizationForum::ACTIVE_GROUP_ID => 10]);
+        $trooper = Trooper::factory()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value]);
+        $trooper->organizations()->attach($org->id, ['membership_status' => 'active']);
+
+        $this->xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(999);
+        $this->xenforo->shouldReceive('getUserSecondaryGroupIds')->andReturn([99]);
+        $this->xenforo->shouldNotReceive('update_user');
+
+        $debug = $this->subject->debugSync($trooper);
+
+        $this->assertSame([99], $debug['current_preserved']);
+        $this->assertSame([99, 10], $debug['computed_result']);
+        $this->assertTrue($debug['would_send']);
+    }
+
+    public function test_debug_sync_reports_no_write_when_the_groups_cannot_be_read(): void
+    {
+        $this->createForumOrganization([OrganizationForum::ACTIVE_GROUP_ID => 10]);
+        $trooper = Trooper::factory()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value]);
+
+        $this->xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(999);
+        $this->xenforo->shouldReceive('getUserSecondaryGroupIds')->andReturn(null);
+
+        $debug = $this->subject->debugSync($trooper);
+
+        $this->assertNull($debug['computed_result']);
+        $this->assertFalse($debug['would_send']);
+    }
+
+    /**
+     * Sync a trooper linked to forum user 999 and return what was written to the forum.
+     *
+     * @return array<string, mixed>
+     */
+    private function sentPayload(Trooper $trooper): array
+    {
+        $sent = [];
+
+        $this->xenforo->shouldReceive('resolve_user_id_for_trooper')->with($trooper->id)->andReturn(999);
+        $this->xenforo->shouldReceive('update_user')
+            ->once()
+            ->andReturnUsing(function (int $user_id, array $payload) use (&$sent): array
+            {
+                $sent = $payload;
+
+                return ['status' => 200, 'body' => []];
+            });
+
+        $this->subject->syncTrooper($trooper);
+
+        return $sent;
+    }
+
+    /**
+     * @param  array<int, string>  $prefixes
+     * @return array{0: Trooper, 1: array<string, TrooperCostume>}
+     */
+    private function trooperWithCostumes(array $prefixes, ?string $identifier = '12345'): array
+    {
+        $club = Organization::factory()->create();
+        $trooper = Trooper::factory()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value]);
+        $trooper->organizations()->attach($club->id, ['membership_status' => 'active', 'identifier' => $identifier]);
+
+        $costumes = [];
+        foreach ($prefixes as $prefix)
+        {
+            $costumes[$prefix] = TrooperCostume::factory()
+                ->forTrooper($trooper)
+                ->forOrganizationCostume(OrganizationCostume::factory()->forOrganization($club)->withPrefix($prefix)->create())
+                ->create();
+        }
+
+        return [$trooper, $costumes];
     }
 }
