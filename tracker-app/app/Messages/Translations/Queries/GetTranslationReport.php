@@ -219,7 +219,7 @@ final class GetTranslationReport extends Message
         {
             $is_php = str_ends_with($file, '.php');
             $source = (string) file_get_contents($file);
-            $relative = str_replace(base_path().'/', '', $file);
+            $relative = str_replace(self::slashes(base_path()).'/', '', $file);
 
             foreach ($this->extractKeys($source, $is_php ? self::PHP_CALL : self::JS_CALL) as $key)
             {
@@ -284,7 +284,7 @@ final class GetTranslationReport extends Message
             {
                 if (preg_match('/\.(php|svelte|ts|js)$/', $file->getFilename()) === 1)
                 {
-                    $files[] = $file->getPathname();
+                    $files[] = self::slashes($file->getPathname());
                 }
             }
         }
@@ -292,5 +292,13 @@ final class GetTranslationReport extends Message
         sort($files);
 
         return $files;
+    }
+
+    /**
+     * Windows paths use backslashes; the page-group and relative-path checks expect /.
+     */
+    private static function slashes(string $path): string
+    {
+        return str_replace('\\', '/', $path);
     }
 }
