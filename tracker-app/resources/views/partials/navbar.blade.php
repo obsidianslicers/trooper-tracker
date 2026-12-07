@@ -18,7 +18,8 @@
                     <form method="GET"
                           action="{{ route('search.all') }}"
                           class="navbar-search d-flex ms-2 me-auto my-1 my-lg-0 allow-enter-keypress"
-                          role="search">
+                          role="search"
+                          aria-label="{{ __('layout.Site search') }}">
                         <div class="input-group input-group-sm flex-nowrap">
                             <input type="search"
                                    name="q"
