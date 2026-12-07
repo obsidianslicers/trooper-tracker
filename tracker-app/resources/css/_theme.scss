@@ -267,3 +267,12 @@ $themes: (
         }
     }
 }
+
+// --- Links in running text ---
+// A link inside a sentence is underlined: its colour alone is too close to the muted text around
+// it. Navigation, buttons, badges and card links keep their own look.
+:is(p, .text-muted, .form-text)
+    a:not(.btn, .nav-link, .dropdown-item, .badge, .card-link, .page-link, .list-group-item, .alert-link) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
