@@ -4,7 +4,7 @@
 
         <!-- Clubs -->
         <div class="col-md-4 mb-3">
-            <h5 class="mb-4 text-muted">{{ __('layout.Star Wars Clubs') }}</h5>
+            <h2 class="h5 mb-4 text-muted">{{ __('layout.Star Wars Clubs') }}</h2>
             <ul class="list-unstyled">
                 <li class="my-2">
                     <a href="https://www.501st.com"
@@ -12,6 +12,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/501st-legion-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         501st Legion
@@ -23,6 +24,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/rebel-legion-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         Rebel Legion
@@ -34,6 +36,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/mandalorian-mercs-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         Mandalorian Mercs
@@ -45,6 +48,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/dark-empire-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         The Dark Empire
@@ -56,6 +60,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/droid-builders-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         Droid Builders
@@ -67,6 +72,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/saber-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         Saber Guild
@@ -78,6 +84,7 @@
                        rel="noopener">
                         <img class="me-2 rounded-circle overflow-hidden"
                              src="{{ url('img/icons/galactic-academy-128x128.png') }}"
+                             alt=""
                              height="32px"
                              width="32px" />
                         Galactic Academy
@@ -88,7 +95,7 @@
 
         <!-- Code Contribution -->
         <div class="col-md-4 mb-3">
-            <h5 class="mb-3 text-muted">{{ __('layout.Contribute') }}</h5>
+            <h2 class="h5 mb-3 text-muted">{{ __('layout.Contribute') }}</h2>
             <ul class="list-unstyled">
                 <li class="my-2">
                     <a href="https://github.com/obsidianslicers/trooper-tracker"
@@ -125,7 +132,7 @@
 
         <!-- Credits / Branding -->
         <div class="col-md-4 mb-3 text-center text-md-start">
-            <h5 class="mb-3 text-muted">{{ __('layout.The Obsidian Slicers') }}</h5>
+            <h2 class="h5 mb-3 text-muted">{{ __('layout.The Obsidian Slicers') }}</h2>
             <ul class="list-unstyled">
                 <li class="my-2">
                     <a href="https://mattdrennan.com">
