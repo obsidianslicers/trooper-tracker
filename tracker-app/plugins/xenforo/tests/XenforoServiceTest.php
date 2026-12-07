@@ -8,9 +8,12 @@ use App\Models\OauthLogin;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
@@ -574,6 +577,327 @@ class XenforoServiceTest extends TestCase
         $subject = new XenforoService;
 
         $this->assertNull($subject->get_attachment_data(1));
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     */
+    #[DataProvider('api_calls')]
+    public function test_api_calls_send_nothing_when_the_forum_is_not_configured(
+        string $method,
+        array $arguments,
+        mixed $expected,
+    ): void {
+        config(['plugins.xenforo.base_url' => '', 'plugins.xenforo.api_key' => '']);
+        Http::fake();
+
+        $this->assertSame($expected, (new XenforoService)->{$method}(...$arguments));
+        Http::assertNothingSent();
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<int, mixed>, 2: mixed}>
+     */
+    public static function api_calls(): array
+    {
+        $unsent = ['status' => 0, 'body' => null];
+
+        return [
+            'get_smilies' => ['get_smilies', [], []],
+            'get_thread_posts' => ['get_thread_posts', [9], []],
+            'get_attachment_data' => ['get_attachment_data', [1], null],
+            'create_post' => ['create_post', [9, 'Hello'], $unsent],
+            'move_thread' => ['move_thread', [9, 2], $unsent],
+            'update_thread' => ['update_thread', [9, 'Title'], $unsent],
+            'delete_thread' => ['delete_thread', [9], $unsent],
+            'update_post' => ['update_post', [9, 'Hello'], $unsent],
+            'get_user' => ['get_user', [9], $unsent],
+            'update_user' => ['update_user', [9, []], $unsent],
+            'get_upgrade_stats' => ['get_upgrade_stats', [], null],
+            'get_user_upgrade_history' => ['get_user_upgrade_history', [9], null],
+            'get_user_purchases' => ['get_user_purchases', [9], null],
+            'get_user_groups' => ['get_user_groups', [9], null],
+            'getAllUserGroups' => ['getAllUserGroups', [], null],
+        ];
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     */
+    #[DataProvider('calls_with_a_missing_id')]
+    public function test_api_calls_send_nothing_for_a_missing_id(string $method, array $arguments): void
+    {
+        $this->configureForum();
+        Http::fake();
+
+        (new XenforoService)->{$method}(...$arguments);
+
+        Http::assertNothingSent();
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<int, mixed>}>
+     */
+    public static function calls_with_a_missing_id(): array
+    {
+        return [
+            'get_attachment_data' => ['get_attachment_data', [0]],
+            'create_post' => ['create_post', [0, 'Hello']],
+            'move_thread without a thread' => ['move_thread', [0, 2]],
+            'move_thread without a forum' => ['move_thread', [9, 0]],
+            'update_thread' => ['update_thread', [0, 'Title']],
+            'delete_thread' => ['delete_thread', [0]],
+            'update_post' => ['update_post', [0, 'Hello']],
+            'get_user' => ['get_user', [0]],
+            'update_user' => ['update_user', [0, []]],
+            'get_user_upgrade_history' => ['get_user_upgrade_history', [0]],
+            'get_user_groups' => ['get_user_groups', [0]],
+        ];
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     * @param  array<string, mixed>  $fields
+     */
+    #[DataProvider('writes')]
+    public function test_writes_send_the_expected_request(
+        string $method,
+        array $arguments,
+        string $http_method,
+        string $path,
+        string $acting_user,
+        array $fields,
+    ): void {
+        $this->configureForum();
+        Http::fake(['*' => Http::response(['success' => true], 200)]);
+
+        $result = (new XenforoService)->{$method}(...$arguments);
+
+        $this->assertSame(['status' => 200, 'body' => ['success' => true]], $result);
+        Http::assertSent(fn (Request $request): bool => $request->method() === $http_method
+            && $request->url() === 'https://xf.test'.$path
+            && $request->header('XF-Api-Key') === ['key']
+            && $request->header('XF-Api-User') === [$acting_user]
+            && array_intersect_key($request->data(), $fields) == $fields);
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public static function writes(): array
+    {
+        $bypass = ['api_bypass_permissions' => 1];
+
+        return [
+            'create_post' => ['create_post', [9, 'Hello', 555], 'POST', '/api/posts', '555', ['thread_id' => 9, 'message' => 'Hello'] + $bypass],
+            'update_post' => ['update_post', [8, 'Edited', 555], 'POST', '/api/posts/8', '555', ['message' => 'Edited'] + $bypass],
+            'move_thread' => ['move_thread', [9, 332], 'POST', '/api/threads/9/move', '42', ['target_node_id' => 332] + $bypass],
+            'delete_thread' => ['delete_thread', [9], 'DELETE', '/api/threads/9', '42', []],
+            'update_user' => ['update_user', [77, ['secondary_group_ids' => [5, 6]]], 'POST', '/api/users/77', '42', ['secondary_group_ids' => [5, 6]] + $bypass],
+        ];
+    }
+
+    #[DataProvider('post_writes')]
+    public function test_posts_are_written_as_the_signed_in_trooper(string $method): void
+    {
+        $this->configureForum();
+        $trooper = Trooper::factory()->create();
+        OauthLogin::factory()->create([
+            OauthLogin::TROOPER_ID => $trooper->id,
+            OauthLogin::PROVIDER => 'xenforo',
+            OauthLogin::PROVIDER_ID => '999',
+        ]);
+        Auth::login($trooper);
+        Http::fake(['*' => Http::response([], 200)]);
+
+        (new XenforoService)->{$method}(9, 'Hello');
+
+        Http::assertSent(fn (Request $request): bool => $request->header('XF-Api-User') === ['999']);
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function post_writes(): array
+    {
+        return ['create_post' => ['create_post'], 'update_post' => ['update_post']];
+    }
+
+    public function test_get_smilies_makes_relative_images_absolute_and_caches_the_list(): void
+    {
+        $this->configureForum();
+        Http::fake(['https://xf.test/api/smilies' => Http::response([
+            'base_url' => 'https://cdn.test/',
+            'smilies' => [
+                ['smilie_id' => 1, 'image_url' => '/styles/a.png'],
+                ['smilie_id' => 2, 'image_url' => 'https://other.test/b.png'],
+            ],
+        ])]);
+        $subject = new XenforoService;
+
+        $subject->get_smilies();
+        $urls = array_column($subject->get_smilies(), 'image_url');
+
+        $this->assertSame(['https://cdn.test/styles/a.png', 'https://other.test/b.png'], $urls);
+        Http::assertSentCount(1);
+    }
+
+    /**
+     * @param  array<string, mixed>|string  $body
+     */
+    #[DataProvider('unusable_smilie_responses')]
+    public function test_get_smilies_returns_nothing_for_an_unusable_response(array|string $body, int $status): void
+    {
+        $this->configureForum();
+        Http::fake(['*' => Http::response($body, $status)]);
+
+        $this->assertSame([], (new XenforoService)->get_smilies());
+    }
+
+    /**
+     * @return array<string, array{0: array<string, mixed>|string, 1: int}>
+     */
+    public static function unusable_smilie_responses(): array
+    {
+        return [
+            'error' => [[], 500],
+            'no list' => [['smilies' => 'none'], 200],
+        ];
+    }
+
+    /**
+     * @param  array<int, mixed>  $arguments
+     */
+    #[DataProvider('reads')]
+    public function test_reads_are_empty_and_logged_when_the_forum_is_unreachable(
+        string $method,
+        array $arguments,
+        mixed $expected,
+    ): void {
+        $this->configureForum();
+        Http::fake(['*' => fn () => throw new ConnectionException('timed out')]);
+        Log::shouldReceive('warning')->once();
+
+        $this->assertSame($expected, (new XenforoService)->{$method}(...$arguments));
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: array<int, mixed>, 2: mixed}>
+     */
+    public static function reads(): array
+    {
+        return [
+            'get_smilies' => ['get_smilies', [], []],
+            'get_thread_posts' => ['get_thread_posts', [9], []],
+            'get_attachment_data' => ['get_attachment_data', [1], null],
+            'get_upgrade_stats' => ['get_upgrade_stats', [], null],
+            'get_user_upgrade_history' => ['get_user_upgrade_history', [9], null],
+            'get_user_groups' => ['get_user_groups', [9], null],
+            'getAllUserGroups' => ['getAllUserGroups', [], null],
+        ];
+    }
+
+    #[DataProvider('logged_reads')]
+    public function test_an_error_response_is_logged(string $method): void
+    {
+        $this->configureForum();
+        Http::fake(['*' => Http::response([], 500)]);
+        Log::shouldReceive('warning')->once();
+
+        $this->assertNull((new XenforoService)->{$method}(9));
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function logged_reads(): array
+    {
+        return [
+            'get_user_upgrade_history' => ['get_user_upgrade_history'],
+            'get_user_groups' => ['get_user_groups'],
+        ];
+    }
+
+    public function test_get_thread_posts_reads_the_other_field_names_and_orders_ties_by_id(): void
+    {
+        $this->configureForum();
+        Cache::put('xenforo_smilies', [], 60);
+        Http::fake(['*' => Http::response([
+            'posts' => [
+                ['post_id' => 1, 'message_text' => 'First', 'post_date' => 100, 'user' => [
+                    'username' => 'one',
+                    'avatar_urls' => ['s' => '/data/avatar.jpg'],
+                    'custom_fields' => ['trackerid' => '31'],
+                ]],
+                ['post_id' => 2, 'message' => 'Second', 'post_date' => 100, 'username' => 'two', 'Attachments' => 'none'],
+                ['message' => 'No id'],
+            ],
+            'pagination' => ['last_page' => 1],
+        ])]);
+
+        $result = (new XenforoService)->get_thread_posts(9);
+
+        $this->assertSame([2, 1], array_column($result, 'post_id'));
+        $this->assertSame(['two', 'one'], array_column($result, 'username'));
+        $this->assertSame('https://xf.test/data/avatar.jpg', $result[1]['avatar_url']);
+        $this->assertSame(31, $result[1]['tracker_id']);
+        $this->assertSame('First', $result[1]['message']);
+    }
+
+    public function test_upgrade_history_lists_the_newest_first_with_the_amount_paid(): void
+    {
+        $this->configureForum();
+        Http::fake(['https://xf.test/index.php?api/upgrade-stats/user&user_id=77' => Http::response([
+            'donations' => [
+                [
+                    'user_upgrade_record_id' => 1,
+                    'user_upgrade_id' => 3,
+                    'start_date' => strtotime('2025-01-15 12:00:00 UTC'),
+                    'end_date' => strtotime('2025-03-15 12:00:00 UTC'),
+                    'status' => 'expired',
+                    'cost_amount' => '5.00',
+                ],
+                [
+                    'user_upgrade_record_id' => 2,
+                    'title' => 'Donator',
+                    'start_date' => strtotime('2025-06-15 12:00:00 UTC'),
+                    'end_date' => strtotime('2025-06-20 12:00:00 UTC'),
+                    'status' => 'active',
+                    'cost_amount' => 10,
+                ],
+                'not a record',
+            ],
+        ])]);
+        $subject = new XenforoService;
+
+        $history = $subject->get_user_upgrade_history(77);
+
+        $this->assertSame([2, 1], array_column($history, 'user_upgrade_record_id'));
+        $this->assertSame(['Donator', 'Upgrade #3'], array_column($history, 'upgrade_title'));
+        $this->assertSame([10.0, 15.0], array_column($history, 'total_amount'));
+        $this->assertSame([2], array_column($subject->get_user_purchases(77), 'user_upgrade_record_id'));
+    }
+
+    public function test_get_all_user_groups_completes_protocol_relative_banners(): void
+    {
+        $this->configureForum();
+        Http::fake(['*' => Http::response(['userGroups' => [
+            $this->bannerGroup(1, 'A', '<img src="//cdn.test/a.png">'),
+            $this->bannerGroup(2, 'B', '<img alt="no source">'),
+        ]])]);
+
+        $urls = array_column((new XenforoService)->getAllUserGroups(), 'banner_image_url', 'id');
+
+        $this->assertSame([1 => 'https://cdn.test/a.png', 2 => null], $urls);
+    }
+
+    private function configureForum(): void
+    {
+        config([
+            'plugins.xenforo.base_url' => 'https://xf.test',
+            'plugins.xenforo.api_key' => 'key',
+            'plugins.xenforo.api_user' => '42',
+        ]);
     }
 
     /**
