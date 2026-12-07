@@ -55,6 +55,7 @@ return [
     'The <strong>Obsidian Slicers</strong> maintain the code of the tracker, ensuring it stays lean, reliable, and future-proof for contributors.' => 'The <strong>Obsidian Slicers</strong> maintain the code of the tracker, ensuring it stays lean, reliable, and future-proof for contributors.',
     'The Obsidian Slicers' => 'The Obsidian Slicers',
     'Theme:' => 'Theme:',
+    'Toggle navigation' => 'Toggle navigation',
     'Troop Tracker' => 'Troop Tracker',
     'Troopers don\'t march alone. Every credit fuels the :name\'s operations, mission logistics, and the digital command center that powers our website and events. Stand with the Legion - help us stay battle-ready.' => 'Troopers don\'t march alone. Every credit fuels the :name\'s operations, mission logistics, and the digital command center that powers our website and events. Stand with the Legion - help us stay battle-ready.',
     'Version:' => 'Version:',

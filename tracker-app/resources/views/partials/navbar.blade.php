@@ -4,7 +4,10 @@
         <button class="navbar-toggler"
                 type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#navbarNav">
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="{{ __('layout.Toggle navigation') }}">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse"
@@ -23,7 +26,8 @@
                                    class="form-control form-control-sm"
                                    aria-label="{{ __('layout.Search') }}" />
                             <button type="submit"
-                                    class="btn btn-outline-secondary btn-sm">
+                                    class="btn btn-outline-secondary btn-sm"
+                                    aria-label="{{ __('layout.Search') }}">
                                 <i class="fa fa-fw fa-search"></i>
                             </button>
                         </div>
