@@ -25,7 +25,7 @@
                 <th>{t("Organization")}</th>
                 <th>{t("Status")}</th>
                 <th>{t("By")}</th>
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         <tbody>

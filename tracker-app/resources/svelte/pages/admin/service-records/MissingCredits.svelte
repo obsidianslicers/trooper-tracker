@@ -49,7 +49,7 @@
                         <th>{t("Shift")}</th>
                         <th>{t("Costume")}</th>
                         <th>{t("Assign Credit To")}</th>
-                        <th></th>
+                        <th><span class="visually-hidden">{t("Actions")}</span></th>
                     </tr>
                 </thead>
                 <tbody>

@@ -17,14 +17,12 @@
         <caption>{t("Summary of Event Details over the last :days days.", { days })}</caption>
         <thead>
             <tr>
-                <th style="width: 36px;"></th>
-                <th></th>
-                <th></th>
+                <td colspan="3"></td>
                 <th scope="col" class="text-nowrap text-center" colspan="2">{t("-- Troopers --")}</th>
                 <th scope="col" class="text-nowrap text-center" colspan="2">{t("-- Donations --")}</th>
             </tr>
             <tr>
-                <th style="width: 36px;"></th>
+                <th style="width: 36px;"><span class="visually-hidden">{t("Logo")}</span></th>
                 <th>{t("Name")}</th>
                 <th>{t("Shifts")}</th>
                 <th scope="col" class="text-end">{t("Unique Count")}</th>

@@ -50,10 +50,7 @@
                 <SectionRow {vm} {section} />
                 {#if vm.showing_items && vm.expand_section_id === section.id}
                     <tr>
-                        <th></th>
-                        <th></th>
-                        <th colspan="2"></th>
-                        <th></th>
+                        <td colspan="5"></td>
                         <th class="text-end">
                             <CreateButton
                                 label={t("Item")}

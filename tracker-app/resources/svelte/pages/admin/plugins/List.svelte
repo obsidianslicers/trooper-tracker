@@ -22,7 +22,7 @@
                 <th>{t("Version")}</th>
                 <th>{t("Source")}</th>
                 <th>{t("Status")}</th>
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         <tbody>
