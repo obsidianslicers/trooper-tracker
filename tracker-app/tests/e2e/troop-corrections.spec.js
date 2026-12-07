@@ -46,7 +46,7 @@ async function askForCredit(page, details) {
 // The coordinator's notification, opened from the bell.
 async function openRequestFromBell(page, event) {
     await page.goto('/events');
-    await page.locator('.navbar').getByRole('button', { name: 'Notifications', exact: true }).click();
+    await page.locator('.navbar').getByRole('button', { name: /^Notifications( \(\d+ new\))?$/ }).click();
     await page.locator('.notifications-menu').getByRole('button', { name: new RegExp(event) }).click();
     await expect(page).toHaveURL(/\/events\/troop-corrections\/\d+$/);
 }

@@ -4,6 +4,7 @@
 
 return [
     '<b>Incoming transmission</b>: The :name is requesting support to maintain operations, reinforce mission logistics, and upgrade our tactical systems - including the website that keeps our ranks organized. Your credits keep the Legion strong.' => '<b>Incoming transmission</b>: The :name is requesting support to maintain operations, reinforce mission logistics, and upgrade our tactical systems - including the website that keeps our ranks organized. Your credits keep the Legion strong.',
+    '(:count new)' => '(:count new)',
     'Account' => 'Account',
     'Account deletion scheduled.' => 'Account deletion scheduled.',
     'Achievements' => 'Achievements',

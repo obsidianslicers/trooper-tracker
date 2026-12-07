@@ -6,7 +6,7 @@ howTo('10-confirming-your-troop', 'Confirming Your Troop', { as: troopers.sam },
     await d.action();
 
     d.caption('After a troop, the bell asks whether you made it.');
-    const bell = page.locator('.navbar').getByRole('button', { name: 'Notifications', exact: true });
+    const bell = page.locator('.navbar').getByRole('button', { name: /^Notifications( \(\d+ new\))?$/ });
     await d.click(bell, { pause: 2200 });
 
     d.caption('Press Made It to count the troop on your service record, or Missed It if you could not go.');

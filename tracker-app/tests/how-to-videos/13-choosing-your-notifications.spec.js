@@ -24,5 +24,5 @@ howTo('13-choosing-your-notifications', 'Choosing Your Notifications', { as: tro
 
     d.caption('Website notifications appear under the bell.');
     await d.scroll(-600, { pause: 500 });
-    await d.click(page.locator('.navbar').getByRole('button', { name: 'Notifications', exact: true }), { pause: 3000 });
+    await d.click(page.locator('.navbar').getByRole('button', { name: /^Notifications( \(\d+ new\))?$/ }), { pause: 3000 });
 });

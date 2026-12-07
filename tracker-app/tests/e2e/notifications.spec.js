@@ -8,7 +8,7 @@ const TITLE = 'E2E Open Troop is open for sign-up';
 
 function bell(page) {
     // the account page has a "Notifications" tab of its own
-    return page.locator('.navbar').getByRole('button', { name: 'Notifications', exact: true });
+    return page.locator('.navbar').getByRole('button', { name: /^Notifications( \(\d+ new\))?$/ });
 }
 
 function menu(page) {
@@ -19,6 +19,7 @@ test('the bell opens the notifications in place, and they work on both kinds of 
     // A Blade page: the unread one is counted, opens from the bell and leads to its event.
     await page.goto('/faq');
     await expect(bell(page).locator('.badge')).toHaveText('1');
+    await expect(bell(page)).toHaveAccessibleName('Notifications (1 new)');
 
     await bell(page).click();
     await expect(menu(page)).toBeVisible();

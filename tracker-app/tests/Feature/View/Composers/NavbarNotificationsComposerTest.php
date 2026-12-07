@@ -54,6 +54,25 @@ class NavbarNotificationsComposerTest extends TestCase
         $response->assertSee(route('account.push-notifications'), false);
     }
 
+    public function test_the_bell_tells_screen_readers_how_many_are_new(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+        TrooperNotification::factory()->forTrooper($trooper)->asUnread()->count(2)->create();
+
+        $response = $this->actingAs($trooper)->get(route('faq'));
+
+        $response->assertSee('<span class="visually-hidden">(2 new)</span>', false);
+    }
+
+    public function test_the_bell_announces_no_count_when_nothing_is_new(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+
+        $response = $this->actingAs($trooper)->get(route('faq'));
+
+        $response->assertDontSee('new)</span>', false);
+    }
+
     public function test_the_bell_previews_only_the_most_recent_notifications(): void
     {
         $trooper = Trooper::factory()->asActive()->create();
