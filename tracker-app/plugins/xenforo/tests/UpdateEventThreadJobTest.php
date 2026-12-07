@@ -102,4 +102,55 @@ class UpdateEventThreadJobTest extends TestCase
 
         (new UpdateEventThreadJob($event->id))->handle($xenforo, $messages);
     }
+
+    public function test_handle_does_nothing_when_xenforo_is_not_configured(): void
+    {
+        config(['plugins.xenforo.base_url' => null, 'plugins.xenforo.api_key' => null]);
+        $event = $this->linkThread(Event::factory()->create(), 123, 456);
+
+        $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldNotReceive('update_thread', 'update_post');
+
+        (new UpdateEventThreadJob($event->id))->handle($xenforo, Mockery::mock(ForumThreadMessageService::class));
+    }
+
+    public function test_handle_skips_an_event_whose_thread_has_no_first_post(): void
+    {
+        $event = $this->linkThread(Event::factory()->create(), 123);
+        config(['plugins.xenforo.base_url' => 'https://xf.test', 'plugins.xenforo.api_key' => 'test-key']);
+
+        $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldNotReceive('update_thread', 'update_post');
+
+        (new UpdateEventThreadJob($event->id))->handle($xenforo, Mockery::mock(ForumThreadMessageService::class));
+    }
+
+    public function test_full_sync_updates_only_unfinished_events_with_a_managed_thread(): void
+    {
+        $upcoming = fn (): Event => Event::factory()->create([
+            Event::EVENT_START => now()->addDay(),
+            Event::EVENT_END => now()->addDay()->addHours(2),
+        ]);
+        $this->linkThread($upcoming(), 100, 200);
+        $this->linkThread($upcoming(), 101, 201, should_create_thread: false);
+        $this->linkThread($upcoming(), 102);
+        $this->linkThread(Event::factory()->create([
+            Event::EVENT_START => now()->subDay(),
+            Event::EVENT_END => now()->subDay()->addHours(2),
+        ]), 103, 203);
+        config(['plugins.xenforo.base_url' => 'https://xf.test', 'plugins.xenforo.api_key' => 'test-key']);
+
+        $messages = Mockery::mock(ForumThreadMessageService::class);
+        $messages->shouldReceive('buildThreadMessage')->once()->andReturn('message');
+
+        $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
+        $xenforo->shouldReceive('update_thread')->once()->with(100, Mockery::type('string'));
+        $xenforo->shouldReceive('update_post')->once()->with(200, 'message', null);
+
+        $subject = new UpdateEventThreadJob;
+
+        $this->assertSame('forum-thread-sync:all', $subject->uniqueId());
+        $subject->handle($xenforo, $messages);
+    }
 }
