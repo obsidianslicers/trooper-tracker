@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
@@ -397,6 +398,50 @@ class XenforoUserSyncServiceTest extends TestCase
 
         $this->assertNull($debug['computed_result']);
         $this->assertFalse($debug['would_send']);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: ?int, 2: array<int, int>}>
+     */
+    public static function memberships_with_an_assignment(): array
+    {
+        return [
+            'retired' => ['retired', null, [12]],
+            'reserve with its own group' => ['reserve', 11, [11]],
+            'reserve without one keeps the active group' => ['reserve', null, [10]],
+        ];
+    }
+
+    /**
+     * @param  array<int, int>  $expected
+     */
+    #[DataProvider('memberships_with_an_assignment')]
+    public function test_the_club_membership_status_applies_to_assignments_in_that_club(
+        string $status,
+        ?int $reserve_group_id,
+        array $expected,
+    ): void {
+        $club = $this->createForumOrganization([
+            Organization::TYPE => OrganizationType::ORGANIZATION,
+            OrganizationForum::ACTIVE_GROUP_ID => 10,
+            OrganizationForum::RESERVE_GROUP_ID => $reserve_group_id,
+            OrganizationForum::RETIRED_GROUP_ID => 12,
+        ]);
+        $unit = $this->createForumOrganization([
+            Organization::TYPE => OrganizationType::UNIT,
+            Organization::PARENT_ID => $club->id,
+        ]);
+        $this->xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(999);
+        $this->xenforo->shouldReceive('getUserSecondaryGroupIds')->andReturn([]);
+
+        foreach ([$club, $unit] as $assigned_to)
+        {
+            $trooper = Trooper::factory()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE->value]);
+            $trooper->organizations()->attach($club->id, ['membership_status' => $status]);
+            TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($assigned_to)->asMember()->create();
+
+            $this->assertSame($expected, $this->subject->debugSync($trooper->fresh())['desired_managed']);
+        }
     }
 
     /**
