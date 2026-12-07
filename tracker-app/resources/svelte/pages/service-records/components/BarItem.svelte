@@ -18,12 +18,9 @@
         <small class="text-muted unit">{unit}</small>
     </span>
 </div>
-<div class="progress bar">
-    <div
-        class="progress-bar bg-success"
-        role="progressbar"
-        style:width="{(count / Math.max(max, 1)) * 100}%"
-    ></div>
+<!-- decorative: the count above says the same -->
+<div class="progress bar" aria-hidden="true">
+    <div class="progress-bar bg-success" style:width="{(count / Math.max(max, 1)) * 100}%"></div>
 </div>
 
 <style>

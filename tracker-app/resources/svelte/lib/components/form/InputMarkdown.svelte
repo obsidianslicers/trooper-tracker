@@ -31,6 +31,12 @@
     $effect(() => {
         editor = new EasyMDE({ element: textarea, initialValue: untrack(() => value) ?? "" });
 
+        // EasyMDE hides the labelled textarea and types into CodeMirror's own input
+        const field_label = untrack(() => label);
+        if (field_label) {
+            editor.codemirror.getInputField().setAttribute("aria-label", field_label);
+        }
+
         editor.codemirror.on("change", () => {
             value = editor?.value() ?? "";
         });
