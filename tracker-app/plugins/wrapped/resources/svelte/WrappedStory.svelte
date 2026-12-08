@@ -384,6 +384,17 @@
         animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) calc(0.35s + var(--i, 0) * 0.3s) both;
     }
 
+    /* Buttons light up like a saber blade under the pointer. */
+    .wrapped-story :global(.btn) {
+        transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .wrapped-story :global(.btn:hover),
+    .wrapped-story :global(.btn:focus-visible) {
+        box-shadow: 0 0 4px #fff, 0 0 14px #3fa9ff, 0 0 28px rgba(63, 169, 255, 0.6);
+        transform: translateY(-2px);
+    }
+
     .wrapped-story :global(.d1) { --i: 1; }
     .wrapped-story :global(.d2) { --i: 2; }
     .wrapped-story :global(.d3) { --i: 3; }
@@ -408,5 +419,6 @@
     @media (prefers-reduced-motion: reduce) {
         .saber-wipe { display: none; }
         .wrapped-story :global(.rise) { animation: none; }
+        .wrapped-story :global(.btn) { transition: none; transform: none; }
     }
 </style>

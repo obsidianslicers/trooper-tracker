@@ -9,6 +9,7 @@ use App\Plugins\PluginServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Auth;
 use TroopTracker\Plugins\Wrapped\Console\NotifyTroopersCommand;
+use TroopTracker\Plugins\Wrapped\Messages\Queries\HasTrooperWrapped;
 use TroopTracker\Plugins\Wrapped\Notifications\WrappedReadyNotification;
 use TroopTracker\Plugins\Wrapped\Support\WrappedSeason;
 
@@ -44,10 +45,30 @@ class WrappedServiceProvider extends PluginServiceProvider
         );
 
         $this->addToSlot(
+            'page.bottom',
+            'wrapped::page.replay-button',
+            data: fn (): array => ['year' => $this->season()->featuredYear()],
+            when: fn (): bool => $this->showsReplayButton(),
+        );
+
+        $this->addToSlot(
             'service-records.trooper.actions',
             'wrapped::service-records.wrapped-button',
             when: fn (array $context): bool => Auth::id() === $context['trooper']->id,
         );
+    }
+
+    /**
+     * In season, on every page but the Wrapped pages, for troopers who have one to watch.
+     */
+    private function showsReplayButton(): bool
+    {
+        $year = $this->season()->featuredYear();
+
+        return $year !== null
+            && $this->isMember()
+            && !request()->routeIs('plugins.wrapped.*')
+            && HasTrooperWrapped::call(trooper: Auth::user(), year: $year);
     }
 
     private function season(): WrappedSeason

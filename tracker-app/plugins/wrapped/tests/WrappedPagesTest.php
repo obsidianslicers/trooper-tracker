@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Wrapped\Tests;
 
 use App\Models\Trooper;
+use App\Plugins\PluginSlots;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use TroopTracker\Plugins\Wrapped\Messages\Commands\GenerateTrooperWrapped;
 
 class WrappedPagesTest extends TestCase
 {
@@ -94,9 +96,31 @@ class WrappedPagesTest extends TestCase
             ->assertDontSee(route('plugins.wrapped.show', ['year' => 2026]), false);
     }
 
+    public function test_the_corner_button_replays_a_wrapped_the_trooper_has_in_season(): void
+    {
+        $this->travelTo('2026-12-08 12:00');
+        $this->actingAs($this->trooper);
+        $this->assertStringNotContainsString('wrapped-replay', $this->pageBottom());
+
+        $this->troop($this->trooper, '2026-05-01 10:00');
+        GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026);
+        $this->assertStringContainsString(
+            route('plugins.wrapped.show', ['year' => 2026]),
+            $this->pageBottom(),
+        );
+
+        $this->travelTo('2027-03-01 12:00');
+        $this->assertStringNotContainsString('wrapped-replay', $this->pageBottom());
+    }
+
     public function test_guests_are_sent_to_login(): void
     {
         $this->get(route('plugins.wrapped.index'))->assertRedirect();
+    }
+
+    private function pageBottom(): string
+    {
+        return app(PluginSlots::class)->renderPage('page.bottom', [], 'home');
     }
 
     /**

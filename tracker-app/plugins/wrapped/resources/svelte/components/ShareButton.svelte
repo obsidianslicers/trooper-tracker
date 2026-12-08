@@ -1,6 +1,6 @@
 <script lang="ts">
     import { shareCardFor } from '../models/ShareCard';
-    import { StorySharer, type ShareOutcome } from '../models/StorySharer';
+    import { StorySharer, type ShareResult } from '../models/StorySharer';
     import type { WrappedStoryViewModel } from '../models/WrappedStoryViewModel.svelte';
 
     interface Props {
@@ -10,30 +10,18 @@
 
     let { vm, sharer }: Props = $props();
     let is_busy = $state(false);
-    let outcome: ShareOutcome | null = $state(null);
-
-    function message(result: ShareOutcome | null): string {
-        switch (result) {
-            case 'shared':
-                return vm.t('Shared. May the Force be with your followers.');
-            case 'saved':
-                return vm.t('Saved to your device. Add it to your story from your photos.');
-            case 'failed':
-                return vm.t('That image could not be made. Try a screenshot instead.');
-            default:
-                return '';
-        }
-    }
+    let result: ShareResult | null = $state(null);
+    const filename = $derived(shareCardFor(vm).filename);
 
     async function share(): Promise<void> {
         is_busy = true;
         vm.is_paused = true;
         const font = getComputedStyle(document.body).fontFamily || undefined;
-        outcome = await (sharer ?? new StorySharer({ font })).share(shareCardFor(vm));
+        result = await (sharer ?? new StorySharer({ font })).share(shareCardFor(vm));
         is_busy = false;
     }
 
-    // Inside a slide, a tap moves the story on: the button keeps its taps to itself.
+    // Inside a slide, a tap moves the story on: the share controls keep their taps to themselves.
     function keep(event: Event): void {
         event.stopPropagation();
     }
@@ -53,8 +41,36 @@
     </button>
     <p class="status"
        role="status">
-        {message(outcome)}
+        {#if result?.outcome === 'shared'}
+            {vm.t('Shared. May the Force be with your followers.')}
+        {:else if result?.outcome === 'failed'}
+            {vm.t('That image could not be made. Try a screenshot instead.')}
+        {/if}
     </p>
+
+    {#if result?.outcome === 'preview' && result.image}
+        <div class="preview"
+             role="dialog"
+             aria-label={vm.t('Share to your story')}>
+            <img src={result.image}
+                 alt={vm.t(':year Wrapped', { year: vm.story.year })} />
+            <p class="line">{vm.t('Press and hold the image to save it, or take a screenshot. Then add it to your story.')}</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-outline-light"
+                   href={result.image}
+                   download={filename}>
+                    <i class="fa fa-fw fa-download"
+                       aria-hidden="true"></i>
+                    {vm.t('Download')}
+                </a>
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick={() => (result = null)}>
+                    {vm.t('Done')}
+                </button>
+            </div>
+        </div>
+    {/if}
 </div>
 
 <style>
@@ -63,5 +79,27 @@
         margin: 0.4rem 0 0;
         font-size: 0.85rem;
         color: #8fb3e0;
+    }
+
+    .preview {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: rgba(2, 4, 12, 0.96);
+    }
+
+    .preview img {
+        max-height: 70vh;
+        max-width: 100%;
+        border-radius: 0.75rem;
+        box-shadow: 0 0 30px rgba(63, 169, 255, 0.45);
+        -webkit-touch-callout: default;
+        user-select: auto;
     }
 </style>

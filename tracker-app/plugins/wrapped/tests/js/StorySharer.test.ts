@@ -16,8 +16,7 @@ beforeEach(() => {
     HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback) {
         callback(new Blob(['png'], { type: 'image/png' }));
     };
-    URL.createObjectURL = vi.fn(() => 'blob:card');
-    URL.revokeObjectURL = vi.fn();
+    HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,card';
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -27,7 +26,7 @@ describe('StorySharer', () => {
         const share = vi.fn(async () => undefined);
         const subject = new StorySharer({ navigator: { share, canShare: () => true } });
 
-        expect(await subject.share(card)).toBe('shared');
+        expect((await subject.share(card)).outcome).toBe('shared');
 
         const files = (share.mock.calls[0] as unknown as [ShareData])[0].files as File[];
         expect(files[0].name).toBe('wrapped-2026.png');
@@ -40,20 +39,26 @@ describe('StorySharer', () => {
         });
         const subject = new StorySharer({ navigator: { share, canShare: () => true } });
 
-        expect(await subject.share(card)).toBe('cancelled');
+        expect((await subject.share(card)).outcome).toBe('cancelled');
     });
 
-    it('downloads the image where files cannot be shared', async () => {
-        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    it('hands back the image to show where files cannot be shared, as in the app', async () => {
         const subject = new StorySharer({ navigator: {} });
 
-        expect(await subject.share(card)).toBe('saved');
-        expect(click).toHaveBeenCalled();
+        expect(await subject.share(card)).toEqual({ outcome: 'preview', image: 'data:image/png;base64,card' });
+    });
+
+    it('falls back to the image when the share sheet takes no files', async () => {
+        const share = vi.fn();
+        const subject = new StorySharer({ navigator: { share, canShare: () => false } });
+
+        expect((await subject.share(card)).outcome).toBe('preview');
+        expect(share).not.toHaveBeenCalled();
     });
 
     it('fails without a canvas', async () => {
         HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never;
 
-        expect(await new StorySharer({ navigator: {} }).share(card)).toBe('failed');
+        expect((await new StorySharer({ navigator: {} }).share(card)).outcome).toBe('failed');
     });
 });

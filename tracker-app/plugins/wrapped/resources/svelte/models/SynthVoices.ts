@@ -66,31 +66,66 @@ function tone(
     return oscillator;
 }
 
-/** A deep kick: a sine that drops in pitch, like a blast door slamming. */
-export function kick(context: BaseAudioContext, out: AudioNode, at: number): void {
-    const body = tone(context, 'sine', 160, at, 0.5);
-    body.frequency.exponentialRampToValueAtTime(38, at + 0.35);
-    body.connect(envelope(context, at, 0.9, 0.003, 0.45)).connect(out);
+/** A timpani hit: a tuned drum that booms and fades, with a soft mallet thump. */
+export function timpani(
+    context: BaseAudioContext,
+    out: AudioNode,
+    frequency: number,
+    at: number,
+    peak = 0.7,
+): void {
+    const drum = tone(context, 'sine', frequency * 1.5, at, 1.4);
+    drum.frequency.exponentialRampToValueAtTime(frequency, at + 0.08);
+    drum.connect(envelope(context, at, peak, 0.004, 1.3)).connect(out);
+    const thump = context.createBiquadFilter();
+    thump.type = 'lowpass';
+    thump.frequency.value = 400;
+    noise(context, at, 0.15).connect(thump).connect(envelope(context, at, peak * 0.5, 0.002, 0.12)).connect(out);
 }
 
-/** A snare with a metallic crack. */
-export function snare(context: BaseAudioContext, out: AudioNode, at: number): void {
+/** A military snare, the backbone of a march. */
+export function snare(context: BaseAudioContext, out: AudioNode, at: number, peak = 0.3): void {
     const filter = context.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 1400;
-    noise(context, at, 0.25).connect(filter).connect(envelope(context, at, 0.45, 0.002, 0.22)).connect(out);
-    tone(context, 'triangle', 220, at, 0.12).connect(envelope(context, at, 0.25, 0.002, 0.1)).connect(out);
+    filter.type = 'bandpass';
+    filter.frequency.value = 2600;
+    filter.Q.value = 0.8;
+    noise(context, at, 0.2).connect(filter).connect(envelope(context, at, peak, 0.002, 0.18)).connect(out);
+    tone(context, 'triangle', 190, at, 0.1).connect(envelope(context, at, peak * 0.6, 0.002, 0.08)).connect(out);
 }
 
-export function hat(context: BaseAudioContext, out: AudioNode, at: number, is_open = false): void {
+/** Bowed strings, trembling: detuned saws whose loudness shivers. */
+export function strings(
+    context: BaseAudioContext,
+    out: AudioNode,
+    frequencies: number[],
+    at: number,
+    length: number,
+    peak = 0.05,
+): void {
     const filter = context.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 8000;
-    const length = is_open ? 0.25 : 0.05;
-    noise(context, at, length).connect(filter).connect(envelope(context, at, 0.08, 0.001, length)).connect(out);
+    filter.type = 'lowpass';
+    filter.frequency.value = 1800;
+    const swell = context.createGain();
+    swell.gain.setValueAtTime(0.0001, at);
+    swell.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.4, length / 2));
+    swell.gain.setValueAtTime(peak, at + length - 0.1);
+    swell.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.3);
+    const tremolo = context.createGain();
+    tremolo.gain.value = 0.7;
+    const shiver = tone(context, 'sine', 9, at, length + 0.4);
+    const depth = context.createGain();
+    depth.gain.value = 0.3;
+    shiver.connect(depth).connect(tremolo.gain);
+    filter.connect(tremolo).connect(swell).connect(out);
+
+    for (const frequency of frequencies) {
+        for (const detune of [-10, 0, 10]) {
+            tone(context, 'sawtooth', frequency, at, length + 0.4, detune).connect(filter);
+        }
+    }
 }
 
-/** A driving, growling bass note. */
+/** Low strings and horns digging into the march rhythm. */
 export function bass(
     context: BaseAudioContext,
     out: AudioNode,
@@ -100,31 +135,13 @@ export function bass(
 ): void {
     const filter = context.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.Q.value = 6;
-    filter.frequency.setValueAtTime(1100, at);
-    filter.frequency.exponentialRampToValueAtTime(180, at + length);
-    const gain = envelope(context, at, 0.32, 0.005, length);
+    filter.Q.value = 2;
+    filter.frequency.setValueAtTime(900, at);
+    filter.frequency.exponentialRampToValueAtTime(250, at + length);
+    const gain = envelope(context, at, 0.28, 0.012, length);
     filter.connect(gain).connect(out);
     tone(context, 'sawtooth', frequency, at, length + 0.05).connect(filter);
     tone(context, 'square', frequency / 2, at, length + 0.05).connect(filter);
-}
-
-/** A bright, plucky synth note for the arpeggios. */
-export function pluck(
-    context: BaseAudioContext,
-    out: AudioNode,
-    frequency: number,
-    at: number,
-    brightness: number,
-): void {
-    const filter = context.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.Q.value = 8;
-    filter.frequency.setValueAtTime(600 + brightness * 5000, at);
-    filter.frequency.exponentialRampToValueAtTime(400, at + 0.18);
-    filter.connect(envelope(context, at, 0.13, 0.003, 0.2)).connect(out);
-    tone(context, 'sawtooth', frequency, at, 0.22, -6).connect(filter);
-    tone(context, 'square', frequency, at, 0.22, 6).connect(filter);
 }
 
 /** A held brass chord for the heroic moments. */
@@ -178,5 +195,45 @@ export function hyperspace(context: BaseAudioContext, out: AudioNode, at: number
     low.frequency.value = 1800;
     sweep.connect(low).connect(envelope(context, at, 0.18, length * 0.6, length)).connect(out);
 
-    kick(context, out, at + length * 0.68);
+    timpani(context, out, 55, at + length * 0.68, 0.9);
+}
+
+/** A lightsaber swing: the blade's hum bends and swells as it cuts the air. */
+export function saber(context: BaseAudioContext, out: AudioNode, at: number, length = 0.6): void {
+    const hum = tone(context, 'sawtooth', 92, at, length);
+    hum.frequency.linearRampToValueAtTime(130, at + length * 0.4);
+    hum.frequency.linearRampToValueAtTime(86, at + length);
+    const body = context.createBiquadFilter();
+    body.type = 'lowpass';
+    body.Q.value = 4;
+    body.frequency.setValueAtTime(300, at);
+    body.frequency.linearRampToValueAtTime(1400, at + length * 0.4);
+    body.frequency.linearRampToValueAtTime(400, at + length);
+    hum.connect(body).connect(envelope(context, at, 0.35, length * 0.35, length)).connect(out);
+    const buzz = tone(context, 'square', 46, at, length);
+    buzz.connect(envelope(context, at, 0.05, length * 0.35, length)).connect(out);
+}
+
+/** A lightsaber igniting: a crackling snap, then the blade's steady hum. */
+export function ignite(context: BaseAudioContext, out: AudioNode, at: number): void {
+    const crackle = context.createBiquadFilter();
+    crackle.type = 'highpass';
+    crackle.frequency.value = 2500;
+    noise(context, at, 0.3).connect(crackle).connect(envelope(context, at, 0.3, 0.005, 0.28)).connect(out);
+    saber(context, out, at + 0.05, 1.4);
+}
+
+/** A little astromech droid, chirping and whistling. */
+export function droid(context: BaseAudioContext, out: AudioNode, at: number): void {
+    const notes: Array<[number, number, number]> = [
+        [1800, 2600, 0.08], [2600, 1500, 0.07], [1200, 3200, 0.12], [3000, 2200, 0.06], [2200, 2900, 0.1],
+    ];
+    let when = at;
+
+    for (const [from, to, length] of notes) {
+        const chirp = tone(context, 'sine', from, when, length + 0.02);
+        chirp.frequency.exponentialRampToValueAtTime(to, when + length);
+        chirp.connect(envelope(context, when, 0.12, 0.005, length + 0.02)).connect(out);
+        when += length + 0.035;
+    }
 }

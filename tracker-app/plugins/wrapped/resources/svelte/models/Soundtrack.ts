@@ -1,5 +1,5 @@
-import { Score, STEP } from './Score';
-import { envelope, hyperspace } from './SynthVoices';
+import { Score } from './Score';
+import { droid, envelope, hyperspace, ignite, saber } from './SynthVoices';
 
 /** How far ahead the score is scheduled, and how often the scheduler wakes. */
 const LOOKAHEAD = 0.3;
@@ -9,15 +9,15 @@ const INTRO_JUMP = 1.6;
 
 /**
  * The story's sound, made in the browser with the Web Audio API so no audio files ship: an
- * original, driving sci-fi score (see Score), a roar of hyperspace for every slide change and
- * sleigh-bell chimes for the holiday greeting. When the garrison sets its own music, that plays
+ * original space-opera march (see Score) that opens with a lightsaber igniting and a jump to
+ * lightspeed, a saber swing for every slide change, and a droid's chirps with sleigh-bell chimes
+ * for the holiday greeting. When the garrison sets its own music, that plays
  * instead of the score. Nothing plays until the trooper turns sound on, as browsers only allow
  * sound after a tap anyway.
  */
 export class Soundtrack {
     private context: AudioContext | null = null;
     private master: GainNode | null = null;
-    private echo: DelayNode | null = null;
     private score: Score | null = null;
     private timer: ReturnType<typeof setInterval> | undefined;
     private music: HTMLAudioElement | null = null;
@@ -63,19 +63,18 @@ export class Soundtrack {
         void this.context?.close().catch(() => {});
         this.context = null;
         this.master = null;
-        this.echo = null;
     }
 
-    /** The roar of a jump to lightspeed as the stars stretch. */
+    /** A lightsaber swing as the story jumps to the next slide. */
     whoosh(): void {
         const { context, master } = this;
 
         if (context && master) {
-            hyperspace(context, master, context.currentTime, 0.8);
+            saber(context, master, context.currentTime);
         }
     }
 
-    /** Sleigh-bell chimes for the holiday greeting. */
+    /** A happy droid and sleigh-bell chimes for the holiday greeting. */
     chimes(): void {
         const { context, master } = this;
 
@@ -83,8 +82,10 @@ export class Soundtrack {
             return;
         }
 
+        droid(context, master, context.currentTime + 0.2);
+
         [1046.5, 1318.5, 1568.0, 2093.0, 1568.0, 2093.0].forEach((frequency, index) => {
-            const start = context.currentTime + 0.4 + index * 0.18;
+            const start = context.currentTime + 1 + index * 0.18;
             const bell = context.createOscillator();
             bell.type = 'sine';
             bell.frequency.value = frequency;
@@ -101,12 +102,12 @@ export class Soundtrack {
         let begins = context.currentTime + 0.05;
 
         if (at_start) {
-            hyperspace(context, master, begins, INTRO_JUMP);
-            begins += INTRO_JUMP * 0.68;
+            ignite(context, master, begins);
+            hyperspace(context, master, begins + 0.9, INTRO_JUMP);
+            begins += 0.9 + INTRO_JUMP * 0.68;
         }
 
-        this.echo = echoInto(context, master);
-        this.score = new Score(context, master, this.echo, begins, at_start);
+        this.score = new Score(context, master, begins);
         const tick = (): void => this.score?.scheduleUntil(context.currentTime + LOOKAHEAD);
         tick();
         this.timer = setInterval(tick, TICK_MS);
@@ -130,19 +131,4 @@ function mixBus(context: BaseAudioContext): GainNode {
     master.connect(glue).connect(context.destination);
 
     return master;
-}
-
-/** A dotted-eighth echo for the arpeggios, so they ripple across the stars. */
-function echoInto(context: BaseAudioContext, out: AudioNode): DelayNode {
-    const input = context.createDelay(1);
-    input.delayTime.value = 0;
-    const delay = context.createDelay(1);
-    delay.delayTime.value = STEP * 3;
-    const feedback = context.createGain();
-    feedback.gain.value = 0.35;
-    input.connect(out);
-    input.connect(delay).connect(feedback).connect(delay);
-    feedback.connect(out);
-
-    return input;
 }

@@ -103,8 +103,8 @@ describe('WrappedStory squad and sharing', () => {
         expect(container.querySelectorAll('.hologram .fa-user-astronaut')).toHaveLength(1);
     });
 
-    it('shares the story card from the last slides and says where it went', async () => {
-        const sharer = { share: vi.fn(async () => 'saved' as const) };
+    it('shares the story card from the last slides', async () => {
+        const sharer = { share: vi.fn(async () => ({ outcome: 'shared' as const })) };
         render(WrappedStory, { ...props(), onclose: vi.fn(), sharer: sharer as never });
 
         await press('End');
@@ -114,7 +114,25 @@ describe('WrappedStory squad and sharing', () => {
         await tick();
 
         expect(sharer.share).toHaveBeenCalledWith(expect.objectContaining({ title: '2026 Wrapped' }));
-        expect(screen.getByText('Saved to your device. Add it to your story from your photos.')).toBeTruthy();
+        expect(screen.getByText('Shared. May the Force be with your followers.')).toBeTruthy();
+    });
+
+    it('shows the card to save where it cannot be shared, as in the app', async () => {
+        const image = 'data:image/png;base64,card';
+        const sharer = { share: vi.fn(async () => ({ outcome: 'preview' as const, image })) };
+        render(WrappedStory, { ...props(), onclose: vi.fn(), sharer: sharer as never });
+
+        await press('End');
+        await tick();
+        await fireEvent.click(screen.getByRole('button', { name: /Share to your story/ }));
+        await tick();
+        await tick();
+
+        expect(screen.getByRole('img', { name: '2026 Wrapped' }).getAttribute('src')).toBe(image);
+        expect(screen.getByRole('link', { name: /Download/ }).getAttribute('download')).toBe('wrapped-2026.png');
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+        expect(screen.queryByRole('img', { name: '2026 Wrapped' })).toBeNull();
     });
 });
 

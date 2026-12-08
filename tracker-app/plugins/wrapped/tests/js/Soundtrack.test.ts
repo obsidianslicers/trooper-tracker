@@ -27,36 +27,37 @@ function fakeContext() {
 afterEach(() => vi.useRealTimers());
 
 describe('Score', () => {
-    it('builds from a kick and arpeggios into the full beat with blaster fire on the eighth bar', () => {
+    it('opens on strings and timpani, then marches in with the brass and blaster fire', () => {
         const context = fakeContext();
-        const out = {} as AudioNode;
-        const subject = new Score(context as unknown as AudioContext, out, out, 0, true);
+        const subject = new Score(context as unknown as AudioContext, {} as AudioNode, 0);
+        const oscillators = () => context.createOscillator.mock.results.map((result) => result.value);
 
-        subject.scheduleUntil(STEP * 16 - 0.001);
-        const intro = context.createBufferSource.mock.calls.length;
-        subject.scheduleUntil(STEP * 16 * 8 - 0.001);
+        subject.scheduleUntil(STEP * 32 - 0.001);
+        const intro = oscillators().filter((node) => node.type === 'sawtooth').length;
+        subject.scheduleUntil(STEP * 16 * 10 - 0.001);
+        const sawtooths = oscillators().filter((node) => node.type === 'sawtooth').length;
+        const lasers = oscillators().filter((node) =>
+            node.frequency.setValueAtTime.mock.calls.some((call: number[]) => call[0] === 2400));
 
-        expect(intro).toBe(0);
-        expect(context.createBufferSource.mock.calls.length).toBeGreaterThan(40);
-        const types = context.createOscillator.mock.results.map((result) => result.value.type);
-        expect(types).toContain('sawtooth');
-        expect(types).toContain('square');
+        expect(intro).toBe(9);
+        expect(sawtooths).toBeGreaterThan(200);
+        expect(lasers).toHaveLength(1);
     });
 });
 
 describe('Soundtrack', () => {
-    it('jumps to lightspeed, then keeps the score going until sound is turned off', () => {
+    it('ignites a saber and jumps to lightspeed, then keeps the score going until sound is turned off', () => {
         vi.useFakeTimers();
         const context = fakeContext();
         const sound = new Soundtrack(null, () => context as unknown as AudioContext);
 
         sound.start(true);
-        expect(context.createBufferSource).toHaveBeenCalledTimes(1);
+        expect(context.createBufferSource).toHaveBeenCalledTimes(3);
 
         context.currentTime = 4;
         vi.advanceTimersByTime(80);
         const scheduled = context.createOscillator.mock.calls.length;
-        expect(scheduled).toBeGreaterThan(40);
+        expect(scheduled).toBeGreaterThan(20);
 
         sound.whoosh();
         sound.chimes();

@@ -96,13 +96,35 @@ function drawSky(ctx: CanvasRenderingContext2D, year: number): void {
     }
 }
 
-function drawSaber(ctx: CanvasRenderingContext2D, y: number): void {
+function drawBlade(ctx: CanvasRenderingContext2D, from: number, to: number, y: number, glow: string): void {
+    const hilt = from < to ? from - 70 : from;
     ctx.save();
-    ctx.shadowColor = '#3fa9ff';
-    ctx.shadowBlur = 30;
-    ctx.fillStyle = '#e8f6ff';
-    ctx.fillRect(140, y, CARD_WIDTH - 280, 8);
+    ctx.fillStyle = '#9aa3ad';
+    ctx.fillRect(hilt, y - 9, 70, 26);
+    ctx.fillStyle = '#3a4048';
+    ctx.fillRect(hilt + 12, y - 9, 8, 26);
+    ctx.fillRect(hilt + 34, y - 9, 8, 26);
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 36;
+    ctx.fillStyle = glow;
+    ctx.fillRect(Math.min(from, to), y - 4, Math.abs(to - from), 16);
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.min(from, to), y, Math.abs(to - from), 8);
     ctx.restore();
+}
+
+/** Two sabers, Jedi blue and Sith red, meeting in a clash of sparks. */
+function drawDuel(ctx: CanvasRenderingContext2D, y: number): void {
+    const middle = CARD_WIDTH / 2;
+    drawBlade(ctx, 170, middle - 6, y, '#3fa9ff');
+    drawBlade(ctx, CARD_WIDTH - 170, middle + 6, y, '#ff3b3b');
+    const spark = ctx.createRadialGradient(middle, y + 4, 0, middle, y + 4, 70);
+    spark.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    spark.addColorStop(0.3, 'rgba(255, 220, 140, 0.8)');
+    spark.addColorStop(1, 'rgba(255, 160, 60, 0)');
+    ctx.fillStyle = spark;
+    ctx.fillRect(middle - 70, y - 66, 140, 140);
 }
 
 /** How tall the stats run: two short ones share a row, a wide one takes its own. */
@@ -175,7 +197,7 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, card: ShareCard, fo
     fit(ctx, card.name, 76, font);
     ctx.fillText(card.name, CARD_WIDTH / 2, 520);
 
-    drawSaber(ctx, 640);
+    drawDuel(ctx, 640);
     drawStats(ctx, card.stats, font);
 
     ctx.textAlign = 'center';
