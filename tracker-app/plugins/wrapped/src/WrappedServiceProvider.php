@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TroopTracker\Plugins\Wrapped;
+
+use App\Models\Trooper;
+use App\Plugins\PluginServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Auth;
+use TroopTracker\Plugins\Wrapped\Console\NotifyTroopersCommand;
+use TroopTracker\Plugins\Wrapped\Notifications\WrappedReadyNotification;
+use TroopTracker\Plugins\Wrapped\Support\WrappedSeason;
+
+class WrappedServiceProvider extends PluginServiceProvider
+{
+    protected function registerPlugin(): void
+    {
+        $this->app->singleton(WrappedSeason::class);
+    }
+
+    public function bootPlugin(): void
+    {
+        $this->commands([NotifyTroopersCommand::class]);
+
+        $this->schedule(function (Schedule $schedule): void
+        {
+            $schedule->command(NotifyTroopersCommand::class)
+                ->dailyAt('10:00')
+                ->withoutOverlapping()
+                ->runInBackground();
+        });
+
+        $this->addNotificationCategory(WrappedReadyNotification::CATEGORY, 'wrapped::plugin.Your Wrapped is ready');
+
+        $this->addToSlot(
+            'navbar.member-links',
+            'wrapped::navbar.wrapped-link',
+            data: fn (): array => ['year' => $this->app->make(WrappedSeason::class)->featuredYear()],
+            when: fn (): bool => $this->isMember() && $this->app->make(WrappedSeason::class)->featuredYear() !== null,
+        );
+
+        $this->addToSlot(
+            'service-records.trooper.actions',
+            'wrapped::service-records.wrapped-button',
+            when: fn (array $context): bool => Auth::id() === $context['trooper']->id,
+        );
+    }
+
+    /**
+     * The pages are for signed-in, active troopers only, the same ones its routes accept.
+     */
+    private function isMember(): bool
+    {
+        $trooper = Auth::user();
+
+        return $trooper instanceof Trooper && $trooper->is_active;
+    }
+}
