@@ -8,9 +8,13 @@ use App\Events\EventDetailsChanged;
 use App\Models\Event;
 use App\Models\Observers\EventObserver;
 use App\Models\Organization;
+use App\Services\GeocodingService;
+use App\Services\GoogleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event as EventFacade;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
+use RuntimeException;
 use Tests\TestCase;
 
 class EventObserverTest extends TestCase
@@ -82,5 +86,119 @@ class EventObserverTest extends TestCase
         $event->save();
 
         EventFacade::assertNotDispatched(EventDetailsChanged::class);
+    }
+
+    public function test_creating_without_a_hosting_organization_leaves_primary_organization_empty(): void
+    {
+        $event = Event::factory()->make([
+            Event::ORGANIZATION_ID => null,
+            Event::PRIMARY_ORGANIZATION_ID => null,
+        ]);
+
+        (new EventObserver)->creating($event);
+
+        $this->assertNull($event->primary_organization_id);
+    }
+
+    public function test_created_geocodes_with_google_when_a_maps_key_is_set(): void
+    {
+        $this->outsideTesting();
+        config(['services.google.maps_api_key' => 'key']);
+        $this->mock(GoogleService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way')
+            ->andReturn([41.88, -87.63]);
+        $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
+        $event = Event::factory()->make([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+
+        (new EventObserver)->created($event);
+
+        $this->assertEquals(41.88, $event->latitude);
+        $this->assertEquals(-87.63, $event->longitude);
+    }
+
+    public function test_created_geocodes_with_nominatim_without_a_maps_key(): void
+    {
+        $this->outsideTesting();
+        config(['services.google.maps_api_key' => null]);
+        $this->mock(GoogleService::class)->shouldNotReceive('getLatitudeLongitude');
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way')
+            ->andReturn([41.88, -87.63]);
+        $event = Event::factory()->make([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+
+        (new EventObserver)->created($event);
+
+        $this->assertEquals(41.88, $event->latitude);
+        $this->assertEquals(-87.63, $event->longitude);
+    }
+
+    public function test_created_skips_geocoding_a_blank_address(): void
+    {
+        $this->outsideTesting();
+        $this->mock(GoogleService::class)->shouldNotReceive('getLatitudeLongitude');
+        $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
+        $event = $this->unlocatedEvent('   ');
+
+        (new EventObserver)->created($event);
+
+        $this->assertNull($event->latitude);
+    }
+
+    public function test_created_reports_a_geocoding_failure_instead_of_throwing(): void
+    {
+        $this->outsideTesting();
+        Exceptions::fake();
+        config(['services.google.maps_api_key' => null]);
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->andThrow(new RuntimeException('rate limited'));
+        $event = $this->unlocatedEvent('1 Echo Base Way');
+
+        (new EventObserver)->created($event);
+
+        Exceptions::assertReported(RuntimeException::class);
+        $this->assertNull($event->latitude);
+    }
+
+    public function test_updated_geocodes_again_when_the_address_changes(): void
+    {
+        Queue::fake();
+        $event = Event::factory()->create([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+        $this->outsideTesting();
+        config(['services.google.maps_api_key' => null]);
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->with('2 Hangar Row')
+            ->andReturn([41.88, -87.63]);
+
+        $event->venue_address = '2 Hangar Row';
+        $event->save();
+    }
+
+    public function test_updated_leaves_coordinates_alone_when_the_address_is_unchanged(): void
+    {
+        Queue::fake();
+        $event = Event::factory()->create();
+        $this->outsideTesting();
+        $this->mock(GoogleService::class)->shouldNotReceive('getLatitudeLongitude');
+        $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
+
+        $event->name = 'Renamed Event';
+        $event->save();
+    }
+
+    private function unlocatedEvent(string $venue_address): Event
+    {
+        return Event::factory()->make([
+            Event::VENUE_ADDRESS => $venue_address,
+            Event::LATITUDE => null,
+            Event::LONGITUDE => null,
+        ]);
+    }
+
+    /**
+     * The observer never geocodes while app.env is "testing", so these tests step outside it.
+     */
+    private function outsideTesting(): void
+    {
+        config(['app.env' => 'production']);
     }
 }
