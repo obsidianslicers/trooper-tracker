@@ -15,7 +15,8 @@ use Hyperdrive\Message;
 /**
  * Saves the event edit form: details, organizations, then the roster and notifications that follow.
  *
- * Opening a draft opens its shifts and tells troopers about the event; cancelling tells the roster.
+ * Opening a draft opens its shifts and tells troopers about the event; unlocking a locked event
+ * unlocks the shifts that took its lock; cancelling tells the roster.
  *
  * @method static void call(Event $event, array $data, Trooper $updated_by_trooper)
  */
@@ -47,9 +48,13 @@ final class UpdateEvent extends Message
 
         if ($current_status === EventStatus::DRAFT && $this->opensSignUps($updated_status))
         {
-            $this->openShiftsAfterResponse($updated_status);
+            $this->setShiftsAfterResponse($updated_status);
 
             dispatch(new SendEventCreatedNotificationsJob($this->event));
+        }
+        elseif ($this->unlocks($current_status, $updated_status))
+        {
+            $this->setShiftsAfterResponse($updated_status, only_from: EventStatus::SIGN_UP_LOCKED);
         }
         elseif ($current_status !== EventStatus::DRAFT && $updated_status === EventStatus::CANCELLED)
         {
@@ -66,14 +71,30 @@ final class UpdateEvent extends Message
         );
     }
 
-    private function openShiftsAfterResponse(EventStatus $status): void
+    private function unlocks(EventStatus $from, EventStatus $to): bool
+    {
+        return $from === EventStatus::SIGN_UP_LOCKED
+            && in_array($to, [EventStatus::OPEN, EventStatus::MANUAL_SELECTION], true);
+    }
+
+    /**
+     * A draft's shifts all take its new status. Leaving Sign Up Locked moves only the shifts
+     * still locked: opening a draft as locked locks every shift, and a shift stays locked
+     * (EventShift::is_locked) until its own status changes.
+     */
+    private function setShiftsAfterResponse(EventStatus $status, ?EventStatus $only_from = null): void
     {
         $event = $this->event;
 
-        dispatch(function () use ($event, $status)
+        dispatch(function () use ($event, $status, $only_from)
         {
             foreach ($event->event_shifts as $shift)
             {
+                if ($only_from !== null && $shift->status !== $only_from)
+                {
+                    continue;
+                }
+
                 $shift->status = $status;
                 $shift->save();
             }
