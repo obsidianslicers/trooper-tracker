@@ -42,6 +42,7 @@ everyone's troops that year.
 | **Shown in the menu until** (`menu_until`) | text, `MM-DD` | `01-31` | The last day of the next year that the menu links the past year. |
 | **Troops needed for a Wrapped** (`minimum_troops`) | number | 1 | Fewer troops in the year: no Wrapped, no notification. |
 | **Notify troopers when their Wrapped is ready** (`notify`) | boolean | on | Turn off to open Wrapped without notifying anyone. |
+| **Music** (`music_url`) | url | empty | An MP3 to play instead of the built-in soundtrack. The garrison must have the right to use it. |
 
 An invalid date falls back to the default.
 
@@ -54,6 +55,10 @@ An invalid date falls back to the default.
 
 - `php artisan wrapped:notify [--year=2026]`: notify troopers now (also scheduled daily).
 - Table `tt_trooper_wrapped` (one row per trooper and year).
+- **Sound.** Off until the trooper presses the speaker button. The built-in soundtrack is made in
+  the browser (Web Audio, no audio files): an original brass fanfare and engine hum, a whoosh on
+  every hyperspace jump and chimes for the holiday greeting. The real Star Wars music is
+  copyrighted, so it isn't included; a garrison that has a licensed track can set **Music**.
 - The story player is Svelte (`resources/svelte/wrapped.ts`), built with the app. It respects
   "reduce motion": the stars stand still and slides appear without animation.
 

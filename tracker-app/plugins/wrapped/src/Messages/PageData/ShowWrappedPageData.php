@@ -9,6 +9,7 @@ use App\Services\TranslationService;
 use Hyperdrive\Message;
 use TroopTracker\Plugins\Wrapped\Messages\Commands\GenerateTrooperWrapped;
 use TroopTracker\Plugins\Wrapped\Messages\Resources\WrappedStoryResource;
+use TroopTracker\Plugins\Wrapped\Support\WrappedSeason;
 
 /**
  * One year's Wrapped for the story player. The first watch of a year works its numbers out and
@@ -26,7 +27,7 @@ final class ShowWrappedPageData extends Message
     /**
      * @return array<string, mixed>
      */
-    public function handle(TranslationService $translations): array
+    public function handle(TranslationService $translations, WrappedSeason $season): array
     {
         $wrapped = GenerateTrooperWrapped::call(trooper: $this->trooper, year: $this->year);
 
@@ -35,6 +36,7 @@ final class ShowWrappedPageData extends Message
             'player' => $wrapped === null ? null : [
                 'story' => (new WrappedStoryResource($wrapped))->resolve(),
                 'close_url' => route('plugins.wrapped.index'),
+                'music_url' => $season->musicUrl(),
                 'locale' => str_replace('_', '-', app()->getLocale()),
                 'messages' => $translations->groups('wrapped::wrapped'),
             ],

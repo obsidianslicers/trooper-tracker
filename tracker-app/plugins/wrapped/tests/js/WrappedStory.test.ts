@@ -77,3 +77,25 @@ describe('WrappedStory standing', () => {
         expect(screen.getByText('Top 5%')).toBeTruthy();
     });
 });
+
+describe('WrappedStory sound', () => {
+    it('stays silent until sound is turned on, then whooshes on each jump and chimes at the end', async () => {
+        const soundtrack = { start: vi.fn(), stop: vi.fn(), whoosh: vi.fn(), chimes: vi.fn() };
+        render(WrappedStory, { ...props(), onclose: vi.fn(), soundtrack: soundtrack as never });
+
+        await fireEvent.keyDown(window, { key: 'ArrowRight' });
+        await tick();
+        expect(soundtrack.whoosh).not.toHaveBeenCalled();
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Sound on' }));
+        expect(soundtrack.start).toHaveBeenCalledWith(false);
+
+        await fireEvent.click(screen.getAllByRole('button', { name: /^Slide \d+ of 13$/ })[12]);
+        await tick();
+        expect(soundtrack.whoosh).toHaveBeenCalled();
+        expect(soundtrack.chimes).toHaveBeenCalled();
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Sound off' }));
+        expect(soundtrack.stop).toHaveBeenCalled();
+    });
+});

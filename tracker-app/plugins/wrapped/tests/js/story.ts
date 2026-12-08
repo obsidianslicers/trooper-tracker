@@ -30,5 +30,5 @@ export function story(overrides: Partial<WrappedStory> = {}): WrappedStory {
 }
 
 export function props(overrides: Partial<WrappedStory> = {}): PlayerProps {
-    return { story: story(overrides), close_url: '/plugins/wrapped', locale: 'en', messages: {} };
+    return { story: story(overrides), close_url: '/plugins/wrapped', music_url: null, locale: 'en', messages: {} };
 }

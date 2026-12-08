@@ -64,6 +64,7 @@ class WrappedPagesTest extends TestCase
         $this->assertSame('Fourth of July Parade', $player['story']['first_troop']['event']);
         $this->assertSame('Happy holidays', $player['messages']['Happy holidays']);
         $this->assertSame(route('plugins.wrapped.index'), $player['close_url']);
+        $this->assertNull($player['music_url']);
     }
 
     public function test_a_year_without_troops_says_so(): void

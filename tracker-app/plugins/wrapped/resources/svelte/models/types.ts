@@ -4,6 +4,8 @@ import type { Messages } from '$lib/translate';
 export interface PlayerProps {
     story: WrappedStory;
     close_url: string;
+    /** The garrison's own music, played instead of the built-in soundtrack. */
+    music_url: string | null;
     locale: string;
     messages: Messages;
 }

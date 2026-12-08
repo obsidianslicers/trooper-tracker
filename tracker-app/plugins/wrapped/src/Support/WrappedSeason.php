@@ -86,6 +86,16 @@ final class WrappedSeason
         return (bool) $this->plugins->setting('wrapped', 'notify', true);
     }
 
+    /**
+     * The garrison's own music for the story, if it set one.
+     */
+    public function musicUrl(): ?string
+    {
+        $url = trim((string) $this->plugins->setting('wrapped', 'music_url', ''));
+
+        return $url === '' ? null : $url;
+    }
+
     private function day(int $year, string $key, string $default): CarbonImmutable
     {
         return $this->parse($year, (string) $this->plugins->setting('wrapped', $key, $default))

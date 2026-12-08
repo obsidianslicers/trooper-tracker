@@ -14,19 +14,44 @@
     import StandingSlide from './components/slides/StandingSlide.svelte';
     import SummarySlide from './components/slides/SummarySlide.svelte';
     import TroopsSlide from './components/slides/TroopsSlide.svelte';
+    import { Soundtrack } from './models/Soundtrack';
     import { WrappedStoryViewModel } from './models/WrappedStoryViewModel.svelte';
     import type { PlayerProps } from './models/types';
 
     interface Props extends PlayerProps {
         /** Leaves the story; the page goes back to the list of years by default. */
         onclose?: () => void;
+        soundtrack?: Soundtrack;
     }
 
-    let { onclose, ...props }: Props = $props();
+    let { onclose, soundtrack, ...props }: Props = $props();
 
     // The props are fixed for the page's life: the server renders them once into data-props.
     // svelte-ignore state_referenced_locally
     const vm = new WrappedStoryViewModel(props);
+    // svelte-ignore state_referenced_locally
+    const sound = soundtrack ?? new Soundtrack(props.music_url);
+    let has_sound = $state(false);
+
+    function toggleSound(): void {
+        if (has_sound) {
+            sound.stop();
+        } else {
+            sound.start(vm.index === 0);
+        }
+
+        has_sound = !has_sound;
+    }
+
+    $effect(() => {
+        if (vm.jumps > 0 && has_sound) {
+            sound.whoosh();
+
+            if (vm.slide === 'holidays') {
+                sound.chimes();
+            }
+        }
+    });
 
     const HOLD_MS = 220;
     let pressed_at = 0;
@@ -92,6 +117,7 @@
 
         return () => {
             cancelAnimationFrame(frame);
+            sound.stop();
             document.body.classList.remove('wrapped-open');
         };
     });
@@ -126,6 +152,14 @@
                 {vm.t(':year Wrapped', { year: vm.story.year })}
             </span>
             <span class="d-flex gap-1">
+                <button type="button"
+                        class="btn btn-sm btn-outline-light"
+                        aria-label={has_sound ? vm.t('Sound off') : vm.t('Sound on')}
+                        aria-pressed={has_sound}
+                        onclick={toggleSound}>
+                    <i class="fa fa-fw {has_sound ? 'fa-volume-high' : 'fa-volume-xmark'}"
+                       aria-hidden="true"></i>
+                </button>
                 <button type="button"
                         class="btn btn-sm btn-outline-light"
                         aria-label={vm.is_paused ? vm.t('Play') : vm.t('Pause')}

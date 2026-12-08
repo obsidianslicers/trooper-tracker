@@ -36,6 +36,8 @@ return [
     'Raised' => 'Raised',
     'Service record' => 'Service record',
     'Slide :number of :count' => 'Slide :number of :count',
+    'Sound off' => 'Sound off',
+    'Sound on' => 'Sound on',
     'Tap the right side for the next slide, the left side to go back. Hold to pause.' => 'Tap the right side for the next slide, the left side to go back. Hold to pause.',
     'Target locked' => 'Target locked',
     'Thank you for your service, trooper' => 'Thank you for your service, trooper',
