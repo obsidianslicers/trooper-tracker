@@ -56,7 +56,7 @@ test.describe('finding a troop', () => {
         // The map itself needs Google, which the test browser may not reach.
         await page.goto('/events/map');
         const menu = page.getByRole('button', { name: 'Event views' }).filter({ visible: true });
-        await expect(menu).toHaveText('Map');
+        await expect(menu).toHaveAccessibleName('Map (Event views)');
 
         await page.getByRole('searchbox', { name: 'Search events' }).fill('no event is called this');
         await expect(page.getByText('0 events').filter({ visible: true })).toBeVisible();
@@ -65,17 +65,17 @@ test.describe('finding a troop', () => {
     test('the views menu beside the search box switches between event views', async ({ page }) => {
         await page.goto('/events');
         const menu = page.getByRole('button', { name: 'Event views' }).filter({ visible: true });
-        await expect(menu).toHaveText('List');
+        await expect(menu).toHaveAccessibleName('List (Event views)');
 
         await menu.click();
         await page.getByRole('link', { name: 'Calendar' }).filter({ visible: true }).click();
         await expect(page).toHaveURL(/\/events\/calendar$/);
-        await expect(menu).toHaveText('Calendar');
+        await expect(menu).toHaveAccessibleName('Calendar (Event views)');
 
         await menu.click();
         await page.getByRole('link', { name: 'Completed' }).filter({ visible: true }).click();
         await expect(page).toHaveURL(/\/events\/closed$/);
-        await expect(menu).toHaveText('Completed');
+        await expect(menu).toHaveAccessibleName('Completed (Event views)');
     });
 
     test('completed troops are listed apart from open ones', async ({ page }) => {
