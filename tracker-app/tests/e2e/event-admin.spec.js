@@ -100,6 +100,18 @@ test.describe('event details', () => {
         await expect(field(page, 'Name')).toHaveValue(seeded.commandEvent);
     });
 
+    test('the status field explains the chosen status, and the others on request', async ({ page }) => {
+        await openAdmin(page, seeded.commandEvent);
+
+        await field(page, 'Status').selectOption({ label: 'Sign Up Locked' });
+        await expect(page.getByText(/^No new sign-ups/).filter({ visible: true })).toHaveCount(1);
+
+        await page.getByText('What do the statuses mean?').click();
+        await expect(page.getByRole('term')).toHaveText([
+            'Draft', 'Open', 'Manual Selection', 'Sign Up Locked', 'Closed', 'Cancelled',
+        ]);
+    });
+
     test('a moderator copies an event into a new one', async ({ page }) => {
         await page.goto('/events');
         await page.getByRole('link', { name: seeded.copySourceEvent }).first().click();

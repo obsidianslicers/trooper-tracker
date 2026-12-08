@@ -13,6 +13,7 @@
     import { t } from "$lib/i18n";
     import type { EventFormViewModel, EventTypeOption } from "../models";
     import OrganizationLimits from "./OrganizationLimits.svelte";
+    import StatusHelp from "./StatusHelp.svelte";
     import YesNo from "./YesNo.svelte";
 
     interface Props {
@@ -86,6 +87,7 @@
             bind:value={vm.form.status}
             errors={vm.errors.status}
         />
+        <StatusHelp status={vm.form.status} options={status_options} />
     </InputContainer>
 
     <div class="row">

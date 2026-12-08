@@ -12,23 +12,23 @@ class EventStatusTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_to_array_and_to_validator_cover_all_cases_sorted_by_name(): void
+    public function test_to_array_lists_the_statuses_in_the_order_an_event_goes_through_them(): void
     {
-        $cases = EventStatus::cases();
-        usort($cases, fn($a, $b) => strcmp($a->name, $b->name));
+        $this->assertSame([
+            'draft' => 'Draft',
+            'open' => 'Open',
+            'manualselection' => 'Manual Selection',
+            'locked' => 'Sign Up Locked',
+            'closed' => 'Closed',
+            'cancelled' => 'Cancelled',
+        ], EventStatus::toArray());
+    }
 
-        $expected_array = [];
-        $expected_values = [];
-
-        foreach ($cases as $case)
-        {
-            $expected_array[$case->value] = to_title($case->name)->toString();
-            $expected_values[] = $case->value;
-        }
-
-        $actual_array = array_map(static fn($label): string => (string) $label, EventStatus::toArray());
-
-        $this->assertSame($expected_array, $actual_array);
-        $this->assertSame('in:' . implode(',', $expected_values), EventStatus::toValidator());
+    public function test_to_validator_covers_all_cases(): void
+    {
+        $this->assertSame(
+            'in:cancelled,closed,draft,manualselection,open,locked',
+            EventStatus::toValidator(),
+        );
     }
 }
