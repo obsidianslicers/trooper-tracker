@@ -12,6 +12,7 @@ use App\Messages\Events\Commands\UpdateEvent;
 use App\Messages\Events\Commands\UpdateEventDetails;
 use App\Messages\Events\Commands\UpdateEventOrganizations;
 use App\Models\Event;
+use App\Models\EventShift;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -84,6 +85,75 @@ class UpdateEventTest extends TestCase
 
         Queue::assertNotPushed(SendEventCreatedNotificationsJob::class);
         Queue::assertNotPushed(SendEventCancelledNotificationsJob::class);
+    }
+
+    public function test_handle_unlocks_the_locked_shifts_when_a_locked_event_reopens(): void
+    {
+        $event = Event::factory()->create([Event::STATUS => EventStatus::SIGN_UP_LOCKED]);
+        $locked = $this->shift($event, EventStatus::SIGN_UP_LOCKED);
+        $closed = $this->shift($event, EventStatus::CLOSED);
+        $this->runAfterResponseWork();
+
+        $subject = new UpdateEvent($event, $this->form($event, EventStatus::OPEN), $this->admin);
+        $subject->handle();
+        $this->app->terminate();
+
+        $this->assertSame(EventStatus::OPEN, $locked->fresh()->status);
+        $this->assertTrue($locked->fresh()->is_open);
+        $this->assertSame(EventStatus::CLOSED, $closed->fresh()->status);
+    }
+
+    public function test_handle_moves_locked_shifts_to_manual_selection_with_the_event(): void
+    {
+        $event = Event::factory()->create([Event::STATUS => EventStatus::SIGN_UP_LOCKED]);
+        $locked = $this->shift($event, EventStatus::SIGN_UP_LOCKED);
+        $this->runAfterResponseWork();
+
+        $form = $this->form($event, EventStatus::MANUAL_SELECTION);
+        $subject = new UpdateEvent($event, $form, $this->admin);
+        $subject->handle();
+        $this->app->terminate();
+
+        $this->assertSame(EventStatus::MANUAL_SELECTION, $locked->fresh()->status);
+    }
+
+    public function test_handle_leaves_shifts_alone_when_an_open_event_is_locked(): void
+    {
+        $event = Event::factory()->create([Event::STATUS => EventStatus::OPEN]);
+        $open = $this->shift($event, EventStatus::OPEN);
+        $this->runAfterResponseWork();
+
+        $form = $this->form($event, EventStatus::SIGN_UP_LOCKED);
+        $subject = new UpdateEvent($event, $form, $this->admin);
+        $subject->handle();
+        $this->app->terminate();
+
+        $this->assertSame(EventStatus::OPEN, $open->fresh()->status);
+        $this->assertTrue($open->fresh()->is_locked);
+    }
+
+    /**
+     * Fakes only the jobs, so the after-response closure that saves the shifts really runs.
+     */
+    private function runAfterResponseWork(): void
+    {
+        Queue::fake([
+            ReconcileEventRosterJob::class,
+            SendEventCreatedNotificationsJob::class,
+            SendEventCancelledNotificationsJob::class,
+        ]);
+    }
+
+    private function shift(Event $event, EventStatus $status): EventShift
+    {
+        // A shift can only be closed once it has ended.
+        $starts_at = $status === EventStatus::CLOSED ? now()->subDay() : now()->addWeek();
+
+        return EventShift::factory()->forEvent($event)->create([
+            EventShift::STATUS => $status,
+            EventShift::SHIFT_STARTS_AT => $starts_at,
+            EventShift::SHIFT_ENDS_AT => $starts_at->copy()->addHours(4),
+        ]);
     }
 
     /**
