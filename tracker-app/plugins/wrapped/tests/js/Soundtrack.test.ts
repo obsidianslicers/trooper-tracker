@@ -27,21 +27,38 @@ function fakeContext() {
 afterEach(() => vi.useRealTimers());
 
 describe('Score', () => {
-    it('opens on strings and timpani, then marches in with the brass and blaster fire', () => {
+    it('rolls in on a snare and riser, then charges with strings, drums, brass and blaster fire', () => {
         const context = fakeContext();
         const subject = new Score(context as unknown as AudioContext, {} as AudioNode, 0);
         const oscillators = () => context.createOscillator.mock.results.map((result) => result.value);
 
-        subject.scheduleUntil(STEP * 32 - 0.001);
+        subject.scheduleUntil(STEP * 16 - 0.001);
         const intro = oscillators().filter((node) => node.type === 'sawtooth').length;
-        subject.scheduleUntil(STEP * 16 * 10 - 0.001);
+        subject.scheduleUntil(STEP * 16 * 9 - 0.001);
         const sawtooths = oscillators().filter((node) => node.type === 'sawtooth').length;
         const lasers = oscillators().filter((node) =>
             node.frequency.setValueAtTime.mock.calls.some((call: number[]) => call[0] === 2400));
 
-        expect(intro).toBe(9);
-        expect(sawtooths).toBeGreaterThan(200);
+        expect(intro).toBe(0);
+        expect(sawtooths).toBeGreaterThan(300);
         expect(lasers).toHaveLength(1);
+    });
+
+    it('plays each new pass a step higher', () => {
+        const context = fakeContext();
+        const subject = new Score(context as unknown as AudioContext, {} as AudioNode, 0);
+        const startsFrom = (from: number) => context.createOscillator.mock.results.slice(from)
+            .map((result) => result.value.frequency.setValueAtTime.mock.calls[0]?.[0] as number);
+
+        subject.scheduleUntil(STEP * 16 + 0.001);
+        const first_pass = startsFrom(0);
+        subject.scheduleUntil(STEP * 16 * 9 - 0.001);
+        const seen = context.createOscillator.mock.results.length;
+        subject.scheduleUntil(STEP * 16 * 9 + 0.001);
+        const second_pass = startsFrom(seen);
+
+        expect(first_pass.some((f) => Math.abs(f - 587.33) < 0.01)).toBe(true);
+        expect(second_pass.some((f) => Math.abs(f - 587.33 * 2 ** (2 / 12)) < 0.01)).toBe(true);
     });
 });
 

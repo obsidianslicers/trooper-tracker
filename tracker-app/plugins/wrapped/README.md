@@ -56,8 +56,9 @@ An invalid date falls back to the default.
 - `php artisan wrapped:notify [--year=2026]`: notify troopers now (also scheduled daily).
 - Table `tt_trooper_wrapped` (one row per trooper and year).
 - **Sound.** Off until the trooper presses the speaker button. The built-in soundtrack is made in
-  the browser (Web Audio, no audio files): an original space-opera march (`models/Score.ts`: trembling
-  strings, timpani, marching snare, a heroic brass theme, blaster volleys) that opens with a
+  the browser (Web Audio, no audio files): an original 150 BPM space-opera action cue (`models/Score.ts`:
+  racing strings, war drums, cymbal crashes, risers, a heroic brass theme, blaster volleys, a key
+  change every pass) that opens with a
   lightsaber igniting and a jump to lightspeed, a saber swing on every slide change, and a
   chirping droid with chimes for the holiday greeting. About 2.6 KB of code, no sound files. The real Star Wars music is
   copyrighted, so it isn't included; a garrison that has a licensed track can set **Music**.

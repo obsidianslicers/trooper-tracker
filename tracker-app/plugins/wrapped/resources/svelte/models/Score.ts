@@ -1,39 +1,42 @@
-import { bass, brass, laser, snare, strings, timpani } from './SynthVoices';
+import { bass, brass, crash, laser, riser, snare, spiccato, strings, timpani } from './SynthVoices';
 
-export const BPM = 112;
+export const BPM = 150;
 /** One sixteenth note, in seconds. */
 export const STEP = 60 / BPM / 4;
 
-const C = [130.81, 164.81, 196.0];
-const AB = [103.83, 130.81, 155.56];
+const DM = [146.83, 174.61, 220.0];
 const BB = [116.54, 146.83, 174.61];
-const AM = [110.0, 130.81, 164.81];
-const F = [87.31, 110.0, 130.81];
-const G = [98.0, 123.47, 146.83];
+const C = [130.81, 164.81, 196.0];
+const A = [110.0, 138.59, 164.81];
+const GM = [98.0, 116.54, 146.83];
 
-/** An original heroic progression, a bar each: C, C, Ab, Bb, C, Am, F, G. */
-const CHORDS: number[][] = [C, C, AB, BB, C, AM, F, G];
-const ROOTS = [65.41, 65.41, 51.91, 58.27, 65.41, 55.0, 43.65, 49.0];
+/** An original D minor progression, a bar each, ending on A major to pull back to the top. */
+const CHORDS: number[][] = [DM, BB, C, A, DM, GM, BB, A];
 
 /** The original brass theme: [bar, step, frequency, length in steps]. */
 const THEME: Array<[number, number, number, number]> = [
-    [0, 0, 523.25, 4], [0, 4, 783.99, 8], [0, 12, 659.25, 4],
-    [1, 0, 698.46, 2], [1, 2, 659.25, 2], [1, 4, 587.33, 2], [1, 6, 659.25, 10],
-    [2, 0, 523.25, 4], [2, 4, 622.25, 4], [2, 8, 830.61, 8],
-    [3, 0, 783.99, 4], [3, 4, 698.46, 4], [3, 8, 587.33, 8],
-    [4, 0, 659.25, 6], [4, 6, 783.99, 2], [4, 8, 1046.5, 8],
-    [5, 0, 987.77, 4], [5, 4, 880.0, 4], [5, 8, 659.25, 8],
-    [6, 0, 698.46, 4], [6, 4, 880.0, 4], [6, 8, 1046.5, 4], [6, 12, 880.0, 4],
-    [7, 0, 783.99, 12], [7, 12, 493.88, 4],
+    [0, 0, 587.33, 4], [0, 4, 880.0, 8], [0, 12, 698.46, 4],
+    [1, 0, 783.99, 2], [1, 2, 698.46, 2], [1, 4, 587.33, 4], [1, 8, 466.16, 8],
+    [2, 0, 523.25, 4], [2, 4, 659.25, 4], [2, 8, 783.99, 8],
+    [3, 0, 880.0, 12], [3, 12, 554.37, 4],
+    [4, 0, 587.33, 4], [4, 4, 880.0, 4], [4, 8, 1174.66, 8],
+    [5, 0, 1046.5, 4], [5, 4, 932.33, 4], [5, 8, 783.99, 8],
+    [6, 0, 698.46, 4], [6, 4, 783.99, 4], [6, 8, 932.33, 8],
+    [7, 0, 880.0, 16],
 ];
 
-/** Bars of strings and timpani before the brass comes in. */
-const INTRO_BARS = 2;
+/** War drums in a driving 3-3-2 pattern. */
+const DRUMS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+/** Which chord tone the racing strings play on each sixteenth: 0 root, 2 fifth, 3 octave. */
+const OSTINATO = [0, 0, 2, 0, 3, 0, 2, 0, 0, 0, 2, 0, 3, 2, 1, 2];
+
+/** Bars of build-up before everything comes in. */
+const INTRO_BARS = 1;
 
 /**
- * An original space-opera march played step by step: trembling strings and a timpani roll to
- * open, then a heroic brass theme over a marching snare, driving low strings and timpani, with a
- * volley of blaster fire at the end of every pass. It loops for as long as the story plays.
+ * An original space-opera action cue played step by step: a snare roll and a riser, then racing
+ * strings, war drums and a heroic brass theme with cymbal crashes, blaster fire and a rise into
+ * every new pass, each a step higher than the last. It loops for as long as the story plays.
  */
 export class Score {
     private step = 0;
@@ -61,64 +64,71 @@ export class Score {
         const beat = step % 16;
 
         if (bar < INTRO_BARS) {
-            this.intro(bar, beat, at);
+            this.intro(beat, at);
 
             return;
         }
 
-        const pass = bar - INTRO_BARS;
-        const chord = pass % 8;
+        const pass = Math.floor((bar - INTRO_BARS) / 8);
+        const chord = (bar - INTRO_BARS) % 8;
+        // Each pass a whole step higher, back down after three.
+        const key = 2 ** (((pass % 3) * 2) / 12);
+        const tones = CHORDS[chord].map((f) => f * key);
 
-        this.march(chord, beat, at);
-        this.lowStrings(chord, beat, at);
+        this.drums(chord, beat, at, key);
+        spiccato(this.context, this.out, tones[OSTINATO[beat] % 3] * (OSTINATO[beat] === 3 ? 2 : 1), at);
+
+        if (beat % 2 === 0) {
+            bass(this.context, this.out, tones[0] / 2, at, STEP * 1.6);
+        }
 
         if (beat === 0) {
-            strings(this.context, this.out, CHORDS[chord].map((f) => f * 2), at, STEP * 16);
+            strings(this.context, this.out, tones.map((f) => f * 2), at, STEP * 16, 0.035);
         }
 
         for (const [b, s, frequency, length] of THEME) {
             if (b === chord && s === beat) {
-                const voices = pass % 16 < 8 ? [frequency, frequency / 2] : [frequency, frequency * 2];
-                brass(this.context, this.out, voices, at, STEP * length, 0.09);
+                brass(this.context, this.out, [frequency * key, (frequency * key) / 2], at, STEP * length, 0.11);
             }
         }
 
-        if (chord === 7 && beat >= 12) {
+        if (chord === 3 && beat >= 12) {
             laser(this.context, this.out, at, [1, 0.8, 1.25, 0.9][beat - 12]);
         }
-    }
 
-    /** Strings swell while the timpani rolls louder and louder. */
-    private intro(bar: number, beat: number, at: number): void {
-        if (bar === 0 && beat === 0) {
-            strings(this.context, this.out, [65.41, 130.81, 196.0], at, STEP * 32, 0.07);
-        }
-
-        const step = bar * 16 + beat;
-        timpani(this.context, this.out, 65.41, at, 0.15 + (step / 32) * 0.5);
-    }
-
-    private march(chord: number, beat: number, at: number): void {
-        if (beat === 0 || beat === 8) {
-            timpani(this.context, this.out, ROOTS[chord] * 2, at, 0.6);
-        }
-
-        if (chord === 7 && beat === 12) {
-            timpani(this.context, this.out, 98.0, at, 0.7);
-        }
-
-        const pattern = [1, 0, 0.5, 0.5, 1, 0, 0.5, 0, 1, 0, 0.5, 0.5, 1, 0.5, 0.5, 0.5];
-
-        if (pattern[beat] > 0) {
-            snare(this.context, this.out, at, pattern[beat] * 0.28);
+        if (chord === 7 && beat === 0) {
+            riser(this.context, this.out, at, STEP * 16);
         }
     }
 
-    private lowStrings(chord: number, beat: number, at: number): void {
-        if (beat % 2 === 1 && beat !== 15) {
-            return;
+    /** A snare roll growing louder under a riser, with timpani on the beats. */
+    private intro(beat: number, at: number): void {
+        if (beat === 0) {
+            riser(this.context, this.out, at, STEP * 16);
         }
 
-        bass(this.context, this.out, ROOTS[chord], at, STEP * (beat === 15 ? 0.8 : 1.6));
+        snare(this.context, this.out, at, 0.05 + (beat / 16) * 0.3);
+
+        if (beat % 4 === 0) {
+            timpani(this.context, this.out, 73.42, at, 0.5);
+        }
+    }
+
+    private drums(chord: number, beat: number, at: number, key: number): void {
+        if (beat === 0 && chord % 4 === 0) {
+            crash(this.context, this.out, at);
+        }
+
+        if (DRUMS[beat]) {
+            timpani(this.context, this.out, 55 * key, at, 0.75);
+        }
+
+        if (beat === 4 || beat === 12) {
+            snare(this.context, this.out, at, 0.32);
+        }
+
+        if (chord === 7 && beat >= 8) {
+            snare(this.context, this.out, at, 0.12 + ((beat - 8) / 8) * 0.25);
+        }
     }
 }

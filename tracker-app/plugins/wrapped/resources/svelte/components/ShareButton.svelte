@@ -21,6 +21,13 @@
         is_busy = false;
     }
 
+    // A slide's animations would trap a fixed overlay inside the slide: show it on the body.
+    function onBody(node: HTMLElement): () => void {
+        document.body.append(node);
+
+        return () => node.remove();
+    }
+
     // Inside a slide, a tap moves the story on: the share controls keep their taps to themselves.
     function keep(event: Event): void {
         event.stopPropagation();
@@ -50,6 +57,7 @@
 
     {#if result?.outcome === 'preview' && result.image}
         <div class="preview"
+             {@attach onBody}
              role="dialog"
              aria-label={vm.t('Share to your story')}>
             <img src={result.image}
@@ -84,13 +92,15 @@
     .preview {
         position: fixed;
         inset: 0;
-        z-index: 10;
+        z-index: 2100;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 0.75rem;
         padding: 1rem;
+        text-align: center;
+        color: #f1f5fb;
         background: rgba(2, 4, 12, 0.96);
     }
 

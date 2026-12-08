@@ -125,7 +125,47 @@ export function strings(
     }
 }
 
-/** Low strings and horns digging into the march rhythm. */
+/** A short, bitten string note: the racing ostinato under an action cue. */
+export function spiccato(
+    context: BaseAudioContext,
+    out: AudioNode,
+    frequency: number,
+    at: number,
+    peak = 0.09,
+): void {
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.value = 3;
+    filter.frequency.setValueAtTime(3200, at);
+    filter.frequency.exponentialRampToValueAtTime(700, at + 0.09);
+    filter.connect(envelope(context, at, peak, 0.004, 0.1)).connect(out);
+    tone(context, 'sawtooth', frequency, at, 0.12, -6).connect(filter);
+    tone(context, 'sawtooth', frequency, at, 0.12, 6).connect(filter);
+}
+
+/** A cymbal crash to mark the start of a section. */
+export function crash(context: BaseAudioContext, out: AudioNode, at: number, peak = 0.22): void {
+    const filter = context.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 5000;
+    noise(context, at, 2).connect(filter).connect(envelope(context, at, peak, 0.003, 1.9)).connect(out);
+}
+
+/** White noise rising through a filter over `length` seconds, pulling into the next section. */
+export function riser(context: BaseAudioContext, out: AudioNode, at: number, length: number): void {
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 3;
+    filter.frequency.setValueAtTime(300, at);
+    filter.frequency.exponentialRampToValueAtTime(9000, at + length);
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.35, at + length);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.05);
+    noise(context, at, Math.min(length + 0.05, 2)).connect(filter).connect(gain).connect(out);
+}
+
+/** Low strings and horns digging into the rhythm. */
 export function bass(
     context: BaseAudioContext,
     out: AudioNode,
