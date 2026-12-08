@@ -52,6 +52,7 @@ return [
     'See all notifications' => 'See all notifications',
     'Service Records' => 'Service Records',
     'Sign Up' => 'Sign Up',
+    'Site search' => 'Site search',
     'Skip to main content' => 'Skip to main content',
     'Star Wars Clubs' => 'Star Wars Clubs',
     'The :name is mobilizing resources to sustain operations, reinforce mission logistics, and hold the line with our digital infrastructure. Your support helps keep our systems sharp, our deployments smooth, and our settings mission-ready.' => 'The :name is mobilizing resources to sustain operations, reinforce mission logistics, and hold the line with our digital infrastructure. Your support helps keep our systems sharp, our deployments smooth, and our settings mission-ready.',

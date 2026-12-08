@@ -18,7 +18,12 @@
 
 <div class="row mb-3 gy-2">
     <div class="col-sm-12 col-md-6">
-        <form class="input-group" onsubmit={vm.search} role="search">
+        <form
+            class="input-group"
+            onsubmit={vm.search}
+            role="search"
+            aria-label={t("Search awards")}
+        >
             <input
                 type="text"
                 class="form-control rounded-start"

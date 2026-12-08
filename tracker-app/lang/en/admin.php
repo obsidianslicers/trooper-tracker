@@ -549,6 +549,8 @@ return [
     'Save' => 'Save',
     'Saved. Leave empty to keep it.' => 'Saved. Leave empty to keep it.',
     'Schedule' => 'Schedule',
+    'Search awards' => 'Search awards',
+    'Search costumes' => 'Search costumes',
     'Search Event Name (at least 3 chars)' => 'Search Event Name (at least 3 chars)',
     'Search events' => 'Search events',
     'Search Name (at least 3 chars)' => 'Search Name (at least 3 chars)',
