@@ -33,7 +33,7 @@
                     <th>{t("Costume")}</th>
                     <th class="d-none d-lg-table-cell">{t("Club")}</th>
                     <th class="d-none d-lg-table-cell">{t("Requested")}</th>
-                    <th></th>
+                    <th><span class="visually-hidden">{t("Actions")}</span></th>
                 </tr>
             </thead>
             <tbody>

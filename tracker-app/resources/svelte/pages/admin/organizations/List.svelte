@@ -17,10 +17,10 @@
     <table class="table table-striped align-middle">
         <thead>
             <tr>
-                <th style="width: 36px;"></th>
+                <th style="width: 36px;"><span class="visually-hidden">{t("Logo")}</span></th>
                 <th>{t("Name")}</th>
                 <th>{t("Synchronized")}</th>
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         <tbody>

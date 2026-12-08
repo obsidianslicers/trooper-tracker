@@ -87,7 +87,7 @@
                         </a>
                     </th>
                 {/each}
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         <tbody>

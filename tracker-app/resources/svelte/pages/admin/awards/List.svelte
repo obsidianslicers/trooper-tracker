@@ -52,11 +52,11 @@
     <table class="table table-striped align-middle">
         <thead>
             <tr>
-                <th style="width: 36px;"></th>
+                <th style="width: 36px;"><span class="visually-hidden">{t("Logo")}</span></th>
                 <th>{t("Title")}</th>
                 <th>{t("Organization")}</th>
                 <th class="text-end">{t("Troopers")}</th>
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         <tbody>

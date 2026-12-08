@@ -45,7 +45,7 @@
         <table class="table table-hover table-striped">
             <thead>
                 <tr>
-                    <th></th>
+                    <th><span class="visually-hidden">{t("Logo")}</span></th>
                     <th>{t("Upcoming Shifts")}</th>
                     <th class="text-center">{t("Date")}</th>
                     <th>{t("Planned Costume")}</th>

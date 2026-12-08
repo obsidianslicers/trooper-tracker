@@ -11,7 +11,7 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th class="logo-col"></th>
+                    <th class="logo-col"><span class="visually-hidden">{t("Logo")}</span></th>
                     <th>{t("Organization")}</th>
                     <th>{t("Identifier")}</th>
                     <th>{t("Membership ID")}</th>

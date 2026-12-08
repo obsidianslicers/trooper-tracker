@@ -71,7 +71,7 @@
                     <th>{t("Approved By")}</th>
                     <th>{t("Approved At")}</th>
                 {/if}
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         {#each roster.shifts as shift (shift.id)}

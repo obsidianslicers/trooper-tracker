@@ -41,12 +41,12 @@
     <table class="table align-middle" id="shifts">
         <thead>
             <tr>
-                <th></th>
+                <th><span class="visually-hidden">{t("Day")}</span></th>
                 <th>{t("Date")}</th>
                 <th>{t("Starts At")}</th>
                 <th>{t("Ends At")}</th>
                 <th>{t("Status")}</th>
-                <th></th>
+                <th><span class="visually-hidden">{t("Actions")}</span></th>
             </tr>
         </thead>
         <tbody>
