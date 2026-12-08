@@ -14,7 +14,7 @@ return [
     'No other forum groups are available.' => 'No other forum groups are available.',
     'Optional XenForo archive forum node id for moved/archived threads.' => 'Optional XenForo archive forum node id for moved/archived threads.',
     'Optional XenForo forum node id where event threads should be created.' => 'Optional XenForo forum node id where event threads should be created.',
-    'Optional XenForo secondary group ID applied when members are in reserve status.' => 'Optional XenForo secondary group ID applied when members are in reserve status.',
+    'Optional XenForo secondary group ID applied when members are in reserve status. Leave blank to give them the active group.' => 'Optional XenForo secondary group ID applied when members are in reserve status. Leave blank to give them the active group.',
     'Optional XenForo secondary group ID applied when members are retired from this organization.' => 'Optional XenForo secondary group ID applied when members are retired from this organization.',
     'Optional XenForo secondary group ID applied when members of this organization (or its units) are active.' => 'Optional XenForo secondary group ID applied when members of this organization (or its units) are active.',
     'Optional. Leave empty to use the hosting organization\'s forums.' => 'Optional. Leave empty to use the hosting organization\'s forums.',

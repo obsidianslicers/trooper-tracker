@@ -39,7 +39,7 @@
         <x-input-text :property="'xenforo_reserve_group_id'"
                       :value="$xenforo_forum?->reserve_group_id" />
         <p class="form-help">
-            <i class="text-muted">{{ __('xenforo::admin.Optional XenForo secondary group ID applied when members are in reserve status.') }}</i>
+            <i class="text-muted">{{ __('xenforo::admin.Optional XenForo secondary group ID applied when members are in reserve status. Leave blank to give them the active group.') }}</i>
         </p>
     </x-input-container>
 

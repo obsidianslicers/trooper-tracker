@@ -278,8 +278,9 @@ class XenforoUserSyncService
     }
 
     /**
-     * Desired organization-related group IDs for a specific trooper based on
-     * their membership_status in each organization and its full ancestor chain.
+     * Desired organization-related group IDs for a specific trooper: those of each
+     * organization they belong to or are assigned to, and of its ancestors, by the
+     * membership_status that applies there.
      */
     private function getDesiredOrganizationGroupIds(Trooper $trooper): Collection
     {
@@ -295,12 +296,15 @@ class XenforoUserSyncService
             ->map(static fn (TrooperAssignment $a) => $a->organization)
             ->filter();
 
+        //  Merging replaces a membership with the assigned copy of the same organization,
+        //  which has no status of its own, so statuses are read from the memberships.
+        $memberships = $trooper->organizations->keyBy('id');
         $allOrgs = $trooper->organizations->merge($assignedOrgs)->unique('id')->values();
 
         return $allOrgs
-            ->flatMap(function (Organization $org) use ($trooper)
+            ->flatMap(function (Organization $org) use ($trooper, $memberships)
             {
-                $status = $this->resolveEffectiveOrganizationStatus($trooper, $org->pivot->membership_status ?? null);
+                $status = $this->resolveEffectiveOrganizationStatus($trooper, $this->resolveMembershipStatus($org, $memberships));
 
                 $ids = array_filter([$this->resolveGroupIdForStatus($org, $status)]);
 
@@ -319,6 +323,25 @@ class XenforoUserSyncService
             })
             ->unique()
             ->values();
+    }
+
+    /**
+     * A trooper is assigned to a unit or region but holds the membership on the club above
+     * it, so the status comes from the nearest organization they have a membership in.
+     *
+     * @param  Collection<int, Organization>  $memberships  keyed by organization id
+     */
+    private function resolveMembershipStatus(Organization $org, Collection $memberships): ?string
+    {
+        for ($node = $org; $node !== null; $node = $node->parent)
+        {
+            if ($memberships->has($node->id))
+            {
+                return $memberships->get($node->id)->pivot->membership_status;
+            }
+        }
+
+        return null;
     }
 
     private function resolveEffectiveOrganizationStatus(Trooper $trooper, ?string $orgMembershipStatus): string
@@ -341,7 +364,8 @@ class XenforoUserSyncService
         return match ($status)
         {
             'active' => $forum?->active_group_id,
-            'reserve' => $forum?->reserve_group_id,
+            //  Reserve members are still members: without a group of their own they keep the active one.
+            'reserve' => $forum?->reserve_group_id ?? $forum?->active_group_id,
             'retired' => $forum?->retired_group_id,
             default => null,
         };
