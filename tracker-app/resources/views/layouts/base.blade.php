@@ -8,32 +8,37 @@
 </head>
 
 <body class="bg-black d-flex flex-column min-vh-100 theme-{{ Auth::user()->theme ?? 'stormtrooper' }}">
+    <a class="visually-hidden-focusable"
+       href="#main-content">{{ __('layout.Skip to main content') }}</a>
     @include('partials.navbar')
     @include('partials.bread-crumbs')
 
-    <div>
-        <h1 class="text-center py-3 site-title">
-            @hasSection('page-title')
-                @yield('page-title')
-            @else
-                {{ config('app.name') }}
-                <br />
-                {{ __('layout.Troop Tracker') }}
-            @endif
-        </h1>
-    </div>
+    <main id="main-content"
+          tabindex="-1">
+        <div>
+            <h1 class="text-center py-3 site-title">
+                @hasSection('page-title')
+                    @yield('page-title')
+                @else
+                    {{ config('app.name') }}
+                    <br />
+                    {{ __('layout.Troop Tracker') }}
+                @endif
+            </h1>
+        </div>
 
-    <div class="container rounded-3 shadow-sm p-4 mb-5 main-content">
-        @include('partials.messages')
-        @include('partials.account-delete-notice')
-        @pluginPageSlot('page.top')
+        <div class="container rounded-3 shadow-sm p-4 mb-5 main-content">
+            @include('partials.messages')
+            @include('partials.account-delete-notice')
+            @pluginPageSlot('page.top')
 
-        <div class="row dashboard-row"></div>
+            <div class="row dashboard-row"></div>
 
-        @yield('content')
-        @pluginPageSlot('page.bottom')
+            @yield('content')
+            @pluginPageSlot('page.bottom')
 
-    </div>
+        </div>
+    </main>
 
     @include('partials.footer')
     <script type="application/json" id="tt-i18n">{!! json_encode([

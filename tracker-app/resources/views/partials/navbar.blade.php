@@ -1,4 +1,5 @@
-<div class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark"
+     aria-label="{{ __('layout.Main') }}">
     <div class="container-fluid">
         @include('partials.inc.navbar-brand')
         <button class="navbar-toggler"
@@ -62,4 +63,4 @@
             </ul>
         </div>
     </div>
-</div>
+</nav>

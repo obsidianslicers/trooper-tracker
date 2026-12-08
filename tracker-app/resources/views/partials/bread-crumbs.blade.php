@@ -7,7 +7,8 @@
 
 @if ($trail->isNotEmpty())
     <div class="container-fluid">
-        <nav class="mt-1">
+        <nav class="mt-1"
+             aria-label="{{ __('layout.Breadcrumb') }}">
             <ol class="breadcrumb border border-0">
                 @foreach($trail as $crumb)
                     <li class="breadcrumb-item">

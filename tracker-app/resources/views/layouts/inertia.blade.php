@@ -12,6 +12,8 @@
 </head>
 
 <body class="bg-black d-flex flex-column min-vh-100 theme-{{ Auth::user()->theme ?? 'stormtrooper' }}">
+    <a class="visually-hidden-focusable"
+       href="#main-content">{{ __('layout.Skip to main content') }}</a>
     @include('partials.navbar')
     @include('partials.bread-crumbs')
 
@@ -19,7 +21,10 @@
         <x-loading />
     </div>
 
-    @inertia
+    <main id="main-content"
+          tabindex="-1">
+        @inertia
+    </main>
 
     @include('partials.footer')
     @yield('page-script')
