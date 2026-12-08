@@ -2,6 +2,8 @@
 
 It's still coming down.
 
+It's night now. Hours since the flash, I think. I don't know how I'm still here. The spear, maybe. It's holding everything in as well as it's holding me down. Heh. Good work, like I said.
+
 Little pieces now, mostly. They burn out high up, long before they reach the trees. A few of them make it. I can hear them in the leaves overhead, soft, one here, one there. Ticking. Scrap, mostly. Bits of plating and wire and whatever else was up there, coming down on the forest like junk off the back of a hauler.
 
 The display in what's left of my helmet flickers. It's down to one line. *Comm: no signal.* It's been saying that a long time. I know, I want to tell it. I was there.
@@ -20,7 +22,7 @@ I called it food and shelter. I called it that for a long time. The caf, the rac
 
 It wasn't.
 
-I'll say it now, because there isn't anybody to hear it, and there isn't any more time to be wrong. It was never just food and shelter. It was them. The three sergeants in the snow with their little red flags. The men on Sarket turning their heads to me in the dark, over the map. Rannik, standing in that line and not saying a word. Somebody had finally looked at me and said, you're one of ours. I'd waited my whole life for somebody to say that. Every door I ever knocked on was shut, until one wasn't, and it was the Empire's, and I went through it. I'd go through it again. I think I would. Hard to say when you're bleeding out, but I belonged to them.
+I'll say it now, because there isn't anybody to hear it, and there isn't any more time to be wrong. It was never just food and shelter. It was them. The three sergeants in the snow with their little red flags. The men on Sarket turning their heads to me in the dark, over the map. Rannik, standing in that line and not saying a word. Somebody had finally looked at me and said, you're one of our own. I'd waited my whole life for somebody to say that. Every door I ever knocked on was shut, until one wasn't, and it was the Empire's, and I went through it. I'd go through it again. I think I would. Hard to say when you're bleeding out, but I belonged to them.
 
 That's the truth of it. I belonged.
 
