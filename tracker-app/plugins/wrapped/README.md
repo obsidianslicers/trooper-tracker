@@ -62,8 +62,9 @@ An invalid date falls back to the default.
   the effects (it only downloads once a trooper turns sound on).
 - **Share to your story.** On the last two slides. Draws a 1080x1920 image of the year's numbers
   and opens the phone's share sheet (Instagram, Facebook and others offer "Add to story" there);
-  where it can't share files (the Troop Tracker app's web view, desktop browsers) the card opens
-  full screen to press and hold, screenshot or download.
+  inside the Troop Tracker app it posts the image to the app's `TroopTrackerShare` channel, which
+  opens the app's share sheet (mobile app PR #16). Where neither works (older app versions,
+  desktop browsers) the card opens full screen to press and hold, screenshot or download.
 - **Replay button.** In season, a glowing star in the bottom corner of every page reopens the
   trooper's Wrapped (for those who have one); it lights up like a saber on hover.
 - **Squad photos.** The squad slide shows each wingmate's club costume photo (the first costume

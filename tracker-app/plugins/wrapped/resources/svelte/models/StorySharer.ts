@@ -8,16 +8,22 @@ export interface ShareResult {
     image?: string;
 }
 
+/** The Troop Tracker app's JavaScript channel to its share sheet, in app versions that have it. */
+export interface AppShareChannel {
+    postMessage(message: string): void;
+}
+
 export interface SharerDeps {
     navigator: Pick<Navigator, 'share' | 'canShare'> | Partial<Navigator>;
+    app: AppShareChannel | null;
     document: Document;
     font: string;
 }
 
 /**
  * Turns a card into a PNG and hands it to the phone's share sheet (Instagram, Facebook and the
- * rest offer "Add to story" there). Where files can't be shared, as in the Troop Tracker app's
- * web view, the card comes back as an image to show full screen: pressing and holding it saves
+ * rest offer "Add to story" there). Inside the Troop Tracker app the app opens its own share
+ * sheet. Where files can't be shared, as in older versions of the app, the card comes back as an image to show full screen: pressing and holding it saves
  * it, a screenshot works too, and a browser can download it.
  */
 export class StorySharer {
@@ -26,6 +32,7 @@ export class StorySharer {
     constructor(deps: Partial<SharerDeps> = {}) {
         this.deps = {
             navigator: deps.navigator ?? navigator,
+            app: deps.app !== undefined ? deps.app : appChannel(),
             document: deps.document ?? document,
             font: deps.font ?? 'system-ui, sans-serif',
         };
@@ -36,6 +43,13 @@ export class StorySharer {
 
         if (!canvas) {
             return { outcome: 'failed' };
+        }
+
+        if (this.deps.app) {
+            const image = canvas.toDataURL('image/png');
+            this.deps.app.postMessage(JSON.stringify({ image, filename: card.filename, title: card.title }));
+
+            return { outcome: 'shared' };
         }
 
         const nav = this.deps.navigator;
@@ -74,4 +88,10 @@ export class StorySharer {
 
         return canvas;
     }
+}
+
+function appChannel(): AppShareChannel | null {
+    const channel = (window as unknown as { TroopTrackerShare?: Partial<AppShareChannel> }).TroopTrackerShare;
+
+    return typeof channel?.postMessage === 'function' ? (channel as AppShareChannel) : null;
 }

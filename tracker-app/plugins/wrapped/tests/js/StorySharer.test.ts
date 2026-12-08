@@ -22,6 +22,30 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('StorySharer', () => {
+    it("hands the image to the Troop Tracker app's share sheet inside the app", async () => {
+        const app = { postMessage: vi.fn() };
+        const share = vi.fn();
+        const subject = new StorySharer({ navigator: { share, canShare: () => true }, app });
+
+        expect((await subject.share(card)).outcome).toBe('shared');
+        expect(JSON.parse(app.postMessage.mock.calls[0][0])).toEqual({
+            image: 'data:image/png;base64,card', filename: 'wrapped-2026.png', title: '2026 Wrapped',
+        });
+        expect(share).not.toHaveBeenCalled();
+    });
+
+    it('finds the app channel on the page', async () => {
+        const app = { postMessage: vi.fn() };
+        (window as unknown as { TroopTrackerShare?: unknown }).TroopTrackerShare = app;
+
+        try {
+            expect((await new StorySharer({ navigator: {} }).share(card)).outcome).toBe('shared');
+            expect(app.postMessage).toHaveBeenCalled();
+        } finally {
+            delete (window as unknown as { TroopTrackerShare?: unknown }).TroopTrackerShare;
+        }
+    });
+
     it('hands the image to the share sheet where the phone takes files', async () => {
         const share = vi.fn(async () => undefined);
         const subject = new StorySharer({ navigator: { share, canShare: () => true } });
