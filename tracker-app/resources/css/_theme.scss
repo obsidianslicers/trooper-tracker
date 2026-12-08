@@ -165,6 +165,37 @@ $themes: (
             --bs-btn-hover-color: #{$contrast-color};
         }
 
+        // Darkly's outline-primary keeps its own blue whatever the theme, too dark to read here
+        .btn-outline-primary {
+            --bs-btn-color: #{$primary};
+            --bs-btn-border-color: #{$primary};
+            --bs-btn-hover-color: #{$contrast-color};
+            --bs-btn-hover-bg: #{$primary};
+            --bs-btn-hover-border-color: #{$primary};
+            --bs-btn-active-color: #{$contrast-color};
+            --bs-btn-active-bg: #{$primary};
+            --bs-btn-active-border-color: #{$primary};
+            --bs-btn-disabled-color: #{$primary};
+            --bs-btn-disabled-border-color: #{$primary};
+        }
+
+        // Its outline-secondary and outline-dark are dark grey on these dark backgrounds, which
+        // reads as disabled: take the theme's text colour, like .btn-secondary-action. The
+        // selected one of a group (.active) is filled, so it still stands out.
+        .btn-outline-secondary,
+        .btn-outline-dark {
+            --bs-btn-color: var(--bs-body-color);
+            --bs-btn-border-color: color-mix(in srgb, var(--bs-body-color) 45%, transparent);
+            --bs-btn-hover-color: var(--bs-body-color);
+            --bs-btn-hover-bg: color-mix(in srgb, var(--bs-body-color) 10%, transparent);
+            --bs-btn-hover-border-color: var(--bs-body-color);
+            --bs-btn-active-color: var(--bs-body-bg);
+            --bs-btn-active-bg: var(--bs-body-color);
+            --bs-btn-active-border-color: var(--bs-body-color);
+            --bs-btn-disabled-color: color-mix(in srgb, var(--bs-body-color) 60%, transparent);
+            --bs-btn-disabled-border-color: color-mix(in srgb, var(--bs-body-color) 30%, transparent);
+        }
+
         // --- Navbar & UI ---
         .navbar {
             background-color: #{color.adjust(map.get($map, body-bg), $lightness: 3%)};
@@ -203,6 +234,13 @@ $themes: (
             --bs-btn-border-color: var(--bs-input-border-color);
             --bs-btn-hover-border-color: var(--bs-input-border-color);
             --bs-btn-active-border-color: var(--bs-input-border-color);
+        }
+
+        // Darkly greys floating labels out to the placeholder colour, nearly invisible on these
+        // inputs; the theme's text colour at Bootstrap's floated-label opacity reads clearly
+        .form-floating > label {
+            color: var(--bs-body-color);
+            opacity: 0.65;
         }
 
         .form-select {
