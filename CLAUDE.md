@@ -557,7 +557,7 @@ Available policies: `AwardPolicy`, `EventPolicy`, `NoticePolicy`, `OrganizationP
 | Server | What it's for |
 |--------|---------------|
 | `laravel-boost` | Laravel Boost (`php tracker-app/artisan boost:mcp`): version-matched Laravel/Inertia docs (`search-docs`), routes, config, schema, logs, `tinker` and read-only DB queries against your **local** `.env` database |
-| `svelte` | Svelte's official MCP (`npx -y @sveltejs/mcp`): Svelte 5 / SvelteKit docs and `svelte-autofixer` |
+| `svelte` | Svelte's official MCP, hosted at `https://mcp.svelte.dev/mcp` (`npx` can't start without a shell on Windows, and through `cmd /c` it takes over 20 s): Svelte 5 / SvelteKit docs and `svelte-autofixer` |
 
 - Search Boost's docs before guessing at a Laravel, Inertia or Pint API, and run new or changed
   `.svelte` / `.svelte.ts` files through `svelte-autofixer` until it reports no issues.
