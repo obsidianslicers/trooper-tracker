@@ -1,0 +1,3 @@
+# PROLOGUE
+
+Rain fell.
