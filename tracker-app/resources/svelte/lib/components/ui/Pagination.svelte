@@ -49,8 +49,11 @@
                                 {@render label(link.label, item.edge)}
                             </a>
                         {:else}
+                            <!-- a disabled Previous/Next is a link with no page to go to -->
                             <span
                                 class="page-link"
+                                role={item.edge ? "link" : undefined}
+                                aria-disabled={item.edge ? "true" : undefined}
                                 aria-current={link.active ? "page" : undefined}
                                 aria-label={item.edge ? plainText(link.label) : undefined}
                             >

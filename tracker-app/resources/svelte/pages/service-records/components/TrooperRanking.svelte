@@ -50,10 +50,10 @@
                                 <small class="text-muted unit">{t("TROOPS")}</small>
                             </td>
                             <td class="pe-3">
-                                <div class="progress thin">
+                                <!-- decorative: the Troops column says the same -->
+                                <div class="progress thin" aria-hidden="true">
                                     <div
                                         class="progress-bar bg-success"
-                                        role="progressbar"
                                         style:width="{(trooper.troop_count / max) * 100}%"
                                     ></div>
                                 </div>
