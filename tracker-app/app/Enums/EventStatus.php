@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Defines the possible statuses for an event.
+ * Defines the possible statuses for an event, in the order an event usually goes through them.
  */
 enum EventStatus: string
 {
@@ -20,6 +20,14 @@ enum EventStatus: string
      */
     case OPEN = 'open';
     /**
+     * Event sign-ups are stand-by only until manually approved by command staff.
+     */
+    case MANUAL_SELECTION = 'manualselection';
+    /**
+     * The event has been locked.
+     */
+    case SIGN_UP_LOCKED = 'locked';
+    /**
      * The event has concluded.
      */
     case CLOSED = 'closed';
@@ -27,13 +35,21 @@ enum EventStatus: string
      * The event has been canceled.
      */
     case CANCELLED = 'cancelled';
-    /**
-     * The event has been locked.
-     */
-    case SIGN_UP_LOCKED = 'locked';
 
     /**
-     * Event sign-ups are stand-by only until manually approved by command staff.
+     * Value => label in the order above, not alphabetically, for the status dropdowns.
+     *
+     * @return array<string, string>
      */
-    case MANUAL_SELECTION = 'manualselection';
+    public static function toArray(): array
+    {
+        $pairs = [];
+
+        foreach (self::cases() as $case)
+        {
+            $pairs[$case->value] = $case->label();
+        }
+
+        return $pairs;
+    }
 }
