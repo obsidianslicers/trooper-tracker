@@ -42,7 +42,7 @@ everyone's troops that year.
 | **Shown in the menu until** (`menu_until`) | text, `MM-DD` | `01-31` | The last day of the next year that the menu links the past year. |
 | **Troops needed for a Wrapped** (`minimum_troops`) | number | 1 | Fewer troops in the year: no Wrapped, no notification. |
 | **Notify troopers when their Wrapped is ready** (`notify`) | boolean | on | Turn off to open Wrapped without notifying anyone. |
-| **Music** (`music_url`) | url | empty | An MP3 to play instead of the built-in soundtrack. The garrison must have the right to use it. |
+| **Music** (`music_url`) | url | empty | Optional MP3 to loop during the story; empty means sound effects only. The garrison must have the right to use it. |
 
 An invalid date falls back to the default.
 
@@ -55,12 +55,11 @@ An invalid date falls back to the default.
 
 - `php artisan wrapped:notify [--year=2026]`: notify troopers now (also scheduled daily).
 - Table `tt_trooper_wrapped` (one row per trooper and year).
-- **Sound.** Off until the trooper presses the speaker button, and nothing downloads until then.
-  The built-in soundtrack is *Galactic Fanfare* (`resources/audio/galactic-fanfare.mp3`, a 31 s
-  loop, 48 kbps mono, about 186 KB). Over it, Web Audio makes the
-  effects in the browser: a lightsaber igniting and a jump to lightspeed at the start, a saber
-  swing on every slide change, and a chirping droid with chimes for the holiday greeting. A
-  garrison with its own licensed track can set **Music** to play that instead.
+- **Sound.** Off until the trooper presses the speaker button. Web Audio makes the effects in
+  the browser: a lightsaber igniting and a jump to lightspeed at the start, a saber swing on
+  every slide change, and a chirping droid with chimes for the holiday greeting. No music ships
+  with the plugin: set **Music** to a file your garrison has the right to use, and it loops under
+  the effects (it only downloads once a trooper turns sound on).
 - **Share to your story.** On the last two slides. Draws a 1080x1920 image of the year's numbers
   and opens the phone's share sheet (Instagram, Facebook and others offer "Add to story" there);
   where it can't share files (the Troop Tracker app's web view, desktop browsers) the card opens

@@ -28,29 +28,26 @@ function fakeAudio() {
 }
 
 describe('Soundtrack', () => {
-    it('loops the Galactic Fanfare, opening with a saber and a jump to lightspeed', () => {
+    it('plays sound effects only when no music is set, opening with a saber and a jump to lightspeed', () => {
         const context = fakeContext();
-        const audio = fakeAudio();
-        const createAudio = vi.fn(() => audio as unknown as HTMLAudioElement);
+        const createAudio = vi.fn(() => fakeAudio() as unknown as HTMLAudioElement);
         const sound = new Soundtrack(null, () => context as unknown as AudioContext, createAudio);
 
         sound.start(true);
 
-        expect(createAudio.mock.calls[0][0]).toMatch(/galactic-fanfare.*\.mp3/);
-        expect(audio.play).toHaveBeenCalled();
-        expect(audio.loop).toBe(true);
+        expect(createAudio).not.toHaveBeenCalled();
         expect(sound.is_playing).toBe(true);
         expect(context.createBufferSource).toHaveBeenCalled();
 
         sound.stop();
-        expect(audio.pause).toHaveBeenCalled();
         expect(context.close).toHaveBeenCalled();
         expect(sound.is_playing).toBe(false);
     });
 
-    it("plays the garrison's own music instead, with the same effects", () => {
+    it("loops the garrison's music under the effects", () => {
         const context = fakeContext();
-        const createAudio = vi.fn(() => fakeAudio() as unknown as HTMLAudioElement);
+        const audio = fakeAudio();
+        const createAudio = vi.fn(() => audio as unknown as HTMLAudioElement);
         const sound = new Soundtrack('https://example.test/theme.mp3', () => context as unknown as AudioContext, createAudio);
 
         sound.start(false);
@@ -58,12 +55,16 @@ describe('Soundtrack', () => {
         sound.chimes();
 
         expect(createAudio).toHaveBeenCalledWith('https://example.test/theme.mp3');
+        expect(audio.loop).toBe(true);
+
+        sound.stop();
+        expect(audio.pause).toHaveBeenCalled();
         expect(context.createOscillator.mock.calls.length).toBeGreaterThan(8);
     });
 
     it('still plays the music where the browser has no Web Audio', () => {
         const audio = fakeAudio();
-        const sound = new Soundtrack(null, () => null, () => audio as unknown as HTMLAudioElement);
+        const sound = new Soundtrack('https://example.test/theme.mp3', () => null, () => audio as unknown as HTMLAudioElement);
 
         sound.start(true);
         sound.whoosh();

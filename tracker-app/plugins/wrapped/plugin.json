@@ -43,7 +43,7 @@
             "key": "music_url",
             "label": "Music",
             "type": "url",
-            "help": "A music file (MP3) to play during the story instead of the built-in soundtrack, for example one uploaded to your site. Make sure your garrison has the right to use it. Leave empty for the built-in soundtrack. Sound only plays when a trooper turns it on."
+            "help": "Optional: a music file (MP3) to loop during the story, for example one uploaded to your site. Make sure your garrison has the right to use it. Leave empty for sound effects only. Sound only plays when a trooper turns it on."
         }
     ]
 }

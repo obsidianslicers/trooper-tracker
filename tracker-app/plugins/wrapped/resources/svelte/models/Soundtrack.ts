@@ -1,9 +1,8 @@
-import theme from '../../audio/galactic-fanfare.mp3?url';
 import { droid, envelope, hyperspace, ignite, saber } from './SynthVoices';
 
 /**
- * The story's sound: the Galactic Fanfare theme (or the garrison's own music, when it sets one)
- * on a loop, with effects made in the browser by the Web Audio API: a lightsaber igniting and a
+ * The story's sound: the garrison's music on a loop, when the Music setting points to a file,
+ * with effects made in the browser by the Web Audio API: a lightsaber igniting and a
  * jump to lightspeed at the start, a saber swing for every slide change, and a droid's chirps
  * with sleigh-bell chimes for the holiday greeting. Nothing loads or plays until the trooper
  * turns sound on, as browsers only allow sound after a tap anyway.
@@ -27,10 +26,13 @@ export class Soundtrack {
     /** Turns sound on, igniting a saber and jumping to lightspeed at the story's start. */
     start(at_start: boolean): void {
         this.playing = true;
-        this.music = this.createAudio(this.music_url || theme);
-        this.music.loop = true;
-        this.music.volume = 0.7;
-        void this.music.play().catch(() => {});
+
+        if (this.music_url) {
+            this.music = this.createAudio(this.music_url);
+            this.music.loop = true;
+            this.music.volume = 0.7;
+            void this.music.play().catch(() => {});
+        }
 
         this.context = this.create();
 
