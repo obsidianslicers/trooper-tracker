@@ -118,6 +118,30 @@ describe('CreateEventViewModel', () => {
         expect(subject.form.contact_name).toBe('Typed by hand');
     });
 
+    it('remembers which fields the message filled in, so their sections open', () => {
+        const subject = new CreateEventViewModel(page(5));
+        subject.form.source = request;
+
+        subject.parseSource();
+
+        expect(subject.wasPasted(['latitude', 'venue'])).toBe(true);
+        expect(subject.wasPasted(['expected_attendees'])).toBe(true);
+        expect(subject.wasPasted(['contact_name', 'contact_phone', 'contact_email'])).toBe(false);
+        expect(subject.wasPasted(['comments', 'referred_by'])).toBe(false);
+    });
+
+    it('forgets the fields an earlier message filled in', () => {
+        const subject = new CreateEventViewModel(page(5));
+        subject.form.source = request;
+        subject.parseSource();
+
+        subject.form.source = 'Event Name: Second Try\nContact Name: Jane';
+        subject.parseSource();
+
+        expect(subject.wasPasted(['contact_name'])).toBe(true);
+        expect(subject.wasPasted(['venue'])).toBe(false);
+    });
+
     it('waits for a host before parsing', () => {
         const subject = new CreateEventViewModel(page());
         subject.form.source = request;

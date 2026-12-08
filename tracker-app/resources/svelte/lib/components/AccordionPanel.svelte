@@ -1,18 +1,22 @@
 <script lang="ts">
-    import type { Snippet } from "svelte";
+    import { untrack, type Snippet } from "svelte";
 
     interface Props {
         label: string;
+        /** Starts expanded. Read once: Bootstrap's collapse owns the panel after that. */
+        open?: boolean;
         children: Snippet;
     }
 
-    let { label, children }: Props = $props();
+    let { label, open = false, children }: Props = $props();
 
     // Unique ID generator for Bootstrap data-bs-target
     const id = "card-" + crypto.randomUUID();
 
+    const starts_open = untrack(() => open);
+
     // Reactive state to track collapse state for icon toggle
-    let isExpanded = $state(false);
+    let isExpanded = $state(starts_open);
 
     function toggle() {
         isExpanded = !isExpanded;
@@ -44,7 +48,7 @@
             ></i>
         </div>
     </div>
-    <div class="collapse" {id}>
+    <div class={["collapse", starts_open && "show"]} {id}>
         <div class="card-body">
             {@render children()}
         </div>
