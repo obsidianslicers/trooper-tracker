@@ -22,6 +22,8 @@ class ShowWrappedController extends PageController
         $this->crumbs->addRoute(__('wrapped::wrapped.Wrapped'), 'plugins.wrapped.index');
         $this->crumbs->add((string) $year);
 
-        return view('wrapped::show', ShowWrappedPageData::call(trooper: $request->user(), year: $year));
+        $page = ShowWrappedPageData::call(trooper: $request->user(), year: $year);
+
+        return view('wrapped::show', $page);
     }
 }

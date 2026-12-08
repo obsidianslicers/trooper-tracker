@@ -6,6 +6,7 @@ namespace TroopTracker\Plugins\Wrapped\Support;
 
 use App\Plugins\PluginManager;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 
 /**
  * When a year's Wrapped can be watched: from its opening day (December 1st by default) on, for
@@ -15,6 +16,8 @@ use Carbon\CarbonImmutable;
 final class WrappedSeason
 {
     public const SETTLE_DAYS = 7;
+
+    public const REFRESH_MINUTES = 60;
 
     private const DEFAULT_OPENS_ON = '12-01';
 
@@ -74,6 +77,24 @@ final class WrappedSeason
         $settles = CarbonImmutable::create($year + 1, 1, 1)->addDays(self::SETTLE_DAYS);
 
         return ($now ?? CarbonImmutable::now())->greaterThanOrEqualTo($settles);
+    }
+
+    /**
+     * Whether numbers worked out at $generated_at still hold: for good once worked out after the
+     * year settled, otherwise for an hour.
+     */
+    public function isUpToDate(int $year, CarbonInterface $generated_at): bool
+    {
+        $generated_at = CarbonImmutable::instance($generated_at);
+
+        if ($this->isSettled($year, $generated_at))
+        {
+            return true;
+        }
+
+        $fresh_after = CarbonImmutable::now()->subMinutes(self::REFRESH_MINUTES);
+
+        return !$this->isSettled($year) && $generated_at->greaterThan($fresh_after);
     }
 
     public function minimumTroops(): int

@@ -37,7 +37,10 @@ class NotifyTroopersOfWrappedTest extends TestCase
         $this->assertSame(0, NotifyTroopersOfWrapped::call(year: 2026));
 
         Notification::assertSentToTimes($trooper, WrappedReadyNotification::class, 1);
-        Notification::assertSentTo($trooper, fn (WrappedReadyNotification $n): bool => $n->year === 2026 && $n->troops === 1);
+        Notification::assertSentTo(
+            $trooper,
+            fn (WrappedReadyNotification $n): bool => $n->year === 2026 && $n->troops === 1,
+        );
         $this->assertNotNull(Wrapped::sole()->notified_at);
     }
 
@@ -53,7 +56,8 @@ class NotifyTroopersOfWrappedTest extends TestCase
     public function test_skips_former_members_and_respects_the_setting(): void
     {
         $this->travelTo('2026-12-08 10:00');
-        $departed = Trooper::factory()->asMember()->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::DEPARTED]);
+        $departed = Trooper::factory()->asMember()
+            ->create([Trooper::MEMBERSHIP_STATUS => MembershipStatus::DEPARTED]);
         $this->troop($departed, '2026-05-01 10:00');
 
         $this->assertSame(0, NotifyTroopersOfWrapped::call(year: 2026));
@@ -62,6 +66,7 @@ class NotifyTroopersOfWrappedTest extends TestCase
         $this->troop(Trooper::factory()->asMember()->create(), '2026-05-01 10:00');
         $this->assertSame(0, NotifyTroopersOfWrapped::call(year: 2026));
         Notification::assertNothingSent();
+        $this->assertSame(1, Wrapped::whereNull(Wrapped::NOTIFIED_AT)->count());
     }
 
     public function test_the_notification_links_to_the_year(): void

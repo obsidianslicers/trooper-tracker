@@ -7,13 +7,12 @@ namespace TroopTracker\Plugins\Wrapped\Messages\PageData;
 use App\Models\Trooper;
 use App\Services\TranslationService;
 use Hyperdrive\Message;
-use TroopTracker\Plugins\Wrapped\Messages\Commands\GenerateTrooperWrapped;
+use TroopTracker\Plugins\Wrapped\Messages\Queries\GetTrooperWrapped;
 use TroopTracker\Plugins\Wrapped\Messages\Resources\WrappedStoryResource;
 use TroopTracker\Plugins\Wrapped\Support\WrappedSeason;
 
 /**
- * One year's Wrapped for the story player. The first watch of a year works its numbers out and
- * keeps them (GenerateTrooperWrapped), much like filling a cache.
+ * One year's Wrapped for the story player.
  *
  * @method static array<string, mixed> call(Trooper $trooper, int $year)
  */
@@ -29,7 +28,7 @@ final class ShowWrappedPageData extends Message
      */
     public function handle(TranslationService $translations, WrappedSeason $season): array
     {
-        $wrapped = GenerateTrooperWrapped::call(trooper: $this->trooper, year: $this->year);
+        $wrapped = GetTrooperWrapped::call(trooper: $this->trooper, year: $this->year);
 
         return [
             'year' => $this->year,

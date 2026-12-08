@@ -43,7 +43,9 @@ class WrappedPagesTest extends TestCase
         $this->travelTo('2026-11-20 12:00');
         $this->troop($this->trooper, '2026-05-01 10:00');
 
-        $this->actingAs($this->trooper)->get(route('plugins.wrapped.show', ['year' => 2026]))->assertNotFound();
+        $this->actingAs($this->trooper)
+            ->get(route('plugins.wrapped.show', ['year' => 2026]))
+            ->assertNotFound();
         $this->actingAs($this->trooper)->get(route('plugins.wrapped.index'))
             ->assertOk()
             ->assertDontSee('2026 Wrapped');
@@ -52,9 +54,12 @@ class WrappedPagesTest extends TestCase
     public function test_plays_the_story_with_translated_text(): void
     {
         $this->travelTo('2026-12-08 12:00');
-        $this->troop($this->trooper, '2026-07-04 10:00', ['event' => ['name' => 'Fourth of July Parade']]);
+        $parade = ['event' => ['name' => 'Fourth of July Parade']];
+        $this->troop($this->trooper, '2026-07-04 10:00', $parade);
 
-        $response = $this->actingAs($this->trooper)->get(route('plugins.wrapped.show', ['year' => 2026]))->assertOk();
+        $response = $this->actingAs($this->trooper)
+            ->get(route('plugins.wrapped.show', ['year' => 2026]))
+            ->assertOk();
 
         $player = $this->player($response->getContent());
         $this->assertSame('TK Ace', $player['story']['trooper_name']);

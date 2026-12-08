@@ -43,16 +43,26 @@ class WrappedStoryResource extends JsonResource
             'costumes' => $stats['costumes'],
             'handler_troops' => $stats['handler_troops'],
             'event_types' => $stats['event_types'],
-            'biggest_troop' => $stats['biggest_troop'] === null ? null : $this->troop($stats['biggest_troop']) + [
-                'troopers' => $stats['biggest_troop']['troopers'],
-            ],
-            'squad' => $stats['squad'],
+            'biggest_troop' => $this->biggestTroop($stats['biggest_troop']),
+            'squad' => array_map(
+                fn (array $member): array => $member + ['photo' => null],
+                $stats['squad'],
+            ),
             'milestones' => $this->milestones($stats['milestones']),
             'awards' => $stats['awards'],
             'photos' => $stats['photos'],
             'standing' => $this->standing($stats['standing']),
             'garrison' => $stats['garrison'],
         ];
+    }
+
+    /**
+     * @param  array{event: string, date: string, troopers: int}|null  $troop
+     * @return array{event: string, date: string, troopers: int}|null
+     */
+    private function biggestTroop(?array $troop): ?array
+    {
+        return $troop === null ? null : $this->troop($troop) + ['troopers' => $troop['troopers']];
     }
 
     /**
@@ -76,7 +86,8 @@ class WrappedStoryResource extends JsonResource
         $troops = max($months);
 
         return $troops === 0 ? null : [
-            'label' => $this->month((int) array_search($troops, $months, true))->translatedFormat('F'),
+            'label' => $this->month((int) array_search($troops, $months, true))
+                ->translatedFormat('F'),
             'troops' => $troops,
         ];
     }
@@ -140,15 +151,36 @@ class WrappedStoryResource extends JsonResource
             ->pluck(Organization::NAME, Organization::ID);
 
         return collect($milestones)
-            ->map(fn (array $milestone): ?array => ($type = AchievementType::tryFrom($milestone['type'])) === null ? null : [
-                'description' => isset($clubs[$milestone['organization_id']])
-                    ? "{$clubs[$milestone['organization_id']]}: {$type->toDescription()}"
-                    : $type->toDescription(),
-                'icon' => $type->toIcon(),
-            ])
+            ->map(fn (array $milestone): ?array => $this->milestone($milestone, $clubs->all()))
             ->filter()
             ->values()
             ->all();
+    }
+
+    /**
+     * Named like the service record names a club milestone.
+     *
+     * @param  array{type: string, organization_id: int|null}  $milestone
+     * @param  array<int, string>  $clubs
+     * @return array{description: string, icon: string}|null
+     */
+    private function milestone(array $milestone, array $clubs): ?array
+    {
+        $type = AchievementType::tryFrom($milestone['type']);
+
+        if ($type === null)
+        {
+            return null;
+        }
+
+        $club = $clubs[$milestone['organization_id']] ?? null;
+
+        return [
+            'description' => $club === null
+                ? $type->toDescription()
+                : "{$club}: {$type->toDescription()}",
+            'icon' => $type->toIcon(),
+        ];
     }
 
     /**
@@ -157,8 +189,10 @@ class WrappedStoryResource extends JsonResource
      */
     private function standing(array $standing): array
     {
+        $troopers = max($standing['troopers'], 1);
+
         return $standing + [
-            'top_percent' => max(1, (int) ceil($standing['rank'] / max($standing['troopers'], 1) * 100)),
+            'top_percent' => max(1, (int) ceil($standing['rank'] / $troopers * 100)),
         ];
     }
 

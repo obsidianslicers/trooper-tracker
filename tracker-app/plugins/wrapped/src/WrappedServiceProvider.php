@@ -31,13 +31,16 @@ class WrappedServiceProvider extends PluginServiceProvider
                 ->runInBackground();
         });
 
-        $this->addNotificationCategory(WrappedReadyNotification::CATEGORY, 'wrapped::plugin.Your Wrapped is ready');
+        $this->addNotificationCategory(
+            WrappedReadyNotification::CATEGORY,
+            'wrapped::plugin.Your Wrapped is ready',
+        );
 
         $this->addToSlot(
             'navbar.member-links',
             'wrapped::navbar.wrapped-link',
-            data: fn (): array => ['year' => $this->app->make(WrappedSeason::class)->featuredYear()],
-            when: fn (): bool => $this->isMember() && $this->app->make(WrappedSeason::class)->featuredYear() !== null,
+            data: fn (): array => ['year' => $this->season()->featuredYear()],
+            when: fn (): bool => $this->isMember() && $this->season()->featuredYear() !== null,
         );
 
         $this->addToSlot(
@@ -45,6 +48,11 @@ class WrappedServiceProvider extends PluginServiceProvider
             'wrapped::service-records.wrapped-button',
             when: fn (array $context): bool => Auth::id() === $context['trooper']->id,
         );
+    }
+
+    private function season(): WrappedSeason
+    {
+        return $this->app->make(WrappedSeason::class);
     }
 
     /**

@@ -36,7 +36,10 @@ class WrappedReadyNotification extends BaseNotification
     public function toArray(Trooper $notifiable): array
     {
         return [
-            'title' => __('wrapped::notifications.Your :year Wrapped is ready', ['year' => $this->year]),
+            'title' => __(
+                'wrapped::notifications.Your :year Wrapped is ready',
+                ['year' => $this->year],
+            ),
             'body' => trans_choice(
                 'wrapped::notifications.You suited up for :count troop this year. Relive it, one slide at a time.|You suited up for :count troops this year. Relive them, one slide at a time.',
                 $this->troops,

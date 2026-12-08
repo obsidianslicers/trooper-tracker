@@ -14,9 +14,10 @@ use TroopTracker\Plugins\Wrapped\Notifications\WrappedReadyNotification;
 use TroopTracker\Plugins\Wrapped\Support\WrappedSeason;
 
 /**
- * Tells every trooper with a Wrapped for the year that it is ready, once each. Runs daily while
- * the year is open, so a trooper whose first troop comes later in December hears too. Does
- * nothing before the opening day, or when notifications are turned off.
+ * Keeps every member's Wrapped for the year up to date and tells each one, once, that it is
+ * ready. Runs daily while the year is featured, so a trooper whose first troop comes later in
+ * December hears too, and the run after the year settles keeps everyone's numbers for good.
+ * Does nothing before the opening day; with notifications off it only keeps the numbers.
  *
  * @method static int call(int $year)
  */
@@ -26,7 +27,7 @@ final class NotifyTroopersOfWrapped extends Message
 
     public function handle(WrappedSeason $season): int
     {
-        if (!$season->isOpen($this->year) || !$season->notifies())
+        if (!$season->isOpen($this->year))
         {
             return 0;
         }
@@ -37,7 +38,7 @@ final class NotifyTroopersOfWrapped extends Message
         {
             foreach (Trooper::query()->whereIn(Trooper::ID, $ids)->get() as $trooper)
             {
-                $sent += $this->notify($trooper) ? 1 : 0;
+                $sent += $this->notify($trooper, $season->notifies()) ? 1 : 0;
             }
         }
 
@@ -45,21 +46,15 @@ final class NotifyTroopersOfWrapped extends Message
     }
 
     /**
-     * Troopers with enough troops who are still members and haven't been told.
+     * Troopers with enough troops who are still members.
      *
      * @return Collection<int, int>
      */
     private function candidates(WrappedSeason $season): Collection
     {
-        $told = Wrapped::query()
-            ->where(Wrapped::YEAR, $this->year)
-            ->whereNotNull(Wrapped::NOTIFIED_AT)
-            ->pluck(Wrapped::TROOPER_ID)
-            ->all();
         $ids = collect(GetWrappedGarrisonTotals::call(year: $this->year)['troop_counts'])
             ->filter(fn (int $troops): bool => $troops >= $season->minimumTroops())
-            ->keys()
-            ->diff($told);
+            ->keys();
 
         return Trooper::query()
             ->whereIn(Trooper::ID, $ids)
@@ -71,16 +66,18 @@ final class NotifyTroopersOfWrapped extends Message
             ->pluck(Trooper::ID);
     }
 
-    private function notify(Trooper $trooper): bool
+    private function notify(Trooper $trooper, bool $notifies): bool
     {
         $wrapped = GenerateTrooperWrapped::call(trooper: $trooper, year: $this->year);
 
-        if ($wrapped === null || $wrapped->notified_at !== null)
+        if ($wrapped === null || $wrapped->notified_at !== null || !$notifies)
         {
             return false;
         }
 
-        $trooper->notify(new WrappedReadyNotification($this->year, $wrapped->stats['troops']));
+        $trooper->notify(
+            new WrappedReadyNotification($this->year, $wrapped->stats['troops']),
+        );
         $wrapped->update([Wrapped::NOTIFIED_AT => now()]);
 
         return true;

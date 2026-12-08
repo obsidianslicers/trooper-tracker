@@ -1,7 +1,9 @@
 <script lang="ts">
+    import type { StorySharer } from '../../models/StorySharer';
     import type { WrappedStoryViewModel } from '../../models/WrappedStoryViewModel.svelte';
+    import ShareButton from '../ShareButton.svelte';
 
-    let { vm }: { vm: WrappedStoryViewModel } = $props();
+    let { vm, sharer }: { vm: WrappedStoryViewModel; sharer?: StorySharer } = $props();
     const story = $derived(vm.story);
 </script>
 
@@ -32,6 +34,11 @@
     </dl>
 
     <div class="footer">{story.tracker_name}</div>
+</div>
+
+<div class="rise d2">
+    <ShareButton {vm}
+                 {sharer} />
 </div>
 
 <style>

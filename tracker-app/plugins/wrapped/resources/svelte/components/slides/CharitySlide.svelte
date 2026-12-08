@@ -18,18 +18,15 @@
 
 {#if story.funds > 0}
     <p class="kicker rise">{vm.t('Your troops raised')}</p>
-    <p class="big rise"
-       style:--i="1"><CountUp value={story.funds}
+    <p class="big rise d1"><CountUp value={story.funds}
                               format={(n) => vm.money(n)} /></p>
-    <p class="unit rise"
-       style:--i="2">{vm.t('for charity')}</p>
+    <p class="unit rise d2">{vm.t('for charity')}</p>
 {:else}
     <p class="kicker rise">{vm.t('Your troops supported')}</p>
 {/if}
 
 {#if story.charities.length > 0}
-    <p class="line rise"
-       style:--i="4">{vm.t('In support of')}</p>
+    <p class="line rise d4">{vm.t('In support of')}</p>
     <div class="d-flex flex-wrap justify-content-center gap-2">
         {#each story.charities.slice(0, 6) as charity, index (charity)}
             <span class="badge rounded-pill text-bg-light rise"

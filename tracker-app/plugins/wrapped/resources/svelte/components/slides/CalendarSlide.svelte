@@ -9,8 +9,7 @@
 
 <p class="kicker rise">{vm.t('Your year, month by month')}</p>
 
-<div class="months rise"
-     style:--i="1">
+<div class="months rise d1">
     {#each story.months as month, index (index)}
         <div class="month">
             <span class="count">{month.troops > 0 ? vm.number(month.troops) : ''}</span>
@@ -28,16 +27,13 @@
 </div>
 
 {#if story.busiest_month}
-    <p class="line rise"
-       style:--i="4">{vm.t('Your busiest month was :month, with :count troop.|Your busiest month was :month, with :count troops.', { month: story.busiest_month.label, count: vm.number(story.busiest_month.troops) }, story.busiest_month.troops)}</p>
+    <p class="line rise d4">{vm.t('Your busiest month was :month, with :count troop.|Your busiest month was :month, with :count troops.', { month: story.busiest_month.label, count: vm.number(story.busiest_month.troops) }, story.busiest_month.troops)}</p>
 {/if}
 {#if story.month_streak > 1}
-    <p class="line rise"
-       style:--i="5">{vm.t('You trooped :count months in a row.', { count: vm.number(story.month_streak) })}</p>
+    <p class="line rise d5">{vm.t('You trooped :count months in a row.', { count: vm.number(story.month_streak) })}</p>
 {/if}
 {#if story.favorite_weekday}
-    <p class="line rise"
-       style:--i="6">{vm.t('Your favorite day to troop: :day.', { day: story.favorite_weekday.label })}</p>
+    <p class="line rise d6">{vm.t('Your favorite day to troop: :day.', { day: story.favorite_weekday.label })}</p>
 {/if}
 
 <style>

@@ -10,6 +10,7 @@ use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\EventType;
 use App\Models\Trooper;
+use App\Models\TrooperCostume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use TroopTracker\Plugins\Wrapped\Messages\Queries\GetTrooperWrappedStats;
@@ -36,7 +37,8 @@ class WrappedStatsTest extends TestCase
         $this->troop($this->trooper, '2026-07-04 10:00');
         $this->troop($this->trooper, '2025-12-31 10:00');
         $this->troop($this->trooper, '2027-01-01 10:00');
-        $this->troop($this->trooper, '2026-05-01 10:00')->update([EventTrooper::STATUS => EventTrooperStatus::CANCELLED]);
+        $this->troop($this->trooper, '2026-05-01 10:00')
+            ->update([EventTrooper::STATUS => EventTrooperStatus::CANCELLED]);
 
         $stats = GetTrooperWrappedStats::call(trooper: $this->trooper, year: 2026);
 
@@ -74,10 +76,12 @@ class WrappedStatsTest extends TestCase
         $handler = Costume::factory()->withName(Costume::HANDLER)->create();
         $parade = EventType::factory()->create([EventType::NAME => 'Parade']);
 
-        $this->troop($this->trooper, '2026-01-10 10:00', ['event' => ['event_type_id' => $parade->id]], $td);
-        $this->troop($this->trooper, '2026-01-11 10:00', ['event' => ['event_type_id' => $parade->id]], $tk);
+        $as_parade = ['event' => ['event_type_id' => $parade->id]];
+        $this->troop($this->trooper, '2026-01-10 10:00', $as_parade, $td);
+        $this->troop($this->trooper, '2026-01-11 10:00', $as_parade, $tk);
         $this->troop($this->trooper, '2026-01-12 10:00', [], $tk);
-        $this->troop($this->trooper, '2026-01-13 10:00', [], $handler)->update([EventTrooper::IS_HANDLER => true]);
+        $this->troop($this->trooper, '2026-01-13 10:00', [], $handler)
+            ->update([EventTrooper::IS_HANDLER => true]);
 
         $stats = GetTrooperWrappedStats::call(trooper: $this->trooper, year: 2026);
 
@@ -94,14 +98,27 @@ class WrappedStatsTest extends TestCase
         $wingmate = Trooper::factory()->asMember()->create([Trooper::DISPLAY_NAME => 'Wingmate']);
         $other = Trooper::factory()->asMember()->create([Trooper::DISPLAY_NAME => 'Other']);
         $small = $this->troop($this->trooper, '2026-04-01 10:00');
-        $big = $this->troop($this->trooper, '2026-04-02 10:00', ['event' => ['name' => 'Big Parade']]);
+        $big = $this->troop(
+            $this->trooper,
+            '2026-04-02 10:00',
+            ['event' => ['name' => 'Big Parade']],
+        );
         $this->attend($wingmate, $small->event_shift);
         $this->attend($wingmate, $big->event_shift);
         $this->attend($other, $big->event_shift);
+        TrooperCostume::factory()->forTrooper($wingmate)->create([
+            TrooperCostume::IMAGE_URL_SM => 'https://example.test/wingmate.jpg',
+        ]);
 
         $stats = GetTrooperWrappedStats::call(trooper: $this->trooper, year: 2026);
 
-        $this->assertSame([['name' => 'Wingmate', 'troops' => 2], ['name' => 'Other', 'troops' => 1]], $stats['squad']);
+        $this->assertSame(
+            [
+                ['name' => 'Wingmate', 'troops' => 2, 'photo' => 'https://example.test/wingmate.jpg'],
+                ['name' => 'Other', 'troops' => 1, 'photo' => null],
+            ],
+            $stats['squad'],
+        );
         $this->assertSame('Big Parade', $stats['biggest_troop']['event']);
         $this->assertSame(3, $stats['biggest_troop']['troopers']);
     }
@@ -109,7 +126,11 @@ class WrappedStatsTest extends TestCase
     public function test_garrison_totals_count_everyone_once(): void
     {
         $friend = Trooper::factory()->asMember()->create();
-        $shared = $this->troop($this->trooper, '2026-06-01 10:00', [EventShift::CHARITY_DIRECT_FUNDS => 100]);
+        $shared = $this->troop(
+            $this->trooper,
+            '2026-06-01 10:00',
+            [EventShift::CHARITY_DIRECT_FUNDS => 100],
+        );
         $this->attend($friend, $shared->event_shift);
         $this->troop($this->trooper, '2026-06-02 10:00');
 

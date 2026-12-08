@@ -19,18 +19,15 @@
 </div>
 
 {#if story.milestones.length > 4}
-    <p class="line rise"
-       style:--i="6">{vm.t('And :count more milestones.', { count: vm.number(story.milestones.length - 4) })}</p>
+    <p class="line rise d6">{vm.t('And :count more milestones.', { count: vm.number(story.milestones.length - 4) })}</p>
 {/if}
 
 {#if story.awards.length > 0}
-    <p class="line rise"
-       style:--i="7">{vm.t('Awarded: :awards', { awards: story.awards.join(', ') })}</p>
+    <p class="line rise d7">{vm.t('Awarded: :awards', { awards: story.awards.join(', ') })}</p>
 {/if}
 
 {#if story.photos > 0}
-    <p class="line rise"
-       style:--i="8">{vm.t('You shared :count photo from your troops.|You shared :count photos from your troops.', { count: vm.number(story.photos) }, story.photos)}</p>
+    <p class="line rise d8">{vm.t('You shared :count photo from your troops.|You shared :count photos from your troops.', { count: vm.number(story.photos) }, story.photos)}</p>
 {/if}
 
 <style>

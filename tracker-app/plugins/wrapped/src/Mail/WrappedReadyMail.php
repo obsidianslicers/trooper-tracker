@@ -24,9 +24,9 @@ class WrappedReadyMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: config('mail.prefix').' '.__('wrapped::emails.Your :year Wrapped is ready', ['year' => $this->year]),
-        );
+        $subject = __('wrapped::emails.Your :year Wrapped is ready', ['year' => $this->year]);
+
+        return new Envelope(subject: config('mail.prefix').' '.$subject);
     }
 
     public function content(): Content

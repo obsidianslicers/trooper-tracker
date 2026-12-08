@@ -1,12 +1,15 @@
 <script lang="ts">
+    import type { StorySharer } from '../../models/StorySharer';
     import type { WrappedStoryViewModel } from '../../models/WrappedStoryViewModel.svelte';
+    import ShareButton from '../ShareButton.svelte';
 
     interface Props {
         vm: WrappedStoryViewModel;
         onreplay: () => void;
+        sharer?: StorySharer;
     }
 
-    let { vm, onreplay }: Props = $props();
+    let { vm, onreplay, sharer }: Props = $props();
     const flakes = Array.from({ length: 36 }, (_, index) => index);
 </script>
 
@@ -20,15 +23,16 @@
 </div>
 
 <p class="kicker rise">{vm.t('Thank you for your service, trooper')}</p>
-<p class="greeting rise"
-   style:--i="1">{vm.t('Happy holidays')}</p>
-<p class="line rise"
-   style:--i="3">{vm.t('from the Troop Tracker team at Obsidian Slicers')}</p>
-<p class="line force rise"
-   style:--i="5">{vm.t('May the Force be with you in :year.', { year: vm.story.year + 1 })}</p>
+<p class="greeting rise d1">{vm.t('Happy holidays')}</p>
+<p class="line rise d3">{vm.t('from the Troop Tracker team at Obsidian Slicers')}</p>
+<p class="line force rise d5">{vm.t('May the Force be with you in :year.', { year: vm.story.year + 1 })}</p>
 
-<div class="d-flex flex-wrap justify-content-center gap-2 mt-4 rise"
-     style:--i="7">
+<div class="mt-4 rise d7">
+    <ShareButton {vm}
+                 {sharer} />
+</div>
+
+<div class="d-flex flex-wrap justify-content-center gap-2 mt-2 rise d8">
     <button type="button"
             class="btn btn-outline-light"
             onclick={onreplay}>

@@ -41,8 +41,12 @@ trait UsesWrappedPlugin
      *
      * @param  array<string, mixed>  $shift
      */
-    protected function troop(Trooper $trooper, string $starts_at, array $shift = [], ?Costume $costume = null): EventTrooper
-    {
+    protected function troop(
+        Trooper $trooper,
+        string $starts_at,
+        array $shift = [],
+        ?Costume $costume = null,
+    ): EventTrooper {
         $event = Event::factory()->asClosed()->create($shift['event'] ?? []);
         unset($shift['event']);
         $event_shift = EventShift::factory()->forEvent($event)->create([
@@ -53,9 +57,16 @@ trait UsesWrappedPlugin
         return $this->attend($trooper, $event_shift, $costume);
     }
 
-    protected function attend(Trooper $trooper, EventShift $shift, ?Costume $costume = null): EventTrooper
-    {
-        $factory = EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asAttended()->state([EventTrooper::IS_HANDLER => false]);
+    protected function attend(
+        Trooper $trooper,
+        EventShift $shift,
+        ?Costume $costume = null,
+    ): EventTrooper {
+        $factory = EventTrooper::factory()
+            ->forEventShift($shift)
+            ->forTrooper($trooper)
+            ->asAttended()
+            ->state([EventTrooper::IS_HANDLER => false]);
 
         return ($costume ? $factory->withCostume($costume) : $factory)->create();
     }

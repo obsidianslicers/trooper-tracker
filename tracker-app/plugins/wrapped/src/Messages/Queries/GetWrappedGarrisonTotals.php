@@ -20,32 +20,48 @@ use Illuminate\Support\Facades\Cache;
  * charity raised, plus each trooper's troop count to place them among everyone. Worked out once
  * an hour, since every Wrapped of the year asks for it.
  *
- * @method static array{troops: int, troopers: int, hours: int, funds: float, troop_counts: array<int, int>} call(int $year)
+ * @method static array<string, mixed> call(int $year) troops, troopers, hours, funds, troop_counts
  */
 final class GetWrappedGarrisonTotals extends Message
 {
     public function __construct(private readonly int $year) {}
 
     /**
-     * @return array{troops: int, troopers: int, hours: int, funds: float, troop_counts: array<int, int>}
+     * @return array{troops: int, troopers: int, hours: int, funds: float,
+     *     troop_counts: array<int, int>}
      */
     public function handle(): array
     {
-        return Cache::remember("wrapped:garrison:{$this->year}", now()->addHour(), function (): array
-        {
-            $troop_counts = $this->troopCounts();
-            $shifts = $this->closedShifts();
+        $key = "wrapped:garrison:{$this->year}";
 
-            return [
-                'troops' => array_sum($troop_counts),
-                'troopers' => count($troop_counts),
-                'hours' => (int) $shifts->sum(fn (EventShift $shift): int => $shift->effective_charity_hours * $shift->attended_count),
-                'funds' => round((float) $shifts->sum(
-                    fn (EventShift $shift): float => (float) $shift->charity_direct_funds + (float) $shift->charity_indirect_funds,
-                ), 2),
-                'troop_counts' => $troop_counts,
-            ];
-        });
+        return Cache::remember($key, now()->addHour(), $this->totals(...));
+    }
+
+    private function shiftHours(EventShift $shift): int
+    {
+        return $shift->effective_charity_hours * $shift->attended_count;
+    }
+
+    private function shiftFunds(EventShift $shift): float
+    {
+        return (float) $shift->charity_direct_funds + (float) $shift->charity_indirect_funds;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function totals(): array
+    {
+        $troop_counts = $this->troopCounts();
+        $shifts = $this->closedShifts();
+
+        return [
+            'troops' => array_sum($troop_counts),
+            'troopers' => count($troop_counts),
+            'hours' => (int) $shifts->sum($this->shiftHours(...)),
+            'funds' => round((float) $shifts->sum($this->shiftFunds(...)), 2),
+            'troop_counts' => $troop_counts,
+        ];
     }
 
     /**
@@ -55,7 +71,10 @@ final class GetWrappedGarrisonTotals extends Message
     {
         return EventTrooper::query()
             ->where(EventTrooper::STATUS, EventTrooperStatus::ATTENDED)
-            ->whereHas('event_shift', fn (Builder $q) => $q->whereBetween(EventShift::SHIFT_STARTS_AT, $this->range()))
+            ->whereHas(
+                'event_shift',
+                fn (Builder $q) => $q->whereBetween(EventShift::SHIFT_STARTS_AT, $this->range()),
+            )
             ->counted()
             ->selectRaw(EventTrooper::TROOPER_ID.', count(*) as troops')
             ->groupBy(EventTrooper::TROOPER_ID)
@@ -71,7 +90,8 @@ final class GetWrappedGarrisonTotals extends Message
      */
     private function closedShifts(): Collection
     {
-        $attended = fn (Builder $q) => $q->where(EventTrooper::STATUS, EventTrooperStatus::ATTENDED);
+        $attended = fn (Builder $q) => $q
+            ->where(EventTrooper::STATUS, EventTrooperStatus::ATTENDED);
 
         return EventShift::query()
             ->whereBetween(EventShift::SHIFT_STARTS_AT, $this->range())

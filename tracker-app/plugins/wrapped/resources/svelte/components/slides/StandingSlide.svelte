@@ -13,24 +13,17 @@
     <span class="cross"></span>
 </div>
 
-<p class="kicker rise"
-   style:--i="3">{vm.t('Target locked')}</p>
+<p class="kicker rise d3">{vm.t('Target locked')}</p>
 
 {#if standing.rank === 1 && standing.troopers > 1}
-    <p class="big rise"
-       style:--i="4">{vm.t('Number one')}</p>
-    <p class="line rise"
-       style:--i="5">{vm.t('No one in the garrison trooped more than you this year. :count troopers, and you led the charge.', { count: vm.number(standing.troopers) })}</p>
+    <p class="big rise d4">{vm.t('Number one')}</p>
+    <p class="line rise d5">{vm.t('No one in the garrison trooped more than you this year. :count troopers, and you led the charge.', { count: vm.number(standing.troopers) })}</p>
 {:else if is_top}
-    <p class="big rise"
-       style:--i="4">{vm.t('Top :percent%', { percent: standing.top_percent })}</p>
-    <p class="line rise"
-       style:--i="5">{vm.t('You out-trooped most of the garrison: number :rank of :count troopers this year.', { rank: vm.number(standing.rank), count: vm.number(standing.troopers) })}</p>
+    <p class="big rise d4">{vm.t('Top :percent%', { percent: standing.top_percent })}</p>
+    <p class="line rise d5">{vm.t('You out-trooped most of the garrison: number :rank of :count troopers this year.', { rank: vm.number(standing.rank), count: vm.number(standing.troopers) })}</p>
 {:else}
-    <p class="headline rise"
-       style:--i="4">{vm.t('One of :count', { count: vm.number(standing.troopers) })}</p>
-    <p class="line rise"
-       style:--i="5">{vm.t('You were one of the :count troopers who answered the call this year. Every troop counts.', { count: vm.number(standing.troopers) })}</p>
+    <p class="headline rise d4">{vm.t('One of :count', { count: vm.number(standing.troopers) })}</p>
+    <p class="line rise d5">{vm.t('You were one of the :count troopers who answered the call this year. Every troop counts.', { count: vm.number(standing.troopers) })}</p>
 {/if}
 
 <style>

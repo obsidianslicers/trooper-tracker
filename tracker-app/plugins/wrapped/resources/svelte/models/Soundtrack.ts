@@ -1,14 +1,25 @@
+import { Score, STEP } from './Score';
+import { envelope, hyperspace } from './SynthVoices';
+
+/** How far ahead the score is scheduled, and how often the scheduler wakes. */
+const LOOKAHEAD = 0.3;
+const TICK_MS = 80;
+/** How long the opening jump to lightspeed lasts before the beat drops. */
+const INTRO_JUMP = 1.6;
+
 /**
  * The story's sound, made in the browser with the Web Audio API so no audio files ship: an
- * original brass fanfare for the opening, a low hum of starship engines, a whoosh for every
- * hyperspace jump and sleigh-bell chimes for the holiday greeting. When the garrison sets its own
- * music, that plays instead of the fanfare and hum. Nothing plays until the trooper turns sound
- * on, as browsers only allow sound after a tap anyway.
+ * original, driving sci-fi score (see Score), a roar of hyperspace for every slide change and
+ * sleigh-bell chimes for the holiday greeting. When the garrison sets its own music, that plays
+ * instead of the score. Nothing plays until the trooper turns sound on, as browsers only allow
+ * sound after a tap anyway.
  */
 export class Soundtrack {
     private context: AudioContext | null = null;
     private master: GainNode | null = null;
-    private hum: OscillatorNode[] = [];
+    private echo: DelayNode | null = null;
+    private score: Score | null = null;
+    private timer: ReturnType<typeof setInterval> | undefined;
     private music: HTMLAudioElement | null = null;
 
     constructor(
@@ -21,7 +32,7 @@ export class Soundtrack {
         return this.context !== null;
     }
 
-    /** Turns sound on, opening with the fanfare when the story is at its start. */
+    /** Turns sound on, opening with a jump to lightspeed and the fanfare at the story's start. */
     start(at_start: boolean): void {
         this.context = this.create();
 
@@ -29,9 +40,7 @@ export class Soundtrack {
             return;
         }
 
-        this.master = this.context.createGain();
-        this.master.gain.value = 1;
-        this.master.connect(this.context.destination);
+        this.master = mixBus(this.context);
 
         if (this.music_url) {
             this.music = this.createAudio(this.music_url);
@@ -42,64 +51,27 @@ export class Soundtrack {
             return;
         }
 
-        this.startHum();
-
-        if (at_start) {
-            this.fanfare();
-        }
+        this.startScore(at_start);
     }
 
     stop(): void {
+        clearInterval(this.timer);
+        this.timer = undefined;
         this.music?.pause();
         this.music = null;
-        this.hum = [];
+        this.score = null;
         void this.context?.close().catch(() => {});
         this.context = null;
         this.master = null;
+        this.echo = null;
     }
 
-    /** A rush of air as the stars stretch into hyperspace. */
+    /** The roar of a jump to lightspeed as the stars stretch. */
     whoosh(): void {
         const { context, master } = this;
 
-        if (!context || !master) {
-            return;
-        }
-
-        const now = context.currentTime;
-        const noise = context.createBufferSource();
-        noise.buffer = noiseBuffer(context, 0.9);
-        const band = context.createBiquadFilter();
-        band.type = 'bandpass';
-        band.Q.value = 1.2;
-        band.frequency.setValueAtTime(250, now);
-        band.frequency.exponentialRampToValueAtTime(3200, now + 0.55);
-        const gain = envelope(context, now, 0.35, 0.08, 0.8);
-
-        noise.connect(band).connect(gain).connect(master);
-        noise.start(now);
-        noise.stop(now + 0.9);
-    }
-
-    /** An original, heroic brass call: rising thirds and fifths, ending on a held chord. */
-    fanfare(): void {
-        const notes: Array<[number[], number, number]> = [
-            // [frequencies], start, length in seconds
-            [[261.63], 0.0, 0.35],
-            [[329.63], 0.38, 0.35],
-            [[392.0], 0.76, 0.7],
-            [[440.0], 1.5, 0.3],
-            [[392.0], 1.82, 0.3],
-            [[329.63], 2.14, 0.6],
-            [[349.23, 440.0], 2.85, 0.4],
-            [[392.0, 493.88], 3.3, 0.4],
-            [[261.63, 329.63, 392.0, 523.25], 3.8, 2.6],
-        ];
-
-        for (const [frequencies, start, length] of notes) {
-            for (const frequency of frequencies) {
-                this.brass(frequency, start, length);
-            }
+        if (context && master) {
+            hyperspace(context, master, context.currentTime, 0.8);
         }
     }
 
@@ -123,78 +95,54 @@ export class Soundtrack {
         });
     }
 
-    private brass(frequency: number, start: number, length: number): void {
-        const { context, master } = this;
+    private startScore(at_start: boolean): void {
+        const context = this.context!;
+        const master = this.master!;
+        let begins = context.currentTime + 0.05;
 
-        if (!context || !master) {
-            return;
+        if (at_start) {
+            hyperspace(context, master, begins, INTRO_JUMP);
+            begins += INTRO_JUMP * 0.68;
         }
 
-        const at = context.currentTime + start;
-        const filter = context.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(400, at);
-        filter.frequency.linearRampToValueAtTime(2400, at + 0.08);
-        filter.frequency.linearRampToValueAtTime(1400, at + length);
-        const gain = envelope(context, at, 0.12, 0.04, length + 0.25);
-        filter.connect(gain).connect(master);
-
-        for (const detune of [-7, 7]) {
-            const voice = context.createOscillator();
-            voice.type = 'sawtooth';
-            voice.frequency.value = frequency;
-            voice.detune.value = detune;
-            voice.connect(filter);
-            voice.start(at);
-            voice.stop(at + length + 0.3);
-        }
-    }
-
-    private startHum(): void {
-        const { context, master } = this;
-
-        if (!context || !master) {
-            return;
-        }
-
-        const gain = context.createGain();
-        gain.gain.value = 0.05;
-        gain.connect(master);
-        this.hum = [65.41, 98.0].map((frequency) => {
-            const tone = context.createOscillator();
-            tone.type = 'sine';
-            tone.frequency.value = frequency;
-            tone.connect(gain);
-            tone.start();
-
-            return tone;
-        });
+        this.echo = echoInto(context, master);
+        this.score = new Score(context, master, this.echo, begins, at_start);
+        const tick = (): void => this.score?.scheduleUntil(context.currentTime + LOOKAHEAD);
+        tick();
+        this.timer = setInterval(tick, TICK_MS);
     }
 }
 
 function makeContext(): AudioContext | null {
-    const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Context = window.AudioContext
+        ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
     return Context ? new Context() : null;
 }
 
-/** A gain that rises to `peak` over `attack` seconds and dies away by `length`. */
-function envelope(context: AudioContext, at: number, peak: number, attack: number, length: number): GainNode {
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(peak, at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+/** Everything goes through a compressor, so the loud moments punch without clipping. */
+function mixBus(context: BaseAudioContext): GainNode {
+    const master = context.createGain();
+    master.gain.value = 0.55;
+    const glue = context.createDynamicsCompressor();
+    glue.threshold.value = -14;
+    glue.ratio.value = 4;
+    master.connect(glue).connect(context.destination);
 
-    return gain;
+    return master;
 }
 
-function noiseBuffer(context: AudioContext, seconds: number): AudioBuffer {
-    const buffer = context.createBuffer(1, Math.floor(context.sampleRate * seconds), context.sampleRate);
-    const data = buffer.getChannelData(0);
+/** A dotted-eighth echo for the arpeggios, so they ripple across the stars. */
+function echoInto(context: BaseAudioContext, out: AudioNode): DelayNode {
+    const input = context.createDelay(1);
+    input.delayTime.value = 0;
+    const delay = context.createDelay(1);
+    delay.delayTime.value = STEP * 3;
+    const feedback = context.createGain();
+    feedback.gain.value = 0.35;
+    input.connect(out);
+    input.connect(delay).connect(feedback).connect(delay);
+    feedback.connect(out);
 
-    for (let i = 0; i < data.length; i++) {
-        data[i] = Math.random() * 2 - 1;
-    }
-
-    return buffer;
+    return input;
 }

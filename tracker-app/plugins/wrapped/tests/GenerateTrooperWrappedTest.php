@@ -49,11 +49,11 @@ class GenerateTrooperWrappedTest extends TestCase
 
         $this->troop($this->trooper, '2026-12-20 10:00');
         $this->travelTo('2026-12-08 12:30');
-        $this->assertSame(1, GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026)->stats['troops']);
+        $this->assertSame(1, $this->generate()->stats['troops']);
 
         $this->travelTo('2026-12-21 12:00');
         Cache::flush();
-        $this->assertSame(2, GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026)->stats['troops']);
+        $this->assertSame(2, $this->generate()->stats['troops']);
     }
 
     public function test_a_settled_year_plays_the_kept_copy(): void
@@ -66,7 +66,7 @@ class GenerateTrooperWrappedTest extends TestCase
         $this->travelTo('2027-06-01 12:00');
         Cache::flush();
 
-        $this->assertSame(1, GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026)->stats['troops']);
+        $this->assertSame(1, $this->generate()->stats['troops']);
     }
 
     public function test_no_wrapped_below_the_minimum_troops(): void
@@ -76,5 +76,10 @@ class GenerateTrooperWrappedTest extends TestCase
 
         $this->assertNull(GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026));
         $this->assertSame(0, Wrapped::count());
+    }
+
+    private function generate(): ?Wrapped
+    {
+        return GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026);
     }
 }

@@ -56,9 +56,16 @@ An invalid date falls back to the default.
 - `php artisan wrapped:notify [--year=2026]`: notify troopers now (also scheduled daily).
 - Table `tt_trooper_wrapped` (one row per trooper and year).
 - **Sound.** Off until the trooper presses the speaker button. The built-in soundtrack is made in
-  the browser (Web Audio, no audio files): an original brass fanfare and engine hum, a whoosh on
-  every hyperspace jump and chimes for the holiday greeting. The real Star Wars music is
+  the browser (Web Audio, no audio files): an original 128 BPM sci-fi score (`models/Score.ts`:
+  kick, bass, synth arpeggios, brass stabs, blaster volleys) that opens with a jump to
+  lightspeed and a fanfare, a hyperspace roar on every slide change and chimes for the holiday
+  greeting. The real Star Wars music is
   copyrighted, so it isn't included; a garrison that has a licensed track can set **Music**.
+- **Share to your story.** On the last two slides. Draws a 1080x1920 image of the year's numbers
+  and opens the phone's share sheet (Instagram, Facebook and others offer "Add to story" there);
+  where a browser can't share files, the image is downloaded instead.
+- **Squad photos.** The squad slide shows each wingmate's club costume photo (the first costume
+  with a photo, as on the public roster), or an icon when there is none.
 - The story player is Svelte (`resources/svelte/wrapped.ts`), built with the app. It respects
   "reduce motion": the stars stand still and slides appear without animation.
 

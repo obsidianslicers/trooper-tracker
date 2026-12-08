@@ -19,7 +19,10 @@ export function story(overrides: Partial<WrappedStory> = {}): WrappedStory {
         handler_troops: 2,
         event_types: [{ name: 'Parade', troops: 10 }, { name: 'Hospital Visit', troops: 8 }],
         biggest_troop: { event: 'Downtown Parade', date: 'Jul 4, 2026', troopers: 42 },
-        squad: [{ name: 'Jordan Lee', troops: 11 }],
+        squad: [
+            { name: 'Jordan Lee', troops: 11, photo: 'https://example.test/jordan.jpg' },
+            { name: 'Sam Ortiz', troops: 4, photo: null },
+        ],
         milestones: [{ description: '25 Troops - Outer Rim Campaign Medal', icon: 'fa-medal' }],
         awards: ['Trooper of the Month'],
         photos: 3,

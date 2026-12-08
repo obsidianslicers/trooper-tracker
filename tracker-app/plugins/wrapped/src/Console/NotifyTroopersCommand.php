@@ -10,13 +10,16 @@ use TroopTracker\Plugins\Wrapped\Support\WrappedSeason;
 
 class NotifyTroopersCommand extends Command
 {
-    protected $signature = 'wrapped:notify {--year= : The year to announce (default: the year open now)}';
+    protected $signature = 'wrapped:notify
+        {--year= : The year to announce (default: the year open now)}';
 
     protected $description = 'Tell troopers their Wrapped is ready (once a year each)';
 
     public function handle(WrappedSeason $season): int
     {
-        $year = $this->option('year') !== null ? (int) $this->option('year') : $season->featuredYear();
+        $year = $this->option('year') !== null
+            ? (int) $this->option('year')
+            : $season->featuredYear();
 
         if ($year === null)
         {

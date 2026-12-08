@@ -15,6 +15,7 @@
     import SummarySlide from './components/slides/SummarySlide.svelte';
     import TroopsSlide from './components/slides/TroopsSlide.svelte';
     import { Soundtrack } from './models/Soundtrack';
+    import type { StorySharer } from './models/StorySharer';
     import { WrappedStoryViewModel } from './models/WrappedStoryViewModel.svelte';
     import type { PlayerProps } from './models/types';
 
@@ -22,9 +23,10 @@
         /** Leaves the story; the page goes back to the list of years by default. */
         onclose?: () => void;
         soundtrack?: Soundtrack;
+        sharer?: StorySharer;
     }
 
-    let { onclose, soundtrack, ...props }: Props = $props();
+    let { onclose, soundtrack, sharer, ...props }: Props = $props();
 
     // The props are fixed for the page's life: the server renders them once into data-props.
     // svelte-ignore state_referenced_locally
@@ -93,6 +95,8 @@
         const actions: Record<string, () => void> = {
             ArrowRight: () => vm.next(),
             ArrowLeft: () => vm.previous(),
+            Home: () => vm.go(0),
+            End: () => vm.go(vm.slides.length - 1),
             ' ': () => vm.togglePause(),
             Escape: close,
         };
@@ -132,18 +136,19 @@
     <Starfield jump={vm.jumps} />
 
     <div class="stage">
-        <div class="progress-row">
+        <div class="progress-row"
+             aria-hidden="true">
             {#each vm.slides as slide, index (slide)}
-                <button type="button"
-                        class="btn btn-sm btn-link segment"
-                        aria-label={vm.t('Slide :number of :count', { number: index + 1, count: vm.slides.length })}
-                        aria-current={index === vm.index ? 'step' : undefined}
-                        onclick={() => vm.go(index)}>
+                <span class="segment">
                     <span class="fill"
                           style:--progress={vm.progressOf(index)}></span>
-                </button>
+                </span>
             {/each}
         </div>
+        <p class="visually-hidden"
+           aria-live="polite">
+            {vm.t('Slide :number of :count', { number: vm.index + 1, count: vm.slides.length })}
+        </p>
 
         <div class="toolbar">
             <span class="brand">
@@ -210,9 +215,11 @@
                     {:else if vm.slide === 'garrison'}
                         <GarrisonSlide {vm} />
                     {:else if vm.slide === 'summary'}
-                        <SummarySlide {vm} />
+                        <SummarySlide {vm}
+                                      {sharer} />
                     {:else}
                         <HolidaysSlide {vm}
+                                       {sharer}
                                        onreplay={() => vm.replay()} />
                     {/if}
                 </div>
@@ -254,10 +261,7 @@
 
     .segment {
         flex: 1;
-        height: 0.9rem;
         padding: 0.3rem 0;
-        border: 0;
-        background: transparent;
     }
 
     .segment::before,
@@ -379,6 +383,16 @@
     .wrapped-story :global(.rise) {
         animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) calc(0.35s + var(--i, 0) * 0.3s) both;
     }
+
+    .wrapped-story :global(.d1) { --i: 1; }
+    .wrapped-story :global(.d2) { --i: 2; }
+    .wrapped-story :global(.d3) { --i: 3; }
+    .wrapped-story :global(.d4) { --i: 4; }
+    .wrapped-story :global(.d5) { --i: 5; }
+    .wrapped-story :global(.d6) { --i: 6; }
+    .wrapped-story :global(.d7) { --i: 7; }
+    .wrapped-story :global(.d8) { --i: 8; }
+    .wrapped-story :global(.d9) { --i: 9; }
 
     @keyframes rise {
         from { opacity: 0; transform: translateY(1.5rem) scale(0.96); filter: blur(4px); }

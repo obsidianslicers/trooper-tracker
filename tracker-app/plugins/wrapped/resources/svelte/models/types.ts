@@ -15,6 +15,11 @@ export interface NamedCount {
     troops: number;
 }
 
+export interface SquadMember extends NamedCount {
+    /** Their club costume photo, when the club has one. */
+    photo: string | null;
+}
+
 export interface LabelledCount {
     label: string;
     troops: number;
@@ -44,7 +49,7 @@ export interface WrappedStory {
     handler_troops: number;
     event_types: NamedCount[];
     biggest_troop: (TroopDate & { troopers: number }) | null;
-    squad: NamedCount[];
+    squad: SquadMember[];
     milestones: { description: string; icon: string }[];
     awards: string[];
     photos: number;

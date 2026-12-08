@@ -13,6 +13,7 @@ use App\Models\EventTrooper;
 use App\Models\EventUpload;
 use App\Models\Trooper;
 use App\Models\TrooperAchievement;
+use App\Models\TrooperCostume;
 use Carbon\CarbonImmutable;
 use Hyperdrive\Message;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,23 +45,26 @@ final class GetTrooperWrappedStats extends Message
     {
         $attended = $this->attended()->get();
         $troops = $this->attended()->counted()->get();
-        $closed = $attended->filter(fn (EventTrooper $et): bool => $et->event_shift->event->status === EventStatus::CLOSED);
+        $closed = $attended->filter(
+            fn (EventTrooper $et): bool => $et->event_shift->event->status === EventStatus::CLOSED,
+        );
 
         return [
             'year' => $this->year,
             'troops' => $troops->count(),
             'shifts' => $attended->count(),
-            'hours' => (int) $closed->sum(fn (EventTrooper $et): int => $et->event_shift->effective_charity_hours),
-            'funds' => round((float) $closed->sum(fn (EventTrooper $et): float => $this->funds($et->event_shift)), 2),
+            'hours' => (int) $closed->sum($this->hours(...)),
+            'funds' => round((float) $closed->sum($this->funds(...)), 2),
             'charities' => $this->charities($closed),
-            'months' => $this->tally($troops, fn (EventShift $shift): int => $shift->shift_starts_at->month - 1, 12),
-            'weekdays' => $this->tally($troops, fn (EventShift $shift): int => $shift->shift_starts_at->dayOfWeekIso - 1, 7),
+            'months' => $this->tally($troops, $this->monthOf(...), 12),
+            'weekdays' => $this->tally($troops, $this->weekdayOf(...), 7),
             'first_troop' => $this->troop($troops->first()),
             'last_troop' => $this->troop($troops->last()),
-            'costumes' => $this->top($troops->reject(fn (EventTrooper $et): bool => $this->isBadgeCostume($et))
-                ->map(fn (EventTrooper $et): ?string => $et->costume?->name)),
+            'costumes' => $this->top(
+                $troops->reject($this->isBadgeCostume(...))->map($this->costumeName(...)),
+            ),
             'handler_troops' => $troops->where(EventTrooper::IS_HANDLER, true)->count(),
-            'event_types' => $this->top($troops->map(fn (EventTrooper $et): ?string => $et->event_shift->event->event_type?->name)),
+            'event_types' => $this->top($troops->map($this->eventTypeName(...))),
             'biggest_troop' => $this->biggestTroop($attended),
             'squad' => $this->squad($attended),
             'milestones' => $this->milestones(),
@@ -80,7 +84,10 @@ final class GetTrooperWrappedStats extends Message
             ->with(['costume', 'event_shift.event.event_type'])
             ->where(EventTrooper::TROOPER_ID, $this->trooper->id)
             ->where(EventTrooper::STATUS, EventTrooperStatus::ATTENDED)
-            ->whereHas('event_shift', fn (Builder $q) => $q->whereBetween(EventShift::SHIFT_STARTS_AT, [$from, $to]))
+            ->whereHas(
+                'event_shift',
+                fn (Builder $q) => $q->whereBetween(EventShift::SHIFT_STARTS_AT, [$from, $to]),
+            )
             ->orderBy(
                 EventShift::query()
                     ->select(EventShift::SHIFT_STARTS_AT)
@@ -99,9 +106,36 @@ final class GetTrooperWrappedStats extends Message
         return [$from, $from->endOfYear()];
     }
 
-    private function funds(EventShift $shift): float
+    private function hours(EventTrooper $et): int
     {
+        return $et->event_shift->effective_charity_hours;
+    }
+
+    private function monthOf(EventShift $shift): int
+    {
+        return $shift->shift_starts_at->month - 1;
+    }
+
+    private function weekdayOf(EventShift $shift): int
+    {
+        return $shift->shift_starts_at->dayOfWeekIso - 1;
+    }
+
+    private function funds(EventTrooper $et): float
+    {
+        $shift = $et->event_shift;
+
         return (float) $shift->charity_direct_funds + (float) $shift->charity_indirect_funds;
+    }
+
+    private function costumeName(EventTrooper $et): ?string
+    {
+        return $et->costume?->name;
+    }
+
+    private function eventTypeName(EventTrooper $et): ?string
+    {
+        return $et->event_shift->event->event_type?->name;
     }
 
     /**
@@ -185,7 +219,9 @@ final class GetTrooperWrappedStats extends Message
         $sizes = $this->fellowTroopers($attended)
             ->groupBy(EventTrooper::EVENT_SHIFT_ID)
             ->map(fn (Collection $rows): int => $rows->count() + 1);
-        $biggest = $attended->sortByDesc(fn (EventTrooper $et): int => $sizes[$et->event_shift_id] ?? 1)->first();
+        $biggest = $attended
+            ->sortByDesc(fn (EventTrooper $et): int => $sizes[$et->event_shift_id] ?? 1)
+            ->first();
 
         return $this->troop($biggest) + ['troopers' => $sizes[$biggest->event_shift_id] ?? 1];
     }
@@ -194,7 +230,7 @@ final class GetTrooperWrappedStats extends Message
      * The troopers they trooped beside most.
      *
      * @param  Collection<int, EventTrooper>  $attended
-     * @return list<array{name: string, troops: int}>
+     * @return list<array{name: string, troops: int, photo: string|null}>
      */
     private function squad(Collection $attended): array
     {
@@ -202,13 +238,30 @@ final class GetTrooperWrappedStats extends Message
             ->countBy(EventTrooper::TROOPER_ID)
             ->sortDesc()
             ->take(3);
-        $names = Trooper::query()->whereIn(Trooper::ID, $counts->keys())->pluck(Trooper::DISPLAY_NAME, Trooper::ID);
+        $troopers = Trooper::query()
+            ->with('trooper_costumes')
+            ->findMany($counts->keys())
+            ->keyBy(Trooper::ID);
 
         return $counts
-            ->filter(fn (int $troops, int $id): bool => isset($names[$id]))
-            ->map(fn (int $troops, int $id): array => ['name' => $names[$id], 'troops' => $troops])
+            ->filter(fn (int $troops, int $id): bool => $troopers->has($id))
+            ->map(fn (int $troops, int $id): array => [
+                'name' => $troopers[$id]->display_name,
+                'troops' => $troops,
+                'photo' => $this->photo($troopers[$id]),
+            ])
             ->values()
             ->all();
+    }
+
+    /**
+     * The trooper's costume photo from the club, as the public roster shows it.
+     */
+    private function photo(Trooper $trooper): ?string
+    {
+        return $trooper->trooper_costumes
+            ->first(fn (TrooperCostume $costume): bool => !empty($costume->image_url_sm))
+            ?->image_url_sm;
     }
 
     /**
@@ -219,8 +272,10 @@ final class GetTrooperWrappedStats extends Message
      */
     private function fellowTroopers(Collection $attended): Collection
     {
+        $shift_ids = $attended->pluck(EventTrooper::EVENT_SHIFT_ID)->unique();
+
         return once(fn (): Collection => EventTrooper::query()
-            ->whereIn(EventTrooper::EVENT_SHIFT_ID, $attended->pluck(EventTrooper::EVENT_SHIFT_ID)->unique())
+            ->whereIn(EventTrooper::EVENT_SHIFT_ID, $shift_ids)
             ->where(EventTrooper::STATUS, EventTrooperStatus::ATTENDED)
             ->where(EventTrooper::TROOPER_ID, '!=', $this->trooper->id)
             ->get([EventTrooper::EVENT_SHIFT_ID, EventTrooper::TROOPER_ID]));
@@ -238,7 +293,8 @@ final class GetTrooperWrappedStats extends Message
             ->where(TrooperAchievement::TROOPER_ID, $this->trooper->id)
             ->whereBetween(TrooperAchievement::ACHIEVEMENT_DATE, $this->range())
             ->get()
-            ->filter(fn (TrooperAchievement $achievement): bool => $achievement->type->isMilestone() && (bool) $achievement->value)
+            ->filter(fn (TrooperAchievement $achievement): bool => $achievement->type->isMilestone()
+                && (bool) $achievement->value)
             ->map(fn (TrooperAchievement $achievement): array => [
                 'type' => $achievement->type->value,
                 'organization_id' => $achievement->organization_id,
