@@ -43,8 +43,13 @@
             <br />
             <br />
             {t(
-                "All Events start is a :draft status, which means they are not visible for sign up until the status is changed to :open or :locked.",
-                { draft: status("draft"), open: status("open"), locked: status("locked") },
+                "All events start in :draft status, which means they are not visible for sign up until the status is changed to :open, :manual or :locked.",
+                {
+                    draft: status("draft"),
+                    open: status("open"),
+                    manual: status("manualselection"),
+                    locked: status("locked"),
+                },
             )}
         </Alert>
 

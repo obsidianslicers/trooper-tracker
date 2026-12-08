@@ -73,7 +73,7 @@ return [
     'Administrative Uploads' => 'Administrative Uploads',
     'All' => 'All',
     'All Clubs' => 'All Clubs',
-    'All Events start is a :draft status, which means they are not visible for sign up until the status is changed to :open or :locked.' => 'All Events start is a :draft status, which means they are not visible for sign up until the status is changed to :open or :locked.',
+    'All events start in :draft status, which means they are not visible for sign up until the status is changed to :open, :manual or :locked.' => 'All events start in :draft status, which means they are not visible for sign up until the status is changed to :open, :manual or :locked.',
     'All Groups' => 'All Groups',
     'all time' => 'all time',
     'All troopers approved' => 'All troopers approved',
