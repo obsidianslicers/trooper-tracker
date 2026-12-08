@@ -40,10 +40,10 @@
         class="btn btn-outline-light dropdown-toggle text-nowrap h-100"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={t("Event views")}
         onclick={() => (open = !open)}
     >
-        <i class="fa fa-fw {current.icon} me-1"></i>{current.label}
+        <i class="fa fa-fw {current.icon} me-1" aria-hidden="true"></i>{current.label}
+        <span class="visually-hidden">({t("Event views")})</span>
     </button>
     <ul class={["dropdown-menu", { show: open }]}>
         {#each views as view (view.key)}

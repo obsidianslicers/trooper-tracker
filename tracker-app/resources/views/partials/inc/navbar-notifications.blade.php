@@ -4,18 +4,23 @@
            href="#"
            role="button"
            data-bs-toggle="dropdown"
-           aria-expanded="false"
-           aria-label="{{ __('layout.Notifications') }}">
+           aria-expanded="false">
             <span class="position-relative">
-                <i class="fa fa-fw fa-bell"></i>
+                <i class="fa fa-fw fa-bell"
+                   aria-hidden="true"></i>
                 @if($navbar_badge_count > 0)
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                          style="font-size: 0.6rem;">
+                          style="font-size: 0.6rem;"
+                          aria-hidden="true">
                         {{ $navbar_badge_count > 99 ? '99+' : $navbar_badge_count }}
                     </span>
                 @endif
             </span>
             <span class="d-lg-none ms-1">{{ __('layout.Notifications') }}</span>
+            <span class="visually-hidden d-none d-lg-inline">{{ __('layout.Notifications') }}</span>
+            @if($navbar_badge_count > 0)
+                <span class="visually-hidden">{{ __('layout.(:count new)', ['count' => $navbar_badge_count]) }}</span>
+            @endif
         </a>
 
         <div class="dropdown-menu dropdown-menu-end p-0 notifications-menu">
