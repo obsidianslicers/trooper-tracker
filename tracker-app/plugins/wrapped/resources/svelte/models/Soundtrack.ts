@@ -1,26 +1,18 @@
-import { Score } from './Score';
+import theme from '../../audio/galactic-fanfare.mp3?url';
 import { droid, envelope, hyperspace, ignite, saber } from './SynthVoices';
 
-/** How far ahead the score is scheduled, and how often the scheduler wakes. */
-const LOOKAHEAD = 0.3;
-const TICK_MS = 80;
-/** How long the opening jump to lightspeed lasts before the beat drops. */
-const INTRO_JUMP = 1.6;
-
 /**
- * The story's sound, made in the browser with the Web Audio API so no audio files ship: an
- * original space-opera march (see Score) that opens with a lightsaber igniting and a jump to
- * lightspeed, a saber swing for every slide change, and a droid's chirps with sleigh-bell chimes
- * for the holiday greeting. When the garrison sets its own music, that plays
- * instead of the score. Nothing plays until the trooper turns sound on, as browsers only allow
- * sound after a tap anyway.
+ * The story's sound: the Galactic Fanfare theme (or the garrison's own music, when it sets one)
+ * on a loop, with effects made in the browser by the Web Audio API: a lightsaber igniting and a
+ * jump to lightspeed at the start, a saber swing for every slide change, and a droid's chirps
+ * with sleigh-bell chimes for the holiday greeting. Nothing loads or plays until the trooper
+ * turns sound on, as browsers only allow sound after a tap anyway.
  */
 export class Soundtrack {
     private context: AudioContext | null = null;
-    private master: GainNode | null = null;
-    private score: Score | null = null;
-    private timer: ReturnType<typeof setInterval> | undefined;
+    private effects: GainNode | null = null;
     private music: HTMLAudioElement | null = null;
+    private playing = false;
 
     constructor(
         private readonly music_url: string | null,
@@ -29,88 +21,71 @@ export class Soundtrack {
     ) {}
 
     get is_playing(): boolean {
-        return this.context !== null;
+        return this.playing;
     }
 
-    /** Turns sound on, opening with a jump to lightspeed and the fanfare at the story's start. */
+    /** Turns sound on, igniting a saber and jumping to lightspeed at the story's start. */
     start(at_start: boolean): void {
+        this.playing = true;
+        this.music = this.createAudio(this.music_url || theme);
+        this.music.loop = true;
+        this.music.volume = 0.7;
+        void this.music.play().catch(() => {});
+
         this.context = this.create();
 
         if (!this.context) {
             return;
         }
 
-        this.master = mixBus(this.context);
+        this.effects = this.context.createGain();
+        this.effects.gain.value = 0.45;
+        this.effects.connect(this.context.destination);
 
-        if (this.music_url) {
-            this.music = this.createAudio(this.music_url);
-            this.music.loop = true;
-            this.music.volume = 0.6;
-            void this.music.play().catch(() => {});
-
-            return;
+        if (at_start) {
+            const now = this.context.currentTime;
+            ignite(this.context, this.effects, now + 0.05);
+            hyperspace(this.context, this.effects, now + 0.6, 1.4);
         }
-
-        this.startScore(at_start);
     }
 
     stop(): void {
-        clearInterval(this.timer);
-        this.timer = undefined;
+        this.playing = false;
         this.music?.pause();
         this.music = null;
-        this.score = null;
         void this.context?.close().catch(() => {});
         this.context = null;
-        this.master = null;
+        this.effects = null;
     }
 
     /** A lightsaber swing as the story jumps to the next slide. */
     whoosh(): void {
-        const { context, master } = this;
+        const { context, effects } = this;
 
-        if (context && master) {
-            saber(context, master, context.currentTime);
+        if (context && effects) {
+            saber(context, effects, context.currentTime);
         }
     }
 
     /** A happy droid and sleigh-bell chimes for the holiday greeting. */
     chimes(): void {
-        const { context, master } = this;
+        const { context, effects } = this;
 
-        if (!context || !master || this.music) {
+        if (!context || !effects) {
             return;
         }
 
-        droid(context, master, context.currentTime + 0.2);
+        droid(context, effects, context.currentTime + 0.2);
 
         [1046.5, 1318.5, 1568.0, 2093.0, 1568.0, 2093.0].forEach((frequency, index) => {
             const start = context.currentTime + 1 + index * 0.18;
             const bell = context.createOscillator();
             bell.type = 'sine';
             bell.frequency.value = frequency;
-            const gain = envelope(context, start, 0.18, 0.005, 1.2);
-            bell.connect(gain).connect(master);
+            bell.connect(envelope(context, start, 0.18, 0.005, 1.2)).connect(effects);
             bell.start(start);
             bell.stop(start + 1.3);
         });
-    }
-
-    private startScore(at_start: boolean): void {
-        const context = this.context!;
-        const master = this.master!;
-        let begins = context.currentTime + 0.05;
-
-        if (at_start) {
-            ignite(context, master, begins);
-            hyperspace(context, master, begins + 0.9, INTRO_JUMP);
-            begins += 0.9 + INTRO_JUMP * 0.68;
-        }
-
-        this.score = new Score(context, master, begins);
-        const tick = (): void => this.score?.scheduleUntil(context.currentTime + LOOKAHEAD);
-        tick();
-        this.timer = setInterval(tick, TICK_MS);
     }
 }
 
@@ -119,16 +94,4 @@ function makeContext(): AudioContext | null {
         ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
     return Context ? new Context() : null;
-}
-
-/** Everything goes through a compressor, so the loud moments punch without clipping. */
-function mixBus(context: BaseAudioContext): GainNode {
-    const master = context.createGain();
-    master.gain.value = 0.55;
-    const glue = context.createDynamicsCompressor();
-    glue.threshold.value = -14;
-    glue.ratio.value = 4;
-    master.connect(glue).connect(context.destination);
-
-    return master;
 }

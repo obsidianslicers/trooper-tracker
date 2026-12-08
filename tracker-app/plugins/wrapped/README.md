@@ -55,13 +55,12 @@ An invalid date falls back to the default.
 
 - `php artisan wrapped:notify [--year=2026]`: notify troopers now (also scheduled daily).
 - Table `tt_trooper_wrapped` (one row per trooper and year).
-- **Sound.** Off until the trooper presses the speaker button. The built-in soundtrack is made in
-  the browser (Web Audio, no audio files): an original 150 BPM space-opera action cue (`models/Score.ts`:
-  racing strings, war drums, cymbal crashes, risers, a heroic brass theme, blaster volleys, a key
-  change every pass) that opens with a
-  lightsaber igniting and a jump to lightspeed, a saber swing on every slide change, and a
-  chirping droid with chimes for the holiday greeting. About 2.6 KB of code, no sound files. The real Star Wars music is
-  copyrighted, so it isn't included; a garrison that has a licensed track can set **Music**.
+- **Sound.** Off until the trooper presses the speaker button, and nothing downloads until then.
+  The built-in soundtrack is *Galactic Fanfare* (`resources/audio/galactic-fanfare.mp3`, a 31 s
+  loop, 48 kbps mono, about 186 KB). Over it, Web Audio makes the
+  effects in the browser: a lightsaber igniting and a jump to lightspeed at the start, a saber
+  swing on every slide change, and a chirping droid with chimes for the holiday greeting. A
+  garrison with its own licensed track can set **Music** to play that instead.
 - **Share to your story.** On the last two slides. Draws a 1080x1920 image of the year's numbers
   and opens the phone's share sheet (Instagram, Facebook and others offer "Add to story" there);
   where it can't share files (the Troop Tracker app's web view, desktop browsers) the card opens
