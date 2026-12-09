@@ -1,5 +1,6 @@
 <script lang="ts">
     import { shareCardFor } from '../models/ShareCard';
+    import { reelFor } from '../models/VideoReel';
     import { StorySharer, type ShareResult } from '../models/StorySharer';
     import {
         appVideoChannel,
@@ -62,7 +63,7 @@
         video_progress = 0;
         const font = getComputedStyle(document.body).fontFamily || undefined;
         const made = await (videos ?? new StoryVideoMaker({ font })).make(
-            shareCardFor(vm),
+            reelFor(vm),
             (share) => (video_progress = share),
         );
         video_progress = null;

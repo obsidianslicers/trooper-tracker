@@ -61,7 +61,7 @@ function stars(seed: number): () => number {
     };
 }
 
-function fit(ctx: CanvasRenderingContext2D, text: string, size: number, font: string): void {
+export function fit(ctx: CanvasRenderingContext2D, text: string, size: number, font: string): void {
     let px = size;
     ctx.font = `700 ${px}px ${font}`;
 
@@ -72,13 +72,13 @@ function fit(ctx: CanvasRenderingContext2D, text: string, size: number, font: st
 }
 
 /** 0 before `from`, 1 after `from + length`, eased in between. */
-function ease(t: number, from: number, length: number): number {
+export function ease(t: number, from: number, length: number): number {
     const p = Math.min(1, Math.max(0, (t - from) / length));
 
     return 1 - (1 - p) ** 3;
 }
 
-function drawSky(ctx: CanvasRenderingContext2D, year: number, jump = 1): void {
+export function drawSky(ctx: CanvasRenderingContext2D, year: number, jump = 1): void {
     const sky = ctx.createLinearGradient(0, 0, 0, CARD_HEIGHT);
     sky.addColorStop(0, '#02040c');
     sky.addColorStop(0.6, '#0b1430');

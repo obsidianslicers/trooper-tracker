@@ -1,6 +1,7 @@
-import { CARD_HEIGHT, CARD_WIDTH, drawShareCardFrame, TIMELINE, type ShareCard } from './ShareCard';
+import { CARD_HEIGHT, CARD_WIDTH, TIMELINE } from './ShareCard';
 import type { AppShareChannel } from './StorySharer';
 import { droid, hyperspace, ignite, saber } from './SynthVoices';
+import { drawReelFrame, loadReelPhotos, reelLength, sceneStarts, type Reel } from './VideoReel';
 
 export interface StoryVideo {
     blob: Blob;
@@ -18,6 +19,7 @@ export interface VideoDeps {
     createRecorder: (stream: MediaStream, type: string) => MediaRecorder;
     isTypeSupported: (type: string) => boolean;
     createAudio: () => AudioContext | null;
+    loadPhoto?: (url: string) => Promise<CanvasImageSource>;
 }
 
 // MP4 first: iPhones save it to Photos and every app takes it. Chrome on Android records WebM.
@@ -27,8 +29,8 @@ const TYPES = [
 const FPS = 30;
 
 /**
- * Records the share card's animation (TIMELINE) as a video with its sound effects, in real
- * time, from a canvas on the page.
+ * Records the story's highlights and then the share card (a Reel) as a video with sound
+ * effects, in real time, from a canvas on the page.
  */
 export class StoryVideoMaker {
     private readonly deps: VideoDeps;
@@ -46,6 +48,7 @@ export class StoryVideoMaker {
                 deps.isTypeSupported ??
                 ((type) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)),
             createAudio: deps.createAudio ?? makeAudio,
+            loadPhoto: deps.loadPhoto,
         };
     }
 
@@ -62,7 +65,7 @@ export class StoryVideoMaker {
         return TYPES.find((type) => this.deps.isTypeSupported(type)) ?? null;
     }
 
-    async make(card: ShareCard, onprogress: (share: number) => void = () => {}): Promise<StoryVideo | null> {
+    async make(reel: Reel, onprogress: (share: number) => void = () => {}): Promise<StoryVideo | null> {
         const type = this.type;
         const canvas = this.deps.document.createElement('canvas');
         canvas.width = CARD_WIDTH;
@@ -73,9 +76,10 @@ export class StoryVideoMaker {
             return null;
         }
 
-        drawShareCardFrame(ctx, card, this.deps.font, 0);
+        await loadReelPhotos(reel, this.deps.loadPhoto);
+        drawReelFrame(ctx, reel, this.deps.font, 0);
         const stream = canvas.captureStream(FPS);
-        const audio = this.addSound(stream);
+        const audio = this.addSound(stream, reel);
         const recorder = this.deps.createRecorder(stream, type);
         const chunks: Blob[] = [];
         recorder.ondataavailable = (event) => {
@@ -86,7 +90,7 @@ export class StoryVideoMaker {
         const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
 
         recorder.start(250);
-        await this.play(ctx, card, onprogress);
+        await this.play(ctx, reel, onprogress);
         recorder.stop();
         await stopped;
         stream.getTracks().forEach((track) => track.stop());
@@ -97,22 +101,23 @@ export class StoryVideoMaker {
 
         return {
             blob: new Blob(chunks, { type: base }),
-            filename: card.filename.replace(/\.png$/, `.${extension}`),
+            filename: reel.card.filename.replace(/\.png$/, `.${extension}`),
             type: base,
         };
     }
 
     /** Draws a frame each screen refresh until the video's length has played. */
-    private play(ctx: CanvasRenderingContext2D, card: ShareCard, onprogress: (share: number) => void): Promise<void> {
+    private play(ctx: CanvasRenderingContext2D, reel: Reel, onprogress: (share: number) => void): Promise<void> {
         const started = this.deps.now();
+        const length = reelLength(reel);
 
         return new Promise((resolve) => {
             const frame = (): void => {
                 const t = this.deps.now() - started;
-                drawShareCardFrame(ctx, card, this.deps.font, t);
-                onprogress(Math.min(1, t / TIMELINE.length));
+                drawReelFrame(ctx, reel, this.deps.font, t);
+                onprogress(Math.min(1, t / length));
 
-                if (t >= TIMELINE.length) {
+                if (t >= length) {
                     resolve();
                 } else {
                     this.deps.nextFrame(frame);
@@ -123,8 +128,8 @@ export class StoryVideoMaker {
         });
     }
 
-    /** The story's own effects, timed to the picture: the jump, the sabers, the droid. */
-    private addSound(stream: MediaStream): AudioContext | null {
+    /** The story's own effects, timed to the picture: a jump into each scene, then the sabers. */
+    private addSound(stream: MediaStream, reel: Reel): AudioContext | null {
         const context = this.deps.createAudio();
 
         if (!context) {
@@ -137,10 +142,14 @@ export class StoryVideoMaker {
             gain.gain.value = 0.45;
             gain.connect(out);
             const at = context.currentTime + 0.05;
+            const starts = sceneStarts(reel);
+            const card = at + starts[starts.length - 1];
             hyperspace(context, gain, at, 1.2);
-            ignite(context, gain, at + TIMELINE.ignite);
-            saber(context, gain, at + TIMELINE.clash);
-            droid(context, gain, at + TIMELINE.tagline);
+            starts.slice(1, -1).forEach((start) => saber(context, gain, at + start));
+            hyperspace(context, gain, card, 1.2);
+            ignite(context, gain, card + TIMELINE.ignite);
+            saber(context, gain, card + TIMELINE.clash);
+            droid(context, gain, card + TIMELINE.tagline);
             out.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
 
             return context;
