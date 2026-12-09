@@ -1,7 +1,7 @@
 import { CARD_HEIGHT, CARD_WIDTH, TIMELINE } from './ShareCard';
 import type { AppShareChannel } from './StorySharer';
 import { droid, hyperspace, ignite, saber } from './SynthVoices';
-import { drawReelFrame, reelLength, sceneStarts, type Reel } from './VideoReel';
+import { drawReelFrame, loadReelPhotos, reelLength, sceneStarts, type Reel } from './VideoReel';
 
 export interface StoryVideo {
     blob: Blob;
@@ -19,6 +19,7 @@ export interface VideoDeps {
     createRecorder: (stream: MediaStream, type: string) => MediaRecorder;
     isTypeSupported: (type: string) => boolean;
     createAudio: () => AudioContext | null;
+    loadPhoto?: (url: string) => Promise<CanvasImageSource>;
 }
 
 // MP4 first: iPhones save it to Photos and every app takes it. Chrome on Android records WebM.
@@ -47,6 +48,7 @@ export class StoryVideoMaker {
                 deps.isTypeSupported ??
                 ((type) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)),
             createAudio: deps.createAudio ?? makeAudio,
+            loadPhoto: deps.loadPhoto,
         };
     }
 
@@ -74,6 +76,7 @@ export class StoryVideoMaker {
             return null;
         }
 
+        await loadReelPhotos(reel, this.deps.loadPhoto);
         drawReelFrame(ctx, reel, this.deps.font, 0);
         const stream = canvas.captureStream(FPS);
         const audio = this.addSound(stream, reel);

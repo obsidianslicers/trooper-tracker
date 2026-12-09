@@ -41,6 +41,7 @@ function maker(supported: string[]) {
         isTypeSupported: (type) => supported.includes(type),
         createRecorder: () => recorder as unknown as MediaRecorder,
         createAudio: () => null,
+        loadPhoto: async () => ({}) as CanvasImageSource,
     });
 
     return { subject, recorder };
