@@ -105,13 +105,15 @@
      onpointerdown={keep}
      onpointerup={keep}>
     <button type="button"
-            class="btn btn-primary"
+            class="btn btn-primary share-main"
             disabled={is_busy}
             onclick={share}>
         <i class="fa fa-fw {is_busy ? 'fa-spinner fa-spin' : 'fa-share-nodes'}"
            aria-hidden="true"></i>
         {vm.t('Share to your story')}
     </button>
+    {#if can_video || can_copy}
+    <div class="share-more">
     {#if can_video}
         <button type="button"
                 class="btn btn-outline-light"
@@ -132,6 +134,8 @@
                aria-hidden="true"></i>
             {vm.t('Copy image')}
         </button>
+    {/if}
+    </div>
     {/if}
     <p class="status"
        role="status">
@@ -213,9 +217,28 @@
 </div>
 
 <style>
+    .share {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        width: 100%;
+        max-width: 22rem;
+        margin: 0 auto;
+    }
+
+    .share-more {
+        display: flex;
+        gap: 0.6rem;
+    }
+
+    .share-more .btn {
+        flex: 1 1 0;
+    }
+
     .status {
         min-height: 1.3rem;
-        margin: 0.4rem 0 0;
+        margin: 0;
         font-size: 0.85rem;
         color: #8fb3e0;
     }
