@@ -44,16 +44,31 @@ class WrappedStoryResource extends JsonResource
             'handler_troops' => $stats['handler_troops'],
             'event_types' => $stats['event_types'],
             'biggest_troop' => $this->biggestTroop($stats['biggest_troop']),
-            'squad' => array_map(
-                fn (array $member): array => $member + ['photo' => null],
-                $stats['squad'],
-            ),
+            'squad' => $this->squad($stats['squad']),
             'milestones' => $this->milestones($stats['milestones']),
             'awards' => $stats['awards'],
             'photos' => $stats['photos'],
             'standing' => $this->standing($stats['standing']),
             'garrison' => $stats['garrison'],
         ];
+    }
+
+    /**
+     * Photos come from this site (DownloadSquadPhotoController), so the video can draw them.
+     *
+     * @param  list<array{name: string, troops: int, photo?: string|null}>  $squad
+     * @return list<array{name: string, troops: int, photo: string|null}>
+     */
+    private function squad(array $squad): array
+    {
+        return array_map(fn (array $member, int $index): array => [
+            'name' => $member['name'],
+            'troops' => $member['troops'],
+            'photo' => empty($member['photo']) ? null : route('plugins.wrapped.squad.photo', [
+                'year' => $this->resource->year,
+                'member' => $index,
+            ], false),
+        ], $squad, array_keys($squad));
     }
 
     /**

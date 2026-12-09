@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use TroopTracker\Plugins\Wrapped\Http\Controllers\Pages\DownloadSquadPhotoController;
 use TroopTracker\Plugins\Wrapped\Http\Controllers\Pages\ListWrappedYearsController;
 use TroopTracker\Plugins\Wrapped\Http\Controllers\Pages\ShowWrappedController;
 use TroopTracker\Plugins\Wrapped\Http\Controllers\Pages\ShowWrappedStoryController;
@@ -14,3 +15,6 @@ Route::get('/{year}', ShowWrappedController::class)->whereNumber('year')->name('
 Route::get('/{year}/story', ShowWrappedStoryController::class)
     ->whereNumber('year')
     ->name('story');
+Route::get('/{year}/squad/{member}/photo', DownloadSquadPhotoController::class)
+    ->whereNumber(['year', 'member'])
+    ->name('squad.photo');
