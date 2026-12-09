@@ -150,19 +150,14 @@ New interactive screens use Inertia and Svelte 5. Page components live under `re
 
 Svelte components should focus on presentation and delegate page state and workflow logic to small view models or domain modules. The auth pages and their view models are the reference implementation.
 
-### Legacy Server-Rendered Views
+### Server-Rendered Views
 
 **Blade Templates** (`resources/views/`)
-- Server-rendered views with component-based structure
-- Layouts, components, partials for reusability
+- Static or low-interaction pages (legal terms, email-confirmation landers, the FAQ) and the
+  layouts, components and partials around every page
 - Data passed from controllers/handlers
-
-### Legacy Progressive Enhancement
-
-**HTMX 2.x and Alpine 3.x**
-- Continue to support screens that have not yet migrated
-- Do not introduce new HTMX workflows when a screen is being rebuilt in Svelte
-- Migrate one workflow at a time while preserving behavior and authorization boundaries
+- Small scripts for Blade pages are plain JavaScript modules in `resources/js`; HTMX, Alpine and
+  jQuery have been removed
 
 **Bootstrap 5.2x**
 - UI framework with custom Imperial styling

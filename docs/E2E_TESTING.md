@@ -1,8 +1,7 @@
 # Browser Tests (Playwright)
 
-The browser tests drive the real app in Chromium: Blade, Svelte/Inertia, Alpine and HTMX
-together, on a throwaway SQLite database seeded with known personas. PHPUnit stays the place
-for business rules; these tests check that pages render and that the key flows work end to end.
+The browser tests drive the real app in Chromium: Blade and Svelte/Inertia pages together, on a
+throwaway SQLite database seeded with known personas. PHPUnit stays the place for business rules; these tests check that pages render and that the key flows work end to end.
 
 ## Running them
 

@@ -103,6 +103,18 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Values**: A path under `public/` or a full URL
 - **When to change**: Set to your garrison's emblem (shown at 24×24)
 
+### TRACKER_DONOR_IMAGE_URL
+- **Purpose**: Badge image shown on an active donor's service record
+- **Required**: No
+- **Default**: None (no badge)
+- **Example**: `https://your-forum.com/styles/donor-badge.png`
+
+### TRACKER_DONOR_URL
+- **Purpose**: Where the donor badge links to, such as your forum's account upgrades page
+- **Required**: No
+- **Default**: None (the badge isn't a link)
+- **Example**: `https://your-forum.com/account/upgrades`
+
 ### TRACKER_CALENDAR_TIMEZONE
 - **Purpose**: Timezone for event dates and scheduling
 - **Required**: Yes
@@ -200,6 +212,13 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Default**: None (contact section is hidden when unset)
 - **Example**: `support@your-garrison.com`
 - **When to change**: Set to your organization's support address to let members reach out when the FAQ doesn't answer their question
+- **Note**: Superseded by `SUPPORT_URL`; used (as a `mailto:` link) only when `SUPPORT_URL` is unset
+
+### SUPPORT_URL
+- **Purpose**: Where the FAQ page's support button goes, such as a help desk or ticketing page
+- **Required**: No
+- **Default**: None (falls back to `mailto:` the `CONTACT_EMAIL`)
+- **Example**: `https://your-garrison.com/help`
 
 ---
 

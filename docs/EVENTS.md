@@ -137,10 +137,13 @@ stateDiagram-v2
 | Transition | Side Effects |
 |---|---|
 | DRAFT → OPEN / MANUAL_SELECTION / SIGN_UP_LOCKED | All shifts updated to match new status; `SendEventCreatedNotificationsJob` dispatched |
-| Any → CANCELLED | All shifts set to CANCELLED; all active `EventTrooper` records set to CANCELLED; `SendEventCancelledNotificationsJob` dispatched |
-| Capacity limits changed | `ReconcileEventRosterJob` dispatched to re-evaluate the roster |
+| SIGN_UP_LOCKED → OPEN / MANUAL_SELECTION | Shifts still `SIGN_UP_LOCKED` take the new status; shifts in any other status (closed, cancelled, ...) keep theirs |
+| Any but DRAFT → CANCELLED | `SendEventCancelledNotificationsJob` sets all shifts and active `EventTrooper` records to CANCELLED and tells the roster |
+| Any save | `ReconcileEventRosterJob` dispatched to re-evaluate the roster against the capacity limits |
 
-**Source:** `app/Http/Controllers/Admin/Events/Commands/UpdateEventController.php`
+Shift updates run after the response is sent. The event form's **Status** dropdown lists the statuses in the order above and explains each one.
+
+**Source:** `app/Messages/Events/Commands/UpdateEvent.php`
 
 ---
 
@@ -181,6 +184,12 @@ flowchart TD
 A costume decision means the trooper either picked a real costume or explicitly selected "attending without a costume" from the costume dropdown — see [Costume Decision Requirement](#costume-decision-requirement). The initial sign-up form itself never collects a costume; `PENDING` troopers make this decision afterward from their roster row.
 
 **Source:** `app/Messages/Events/Commands/SignUpEventTrooper.php`
+
+### Overlapping sign-ups
+
+A trooper can be on two shifts at the same time, but the event page asks first. When a shift overlaps another of their sign-ups (any event, still holding a place: going, tentative, stand-by or waiting on a costume, on a shift and event that aren't cancelled), Sign Up and their own Sign up again show an **Overlapping sign-up** dialog naming the other sign-ups, with **Sign up anyway**. A shift that ends as the other starts doesn't overlap. It asks once per sign-up: at Sign Up, or at Confirm when the shift has choices to make first.
+
+**Source:** `app/Messages/Events/Queries/GetOverlappingSignUps.php`, `app/Messages/Events/Resources/Display/EventDisplayOverlapWarning.php`
 
 ### Sign-up tour
 

@@ -110,6 +110,32 @@ flowchart TD
 
 The admin path always clears `organization_id` and sets `costume_organization_ids`, routing credit through the primary credit field.
 
+### Troop credit requests (troops never signed up for)
+
+A trooper who went to an event without signing up asks for the credit afterwards: **Request credit** on a closed event's page, or from Account > Credit Requests (`events.troop-correction-form`). They pick the shift, clubs and costume and say what they did. A request is a `tt_troop_corrections` row (`TroopCorrection`, status `TroopCorrectionStatus`).
+
+It can be asked for only on a `CLOSED` event, and only when none of the trooper's sign-ups there is already `ATTENDED` or `AWAITING_VERIFICATION` or can still be marked Made It (`TroopCorrection::canBeRequestedFor`). The request takes over the trooper's sign-up on the shift (or creates one) and puts it in `AWAITING_VERIFICATION`, keeping the old status in `previous_status`.
+
+```mermaid
+flowchart TD
+    A[Trooper requests credit] --> B{Coordinator set, active,<br/>not the trooper, trooper trusted?}
+    B -->|Yes| C[AWAITING_COORDINATOR]
+    B -->|No| M[AWAITING_MODERATOR]
+    C -->|Coordinator confirms| OK[APPROVED: every club asked for gets credit]
+    C -->|Coordinator denies| M
+    C -->|No answer in 7 days| R[One reminder to the coordinator]
+    R -->|Still no answer at 14 days| M
+    M -->|Troop Verifications: per club, usual coverage rules| S{Any club approved?}
+    S -->|Yes| OK
+    S -->|No| D[DENIED: sign-up goes back to previous_status, or is removed]
+```
+
+- **Coordinator first.** The event's coordinator gets a notification with Confirm and Deny (`events.troop-correction`). Confirming gives every club asked for the credit. Denying isn't final: the request goes to the moderators, who see that the coordinator said no.
+- **Moderators.** The request joins the Troop Verifications queue like a flagged trooper's troop, and the moderators covering those clubs are told (`EscalateTroopCorrection`). Once no club is waiting, `SettleTroopCorrection` decides it, so a turned-down request never reads as a No Show.
+- **Follow-up.** `tracker:follow-up-troop-corrections` runs daily at 9:15 AM: it sends the one reminder after `TroopCorrection::REMIND_AFTER_DAYS` (7) and escalates after `ESCALATE_AFTER_DAYS` (14), or at once when the coordinator is gone or no longer active.
+
+**Source:** `app/Messages/Events/Commands/Corrections/`, `app/Models/TroopCorrection.php`
+
 ---
 
 ## Service Record: Per-Org Troop Count
