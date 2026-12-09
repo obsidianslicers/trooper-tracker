@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shareCardFor, TIMELINE } from '../../resources/svelte/models/ShareCard';
-import { StoryVideoMaker } from '../../resources/svelte/models/StoryVideo';
+import { appVideoChannel, sendVideoToApp, StoryVideoMaker } from '../../resources/svelte/models/StoryVideo';
 import { WrappedStoryViewModel } from '../../resources/svelte/models/WrappedStoryViewModel.svelte';
 import { props } from './story';
 
@@ -73,5 +73,33 @@ describe('StoryVideoMaker', () => {
 
         expect(subject.type).toBeNull();
         expect(await subject.make(card)).toBeNull();
+    });
+});
+
+describe('sending the video to the app', () => {
+    it('finds the app only where it takes videos', () => {
+        expect(appVideoChannel()).toBeNull();
+
+        const channel = { postMessage: vi.fn() };
+        (window as unknown as { TroopTrackerShareVideo?: unknown }).TroopTrackerShareVideo = channel;
+
+        try {
+            expect(appVideoChannel()).toBe(channel);
+        } finally {
+            delete (window as unknown as { TroopTrackerShareVideo?: unknown }).TroopTrackerShareVideo;
+        }
+    });
+
+    it('posts the video as a data URL with its name', async () => {
+        const channel = { postMessage: vi.fn() };
+        const video = { blob: new Blob(['frames'], { type: 'video/mp4' }), filename: 'wrapped-2026.mp4', type: 'video/mp4' };
+
+        await sendVideoToApp(video, channel, '2026 Wrapped');
+
+        expect(JSON.parse(channel.postMessage.mock.calls[0][0])).toEqual({
+            video: `data:video/mp4;base64,${btoa('frames')}`,
+            filename: 'wrapped-2026.mp4',
+            title: '2026 Wrapped',
+        });
     });
 });

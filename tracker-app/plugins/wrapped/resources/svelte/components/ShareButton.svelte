@@ -1,7 +1,12 @@
 <script lang="ts">
     import { shareCardFor } from '../models/ShareCard';
     import { StorySharer, type ShareResult } from '../models/StorySharer';
-    import { StoryVideoMaker, type StoryVideo } from '../models/StoryVideo';
+    import {
+        appVideoChannel,
+        sendVideoToApp,
+        StoryVideoMaker,
+        type StoryVideo,
+    } from '../models/StoryVideo';
     import type { WrappedStoryViewModel } from '../models/WrappedStoryViewModel.svelte';
 
     interface Props {
@@ -43,6 +48,7 @@
     type MadeVideo = StoryVideo & { url: string; file: File };
     let video = $state<MadeVideo | null>(null);
     let video_failed = $state(false);
+    let video_sent = $state(false);
     const can_share_video = $derived(
         video !== null && typeof navigator.canShare === 'function' && navigator.canShare({ files: [video.file] }),
     );
@@ -52,6 +58,7 @@
         result = null;
         copied = null;
         video_failed = false;
+        video_sent = false;
         video_progress = 0;
         const font = getComputedStyle(document.body).fontFamily || undefined;
         const made = await (videos ?? new StoryVideoMaker({ font })).make(
@@ -62,6 +69,15 @@
 
         if (made === null || made.blob.size === 0) {
             video_failed = true;
+
+            return;
+        }
+
+        const app = appVideoChannel();
+
+        if (app) {
+            await sendVideoToApp(made, app, shareCardFor(vm).title);
+            video_sent = true;
 
             return;
         }
@@ -139,7 +155,9 @@
     {/if}
     <p class="status"
        role="status">
-        {#if video_failed}
+        {#if video_sent}
+            {vm.t('Shared. May the Force be with your followers.')}
+        {:else if video_failed}
             {vm.t('That video could not be made. Try sharing the image instead.')}
         {:else if copied === true}
             {vm.t('Copied. Paste it into your story or a message.')}

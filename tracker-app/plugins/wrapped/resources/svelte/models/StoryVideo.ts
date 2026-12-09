@@ -1,4 +1,5 @@
 import { CARD_HEIGHT, CARD_WIDTH, drawShareCardFrame, TIMELINE, type ShareCard } from './ShareCard';
+import type { AppShareChannel } from './StorySharer';
 import { droid, hyperspace, ignite, saber } from './SynthVoices';
 
 export interface StoryVideo {
@@ -156,4 +157,31 @@ function makeAudio(): AudioContext | null {
         window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
     return Context ? new Context() : null;
+}
+
+/**
+ * The Troop Tracker app's share channel, in app versions that take videos: they name it
+ * TroopTrackerShareVideo as well. Older versions share images only.
+ */
+export function appVideoChannel(): AppShareChannel | null {
+    const channel = (window as unknown as { TroopTrackerShareVideo?: Partial<AppShareChannel> })
+        .TroopTrackerShareVideo;
+
+    return typeof channel?.postMessage === 'function' ? (channel as AppShareChannel) : null;
+}
+
+/** Hands the video to the app, which opens the phone's share sheet with it. */
+export async function sendVideoToApp(
+    video: StoryVideo,
+    channel: AppShareChannel,
+    title: string,
+): Promise<void> {
+    const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(video.blob);
+    });
+
+    channel.postMessage(JSON.stringify({ video: data, filename: video.filename, title }));
 }
