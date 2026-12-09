@@ -71,7 +71,14 @@ function fit(ctx: CanvasRenderingContext2D, text: string, size: number, font: st
     }
 }
 
-function drawSky(ctx: CanvasRenderingContext2D, year: number): void {
+/** 0 before `from`, 1 after `from + length`, eased in between. */
+function ease(t: number, from: number, length: number): number {
+    const p = Math.min(1, Math.max(0, (t - from) / length));
+
+    return 1 - (1 - p) ** 3;
+}
+
+function drawSky(ctx: CanvasRenderingContext2D, year: number, jump = 1): void {
     const sky = ctx.createLinearGradient(0, 0, 0, CARD_HEIGHT);
     sky.addColorStop(0, '#02040c');
     sky.addColorStop(0.6, '#0b1430');
@@ -85,9 +92,10 @@ function drawSky(ctx: CanvasRenderingContext2D, year: number): void {
 
     for (let index = 0; index < 220; index++) {
         const angle = random() * Math.PI * 2;
-        const from = 60 + random() * 900;
-        const length = 20 + random() * 140;
-        ctx.strokeStyle = `rgba(${index % 3 === 0 ? '120, 190, 255' : '255, 255, 255'}, ${0.25 + random() * 0.6})`;
+        const from = (60 + random() * 900) * (0.25 + 0.75 * jump);
+        const length = (20 + random() * 140) * (1 + (1 - jump) * 4) * jump;
+        const alpha = (0.25 + random() * 0.6) * Math.min(1, jump * 3);
+        ctx.strokeStyle = `rgba(${index % 3 === 0 ? '120, 190, 255' : '255, 255, 255'}, ${alpha})`;
         ctx.lineWidth = 1 + random() * 2.5;
         ctx.beginPath();
         ctx.moveTo(cx + Math.cos(angle) * from, cy + Math.sin(angle) * from);
@@ -115,10 +123,24 @@ function drawBlade(ctx: CanvasRenderingContext2D, from: number, to: number, y: n
 }
 
 /** Two sabers, Jedi blue and Sith red, meeting in a clash of sparks. */
-function drawDuel(ctx: CanvasRenderingContext2D, y: number): void {
+function drawDuel(ctx: CanvasRenderingContext2D, y: number, ignited = 1, flash = 0): void {
     const middle = CARD_WIDTH / 2;
-    drawBlade(ctx, 170, middle - 6, y, '#3fa9ff');
-    drawBlade(ctx, CARD_WIDTH - 170, middle + 6, y, '#ff3b3b');
+    const reach = (middle - 6 - 170) * ignited;
+    drawBlade(ctx, 170, 170 + reach, y, '#3fa9ff');
+    drawBlade(ctx, CARD_WIDTH - 170, CARD_WIDTH - 170 - reach, y, '#ff3b3b');
+
+    if (ignited < 1) {
+        return;
+    }
+
+    if (flash > 0) {
+        const burst = ctx.createRadialGradient(middle, y + 4, 0, middle, y + 4, 420 * flash);
+        burst.addColorStop(0, `rgba(255, 240, 200, ${0.9 * flash})`);
+        burst.addColorStop(1, 'rgba(255, 160, 60, 0)');
+        ctx.fillStyle = burst;
+        ctx.fillRect(0, y - 420, CARD_WIDTH, 840);
+    }
+
     const spark = ctx.createRadialGradient(middle, y + 4, 0, middle, y + 4, 70);
     spark.addColorStop(0, 'rgba(255, 255, 255, 1)');
     spark.addColorStop(0.3, 'rgba(255, 220, 140, 0.8)');
@@ -188,16 +210,32 @@ function drawPanel(ctx: CanvasRenderingContext2D, top: number, height: number): 
     ctx.restore();
 }
 
-function drawStats(ctx: CanvasRenderingContext2D, stats: CardStat[], font: string): void {
+function drawStats(
+    ctx: CanvasRenderingContext2D,
+    stats: CardStat[],
+    font: string,
+    t = Infinity,
+): void {
     const { placed, height } = layoutStats(stats);
     const panel_height = height + PANEL_PADDING - 10;
     const top = Math.round(
         PANEL_SPACE_TOP + (PANEL_SPACE_BOTTOM - PANEL_SPACE_TOP - panel_height) / 2,
     );
+    ctx.save();
+    ctx.globalAlpha = ease(t, TIMELINE.panel, 0.5);
     drawPanel(ctx, top, panel_height);
+    ctx.restore();
 
-    for (const { stat, x, y } of placed) {
-        const baseline = top + PANEL_PADDING + y;
+    placed.forEach(({ stat, x, y }, index) => {
+        const shown = ease(t, TIMELINE.stats + index * TIMELINE.stat_gap, 0.5);
+
+        if (shown <= 0) {
+            return;
+        }
+
+        const baseline = top + PANEL_PADDING + y + (1 - shown) * 40;
+        ctx.save();
+        ctx.globalAlpha = shown;
         ctx.textAlign = 'left';
         ctx.fillStyle = '#8fb3e0';
         ctx.font = `400 34px ${font}`;
@@ -210,13 +248,43 @@ function drawStats(ctx: CanvasRenderingContext2D, stats: CardStat[], font: strin
             baseline + (stat.is_wide ? 70 : 92),
             stat.is_wide ? 800 : 380,
         );
-    }
+        ctx.restore();
+    });
 }
+
+/** When each part of the card arrives in the video, in seconds. */
+export const TIMELINE = {
+    title: 0.7,
+    name: 1.3,
+    ignite: 1.9,
+    clash: 2.5,
+    panel: 2.9,
+    stats: 3.3,
+    stat_gap: 0.45,
+    tagline: 6.2,
+    length: 9,
+};
 
 /** Draws the card on a 1080 by 1920 canvas. */
 export function drawShareCard(ctx: CanvasRenderingContext2D, card: ShareCard, font: string): void {
-    drawSky(ctx, card.year);
+    drawShareCardFrame(ctx, card, font, Infinity);
+}
 
+/**
+ * The card as it stands $t seconds into its video: a hyperspace jump, the title and name, the
+ * sabers igniting and clashing, the stats one by one, then the tagline. From TIMELINE.tagline
+ * on it is the still card.
+ */
+export function drawShareCardFrame(
+    ctx: CanvasRenderingContext2D,
+    card: ShareCard,
+    font: string,
+    t: number,
+): void {
+    drawSky(ctx, card.year, ease(t, 0, 1.2));
+
+    ctx.save();
+    ctx.globalAlpha = ease(t, TIMELINE.title, 0.6);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffd23f';
@@ -224,15 +292,25 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, card: ShareCard, fo
     ctx.shadowBlur = 24;
     fit(ctx, card.title, 120, font);
     ctx.fillText(card.title, CARD_WIDTH / 2, 380);
-    ctx.shadowBlur = 0;
+    ctx.restore();
 
+    ctx.save();
+    ctx.globalAlpha = ease(t, TIMELINE.name, 0.5);
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     fit(ctx, card.name, 76, font);
     ctx.fillText(card.name, CARD_WIDTH / 2, 520);
+    ctx.restore();
 
-    drawDuel(ctx, 640);
-    drawStats(ctx, card.stats, font);
+    if (t >= TIMELINE.ignite) {
+        const flash = t < TIMELINE.clash ? 0 : 1 - ease(t, TIMELINE.clash, 0.6);
+        drawDuel(ctx, 640, ease(t, TIMELINE.ignite, TIMELINE.clash - TIMELINE.ignite), flash);
+    }
 
+    drawStats(ctx, card.stats, font, t);
+
+    ctx.save();
+    ctx.globalAlpha = ease(t, TIMELINE.tagline, 0.6);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffd23f';
     fit(ctx, card.tagline, 52, font);
@@ -240,4 +318,5 @@ export function drawShareCard(ctx: CanvasRenderingContext2D, card: ShareCard, fo
     ctx.fillStyle = '#8fb3e0';
     ctx.font = `400 36px ${font}`;
     ctx.fillText(card.footer, CARD_WIDTH / 2, 1790, CARD_WIDTH - 160);
+    ctx.restore();
 }
