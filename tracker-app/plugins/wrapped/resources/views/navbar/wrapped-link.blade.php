@@ -11,7 +11,7 @@
     .wrapped-nav {
         display: flex;
         align-items: center;
-        margin-left: 0.5rem;
+        margin-right: 0.5rem;
     }
 
     .wrapped-nav .nav-link {

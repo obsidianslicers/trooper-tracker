@@ -312,7 +312,7 @@ $this->addToSlot(
 
 | Slot | Where | Variables |
 |------|-------|-----------|
-| `navbar.start` | Main navbar, far left after the brand, before the search box; signed-in active troopers only. For something that should stand out for a while. Render `<x-nav-link>` items. | |
+| `navbar.start` | Main navbar, first of the links, before Events; signed-in active troopers only. For something that should stand out for a while. Render `<x-nav-link>` items. | |
 | `navbar.links` | Main navbar, before Help. Render `<x-nav-link>` items. | |
 | `navbar.member-links` | Main navbar, before Command Staff; signed-in troopers who aren't denied or pending only. Render `<x-nav-link>` items. | |
 | `admin.dashboard.cards` | Command Staff dashboard. Render `<x-dashboard-card>` items. | |

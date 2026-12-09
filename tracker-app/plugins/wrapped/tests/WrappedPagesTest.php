@@ -128,12 +128,12 @@ class WrappedPagesTest extends TestCase
             ->assertSee('data-wrapped-story="'.route('plugins.wrapped.story', ['year' => 2026]), false);
     }
 
-    public function test_the_menu_item_sits_at_the_far_left_before_the_search_box(): void
+    public function test_the_menu_item_sits_left_of_events(): void
     {
         $this->travelTo('2026-12-08 12:00');
 
         $this->actingAs($this->trooper)->get(route('plugins.wrapped.index'))
-            ->assertSeeInOrder(['navbar-start', 'wrapped-nav', '2026 Wrapped', 'navbar-search'], false);
+            ->assertSeeInOrder(['navbar-search', 'navbar-links', 'wrapped-nav', '2026 Wrapped', 'Events'], false);
     }
 
     public function test_the_story_json_waits_for_the_year_and_needs_troops(): void
