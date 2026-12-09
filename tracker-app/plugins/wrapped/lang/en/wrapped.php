@@ -87,4 +87,8 @@ return [
     'volunteer hours' => 'volunteer hours',
     'Command Staff preview: troopers can watch this from :date.' => 'Command Staff preview: troopers can watch this from :date.',
     'Preview' => 'Preview',
+    'Copy image' => 'Copy image',
+    'Copied. Paste it into your story or a message.' => 'Copied. Paste it into your story or a message.',
+    'That image could not be copied. Try Share instead.' => 'That image could not be copied. Try Share instead.',
+    'Tap for sound' => 'Tap for sound',
 ];

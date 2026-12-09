@@ -127,20 +127,51 @@ function drawDuel(ctx: CanvasRenderingContext2D, y: number): void {
     ctx.fillRect(middle - 70, y - 66, 140, 140);
 }
 
-/** How tall the stats run: two short ones share a row, a wide one takes its own. */
-function statsHeight(stats: CardStat[]): number {
-    let height = 0;
+const SHORT_ROW = 170;
+const WIDE_ROW = 150;
+/** The stats panel sits in the middle of the space between the sabers and the tagline. */
+const PANEL_SPACE_TOP = 720;
+const PANEL_SPACE_BOTTOM = 1600;
+const PANEL_PADDING = 90;
+
+interface PlacedStat {
+    stat: CardStat;
+    x: number;
+    /** From the top of the first row. */
+    y: number;
+}
+
+/**
+ * Two short stats share a row; a wide one takes a row of its own, after any short one left
+ * alone on the row before it.
+ */
+export function layoutStats(stats: CardStat[]): { placed: PlacedStat[]; height: number } {
+    const placed: PlacedStat[] = [];
+    let y = 0;
     let column = 0;
 
     for (const stat of stats) {
-        column = stat.is_wide ? 0 : 1 - column;
+        if (stat.is_wide) {
+            if (column === 1) {
+                y += SHORT_ROW;
+                column = 0;
+            }
 
-        if (column === 0) {
-            height += stat.is_wide ? 150 : 170;
+            placed.push({ stat, x: 140, y });
+            y += WIDE_ROW;
+            continue;
         }
+
+        placed.push({ stat, x: column === 0 ? 140 : CARD_WIDTH / 2 + 20, y });
+
+        if (column === 1) {
+            y += SHORT_ROW;
+        }
+
+        column = 1 - column;
     }
 
-    return height + (column === 1 ? 170 : 0);
+    return { placed, height: y + (column === 1 ? SHORT_ROW : 0) };
 }
 
 function drawPanel(ctx: CanvasRenderingContext2D, top: number, height: number): void {
@@ -158,25 +189,27 @@ function drawPanel(ctx: CanvasRenderingContext2D, top: number, height: number): 
 }
 
 function drawStats(ctx: CanvasRenderingContext2D, stats: CardStat[], font: string): void {
-    drawPanel(ctx, 810, statsHeight(stats) + 50);
-    let y = 900;
-    let column = 0;
+    const { placed, height } = layoutStats(stats);
+    const panel_height = height + PANEL_PADDING - 10;
+    const top = Math.round(
+        PANEL_SPACE_TOP + (PANEL_SPACE_BOTTOM - PANEL_SPACE_TOP - panel_height) / 2,
+    );
+    drawPanel(ctx, top, panel_height);
 
-    for (const stat of stats) {
-        const x = stat.is_wide || column === 0 ? 140 : CARD_WIDTH / 2 + 20;
+    for (const { stat, x, y } of placed) {
+        const baseline = top + PANEL_PADDING + y;
         ctx.textAlign = 'left';
         ctx.fillStyle = '#8fb3e0';
         ctx.font = `400 34px ${font}`;
-        ctx.fillText(stat.label.toUpperCase(), x, y);
+        ctx.fillText(stat.label.toUpperCase(), x, baseline);
         ctx.fillStyle = '#ffffff';
         ctx.font = `700 ${stat.is_wide ? 60 : 84}px ${font}`;
-        ctx.fillText(stat.value, x, y + (stat.is_wide ? 70 : 92), stat.is_wide ? 800 : 380);
-
-        column = stat.is_wide ? 0 : 1 - column;
-
-        if (column === 0) {
-            y += stat.is_wide ? 150 : 170;
-        }
+        ctx.fillText(
+            stat.value,
+            x,
+            baseline + (stat.is_wide ? 70 : 92),
+            stat.is_wide ? 800 : 380,
+        );
     }
 }
 

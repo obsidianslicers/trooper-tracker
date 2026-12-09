@@ -11,14 +11,29 @@
     let { vm, sharer }: Props = $props();
     let is_busy = $state(false);
     let result: ShareResult | null = $state(null);
+    let copied: boolean | null = $state(null);
     const filename = $derived(shareCardFor(vm).filename);
 
     async function share(): Promise<void> {
         is_busy = true;
         vm.is_paused = true;
-        const font = getComputedStyle(document.body).fontFamily || undefined;
-        result = await (sharer ?? new StorySharer({ font })).share(shareCardFor(vm));
+        copied = null;
+        result = await sharerFor().share(shareCardFor(vm));
         is_busy = false;
+    }
+
+    function sharerFor(): StorySharer {
+        const font = getComputedStyle(document.body).fontFamily || undefined;
+
+        return sharer ?? new StorySharer({ font });
+    }
+
+    const can_copy = $derived((sharer ?? new StorySharer()).canCopy);
+
+    async function copy(): Promise<void> {
+        vm.is_paused = true;
+        result = null;
+        copied = await sharerFor().copy(shareCardFor(vm));
     }
 
     // A slide's animations would trap a fixed overlay inside the slide: show it on the body.
@@ -46,9 +61,22 @@
            aria-hidden="true"></i>
         {vm.t('Share to your story')}
     </button>
+    {#if can_copy}
+        <button type="button"
+                class="btn btn-outline-light"
+                onclick={copy}>
+            <i class="fa fa-fw fa-copy"
+               aria-hidden="true"></i>
+            {vm.t('Copy image')}
+        </button>
+    {/if}
     <p class="status"
        role="status">
-        {#if result?.outcome === 'shared'}
+        {#if copied === true}
+            {vm.t('Copied. Paste it into your story or a message.')}
+        {:else if copied === false}
+            {vm.t('That image could not be copied. Try Share instead.')}
+        {:else if result?.outcome === 'shared'}
             {vm.t('Shared. May the Force be with your followers.')}
         {:else if result?.outcome === 'failed'}
             {vm.t('That image could not be made. Try a screenshot instead.')}

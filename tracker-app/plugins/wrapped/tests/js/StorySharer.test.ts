@@ -55,6 +55,35 @@ describe('StorySharer', () => {
         const files = (share.mock.calls[0] as unknown as [ShareData])[0].files as File[];
         expect(files[0].name).toBe('wrapped-2026.png');
         expect(files[0].type).toBe('image/png');
+        // With a title, iOS's Copy copies the title instead of the image.
+        expect((share.mock.calls[0] as unknown as [ShareData])[0].title).toBeUndefined();
+    });
+
+    it('copies the image to the clipboard', async () => {
+        const items: ClipboardItem[] = [];
+        const write = vi.fn(async (written: ClipboardItem[]) => void items.push(...written));
+        vi.stubGlobal('ClipboardItem', class {
+            constructor(public readonly data: Record<string, Promise<Blob>>) {}
+        });
+        const subject = new StorySharer({ navigator: { clipboard: { write } as unknown as Clipboard } });
+
+        expect(subject.canCopy).toBe(true);
+        expect(await subject.copy(card)).toBe(true);
+
+        const png = await (items[0] as unknown as { data: Record<string, Promise<Blob>> }).data['image/png'];
+        expect(png.type).toBe('image/png');
+        vi.unstubAllGlobals();
+    });
+
+    it('says when the image cannot be copied', async () => {
+        vi.stubGlobal('ClipboardItem', class {});
+        const write = vi.fn(async () => {
+            throw new DOMException('denied', 'NotAllowedError');
+        });
+
+        expect(await new StorySharer({ navigator: { clipboard: { write } as unknown as Clipboard } }).copy(card)).toBe(false);
+        vi.unstubAllGlobals();
+        expect(new StorySharer({ navigator: {} }).canCopy).toBe(false);
     });
 
     it('says nothing when the trooper closes the share sheet', async () => {
