@@ -341,6 +341,7 @@
         justify-content: center;
         min-height: 100%;
         padding: 1rem 0.5rem;
+        container-type: inline-size;
     }
 
     .slide-intro .slide-body {
@@ -378,7 +379,8 @@
     }
 
     .wrapped-story :global(.big) {
-        font-size: clamp(3.5rem, 18vw, 6rem);
+        /* A long number (--chars) shrinks to fit the slide's width. */
+        font-size: min(clamp(3.5rem, 18vw, 6rem), calc(150cqi / var(--chars, 1)));
         font-weight: 800;
         line-height: 1;
         margin: 0.25rem 0;

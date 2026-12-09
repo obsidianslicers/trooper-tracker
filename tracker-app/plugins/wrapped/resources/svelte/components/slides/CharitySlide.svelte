@@ -18,7 +18,8 @@
 
 {#if story.funds > 0}
     <p class="kicker rise">{vm.t('Your troops raised')}</p>
-    <p class="big rise d1"><CountUp value={story.funds}
+    <p class="big rise d1"
+       style:--chars={vm.money(story.funds).length}><CountUp value={story.funds}
                               format={(n) => vm.money(n)} /></p>
     <p class="unit rise d2">{vm.t('for charity')}</p>
 {:else}
