@@ -14,7 +14,7 @@ export interface AppShareChannel {
 }
 
 export interface SharerDeps {
-    navigator: Pick<Navigator, 'share' | 'canShare'> | Partial<Navigator>;
+    navigator: Pick<Navigator, 'share' | 'canShare' | 'clipboard'> | Partial<Navigator>;
     app: AppShareChannel | null;
     document: Document;
     font: string;
@@ -60,7 +60,8 @@ export class StorySharer {
 
             if (file && nav.canShare({ files: [file] })) {
                 try {
-                    await nav.share({ files: [file], title: card.title });
+                    // Files only: with a title too, iOS's Copy copies the title instead of the image.
+                    await nav.share({ files: [file] });
 
                     return { outcome: 'shared' };
                 } catch (error) {
@@ -72,6 +73,35 @@ export class StorySharer {
         }
 
         return { outcome: 'preview', image: canvas.toDataURL('image/png') };
+    }
+
+    /** Whether the image can go straight to the clipboard here. */
+    get canCopy(): boolean {
+        return typeof this.deps.navigator.clipboard?.write === 'function' && typeof ClipboardItem === 'function';
+    }
+
+    /**
+     * Copies the card as an image, to paste into a story or a message. The image is handed over
+     * as a promise so Safari still counts the copy as part of the tap.
+     */
+    async copy(card: ShareCard): Promise<boolean> {
+        const canvas = this.render(card);
+
+        if (!canvas || !this.canCopy) {
+            return false;
+        }
+
+        const png = new Promise<Blob>((resolve, reject) =>
+            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No image'))), 'image/png'),
+        );
+
+        try {
+            await this.deps.navigator.clipboard!.write([new ClipboardItem({ 'image/png': png })]);
+
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     private render(card: ShareCard): HTMLCanvasElement | null {

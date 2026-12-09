@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { drawShareCard, shareCardFor } from '../../resources/svelte/models/ShareCard';
+import { drawShareCard, layoutStats, shareCardFor } from '../../resources/svelte/models/ShareCard';
 import { WrappedStoryViewModel } from '../../resources/svelte/models/WrappedStoryViewModel.svelte';
 import { props } from './story';
 
@@ -39,5 +39,22 @@ describe('shareCardFor', () => {
 
         const drawn = fillText.mock.calls.map((call) => call[0]);
         expect(drawn).toEqual(expect.arrayContaining(['2026 Wrapped', 'TK Ace', 'Jordan Lee', 'Sunrise Garrison Tracker']));
+    });
+
+    it('starts a wide stat on a new row after a short one left alone', () => {
+        const short = (label: string) => ({ label, value: '1', is_wide: false });
+        const wide = (label: string) => ({ label, value: 'Stormtrooper: ANH Stunt', is_wide: true });
+        const { placed, height } = layoutStats([
+            short('Troops'), short('Hours'), short('Busiest month'), wide('Top armor'), wide('Wingmate'),
+        ]);
+
+        expect(placed.map(({ stat, x, y }) => [stat.label, x, y])).toEqual([
+            ['Troops', 140, 0],
+            ['Hours', 560, 0],
+            ['Busiest month', 140, 170],
+            ['Top armor', 140, 340],
+            ['Wingmate', 140, 490],
+        ]);
+        expect(height).toBe(640);
     });
 });
