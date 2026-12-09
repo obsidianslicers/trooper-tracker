@@ -90,4 +90,5 @@ return [
     'Copy image' => 'Copy image',
     'Copied. Paste it into your story or a message.' => 'Copied. Paste it into your story or a message.',
     'That image could not be copied. Try Share instead.' => 'That image could not be copied. Try Share instead.',
+    'Tap for sound' => 'Tap for sound',
 ];

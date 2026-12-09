@@ -156,4 +156,21 @@ describe('WrappedStory sound', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Sound off' }));
         expect(soundtrack.stop).toHaveBeenCalled();
     });
+
+    it('says to tap for sound on the first slide until the sound button is used', async () => {
+        const soundtrack = { start: vi.fn(), stop: vi.fn(), whoosh: vi.fn(), chimes: vi.fn() };
+        render(WrappedStory, { ...props(), onclose: vi.fn(), soundtrack: soundtrack as never });
+
+        expect(screen.getByText('Tap for sound')).toBeTruthy();
+
+        await press('ArrowRight');
+        await tick();
+        expect(screen.queryByText('Tap for sound')).toBeNull();
+
+        await press('Home');
+        await tick();
+        await fireEvent.click(screen.getByRole('button', { name: 'Sound on' }));
+        await tick();
+        expect(screen.queryByText('Tap for sound')).toBeNull();
+    });
 });

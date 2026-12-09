@@ -34,8 +34,13 @@
     // svelte-ignore state_referenced_locally
     const sound = soundtrack ?? new Soundtrack(props.music_url);
     let has_sound = $state(false);
+    let sound_tapped = $state(false);
+    // Sound can only start from a tap: on the first slide the button says so until it's used.
+    const hints_sound = $derived(!sound_tapped && vm.index === 0);
 
     function toggleSound(): void {
+        sound_tapped = true;
+
         if (has_sound) {
             sound.stop();
         } else {
@@ -159,11 +164,16 @@
             <span class="d-flex gap-1">
                 <button type="button"
                         class="btn btn-sm btn-outline-light"
+                        class:sound-hint={hints_sound}
                         aria-label={has_sound ? vm.t('Sound off') : vm.t('Sound on')}
                         aria-pressed={has_sound}
                         onclick={toggleSound}>
                     <i class="fa fa-fw {has_sound ? 'fa-volume-high' : 'fa-volume-xmark'}"
                        aria-hidden="true"></i>
+                    {#if hints_sound}
+                        <span class="sound-hint-text"
+                              aria-hidden="true">{vm.t('Tap for sound')}</span>
+                    {/if}
                 </button>
                 <button type="button"
                         class="btn btn-sm btn-outline-light"
@@ -281,6 +291,21 @@
         width: calc(var(--progress) * 100%);
         background: #fff;
         box-shadow: 0 0 6px #3fa9ff;
+    }
+
+    .sound-hint {
+        color: #ffd23f;
+        border-color: #ffd23f;
+        animation: sound-hint-glow 1.6s ease-in-out infinite;
+    }
+
+    .sound-hint-text {
+        margin-left: 0.3rem;
+    }
+
+    @keyframes sound-hint-glow {
+        0%, 100% { box-shadow: 0 0 4px rgba(255, 210, 63, 0.4); }
+        50% { box-shadow: 0 0 14px rgba(255, 210, 63, 0.95), 0 0 24px rgba(255, 159, 28, 0.6); }
     }
 
     .toolbar {
@@ -420,5 +445,6 @@
         .saber-wipe { display: none; }
         .wrapped-story :global(.rise) { animation: none; }
         .wrapped-story :global(.btn) { transition: none; transform: none; }
+        .sound-hint { animation: none; }
     }
 </style>
