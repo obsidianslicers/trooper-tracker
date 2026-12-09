@@ -15,6 +15,9 @@
              id="navbarNav">
             @auth
                 @if(Auth::user()->membership_status?->value === 'active')
+                    <ul class="navbar-nav navbar-start">
+                        @pluginSlot('navbar.start')
+                    </ul>
                     <form method="GET"
                           action="{{ route('search.all') }}"
                           class="navbar-search d-flex ms-2 me-auto my-1 my-lg-0 allow-enter-keypress"

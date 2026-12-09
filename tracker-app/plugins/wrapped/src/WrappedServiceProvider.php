@@ -38,16 +38,16 @@ class WrappedServiceProvider extends PluginServiceProvider
         );
 
         $this->addToSlot(
-            'navbar.member-links',
+            'navbar.start',
             'wrapped::navbar.wrapped-link',
-            data: fn (): array => ['year' => $this->season()->featuredYear()],
-            when: fn (): bool => $this->isMember() && $this->season()->featuredYear() !== null,
+            data: fn (): array => ['year' => $this->featuredYear()],
+            when: fn (): bool => $this->isMember() && $this->featuredYear() !== null,
         );
 
         $this->addToSlot(
             'page.bottom',
             'wrapped::page.replay-button',
-            data: fn (): array => ['year' => $this->season()->featuredYear()],
+            data: fn (): array => ['year' => $this->featuredYear()],
             when: fn (): bool => $this->showsReplayButton(),
         );
 
@@ -63,12 +63,19 @@ class WrappedServiceProvider extends PluginServiceProvider
      */
     private function showsReplayButton(): bool
     {
-        $year = $this->season()->featuredYear();
+        $year = $this->featuredYear();
 
         return $year !== null
             && $this->isMember()
             && !request()->routeIs('plugins.wrapped.*')
             && HasTrooperWrapped::call(trooper: Auth::user(), year: $year);
+    }
+
+    private function featuredYear(): ?int
+    {
+        $viewer = Auth::user();
+
+        return $this->season()->featuredYear(viewer: $viewer instanceof Trooper ? $viewer : null);
     }
 
     private function season(): WrappedSeason

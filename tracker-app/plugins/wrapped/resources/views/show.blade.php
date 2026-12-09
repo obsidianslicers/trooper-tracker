@@ -4,6 +4,12 @@
 
 @section('content')
     <x-slim-container class="mt-4">
+        @if($preview_until !== null)
+            <div class="alert alert-warning">
+                <i class="fa fa-fw fa-eye"></i>
+                {{ __('wrapped::wrapped.Command Staff preview: troopers can watch this from :date.', ['date' => $preview_until->localFormat('M j, Y')]) }}
+            </div>
+        @endif
         @if($player === null)
             <div class="alert alert-info">
                 {{ __("wrapped::wrapped.There's no Wrapped for you in :year. It takes at least one troop that year.", ['year' => $year]) }}

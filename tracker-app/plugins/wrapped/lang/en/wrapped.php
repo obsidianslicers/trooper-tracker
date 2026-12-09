@@ -85,4 +85,6 @@ return [
     'troopers' => 'troopers',
     'troop|troops' => 'troop|troops',
     'volunteer hours' => 'volunteer hours',
+    'Command Staff preview: troopers can watch this from :date.' => 'Command Staff preview: troopers can watch this from :date.',
+    'Preview' => 'Preview',
 ];
