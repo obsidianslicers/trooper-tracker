@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { shareCardFor, TIMELINE } from '../../resources/svelte/models/ShareCard';
+import { reelFor, reelLength } from '../../resources/svelte/models/VideoReel';
 import { appVideoChannel, sendVideoToApp, StoryVideoMaker } from '../../resources/svelte/models/StoryVideo';
 import { WrappedStoryViewModel } from '../../resources/svelte/models/WrappedStoryViewModel.svelte';
 import { props } from './story';
 
-const card = shareCardFor(new WrappedStoryViewModel(props()));
+const reel = reelFor(new WrappedStoryViewModel(props()));
 
 class FakeRecorder {
     ondataavailable: ((event: { data: Blob }) => void) | null = null;
@@ -51,7 +51,7 @@ describe('StoryVideoMaker', () => {
         const { subject, recorder } = maker(['video/mp4', 'video/webm']);
         const progress: number[] = [];
 
-        const video = await subject.make(card, (share) => progress.push(share));
+        const video = await subject.make(reel, (share) => progress.push(share));
 
         expect(video?.type).toBe('video/mp4');
         expect(video?.filename).toBe('wrapped-2026.mp4');
@@ -59,20 +59,20 @@ describe('StoryVideoMaker', () => {
         expect(recorder.start).toHaveBeenCalled();
         expect(recorder.stop).toHaveBeenCalledOnce();
         expect(progress.at(-1)).toBe(1);
-        expect(progress.length).toBe(TIMELINE.length / 0.5 + 1);
+        expect(progress.length).toBe(Math.ceil(reelLength(reel) / 0.5) + 1);
     });
 
     it('falls back to WebM where MP4 cannot be recorded', async () => {
         const { subject } = maker(['video/webm']);
 
-        expect((await subject.make(card))?.filename).toBe('wrapped-2026.webm');
+        expect((await subject.make(reel))?.filename).toBe('wrapped-2026.webm');
     });
 
     it('offers no video where the browser cannot record one', async () => {
         const { subject } = maker([]);
 
         expect(subject.type).toBeNull();
-        expect(await subject.make(card)).toBeNull();
+        expect(await subject.make(reel)).toBeNull();
     });
 });
 
