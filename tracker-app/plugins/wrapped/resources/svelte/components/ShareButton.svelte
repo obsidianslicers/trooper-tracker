@@ -1,14 +1,16 @@
 <script lang="ts">
     import { shareCardFor } from '../models/ShareCard';
     import { StorySharer, type ShareResult } from '../models/StorySharer';
+    import { StoryVideoMaker, type StoryVideo } from '../models/StoryVideo';
     import type { WrappedStoryViewModel } from '../models/WrappedStoryViewModel.svelte';
 
     interface Props {
         vm: WrappedStoryViewModel;
         sharer?: StorySharer;
+        videos?: StoryVideoMaker;
     }
 
-    let { vm, sharer }: Props = $props();
+    let { vm, sharer, videos }: Props = $props();
     let is_busy = $state(false);
     let result: ShareResult | null = $state(null);
     let copied: boolean | null = $state(null);
@@ -36,6 +38,55 @@
         copied = await sharerFor().copy(shareCardFor(vm));
     }
 
+    const can_video = $derived((videos ?? new StoryVideoMaker()).type !== null);
+    let video_progress: number | null = $state(null);
+    type MadeVideo = StoryVideo & { url: string; file: File };
+    let video = $state<MadeVideo | null>(null);
+    let video_failed = $state(false);
+    const can_share_video = $derived(
+        video !== null && typeof navigator.canShare === 'function' && navigator.canShare({ files: [video.file] }),
+    );
+
+    async function makeVideo(): Promise<void> {
+        vm.is_paused = true;
+        result = null;
+        copied = null;
+        video_failed = false;
+        video_progress = 0;
+        const font = getComputedStyle(document.body).fontFamily || undefined;
+        const made = await (videos ?? new StoryVideoMaker({ font })).make(
+            shareCardFor(vm),
+            (share) => (video_progress = share),
+        );
+        video_progress = null;
+
+        if (made === null || made.blob.size === 0) {
+            video_failed = true;
+
+            return;
+        }
+
+        video = {
+            ...made,
+            url: URL.createObjectURL(made.blob),
+            file: new File([made.blob], made.filename, { type: made.type }),
+        };
+    }
+
+    async function shareVideo(): Promise<void> {
+        if (video) {
+            await navigator.share({ files: [video.file] }).catch(() => {});
+        }
+    }
+
+    function closeVideo(): void {
+        if (video) {
+            URL.revokeObjectURL(video.url);
+        }
+
+        video = null;
+    }
+
     // A slide's animations would trap a fixed overlay inside the slide: show it on the body.
     function onBody(node: HTMLElement): () => void {
         document.body.append(node);
@@ -61,6 +112,18 @@
            aria-hidden="true"></i>
         {vm.t('Share to your story')}
     </button>
+    {#if can_video}
+        <button type="button"
+                class="btn btn-outline-light"
+                disabled={video_progress !== null}
+                onclick={makeVideo}>
+            <i class="fa fa-fw {video_progress !== null ? 'fa-spinner fa-spin' : 'fa-film'}"
+               aria-hidden="true"></i>
+            {video_progress !== null
+                ? vm.t('Making your video... :percent%', { percent: Math.round(video_progress * 100) })
+                : vm.t('Save as video')}
+        </button>
+    {/if}
     {#if can_copy}
         <button type="button"
                 class="btn btn-outline-light"
@@ -72,7 +135,9 @@
     {/if}
     <p class="status"
        role="status">
-        {#if copied === true}
+        {#if video_failed}
+            {vm.t('That video could not be made. Try sharing the image instead.')}
+        {:else if copied === true}
             {vm.t('Copied. Paste it into your story or a message.')}
         {:else if copied === false}
             {vm.t('That image could not be copied. Try Share instead.')}
@@ -82,6 +147,44 @@
             {vm.t('That image could not be made. Try a screenshot instead.')}
         {/if}
     </p>
+
+    {#if video}
+        <div class="preview"
+             {@attach onBody}
+             role="dialog"
+             aria-label={vm.t('Save as video')}>
+            <!-- svelte-ignore a11y_media_has_caption -->
+            <video src={video.url}
+                   autoplay
+                   muted
+                   loop
+                   playsinline
+                   controls></video>
+            <div class="d-flex justify-content-center gap-2">
+                {#if can_share_video}
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            onclick={shareVideo}>
+                        <i class="fa fa-fw fa-share-nodes"
+                           aria-hidden="true"></i>
+                        {vm.t('Save or share')}
+                    </button>
+                {/if}
+                <a class="btn btn-outline-light"
+                   href={video.url}
+                   download={video.filename}>
+                    <i class="fa fa-fw fa-download"
+                       aria-hidden="true"></i>
+                    {vm.t('Download')}
+                </a>
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick={closeVideo}>
+                    {vm.t('Done')}
+                </button>
+            </div>
+        </div>
+    {/if}
 
     {#if result?.outcome === 'preview' && result.image}
         <div class="preview"
@@ -130,6 +233,13 @@
         text-align: center;
         color: #f1f5fb;
         background: rgba(2, 4, 12, 0.96);
+    }
+
+    .preview video {
+        max-height: 70vh;
+        max-width: 100%;
+        border-radius: 0.75rem;
+        box-shadow: 0 0 30px rgba(63, 169, 255, 0.45);
     }
 
     .preview img {

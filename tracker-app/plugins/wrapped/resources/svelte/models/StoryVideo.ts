@@ -1,0 +1,159 @@
+import { CARD_HEIGHT, CARD_WIDTH, drawShareCardFrame, TIMELINE, type ShareCard } from './ShareCard';
+import { droid, hyperspace, ignite, saber } from './SynthVoices';
+
+export interface StoryVideo {
+    blob: Blob;
+    filename: string;
+    type: string;
+}
+
+/** What making a video needs from the browser, so tests can stand in for it. */
+export interface VideoDeps {
+    document: Document;
+    font: string;
+    /** Seconds since the recording started. */
+    now: () => number;
+    nextFrame: (callback: () => void) => void;
+    createRecorder: (stream: MediaStream, type: string) => MediaRecorder;
+    isTypeSupported: (type: string) => boolean;
+    createAudio: () => AudioContext | null;
+}
+
+// MP4 first: iPhones save it to Photos and every app takes it. Chrome on Android records WebM.
+const TYPES = [
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+const FPS = 30;
+
+/**
+ * Records the share card's animation (TIMELINE) as a video with its sound effects, in real
+ * time, from a canvas on the page.
+ */
+export class StoryVideoMaker {
+    private readonly deps: VideoDeps;
+
+    constructor(deps: Partial<VideoDeps> = {}) {
+        this.deps = {
+            document: deps.document ?? document,
+            font: deps.font ?? 'system-ui, sans-serif',
+            now: deps.now ?? (() => performance.now() / 1000),
+            nextFrame: deps.nextFrame ?? ((callback) => requestAnimationFrame(() => callback())),
+            createRecorder:
+                deps.createRecorder ??
+                ((stream, type) => new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6_000_000 })),
+            isTypeSupported:
+                deps.isTypeSupported ??
+                ((type) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)),
+            createAudio: deps.createAudio ?? makeAudio,
+        };
+    }
+
+    /** The video type this browser can record, or null where it can't record one. */
+    get type(): string | null {
+        const canvas = this.deps.document.createElement('canvas') as HTMLCanvasElement & {
+            captureStream?: unknown;
+        };
+
+        if (typeof canvas.captureStream !== 'function') {
+            return null;
+        }
+
+        return TYPES.find((type) => this.deps.isTypeSupported(type)) ?? null;
+    }
+
+    async make(card: ShareCard, onprogress: (share: number) => void = () => {}): Promise<StoryVideo | null> {
+        const type = this.type;
+        const canvas = this.deps.document.createElement('canvas');
+        canvas.width = CARD_WIDTH;
+        canvas.height = CARD_HEIGHT;
+        const ctx = canvas.getContext('2d');
+
+        if (!type || !ctx) {
+            return null;
+        }
+
+        drawShareCardFrame(ctx, card, this.deps.font, 0);
+        const stream = canvas.captureStream(FPS);
+        const audio = this.addSound(stream);
+        const recorder = this.deps.createRecorder(stream, type);
+        const chunks: Blob[] = [];
+        recorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+                chunks.push(event.data);
+            }
+        };
+        const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
+
+        recorder.start(250);
+        await this.play(ctx, card, onprogress);
+        recorder.stop();
+        await stopped;
+        stream.getTracks().forEach((track) => track.stop());
+        void audio?.close().catch(() => {});
+
+        const base = type.split(';')[0];
+        const extension = base === 'video/mp4' ? 'mp4' : 'webm';
+
+        return {
+            blob: new Blob(chunks, { type: base }),
+            filename: card.filename.replace(/\.png$/, `.${extension}`),
+            type: base,
+        };
+    }
+
+    /** Draws a frame each screen refresh until the video's length has played. */
+    private play(ctx: CanvasRenderingContext2D, card: ShareCard, onprogress: (share: number) => void): Promise<void> {
+        const started = this.deps.now();
+
+        return new Promise((resolve) => {
+            const frame = (): void => {
+                const t = this.deps.now() - started;
+                drawShareCardFrame(ctx, card, this.deps.font, t);
+                onprogress(Math.min(1, t / TIMELINE.length));
+
+                if (t >= TIMELINE.length) {
+                    resolve();
+                } else {
+                    this.deps.nextFrame(frame);
+                }
+            };
+
+            frame();
+        });
+    }
+
+    /** The story's own effects, timed to the picture: the jump, the sabers, the droid. */
+    private addSound(stream: MediaStream): AudioContext | null {
+        const context = this.deps.createAudio();
+
+        if (!context) {
+            return null;
+        }
+
+        try {
+            const out = context.createMediaStreamDestination();
+            const gain = context.createGain();
+            gain.gain.value = 0.45;
+            gain.connect(out);
+            const at = context.currentTime + 0.05;
+            hyperspace(context, gain, at, 1.2);
+            ignite(context, gain, at + TIMELINE.ignite);
+            saber(context, gain, at + TIMELINE.clash);
+            droid(context, gain, at + TIMELINE.tagline);
+            out.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+
+            return context;
+        } catch {
+            void context.close().catch(() => {});
+
+            return null;
+        }
+    }
+}
+
+function makeAudio(): AudioContext | null {
+    const Context =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+    return Context ? new Context() : null;
+}
