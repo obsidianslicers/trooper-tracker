@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TIMELINE } from '../../resources/svelte/models/ShareCard';
 import {
+    cardStart,
     drawReelFrame,
     loadReelPhotos,
     reelFor,
@@ -11,7 +12,7 @@ import { WrappedStoryViewModel } from '../../resources/svelte/models/WrappedStor
 import { props } from './story';
 
 describe('reelFor', () => {
-    it('shows the story highlights in order, then the card', () => {
+    it('shows every slide in story order, with the card as its summary', () => {
         const reel = reelFor(new WrappedStoryViewModel(props()));
 
         expect(reel.scenes.map((scene) => scene.kind)).toEqual([
@@ -23,6 +24,11 @@ describe('reelFor', () => {
             'ranked',
             'ranked',
             'squad',
+            'medals',
+            'standing',
+            'garrison',
+            'card',
+            'holidays',
         ]);
         expect(reel.scenes[1]).toMatchObject({
             kicker: 'In 2026 you suited up for',
@@ -43,9 +49,22 @@ describe('reelFor', () => {
         );
         expect(reel.card.title).toBe('2026 Wrapped');
 
+        expect(reel.scenes[8]).toMatchObject({
+            medals: [{ description: '25 Troops - Outer Rim Campaign Medal', icon: 'fa-medal' }],
+            lines: ['Awarded: Trooper of the Month', 'You shared 3 photos from your troops.'],
+        });
+        expect(reel.scenes[9]).toMatchObject({ big: 'Top 5%', headline: null });
+        expect(reel.scenes[10]).toMatchObject({ value: 600, unit: 'troops' });
+        expect((reel.scenes[10] as { stats: unknown[] }).stats).toHaveLength(3);
+        expect(reel.scenes[12]).toMatchObject({
+            greeting: 'Happy holidays',
+            force: 'May the Force be with you in 2027.',
+        });
+
         const starts = sceneStarts(reel);
         expect(starts[0]).toBe(0);
-        expect(reelLength(reel)).toBeCloseTo(starts[starts.length - 1] + TIMELINE.tagline + 1.3);
+        expect(cardStart(reel)).toBe(starts[11]);
+        expect(reelLength(reel)).toBeCloseTo(cardStart(reel) + TIMELINE.tagline + 1.3 + 4.5);
     });
 
     it('leaves out scenes with nothing to show', () => {
@@ -57,10 +76,22 @@ describe('reelFor', () => {
                 costumes: [],
                 event_types: [],
                 squad: [],
+                milestones: [],
+                awards: [],
+                standing: { rank: 1, troopers: 1, top_percent: 100 },
             }),
         );
+        const reel = reelFor(vm);
 
-        expect(reelFor(vm).scenes.map((scene) => scene.kind)).toEqual(['intro', 'stat']);
+        expect(reel.scenes.map((scene) => scene.kind)).toEqual([
+            'intro',
+            'stat',
+            'standing',
+            'garrison',
+            'card',
+            'holidays',
+        ]);
+        expect(reel.scenes[2]).toMatchObject({ big: null, headline: 'One of 1' });
     });
 
     it('loads the squad photos it can, and leaves out the rest', async () => {

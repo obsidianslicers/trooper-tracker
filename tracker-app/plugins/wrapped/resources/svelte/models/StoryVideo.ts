@@ -1,7 +1,7 @@
 import { CARD_HEIGHT, CARD_WIDTH, TIMELINE } from './ShareCard';
 import type { AppShareChannel } from './StorySharer';
 import { droid, hyperspace, ignite, saber } from './SynthVoices';
-import { drawReelFrame, loadReelPhotos, reelLength, sceneStarts, type Reel } from './VideoReel';
+import { cardStart, drawReelFrame, loadReelPhotos, reelLength, sceneStarts, type Reel } from './VideoReel';
 
 export interface StoryVideo {
     blob: Blob;
@@ -25,7 +25,11 @@ export interface VideoDeps {
 // MP4 first: iPhones save it to Photos and every app takes it. Chrome on Android records WebM.
 const TYPES = [
     'video/mp4;codecs=avc1,mp4a.40.2',
-    'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm',
+];
 const FPS = 30;
 
 /**
@@ -142,10 +146,12 @@ export class StoryVideoMaker {
             gain.gain.value = 0.45;
             gain.connect(out);
             const at = context.currentTime + 0.05;
-            const starts = sceneStarts(reel);
-            const card = at + starts[starts.length - 1];
+            const card = at + cardStart(reel);
             hyperspace(context, gain, at, 1.2);
-            starts.slice(1, -1).forEach((start) => saber(context, gain, at + start));
+            sceneStarts(reel)
+                .slice(1, -1)
+                .filter((start) => at + start !== card)
+                .forEach((start) => saber(context, gain, at + start));
             hyperspace(context, gain, card, 1.2);
             ignite(context, gain, card + TIMELINE.ignite);
             saber(context, gain, card + TIMELINE.clash);
@@ -173,18 +179,13 @@ function makeAudio(): AudioContext | null {
  * TroopTrackerShareVideo as well. Older versions share images only.
  */
 export function appVideoChannel(): AppShareChannel | null {
-    const channel = (window as unknown as { TroopTrackerShareVideo?: Partial<AppShareChannel> })
-        .TroopTrackerShareVideo;
+    const channel = (window as unknown as { TroopTrackerShareVideo?: Partial<AppShareChannel> }).TroopTrackerShareVideo;
 
     return typeof channel?.postMessage === 'function' ? (channel as AppShareChannel) : null;
 }
 
 /** Hands the video to the app, which opens the phone's share sheet with it. */
-export async function sendVideoToApp(
-    video: StoryVideo,
-    channel: AppShareChannel,
-    title: string,
-): Promise<void> {
+export async function sendVideoToApp(video: StoryVideo, channel: AppShareChannel, title: string): Promise<void> {
     const data = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));

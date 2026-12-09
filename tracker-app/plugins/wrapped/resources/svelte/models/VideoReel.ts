@@ -48,7 +48,19 @@ export type Scene =
           items: RankedItem[];
           line: string | null;
       }
-    | { kind: 'squad'; kicker: string; line: string; members: SquadItem[] };
+    | { kind: 'squad'; kicker: string; line: string; members: SquadItem[] }
+    | { kind: 'medals'; kicker: string; medals: { icon: string; description: string }[]; lines: string[] }
+    | { kind: 'standing'; kicker: string; big: string | null; headline: string | null; line: string }
+    | {
+          kind: 'garrison';
+          kicker: string;
+          value: number;
+          unit: string;
+          stats: { value: number; money: boolean; label: string }[];
+          line: string;
+      }
+    | { kind: 'card' }
+    | { kind: 'holidays'; kicker: string; greeting: string; from: string; force: string };
 
 export interface Reel {
     scenes: Scene[];
@@ -65,8 +77,12 @@ const SECONDS: Record<Scene['kind'], number> = {
     months: 3.8,
     ranked: 3.8,
     squad: 3.6,
+    medals: 3.8,
+    standing: 3.4,
+    garrison: 3.6,
+    card: TIMELINE.tagline + 1.3,
+    holidays: 4.5,
 };
-const CARD_SECONDS = TIMELINE.tagline + 1.3;
 const FADE = 0.3;
 
 export function reelFor(vm: WrappedStoryViewModel): Reel {
@@ -223,6 +239,8 @@ export function reelFor(vm: WrappedStoryViewModel): Reel {
         });
     }
 
+    scenes.push(...closingScenes(vm));
+
     return {
         scenes,
         card: shareCardFor(vm),
@@ -232,11 +250,115 @@ export function reelFor(vm: WrappedStoryViewModel): Reel {
     };
 }
 
-export function reelLength(reel: Reel): number {
-    return lastOf(sceneStarts(reel)) + CARD_SECONDS;
+/** The story's last slides: medals, standing, the garrison, the card (its summary), the sign-off. */
+function closingScenes(vm: WrappedStoryViewModel): Scene[] {
+    const story = vm.story;
+    const scenes: Scene[] = [];
+
+    if (story.milestones.length > 0 || story.awards.length > 0) {
+        scenes.push({
+            kind: 'medals',
+            kicker: vm.t('Decorated for service'),
+            medals: story.milestones.slice(0, 4),
+            lines: [
+                story.milestones.length > 4
+                    ? vm.t('And :count more milestones.', { count: vm.number(story.milestones.length - 4) })
+                    : '',
+                story.awards.length > 0 ? vm.t('Awarded: :awards', { awards: story.awards.join(', ') }) : '',
+                story.photos > 0
+                    ? vm.t(
+                          'You shared :count photo from your troops.|You shared :count photos from your troops.',
+                          { count: vm.number(story.photos) },
+                          story.photos,
+                      )
+                    : '',
+            ].filter(Boolean),
+        });
+    }
+
+    const standing = story.standing;
+    const count = vm.number(standing.troopers);
+    const scene = (big: string | null, headline: string | null, line: string): Scene => ({
+        kind: 'standing',
+        kicker: vm.t('Target locked'),
+        big,
+        headline,
+        line,
+    });
+
+    if (standing.rank === 1 && standing.troopers > 1) {
+        scenes.push(
+            scene(
+                vm.t('Number one'),
+                null,
+                vm.t(
+                    'No one in the garrison trooped more than you this year. :count troopers, and you led the charge.',
+                    { count },
+                ),
+            ),
+        );
+    } else if (standing.top_percent <= 50 && standing.troopers > 1) {
+        scenes.push(
+            scene(
+                vm.t('Top :percent%', { percent: standing.top_percent }),
+                null,
+                vm.t('You out-trooped most of the garrison: number :rank of :count troopers this year.', {
+                    rank: vm.number(standing.rank),
+                    count,
+                }),
+            ),
+        );
+    } else {
+        scenes.push(
+            scene(
+                null,
+                vm.t('One of :count', { count }),
+                vm.t('You were one of the :count troopers who answered the call this year. Every troop counts.', {
+                    count,
+                }),
+            ),
+        );
+    }
+
+    const garrison = story.garrison;
+    scenes.push(
+        {
+            kind: 'garrison',
+            kicker: vm.t('Together, :tracker', { tracker: story.tracker_name }),
+            value: garrison.troops,
+            unit: vm.t('troop|troops', {}, garrison.troops),
+            stats: [
+                { value: garrison.troopers, money: false, label: vm.t('troopers') },
+                { value: garrison.hours, money: false, label: vm.t('volunteer hours') },
+                ...(garrison.funds > 0
+                    ? [{ value: garrison.funds, money: true, label: vm.t('raised for charity') }]
+                    : []),
+            ],
+            line: vm.t('And you were part of every one of those stories.'),
+        },
+        { kind: 'card' },
+        {
+            kind: 'holidays',
+            kicker: vm.t('Thank you for your service, trooper'),
+            greeting: vm.t('Happy holidays'),
+            from: vm.t('from the Troop Tracker team at Obsidian Slicers'),
+            force: vm.t('May the Force be with you in :year.', { year: story.year + 1 }),
+        },
+    );
+
+    return scenes;
 }
 
-/** When each scene starts, then when the card starts. */
+export function reelLength(reel: Reel): number {
+    return lastOf(sceneStarts(reel));
+}
+
+/** When the share card starts. */
+export function cardStart(reel: Reel): number {
+    return sceneStarts(reel)[reel.scenes.findIndex((scene) => scene.kind === 'card')];
+}
+
+/** When each scene starts, then when the video ends. */
 export function sceneStarts(reel: Reel): number[] {
     const starts: number[] = [];
     let at = 0;
@@ -285,17 +407,15 @@ function loadImage(url: string): Promise<CanvasImageSource> {
 /** The video as it stands $t seconds in. */
 export function drawReelFrame(ctx: CanvasRenderingContext2D, reel: Reel, font: string, t: number): void {
     const starts = sceneStarts(reel);
-    const card_at = lastOf(starts);
+    const index = Math.min(reel.scenes.length - 1, Math.max(0, starts.filter((start) => start <= t).length - 1));
+    const scene = reel.scenes[index];
+    const local = t - starts[index];
 
-    if (t >= card_at) {
-        drawShareCardFrame(ctx, reel.card, font, t - card_at);
+    if (scene.kind === 'card') {
+        drawShareCardFrame(ctx, reel.card, font, local);
 
         return;
     }
-
-    const index = Math.max(0, starts.filter((start) => start <= t).length - 1);
-    const scene = reel.scenes[index];
-    const local = t - starts[index];
 
     drawSpace(ctx, reel.card.year, 1 - ease(local, 0, 0.7));
     ctx.save();
@@ -648,6 +768,130 @@ const PAINTERS: {
             pen.y += height + REM;
         });
     },
+    medals: (pen, scene) => {
+        start(pen, 3 * REM + scene.medals.length * 4 * REM + scene.lines.length * 2.4 * REM);
+        pen.text(scene.kicker.toUpperCase(), 1.05 * REM, { color: CYAN, spacing: 0.08 * 1.05 * REM });
+        pen.gap(1.5);
+        const ctx = pen.ctx;
+        const left = MIDDLE - WIDTH / 2 + REM;
+
+        scene.medals.forEach((medal, index) => {
+            // The page's medals drop in from above, big, and land.
+            const landed = ease(pen.t, 0.45 + index * 0.45, 0.8);
+            const y = pen.y + 1.6 * REM - (1 - landed) * 2.6 * REM;
+            const scale = 1 + (1 - landed) * 0.6;
+            ctx.save();
+            ctx.globalAlpha *= landed;
+            ctx.translate(left + 1.6 * REM, y);
+            ctx.scale(scale, scale);
+            medalBadge(ctx, medal.icon, pen.font);
+            ctx.restore();
+            ctx.save();
+            ctx.globalAlpha *= landed;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = TEXT;
+            ctx.font = `400 ${1.05 * REM}px ${pen.font}`;
+            ctx.textBaseline = 'middle';
+            wrapWidth(ctx, medal.description, WIDTH - 4.6 * REM)
+                .slice(0, 2)
+                .forEach((line, row, lines) => {
+                    ctx.fillText(line, left + 3.8 * REM, y + (row - (lines.length - 1) / 2) * 1.3 * REM);
+                });
+            ctx.restore();
+            pen.y += 4 * REM;
+        });
+
+        scene.lines.forEach((line, index) => {
+            pen.gap(0.6);
+            pen.text(line, 1.05 * REM, { step: 6 + index });
+        });
+    },
+    standing: (pen, scene) => {
+        const ctx = pen.ctx;
+        start(pen, 18 * REM);
+        reticle(ctx, MIDDLE, pen.y + 5.5 * REM, pen.t);
+        pen.y += 12.5 * REM;
+        pen.text(scene.kicker.toUpperCase(), 1.05 * REM, {
+            color: CYAN,
+            spacing: 0.08 * 1.05 * REM,
+            step: 3,
+        });
+
+        if (scene.big) {
+            pen.text(scene.big, 4 * REM, { color: GOLD, weight: 800, step: 4, glow: 'rgba(255, 180, 40, 0.9)' });
+        } else if (scene.headline) {
+            pen.text(scene.headline, 1.9 * REM, { weight: 800, step: 4 });
+        }
+
+        pen.gap(0.6);
+        pen.text(scene.line, 1.05 * REM, { step: 5 });
+    },
+    garrison: (pen, scene, reel) => {
+        start(pen, 16 * REM);
+        pen.text(scene.kicker.toUpperCase(), 1.05 * REM, { color: CYAN, spacing: 0.08 * 1.05 * REM });
+        pen.text(reel.number(Math.round(scene.value * ease(pen.t, 0.65, 1.2))), 6 * REM, {
+            color: GOLD,
+            weight: 800,
+            step: 1,
+            glow: 'rgba(255, 180, 40, 0.9)',
+        });
+        pen.gap(0.7);
+        pen.text(scene.unit.toUpperCase(), 1.3 * REM, { spacing: 0.1 * 1.3 * REM, step: 2 });
+        pen.gap(1.5);
+        const ctx = pen.ctx;
+        const width = WIDTH / scene.stats.length;
+
+        scene.stats.forEach((stat, index) => {
+            const shown = pen.rise(index + 4);
+            const x = MIDDLE - WIDTH / 2 + width * (index + 0.5);
+            const value = Math.round(stat.value * ease(pen.t, 0.9 + index * 0.2, 1.2));
+            ctx.save();
+            ctx.globalAlpha *= shown;
+            ctx.fillStyle = GOLD;
+            ctx.shadowColor = 'rgba(255, 210, 63, 0.6)';
+            ctx.shadowBlur = 24;
+            ctx.font = `700 ${1.8 * REM}px ${pen.font}`;
+            ctx.fillText(stat.money ? reel.money(value) : reel.number(value), x, pen.y + 1.8 * REM, width - 10);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#c9d6ea';
+            ctx.font = `400 ${0.8 * REM}px ${pen.font}`;
+            ctx.fillText(stat.label, x, pen.y + 3 * REM, width - 10);
+            ctx.restore();
+        });
+
+        pen.y += 4.5 * REM;
+        pen.text(scene.line, 1.05 * REM, { step: 8 });
+    },
+    card: () => {},
+    holidays: (pen, scene) => {
+        snow(pen.ctx, pen.t);
+        start(pen, 11 * REM);
+        pen.text(scene.kicker.toUpperCase(), 1.05 * REM, { color: CYAN, spacing: 0.08 * 1.05 * REM });
+        pen.gap(0.6);
+        const ctx = pen.ctx;
+        const shown = pen.rise(1);
+        ctx.save();
+        ctx.globalAlpha *= shown;
+        ctx.font = `700 ${2.8 * REM}px ${pen.font}`;
+        ctx.fillStyle = '#ffffff';
+
+        for (const [color, blur] of [
+            ['#45ff6a', 72],
+            ['#ff3b3b', 40],
+            ['#ffffff', 16],
+        ] as const) {
+            ctx.shadowColor = color;
+            ctx.shadowBlur = blur;
+            ctx.fillText(scene.greeting, MIDDLE, pen.y + 2.8 * REM + (1 - shown) * 30, WIDTH);
+        }
+
+        ctx.restore();
+        pen.y += 3.6 * REM;
+        pen.gap(0.6);
+        pen.text(scene.from, 1.05 * REM, { step: 3 });
+        pen.gap(0.6);
+        pen.text(scene.force, 1.05 * REM, { color: GOLD, step: 5 });
+    },
 };
 
 function reelCount(value: number): string {
@@ -741,4 +985,107 @@ function avatar(
 
 function lastOf(values: number[]): number {
     return values[values.length - 1];
+}
+
+// Font Awesome's code points for the milestone icons (AchievementType::toIcon()).
+const ICONS: Record<string, string> = {
+    'fa-award': '\uf559',
+    'fa-calendar': '\uf133',
+    'fa-calendar-check': '\uf274',
+    'fa-calendar-days': '\uf073',
+    'fa-certificate': '\uf0a3',
+    'fa-crown': '\uf521',
+    'fa-empire': '\uf1d1',
+    'fa-feather-pointed': '\uf56b',
+    'fa-file-shield': '\ue4f0',
+    'fa-grip-lines': '\uf7a4',
+    'fa-hand-holding-heart': '\uf4be',
+    'fa-id-badge': '\uf2c1',
+    'fa-medal': '\uf5a2',
+    'fa-network-wired': '\uf6ff',
+    'fa-ribbon': '\uf4d6',
+    'fa-shield-halved': '\uf3ed',
+    'fa-star': '\uf005',
+    'fa-star-of-life': '\uf621',
+    'fa-trophy': '\uf091',
+    'fa-user-plus': '\uf234',
+};
+
+/** The page's gold medal: a glowing gold coin with the milestone's icon, centred on 0, 0. */
+function medalBadge(ctx: CanvasRenderingContext2D, icon: string, font: string): void {
+    const radius = 1.6 * REM;
+    const gold = ctx.createRadialGradient(-0.5 * REM, -0.6 * REM, 0, 0, 0, radius);
+    gold.addColorStop(0, '#fff6c2');
+    gold.addColorStop(0.45, '#ffd23f');
+    gold.addColorStop(1, '#b7871a');
+    ctx.shadowColor = 'rgba(255, 210, 63, 0.7)';
+    ctx.shadowBlur = 32;
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    const names = icon.split(' ');
+    const brand = names.includes('fa-brands') || names.includes('fa-empire');
+    const glyph = names.map((name) => ICONS[name]).find(Boolean) ?? ICONS['fa-medal'];
+    ctx.fillStyle = '#3a2a00';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = brand
+        ? `400 ${1.5 * REM}px "Font Awesome 6 Brands", ${font}`
+        : `900 ${1.5 * REM}px "Font Awesome 6 Free", ${font}`;
+    ctx.fillText(glyph, 0, 0);
+}
+
+/** The page's targeting reticle: dashed red rings that swing in and lock on. */
+function reticle(ctx: CanvasRenderingContext2D, x: number, y: number, t: number): void {
+    const size = 5.5 * REM;
+    const locked = ease(t, 0, 1.8);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 70, 70, 0.85)';
+    ctx.shadowColor = 'rgba(255, 60, 60, 0.5)';
+    ctx.shadowBlur = 24;
+    ctx.globalAlpha *= locked;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((-120 * (1 - locked) * Math.PI) / 180 + Math.max(0, t - 1.8) * ((Math.PI * 2) / 9));
+    ctx.scale(2.4 - 1.4 * locked, 2.4 - 1.4 * locked);
+    ctx.setLineDash([14, 10]);
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, size, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    const drift = 1 - locked;
+    ctx.translate(x + drift * size * 0.8, y - drift * size * 0.6);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.56, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 70, 70, 0.9)';
+    ctx.fillRect(-1.5, -size, 3, size * 2);
+    ctx.fillRect(-size, -1.5, size * 2, 3);
+    ctx.restore();
+}
+
+/** The sign-off's falling snow. */
+function snow(ctx: CanvasRenderingContext2D, t: number): void {
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#cfe8ff';
+    ctx.shadowBlur = 16;
+
+    for (let flake = 0; flake < 36; flake++) {
+        const fall = ((t + (flake % 9) * 0.7) / 6) % 1;
+        const x = (((flake * 53) % 100) / 100) * CARD_WIDTH + Math.sin(fall * Math.PI * 2) * 0.8 * REM;
+        const radius = ((0.3 + (flake % 4) * 0.15) * REM) / 2;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.arc(x, -REM + fall * 2000, radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.restore();
 }
