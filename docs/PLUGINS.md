@@ -313,6 +313,7 @@ $this->addToSlot(
 | Slot | Where | Variables |
 |------|-------|-----------|
 | `navbar.start` | Main navbar, first of the links, before Events; signed-in active troopers only. For something that should stand out for a while. Render `<x-nav-link>` items. | |
+| `navbar.compact` | Main navbar on phones and narrow windows only, beside the menu button rather than inside the folded menu; signed-in active troopers only. Room for one short `<x-nav-link>`; pair it with a `navbar.start` item hidden on narrow screens (`d-none d-lg-flex`). | |
 | `navbar.links` | Main navbar, before Help. Render `<x-nav-link>` items. | |
 | `navbar.member-links` | Main navbar, before Command Staff; signed-in troopers who aren't denied or pending only. Render `<x-nav-link>` items. | |
 | `admin.dashboard.cards` | Command Staff dashboard. Render `<x-dashboard-card>` items. | |
