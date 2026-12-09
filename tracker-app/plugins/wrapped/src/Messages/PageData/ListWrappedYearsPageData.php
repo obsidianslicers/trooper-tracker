@@ -23,11 +23,12 @@ final class ListWrappedYearsPageData extends Message
      */
     public function handle(WrappedSeason $season): array
     {
-        $latest = $season->latestYear();
+        $latest = $season->latestYear(viewer: $this->trooper);
 
         return [
             'years' => GetWrappedYears::call(trooper: $this->trooper),
-            'featured_year' => $season->featuredYear(),
+            'featured_year' => $season->featuredYear(viewer: $this->trooper),
+            'preview_year' => $season->isOpen($latest) ? null : $latest,
             'next_opens_on' => $season->opensOn($latest + 1),
         ];
     }

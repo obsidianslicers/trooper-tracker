@@ -113,6 +113,42 @@ class WrappedPagesTest extends TestCase
         $this->assertStringNotContainsString('wrapped-replay', $this->pageBottom());
     }
 
+    public function test_the_story_loads_as_json_to_play_over_the_page(): void
+    {
+        $this->travelTo('2026-12-08 12:00');
+        $this->troop($this->trooper, '2026-07-04 10:00');
+
+        $this->actingAs($this->trooper)
+            ->getJson(route('plugins.wrapped.story', ['year' => 2026]))
+            ->assertOk()
+            ->assertJsonPath('story.trooper_name', 'TK Ace')
+            ->assertJsonPath('story.troops', 1)
+            ->assertJsonPath('messages.Happy holidays', 'Happy holidays');
+        $this->actingAs($this->trooper)->get(route('plugins.wrapped.index'))
+            ->assertSee('data-wrapped-story="'.route('plugins.wrapped.story', ['year' => 2026]), false);
+    }
+
+    public function test_the_menu_item_sits_left_of_events(): void
+    {
+        $this->travelTo('2026-12-08 12:00');
+
+        $this->actingAs($this->trooper)->get(route('plugins.wrapped.index'))
+            ->assertSeeInOrder(['navbar-search', 'navbar-links', 'wrapped-nav', '2026 Wrapped', 'Events'], false);
+    }
+
+    public function test_the_story_json_waits_for_the_year_and_needs_troops(): void
+    {
+        $this->travelTo('2026-11-20 12:00');
+        $this->troop($this->trooper, '2026-05-01 10:00');
+
+        $this->actingAs($this->trooper)
+            ->getJson(route('plugins.wrapped.story', ['year' => 2026]))
+            ->assertNotFound();
+        $this->actingAs($this->trooper)
+            ->getJson(route('plugins.wrapped.story', ['year' => 2025]))
+            ->assertNotFound();
+    }
+
     public function test_guests_are_sent_to_login(): void
     {
         $this->get(route('plugins.wrapped.index'))->assertRedirect();

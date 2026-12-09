@@ -14,7 +14,9 @@
                     <div>
                         <div class="fs-4 fw-bold">
                             {{ __('wrapped::wrapped.:year Wrapped', ['year' => $year]) }}
-                            @if($year === $featured_year)
+                            @if($year === $preview_year)
+                                <span class="badge bg-info text-dark ms-1">{{ __('wrapped::wrapped.Preview') }}</span>
+                            @elseif($year === $featured_year)
                                 <span class="badge bg-warning text-dark ms-1">{{ __('wrapped::wrapped.New') }}</span>
                             @endif
                         </div>

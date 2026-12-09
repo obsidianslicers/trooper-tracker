@@ -26,7 +26,7 @@ final class GetWrappedYears extends Message
      */
     public function handle(WrappedSeason $season): array
     {
-        $latest = $season->latestYear();
+        $latest = $season->latestYear(viewer: $this->trooper);
 
         return EventTrooper::query()
             ->where(EventTrooper::TROOPER_ID, $this->trooper->id)

@@ -17,7 +17,7 @@ class ShowWrappedController extends PageController
 {
     public function __invoke(Request $request, WrappedSeason $season, int $year): View
     {
-        abort_unless($year >= 2000 && $season->isOpen($year), 404);
+        abort_unless($year >= 2000 && $season->isOpen($year, viewer: $request->user()), 404);
 
         $this->crumbs->addRoute(__('wrapped::wrapped.Wrapped'), 'plugins.wrapped.index');
         $this->crumbs->add((string) $year);

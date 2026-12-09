@@ -15,8 +15,13 @@ The plugin is off until an administrator enables it (**Command Staff > Plugins**
 - **A year opens on its opening day** (December 1st by default). From then on the trooper can
   watch it, and every past year they trooped in, from **Wrapped** (`/plugins/wrapped`, also a
   button on their own service record).
-- **The menu links the new year** (`:year Wrapped` in the navbar) from the opening day until the
-  end of January.
+- **The menu links the new year** (`:year Wrapped`, a glowing item in the navbar, left of Events,
+  `navbar.start` slot) from the opening day until the end of January. The menu link and the
+  corner star play the story over the page the trooper is on (`/plugins/wrapped/{year}/story`
+  loads it as JSON); opened in a new tab, they go to the Wrapped page.
+- **Command Staff preview** (setting, off by default): moderators, Staff Officers and System
+  Owners can watch this year's Wrapped before it opens, to check it. Everyone else, and the
+  notifications, still wait for the opening day.
 - **Each trooper is told once a year.** `wrapped:notify` runs daily at 10:00 while a year is
   featured and notifies, through each trooper's own notification choices (bell, push, email,
   category "Your Wrapped is ready"), every active, reserve or retired member with enough troops
@@ -42,6 +47,7 @@ everyone's troops that year.
 | **Shown in the menu until** (`menu_until`) | text, `MM-DD` | `01-31` | The last day of the next year that the menu links the past year. |
 | **Troops needed for a Wrapped** (`minimum_troops`) | number | 1 | Fewer troops in the year: no Wrapped, no notification. |
 | **Notify troopers when their Wrapped is ready** (`notify`) | boolean | on | Turn off to open Wrapped without notifying anyone. |
+| **Command Staff preview** (`preview`) | boolean | off | Command Staff can watch this year's Wrapped before it opens. |
 | **Music** (`music_url`) | url | empty | Optional MP3 to loop during the story; empty means sound effects only. The garrison must have the right to use it. |
 
 An invalid date falls back to the default.

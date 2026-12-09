@@ -1,4 +1,5 @@
 <a href="{{ route('plugins.wrapped.show', ['year' => $year]) }}"
+   data-wrapped-story="{{ route('plugins.wrapped.story', ['year' => $year]) }}"
    class="wrapped-replay"
    title="{{ __('wrapped::wrapped.Watch your :year Wrapped', ['year' => $year]) }}">
     <span class="wrapped-replay-icon">
@@ -87,3 +88,5 @@
         .wrapped-replay { display: none; }
     }
 </style>
+
+@vite('plugins/wrapped/resources/svelte/wrapped.ts')

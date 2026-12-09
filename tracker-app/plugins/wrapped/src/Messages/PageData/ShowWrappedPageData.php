@@ -32,6 +32,7 @@ final class ShowWrappedPageData extends Message
 
         return [
             'year' => $this->year,
+            'preview_until' => $season->isOpen($this->year) ? null : $season->opensOn($this->year),
             'player' => $wrapped === null ? null : [
                 'story' => (new WrappedStoryResource($wrapped))->resolve(),
                 'close_url' => route('plugins.wrapped.index'),

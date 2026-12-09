@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Wrapped\Support;
 
+use App\Models\Trooper;
 use App\Plugins\PluginManager;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -11,7 +12,8 @@ use Carbon\CarbonInterface;
 /**
  * When a year's Wrapped can be watched: from its opening day (December 1st by default) on, for
  * ever. The menu points at it from that day until the end of January, and its numbers keep up
- * with late troops until a week after the year ends, then stay as they are.
+ * with late troops until a week after the year ends, then stay as they are. With the preview setting
+ * on, Command Staff ($viewer) can watch this year's before it opens.
  */
 final class WrappedSeason
 {
@@ -38,29 +40,50 @@ final class WrappedSeason
         return $this->day($year + 1, 'menu_until', self::DEFAULT_MENU_UNTIL)->endOfDay();
     }
 
-    public function isOpen(int $year, ?CarbonImmutable $now = null): bool
+    public function isOpen(
+        int $year,
+        ?CarbonImmutable $now = null,
+        ?Trooper $viewer = null,
+    ): bool {
+        $now ??= CarbonImmutable::now();
+
+        if ($year <= $now->year && $this->previews($viewer))
+        {
+            return true;
+        }
+
+        return $now->greaterThanOrEqualTo($this->opensOn($year));
+    }
+
+    /**
+     * Whether $viewer may watch this year's Wrapped before it opens: Command Staff, while the
+     * preview setting is on.
+     */
+    public function previews(?Trooper $viewer): bool
     {
-        return ($now ?? CarbonImmutable::now())->greaterThanOrEqualTo($this->opensOn($year));
+        return $viewer !== null
+            && ($viewer->is_administrator || $viewer->is_moderator)
+            && (bool) $this->plugins->setting('wrapped', 'preview', false);
     }
 
     /**
      * The newest year that can be watched.
      */
-    public function latestYear(?CarbonImmutable $now = null): int
+    public function latestYear(?CarbonImmutable $now = null, ?Trooper $viewer = null): int
     {
         $now ??= CarbonImmutable::now();
 
-        return $this->isOpen($now->year, $now) ? $now->year : $now->year - 1;
+        return $this->isOpen($now->year, $now, $viewer) ? $now->year : $now->year - 1;
     }
 
     /**
      * The year the menu and the service record point at now, or null between seasons.
      */
-    public function featuredYear(?CarbonImmutable $now = null): ?int
+    public function featuredYear(?CarbonImmutable $now = null, ?Trooper $viewer = null): ?int
     {
         $now ??= CarbonImmutable::now();
 
-        if ($this->isOpen($now->year, $now))
+        if ($this->isOpen($now->year, $now, $viewer))
         {
             return $now->year;
         }

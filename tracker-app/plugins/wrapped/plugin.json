@@ -40,6 +40,13 @@
             "help": "Once a year, through each trooper's chosen notification channels."
         },
         {
+            "key": "preview",
+            "label": "Command Staff preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Lets Command Staff watch this year's Wrapped before it opens, to check it. Other troopers and notifications still wait for the opening day."
+        },
+        {
             "key": "music_url",
             "label": "Music",
             "type": "url",

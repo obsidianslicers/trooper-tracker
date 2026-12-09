@@ -37,6 +37,11 @@
                 @endif
             @endauth
             <ul class="navbar-nav navbar-links ms-auto">
+                @auth
+                    @if(Auth::user()->membership_status?->value === 'active')
+                        @pluginSlot('navbar.start')
+                    @endif
+                @endauth
                 @include('partials.inc.navbar-events')
                 @include('partials.inc.navbar-service-records')
                 @auth
