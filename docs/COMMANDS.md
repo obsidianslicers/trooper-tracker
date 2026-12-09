@@ -28,6 +28,8 @@ These commands run automatically via the scheduler defined in `routes/console.ph
 | `tracker:send-daily-milestone-notifications` | Daily at 8:00 AM |
 | `tracker:send-tentative-reminders` | Daily at 8:00 AM |
 | `tracker:remind-closed-event-shifts` | Daily at 9:00 AM |
+| `tracker:follow-up-troop-corrections` | Daily at 9:15 AM |
+| `wrapped:notify` (Wrapped plugin, while enabled) | Daily at 10:00 AM |
 | `tracker:synchronize-organizations` | Weekly, Sunday at 3:00 AM |
 | `tracker:remind-stale-verifications` | Weekly, Monday at 9:00 AM |
 
@@ -303,6 +305,16 @@ php artisan tracker:remind-stale-verifications
 
 ---
 
+### `tracker:follow-up-troop-corrections`
+
+Chases requests for troop credit (troops a trooper never signed up for) that the event coordinator hasn't answered. After a week it reminds the coordinator once (`TroopCorrectionRequestedNotification`); after two weeks, or at once when the coordinator is gone or no longer active, it hands the request to the moderators' Troop Verifications queue. Prints how many it reminded and handed over. See [TROOP_CREDIT.md](TROOP_CREDIT.md#troop-credit-requests-troops-never-signed-up-for).
+
+```bash
+php artisan tracker:follow-up-troop-corrections
+```
+
+---
+
 ### `tracker:dispatch-queue-heartbeat` / `tracker:check-supervisor-health`
 
 Together they watch the queue worker. `tracker:dispatch-queue-heartbeat` queues `QueueWorkerHeartbeatJob` every minute; when a worker runs it, it records a heartbeat. `tracker:check-supervisor-health` checks every five minutes whether that heartbeat has gone stale and emails the administrators when the worker goes down and again when it recovers. The check only runs when `tracker.supervisor_check.email_enabled` is on and the queue isn't `sync`.
@@ -486,6 +498,20 @@ php artisan xenforo:import-env [--force]
 | Option | Required | Description |
 |---|---|---|
 | `--force` | No | Replace settings that are already saved |
+
+---
+
+### `wrapped:notify` (Wrapped plugin)
+
+Keeps each member's Wrapped for the year up to date and tells every active, reserve or retired member with enough troops, once a year, that theirs is ready (`WrappedReadyNotification`, through their own notification choices). Does nothing before the year opens; with the plugin's **Notify troopers** setting off it only keeps the numbers. Runs daily at 10:00 AM while the Wrapped plugin is enabled. See the [Wrapped README](../tracker-app/plugins/wrapped/README.md).
+
+```bash
+php artisan wrapped:notify [--year=2026]
+```
+
+| Option | Required | Description |
+|---|---|---|
+| `--year` | No | The year to announce (default: the year open now) |
 
 ---
 

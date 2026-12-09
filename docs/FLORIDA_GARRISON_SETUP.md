@@ -56,6 +56,30 @@ This seeds the core club structure and then adds Florida-specific regions and un
 
 The seeder also runs `tracker:synchronize-organizations` at the end.
 
+### Importing TT 1.0 data
+
+Besides the club structure, `FloridaGarrisonSeeder` imports the legacy TT 1.0 tables (`troopers`,
+`events`, `uploads`, ...) from the same database: troopers and their club memberships, costumes,
+donations, awards, events with their rosters and comments, photos, friends and achievements.
+Event comments keep their tables, line breaks and emphasis (BBCode is converted to Markdown), old
+milestones are recorded without notifying anyone, and the legacy placeholder trooper's sign-ups
+become named guests.
+
+What is specific to a garrison lives in
+`database/seeders/FloridaGarrison/Support/LegacyGarrison.php`, which defaults to Florida. Another
+garrison importing its own TT 1.0 database calls `LegacyGarrison::use([...])` before seeding, with:
+
+| Key | Meaning |
+|---|---|
+| `name` | The garrison's organization name |
+| `squads` | Legacy squad metadata keyed by organization name (`legacy_id`, `logo`, `eventForum`, `userGroup`) |
+| `placeholder_id` | The TT 1.0 trooper that stood in for guests; null when there was none |
+| `command_staff_ids` | Legacy trooper ids of actual command staff; other TT 1.0 moderators import as event coordinators. Without it every moderator stays a moderator |
+| `clubs_accepting_flag_alone` | Club permission columns (`p501`, `pMando`, ...) whose flag proves membership with no club id on file |
+| `handlers_are_members` | Whether a handler flag makes a trooper a member (default true) |
+| `visitor_squad` | The legacy squad value marking 501st members from other garrisons, who import as visitors |
+| `place_remaining_members_in_club` | Whether members with no squad or region membership join the club itself (default false) |
+
 If you prefer using the composer shortcut already defined in the app:
 
 ```bash

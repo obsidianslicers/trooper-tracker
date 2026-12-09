@@ -62,6 +62,11 @@ erDiagram
     tt_events ||--o{ tt_event_shares : has
     tt_events ||--o{ tt_event_mission_acks : has
     tt_events ||--o{ tt_event_watches : has
+    tt_event_types ||--o{ tt_events : types
+    tt_troopers ||--o{ tt_events : coordinates
+    tt_events ||--o{ tt_troop_corrections : has
+    tt_troopers ||--o{ tt_troop_corrections : requests
+    tt_event_troopers ||--o{ tt_troop_corrections : requested_for
 
     tt_event_shifts ||--o{ tt_event_troopers : has
     tt_event_shifts ||--o{ tt_event_shift_stations : has
@@ -224,11 +229,13 @@ Discovered tables: 41
 - tt_trooper_achievements
 - tt_trooper_friends
 - tt_events
+- tt_event_types
 - tt_event_shifts
 - tt_event_notifications
 - tt_event_organizations
 - tt_event_shift_stations
 - tt_event_troopers
+- tt_troop_corrections
 - tt_event_uploads
 - tt_event_upload_troopers
 - tt_event_shares
@@ -710,6 +717,7 @@ Purpose: Event master records.
 | primary_organization_id | bigint unsigned | no | FK -> tt_organizations.id, cascadeOnDelete |
 | name | varchar(256) | no |  |
 | event_type_id | bigint unsigned | no | FK -> tt_event_types.id; EventObserver fills the first offered type when unset |
+| coordinator_trooper_id | bigint unsigned | yes | FK -> tt_troopers.id, nullOnDelete; the event coordinator who runs it |
 | status | varchar(16) | no | default EventStatus::DRAFT->value |
 | create_notifications_sent_at | datetime | yes |  |
 | cancel_notifications_sent_at | datetime | yes |  |
@@ -753,8 +761,34 @@ Relationships:
 
 - Belongs To: tt_organizations (organization_id)
 - Belongs To: tt_organizations (primary_organization_id)
+- Belongs To: tt_event_types (event_type_id)
+- Belongs To: tt_troopers (coordinator_trooper_id)
 - Has Many: tt_event_shifts, tt_event_notifications, tt_event_organizations,
-  tt_event_uploads, tt_event_shares, tt_event_mission_acks, tt_event_watches
+  tt_event_uploads, tt_event_shares, tt_event_mission_acks, tt_event_watches,
+  tt_troop_corrections
+
+### tt_event_types
+
+Purpose: The kinds of event (managed under Command Staff), whether their troops count, and whether troopers must pick a costume (see [EVENTS.md](EVENTS.md#event-types)).
+
+| Column | Type | Nullable | Key / Constraints |
+| --- | --- | --- | --- |
+| id | bigint unsigned | no | PK, auto increment |
+| name | varchar(64) | no |  |
+| description | text | yes |  |
+| sort_order | integer unsigned | no | default 0 |
+| is_counted | boolean | no | default true |
+| is_costume_required | boolean | no | default true |
+| is_active | boolean | no | default true |
+| created_at | timestamp | yes | timestamps helper |
+| updated_at | timestamp | yes | timestamps helper |
+| created_id | bigint unsigned | yes | trooperstamps helper |
+| updated_id | bigint unsigned | yes | trooperstamps helper |
+| deleted_id | bigint unsigned | yes | trooperstamps helper |
+
+Relationships:
+
+- Has Many: tt_events
 
 ### tt_event_shifts
 
@@ -894,6 +928,39 @@ Relationships:
 - Belongs To: tt_organizations (organization_id)
 - Belongs To: tt_costumes (costume_id, backup_costume_id)
 - Belongs To: tt_troopers (added_by_trooper_id)
+
+### tt_troop_corrections
+
+Purpose: A trooper's request for credit for a completed event they never signed up for (see [TROOP_CREDIT.md](TROOP_CREDIT.md#troop-credit-requests-troops-never-signed-up-for)).
+
+| Column | Type | Nullable | Key / Constraints |
+| --- | --- | --- | --- |
+| id | bigint unsigned | no | PK, auto increment |
+| trooper_id | bigint unsigned | no | FK -> tt_troopers.id, cascadeOnDelete |
+| event_id | bigint unsigned | no | FK -> tt_events.id, cascadeOnDelete |
+| event_trooper_id | bigint unsigned | no | FK -> tt_event_troopers.id, cascadeOnDelete |
+| previous_status | varchar(32) | yes | sign-up status before the request; null when the request made the sign-up |
+| details | text | no | what the trooper says they did |
+| coordinator_trooper_id | bigint unsigned | yes | FK -> tt_troopers.id, nullOnDelete |
+| status | varchar(32) | no | default TroopCorrectionStatus::AWAITING_COORDINATOR->value |
+| decided_by_trooper_id | bigint unsigned | yes | FK -> tt_troopers.id, nullOnDelete |
+| decided_at | timestamp | yes |  |
+| reminded_at | timestamp | yes | when the coordinator was reminded |
+| coordinator_denied_at | timestamp | yes |  |
+| escalated_at | timestamp | yes | when it went to the moderators |
+| created_at | timestamp | yes | timestamps helper |
+| updated_at | timestamp | yes | timestamps helper |
+| deleted_at | timestamp | yes | softDeletes helper |
+| created_id | bigint unsigned | yes | trooperstamps helper |
+| updated_id | bigint unsigned | yes | trooperstamps helper |
+| deleted_id | bigint unsigned | yes | trooperstamps helper |
+
+Indexes: status
+
+Relationships:
+
+- Belongs To: tt_troopers (trooper_id, coordinator_trooper_id, decided_by_trooper_id)
+- Belongs To: tt_events, tt_event_troopers
 
 ### tt_event_uploads
 

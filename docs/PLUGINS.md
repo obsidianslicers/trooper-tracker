@@ -486,6 +486,7 @@ These plugins ship in `tracker-app/plugins`. Each has a README covering what it 
 | Discord (`discord`) | Announces newly posted events in a Discord channel, mentioning the hosting organization's role | [README](../tracker-app/plugins/discord/README.md) |
 | Google Sheets (`google-sheets`) | Lets the club synchronizers and member lookups read a club's roster from a Google Sheet | [README](../tracker-app/plugins/google-sheets/README.md) |
 | HoloNet (`holonet`) | Links garrison trackers, so a trooper's service record shows troops done on other trackers | [README](../tracker-app/plugins/holonet/README.md) |
+| Of Our Own (`of-our-own`) | A public reader for the novel *Of Our Own*, chapter by chapter with a bookmark, open to anyone signed in or not | [README](../tracker-app/plugins/of-our-own/README.md) |
 | Sentry (`sentry`) | Sends server and browser errors to Sentry | [README](../tracker-app/plugins/sentry/README.md) |
 | Wrapped (`wrapped`) | A Star Wars themed, animated recap of each trooper's year, opening in December, with a yearly notification and past years to watch again | [README](../tracker-app/plugins/wrapped/README.md) |
 | XenForo (`xenforo`) | Forum login, user sync, event threads and replies, forum notifications and forum donations | [README](../tracker-app/plugins/xenforo/README.md) |

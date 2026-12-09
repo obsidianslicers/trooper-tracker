@@ -52,7 +52,10 @@ The seeded sections (in sort order) are:
 | 6 | Signing Up for Events | `fa-clipboard-check` |
 | 7 | Guests | `fa-user-group` |
 | 8 | Friends | `fa-handshake` |
-| 9 | How-To Videos | `fa-circle-play` |
+| 9 | Service Records & Photos | `fa-medal` |
+| 10 | Notifications & the Mobile App | `fa-bell` |
+| 11 | Your Account | `fa-user-gear` |
+| 12 | How-To Videos | `fa-circle-play` |
 
 ---
 

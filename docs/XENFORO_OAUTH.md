@@ -237,6 +237,10 @@ How group sync works:
 - Troop Tracker reads the current XenForo user
 - it preserves non-Troop-Tracker-managed secondary groups
 - it adds or removes organization-related XenForo groups based on Troop Tracker memberships
+- a trooper assigned to a region or unit gets the groups of that organization and its ancestors, by
+  the membership status of the nearest organization above it that they hold a membership in
+- a reserve member of an organization with no reserve group gets its active group, since reserve
+  members are still members; a retired member gets the retired group, or none when it isn't set
 
 Benefit:
 
