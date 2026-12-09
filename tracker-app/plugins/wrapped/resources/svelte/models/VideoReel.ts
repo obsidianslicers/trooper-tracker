@@ -60,7 +60,7 @@ export interface Reel {
 }
 
 const SECONDS: Record<Scene['kind'], number> = {
-    intro: 6,
+    intro: 9.5,
     stat: 3.2,
     months: 3.8,
     ranked: 3.8,
@@ -478,7 +478,7 @@ const PAINTERS: {
 } = {
     intro: (pen, scene) => {
         const ctx = pen.ctx;
-        const prelude = Math.min(ease(pen.t, 0, 0.4), 1 - ease(pen.t, 1.7, 0.4));
+        const prelude = Math.min(ease(pen.t, 0, 0.6), 1 - ease(pen.t, 2.6, 0.6));
 
         if (prelude > 0) {
             pen.y = 900;
@@ -489,9 +489,10 @@ const PAINTERS: {
         }
 
         // The opening crawl: gold text rising away into the stars.
-        const scroll = ease(pen.t, 2, 4) * 2300;
+        // Steady, like the page's 7 s linear crawl.
+        const scroll = Math.min(1, Math.max(0, (pen.t - 3) / 6.5)) * 2300;
         ctx.save();
-        ctx.globalAlpha *= ease(pen.t, 2, 0.3);
+        ctx.globalAlpha *= ease(pen.t, 3, 0.3);
         ctx.fillStyle = GOLD;
         let y = 1920 - scroll + 300;
         const lines: [string, number][] = [
