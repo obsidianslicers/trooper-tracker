@@ -40,6 +40,13 @@ vi.mock('sortablejs', () => ({
         },
     },
 }));
+vi.mock('bootstrap', () => ({
+    Modal: class {
+        show() {}
+        hide() {}
+        dispose() {}
+    },
+}));
 vi.mock('../../../../../../resources/js/custom/date-picker.js', () => ({
     usesNativePicker: () => false,
     attachDatePicker: () => ({ sync: vi.fn(), destroy: vi.fn() }),
@@ -159,7 +166,7 @@ describe('ShiftRow', () => {
         show(shift({ stations }));
 
         await fireEvent.click(screen.getAllByTitle('Remove station')[0]);
-        // Bootstrap keeps the modal aria-hidden while it fades in
+        // Bootstrap is stubbed, so nothing lifts the modal's aria-hidden
         const dialog = screen.getByText('Remove station Entrance?').closest('.modal') as HTMLElement;
 
         await fireEvent.click(within(dialog).getByRole('button', { name: 'Remove', hidden: true }));
