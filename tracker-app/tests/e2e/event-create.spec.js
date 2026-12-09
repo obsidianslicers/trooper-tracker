@@ -59,8 +59,19 @@ Can troopers carry blasters: No`);
 
     await expect(field(page, 'Name')).toHaveValue('E2E Pasted Troop');
     await expect(field(page, 'Starts')).toHaveValue('2030-12-13 9:30AM');
-    await openSection(page, /^Venue Permissions/);
+
+    // The sections holding something the message filled in open by themselves.
+    await expect(page.getByRole('button', { name: /^Location/ })).toHaveAttribute('aria-expanded', 'true');
+    await expect(field(page, 'Venue')).toBeVisible();
+    await expect(field(page, 'Venue')).toHaveValue('Main Library');
+    await expect(field(page, 'Allow Blasters')).toBeVisible();
     await expect(chosen(page, 'Allow Blasters')).toHaveText('No');
+    await expect(page.getByRole('button', { name: /^Contact Information/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(field(page, 'Contact Name')).toBeHidden();
+
+    // And still close like any other section.
+    await page.getByRole('button', { name: /^Location/ }).click();
+    await expect(field(page, 'Venue')).toBeHidden();
 });
 
 test('on a phone, the events list shows its Create button without scrolling the table', async ({ page }) => {

@@ -34,6 +34,32 @@
         coordinator_options = null,
     }: Props = $props();
 
+    /** The fields in each collapsed section; a section a pasted request filled in starts open. */
+    const SECTIONS = {
+        location: ["latitude", "longitude", "venue", "venue_address"],
+        contact: ["contact_name", "contact_phone", "contact_email"],
+        limits: [
+            "expected_attendees",
+            "requested_number_characters",
+            "requested_character_types",
+            "shifts_allowed",
+            "tentative_signups_allowed",
+            "troopers_allowed",
+            "handlers_allowed",
+            "friends_allowed",
+            "guests_allowed",
+        ],
+        logistics: [
+            "secure_staging_area",
+            "parking_available",
+            "allow_blasters",
+            "allow_props",
+            "accessible",
+            "amenities",
+        ],
+        misc: ["comments", "require_mission_brief_ack", "referred_by"],
+    } as const;
+
     let event_type = $derived(
         event_types.find((type) => type.value == vm.form.event_type_id),
     );
@@ -119,7 +145,10 @@
         />
     </InputContainer>
 
-    <AccordionPanel label={t("Location (Mission Coordinates)")}>
+    <AccordionPanel
+        label={t("Location (Mission Coordinates)")}
+        open={vm.wasPasted(SECTIONS.location)}
+    >
         <div class="row">
             <div class="col-12 col-md-6 mb-3">
                 <InputText
@@ -155,7 +184,10 @@
         </InputHelp>
     </AccordionPanel>
 
-    <AccordionPanel label={t("Contact Information (Point of Contact)")}>
+    <AccordionPanel
+        label={t("Contact Information (Point of Contact)")}
+        open={vm.wasPasted(SECTIONS.contact)}
+    >
         <InputContainer>
             <InputText
                 label={t("Contact Name")}
@@ -179,6 +211,7 @@
 
     <AccordionPanel
         label={t("Character Requests & Attendee Limits (Trooper Quotas)")}
+        open={vm.wasPasted(SECTIONS.limits)}
     >
         <div class="row">
             <div class="col-12 col-md-6 mb-3">
@@ -283,6 +316,7 @@
 
     <AccordionPanel
         label={t("Venue Permissions & Amenities (Logistics & Support)")}
+        open={vm.wasPasted(SECTIONS.logistics)}
     >
         <div class="row">
             <div class="col-12 col-md-6 mb-3">
@@ -325,7 +359,10 @@
         />
     </AccordionPanel>
 
-    <AccordionPanel label={t("Miscellaneous (Mission Brief)")}>
+    <AccordionPanel
+        label={t("Miscellaneous (Mission Brief)")}
+        open={vm.wasPasted(SECTIONS.misc)}
+    >
         <InputContainer>
             <InputMarkdown
                 label={t("Comments")}

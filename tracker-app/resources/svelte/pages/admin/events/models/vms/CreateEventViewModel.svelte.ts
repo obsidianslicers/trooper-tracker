@@ -59,14 +59,19 @@ export class CreateEventViewModel extends EventFormViewModel<
 
         const parser = this.club ? PARSERS[this.club] : undefined;
         const parsed = parser ? parser(message) : {};
+        const pasted: string[] = [];
 
         for (const [field, value] of Object.entries(parsed)) {
             if (value === null || value === undefined || field === "source") {
                 continue;
             }
             (this.form as unknown as Record<string, unknown>)[field] = this.toField(field, value);
+            if (value !== "") {
+                pasted.push(field);
+            }
         }
 
+        this.pasted_fields = pasted;
         this.mode = "manual";
     };
 

@@ -51,6 +51,13 @@ export abstract class EventFormViewModel<
     /** Holds the inputs plugins add to the form (their markup comes from the server). */
     plugin_fields: HTMLElement | null = $state(null);
 
+    /** The fields a pasted request filled in, so their sections open to be checked. */
+    pasted_fields: string[] = $state([]);
+
+    wasPasted(fields: readonly string[]): boolean {
+        return fields.some((field) => this.pasted_fields.includes(field));
+    }
+
     organizationError(organization_id: number, field: string): string | undefined {
         return (this.form.errors as Record<string, string>)[
             `organizations.${organization_id}.${field}`
