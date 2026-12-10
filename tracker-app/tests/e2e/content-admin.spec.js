@@ -190,6 +190,15 @@ test.describe('FAQ', () => {
         await reader.getByText(seeded.faqQuestion).first().click();
         await expect(reader.getByText('cooling vest').first()).toBeVisible();
 
+        // Keyboard users open and close it with Enter and Space.
+        const question = reader.getByRole('button', { name: seeded.faqQuestion });
+        for (const key of ['Enter', ' ']) {
+            await expect(reader.locator('.collapsing')).toHaveCount(0);
+            const was = await question.getAttribute('aria-expanded');
+            await question.press(key);
+            await expect(question).toHaveAttribute('aria-expanded', was === 'true' ? 'false' : 'true');
+        }
+
         await page.goto('/admin/faq');
         await rowFor(page, seeded.faqSection).getByRole('button', { name: 'Toggle section items' }).click();
         const item = rowFor(page, seeded.faqQuestion);
