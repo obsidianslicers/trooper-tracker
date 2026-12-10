@@ -10,7 +10,7 @@
     {#snippet quick()}
         <button
             type="button"
-            class={["btn btn-sm rounded-pill", vm.only_mine ? "btn-success" : "btn-outline-success"]}
+            class={["btn btn-sm", vm.only_mine ? "btn-success" : "btn-outline-success"]}
             aria-pressed={vm.only_mine}
             onclick={vm.toggleOnlyMine}
         >
@@ -20,7 +20,7 @@
         </button>
         <button
             type="button"
-            class={["btn btn-sm rounded-pill", vm.needs_troopers ? "btn-danger" : "btn-outline-danger"]}
+            class={["btn btn-sm", vm.needs_troopers ? "btn-danger" : "btn-outline-danger"]}
             aria-pressed={vm.needs_troopers}
             onclick={vm.toggleNeedsTroopers}
         >
