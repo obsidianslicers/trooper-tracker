@@ -11,6 +11,8 @@
         canClose,
     } = $props();
 
+    const title_id = "id-" + crypto.randomUUID();
+
     let modalElement: HTMLDivElement;
     let modalInstance: BoostrapModal;
     // Bootstrap ignores show() and hide() while the modal is still fading, so a quick confirm (or
@@ -29,6 +31,20 @@
     };
     const PHASE_EVENTS = ["show.bs.modal", "shown.bs.modal", "hide.bs.modal", "hidden.bs.modal"];
 
+    // Bootstrap gives focus back to the opener only for its own data-bs-toggle buttons. These
+    // modals open from script, so remember what had focus and return to it on close.
+    let opener: HTMLElement | null = null;
+    const rememberOpener = () => {
+        const active = document.activeElement;
+        opener ??= active instanceof HTMLElement && active !== document.body ? active : null;
+    };
+    const returnFocus = () => {
+        if (opener?.isConnected && !opener.closest(".modal:not(.show)")) {
+            opener.focus();
+        }
+        opener = null;
+    };
+
     onMount(() => {
         modalInstance = new BoostrapModal(modalElement);
 
@@ -43,17 +59,18 @@
                 hiding = false;
                 if (show) {
                     modalInstance.show();
+                    return;
                 }
-                return;
-            }
-            // closed by Bootstrap itself (backdrop click, ESC key, etc.)
-            if (show) {
+            } else if (show) {
+                // closed by Bootstrap itself (backdrop click, ESC key, etc.)
                 show = false;
                 canClose?.();
             }
+            returnFocus();
         };
 
         PHASE_EVENTS.forEach((name) => modalElement.addEventListener(name, trackPhase));
+        modalElement.addEventListener("show.bs.modal", rememberOpener);
         modalElement.addEventListener("shown.bs.modal", handleShown);
         modalElement.addEventListener("hidden.bs.modal", handleHidden);
 
@@ -62,6 +79,7 @@
         }
 
         return () => {
+            modalElement.removeEventListener("show.bs.modal", rememberOpener);
             modalElement.removeEventListener("shown.bs.modal", handleShown);
             modalElement.removeEventListener("hidden.bs.modal", handleHidden);
         };
@@ -113,11 +131,12 @@
     class="modal fade"
     tabindex="-1"
     aria-hidden="true"
+    aria-labelledby={title_id}
 >
     <div class={["modal-dialog", { "modal-fullscreen": fullscreen }]}>
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">{title}</h5>
+                <h5 class="modal-title" id={title_id}>{title}</h5>
                 {#if canClose}
                     <button
                         type="button"
