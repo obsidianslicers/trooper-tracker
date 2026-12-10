@@ -91,6 +91,7 @@
                             Galactic Academy
                         </a>
                     </li>
+                    @pluginSlot('footer.clubs')
                 </ul>
             </div>
 
@@ -151,6 +152,7 @@
                             Ben Rothman <span class="text-muted">(TK60421)</span>
                         </a>
                     </li>
+                    @pluginSlot('footer.credits')
                     <li class="mt-5">
                         <p class="text-muted">
                             <a href="https://github.com/obsidianslicers"
@@ -194,4 +196,6 @@
             </div>
         </div>
     @endif
+
+    @pluginSlot('footer.bottom')
 </footer>
