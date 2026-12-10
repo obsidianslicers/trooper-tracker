@@ -32,14 +32,14 @@
 <div class="col-md-3">
     <div class={["card border-0 shadow-sm h-100", accent && `border-start ${accent} border-4`]}>
         <div class="card-body">
-            <h6
-                class={["text-uppercase small fw-bold", danger ? "text-danger" : "text-muted"]}
+            <h3
+                class={["h6 text-uppercase small fw-bold", danger ? "text-danger" : "text-muted"]}
                 use:tooltip={help}
             >
                 <i class="fa-fw fa-solid {icon} me-1"></i>
                 {label}
-            </h6>
-            <h2 class="display-6 fw-bold {tone}">{value}</h2>
+            </h3>
+            <h2 class="display-6 fw-bold {tone}" role="presentation">{value}</h2>
             {#if note}
                 <small class="text-muted">{note}</small>
             {/if}

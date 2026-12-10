@@ -8,11 +8,16 @@
     }
 
     let { id, children }: Props = $props();
-    const tabs = getContext<{ current: string | null }>(TABS_CONTEXT);
+    const tabs = getContext<{ prefix: string; current: string | null }>(TABS_CONTEXT);
 </script>
 
 {#if tabs && tabs.current === id}
-    <div class="tab-pane active">
+    <div
+        class="tab-pane active"
+        role="tabpanel"
+        id="{tabs.prefix}-panel-{id}"
+        aria-labelledby="{tabs.prefix}-tab-{id}"
+    >
         {@render children()}
     </div>
 {/if}

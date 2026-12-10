@@ -11,7 +11,7 @@
 </script>
 
 <div class="mb-5">
-    <h5>{t("Trooper Approvals")}</h5>
+    <h2 class="h5">{t("Trooper Approvals")}</h2>
 
     {#if vm.trooper_approvals.length > 0}
         <p class="text-muted small mb-3">

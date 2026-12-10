@@ -16,6 +16,7 @@ const fake = vi.hoisted(() => {
 
         show() {
             if (this.fading || this.element.classList.contains('show')) return;
+            this.element.dispatchEvent(new Event('show.bs.modal'));
             this.fading = true;
             this.element.classList.add('show');
         }
@@ -89,5 +90,30 @@ describe('Modal', () => {
 
         expect(open.onCancel).toHaveBeenCalled();
         expect(container.ownerDocument.querySelector('.modal')!.classList.contains('show')).toBe(false);
+    });
+
+    it('is named by its title', () => {
+        render(ConfirmationModal, props(true));
+        const modal = document.querySelector('.modal')!;
+
+        const title = document.getElementById(modal.getAttribute('aria-labelledby')!);
+
+        expect(title?.classList.contains('modal-title')).toBe(true);
+        expect(title?.textContent?.trim()).not.toBe('');
+    });
+
+    it('gives focus back to what opened it when it closes', async () => {
+        const opener = document.body.appendChild(document.createElement('button'));
+        opener.focus();
+        const open = props(true);
+        const { rerender } = render(ConfirmationModal, open);
+        fake.instance!.endFade();
+        (document.querySelector('.modal') as HTMLElement).focus();
+
+        await rerender({ ...open, show: false });
+        fake.instance!.endFade();
+
+        expect(document.activeElement).toBe(opener);
+        opener.remove();
     });
 });

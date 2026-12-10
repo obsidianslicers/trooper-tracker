@@ -16,7 +16,7 @@
     };
 </script>
 
-<h5 class="mt-4">{t("Your Requests")}</h5>
+<h2 class="h5 mt-4">{t("Your Requests")}</h2>
 
 {#if requests.length > 0}
     <div class="row row-cols-1 row-cols-md-2 g-4">

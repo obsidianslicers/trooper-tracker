@@ -15,10 +15,10 @@
 </script>
 
 <SlimCard>
-    <h4 class="text-danger text-center mb-3">
+    <h2 class="h4 text-danger text-center mb-3">
         <i class="fa fa-fw fa-exclamation-triangle"></i>
         {t("This operation cannot be undone or reversed.")}
-    </h4>
+    </h2>
     <form onsubmit={vm.submit}>
         <InputContainer>
             <TrooperPicker

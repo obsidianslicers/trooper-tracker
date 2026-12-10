@@ -9,3 +9,13 @@ function setIcon(collapseEl, open) {
 
 document.addEventListener('show.bs.collapse', (event) => setIcon(event.target, true));
 document.addEventListener('hide.bs.collapse', (event) => setIcon(event.target, false));
+
+// An accordion card's title (components/accordion-card.blade.php) is a role="button" span, so
+// Enter and Space don't click it by themselves.
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const toggle = event.target instanceof Element && event.target.closest('.accordion-card-toggle');
+    if (!toggle) return;
+    event.preventDefault();
+    toggle.click();
+});

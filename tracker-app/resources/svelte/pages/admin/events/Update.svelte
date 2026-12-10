@@ -37,7 +37,7 @@
     const default_tab = tabs.includes(requested_tab ?? "") ? requested_tab : "overview";
 </script>
 
-<h4 class="mb-1">{data.name}</h4>
+<h2 class="h4 mb-1">{data.name}</h2>
 <p class="text-muted small mb-3">
     {t("Status: :status", { status: data.status_label })}
     &middot;

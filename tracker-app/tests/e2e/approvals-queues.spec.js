@@ -73,7 +73,7 @@ test.describe('permission requests', () => {
     async function requestPromotion(page, name, role) {
         await page.goto('/admin/troopers/permissions/create');
 
-        await page.getByLabel('Trooper').click();
+        await page.getByRole('textbox', { name: 'Trooper', exact: true }).click();
         const modal = page.getByRole('dialog');
         await modal.getByRole('textbox').fill(name);
         await modal.getByRole('button', { name }).click();

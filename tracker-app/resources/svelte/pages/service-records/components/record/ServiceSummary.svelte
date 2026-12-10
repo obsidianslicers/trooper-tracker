@@ -12,7 +12,7 @@
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
-        <h6 class="text-muted text-uppercase small fw-bold mb-3">{t("Service Summary")}</h6>
+        <h3 class="h6 text-muted text-uppercase small fw-bold mb-3">{t("Service Summary")}</h3>
         <div class="row g-2">
             <div class="col-6">
                 <div class="p-3 border rounded text-center">
@@ -81,7 +81,7 @@
 
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-dark text-white">
-        <h5 class="card-title mb-0">{t("Achievements")}</h5>
+        <h3 class="h5 card-title mb-0">{t("Achievements")}</h3>
     </div>
     <ul class="list-group list-group-flush">
         {#each summary.milestones as milestone (milestone.description)}

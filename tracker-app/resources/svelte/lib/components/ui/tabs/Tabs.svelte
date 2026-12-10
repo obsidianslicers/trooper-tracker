@@ -8,6 +8,9 @@
 
     let { children, defaultTab }: Props = $props();
 
+    // Ties each tab to its panel for screen readers (aria-controls / aria-labelledby).
+    const prefix = $props.id();
+
     // Create reactive state for the active tab ID
     let activeTab: string | null = $state(null);
 
@@ -20,6 +23,7 @@
 
     // Share the state with all children
     setContext(TABS_CONTEXT, {
+        prefix,
         get current() {
             return activeTab;
         },

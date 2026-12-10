@@ -1311,3 +1311,10 @@ img.forum-smiley {
     height: 1.2em;
     vertical-align: middle;
 }
+
+// an accordion card's title stretches over its whole header to open it; the copy-link button
+// sits above that
+.faq-copy-link {
+    position: relative;
+    z-index: 2;
+}

@@ -123,7 +123,7 @@ test.describe('as a moderator', () => {
         await picker.getByLabel('Search').fill(seeded.recruitTarget);
         await picker.getByRole('button').filter({ hasText: seeded.recruitTarget }).first().click();
 
-        await page.getByLabel('Assign to Unit', { exact: true }).click();
+        await page.getByRole('textbox', { name: 'Assign to Unit', exact: true }).click();
         const units = page.getByRole('dialog');
         await units.getByRole('textbox').fill('E2E Squad');
         await units.getByRole('button').filter({ hasText: 'E2E Squad' }).first().click();

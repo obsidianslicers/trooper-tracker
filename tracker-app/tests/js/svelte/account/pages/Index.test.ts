@@ -92,7 +92,7 @@ describe('Account Index', () => {
         expect(tabs.indexOf('Credit Requests')).toBe(tabs.indexOf('Memberships') + 1);
         expect(tabs.indexOf('Delete Account')).toBeGreaterThan(tabs.indexOf('Credit Requests'));
 
-        await fireEvent.click(screen.getByRole('button', { name: 'Credit Requests' }));
+        await fireEvent.click(screen.getByRole('tab', { name: 'Credit Requests' }));
 
         expect(screen.getByRole('link', { name: 'Parade of Lights' }).getAttribute('href')).toBe('/events/troop-corrections/2');
         expect(screen.getByText('Denied')).toBeTruthy();
@@ -101,10 +101,33 @@ describe('Account Index', () => {
         expect(screen.getByRole('link', { name: 'Request Troop Credit' }).getAttribute('href')).toBe('/events.troop-correction-form');
     });
 
+    it('moves along the tabs with the arrow keys and opens one with Enter', async () => {
+        render(Index);
+        const profile = screen.getByRole('tab', { name: 'Profile' });
+        const notifications = screen.getByRole('tab', { name: 'Notifications' });
+        const all = screen.getAllByRole('tab');
+        expect(all.filter((tab) => tab.tabIndex === 0)).toEqual([profile]);
+
+        profile.focus();
+        await fireEvent.keyDown(profile, { key: 'ArrowRight' });
+        expect(document.activeElement).toBe(notifications);
+        expect(notifications.getAttribute('aria-selected')).toBe('false');
+
+        await fireEvent.keyDown(notifications, { key: 'ArrowLeft' });
+        await fireEvent.keyDown(profile, { key: 'ArrowLeft' });
+        expect(document.activeElement).toBe(all[all.length - 1]);
+
+        await fireEvent.keyDown(all[all.length - 1], { key: 'Home' });
+        await fireEvent.keyDown(profile, { key: 'ArrowRight' });
+        await fireEvent.click(notifications);
+        expect(notifications.getAttribute('aria-selected')).toBe('true');
+        expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(notifications.id);
+    });
+
     it('shows the Credit Requests tab before any request, with a way to ask', async () => {
         render(Index);
 
-        await fireEvent.click(screen.getByRole('button', { name: 'Credit Requests' }));
+        await fireEvent.click(screen.getByRole('tab', { name: 'Credit Requests' }));
 
         expect(screen.getByText('No credit requests.')).toBeTruthy();
         expect(screen.getByRole('link', { name: 'Request Troop Credit' })).toBeTruthy();
