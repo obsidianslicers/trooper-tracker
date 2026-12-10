@@ -69,4 +69,23 @@ class PageSlotsTest extends TestCase
         $this->assertStringContainsString('Login bottom', $slots['page.bottom']);
         $this->assertStringNotContainsString('Signup bottom', $slots['page.bottom']);
     }
+
+    public function test_footer_shows_its_plugin_slots_in_order_to_guests(): void
+    {
+        foreach (['footer.clubs', 'footer.links', 'footer.credits', 'footer.bottom'] as $slot)
+        {
+            $this->slots->add($slot, 'slot-test::greeting', ['greeting' => "In {$slot}"]);
+        }
+
+        $this->get(route('faq'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                '<footer>',
+                'Galactic Academy', 'In footer.clubs',
+                'Report Issues', 'In footer.links',
+                'Ben Rothman', 'In footer.credits',
+                'In footer.bottom',
+                '</footer>',
+            ], false);
+    }
 }

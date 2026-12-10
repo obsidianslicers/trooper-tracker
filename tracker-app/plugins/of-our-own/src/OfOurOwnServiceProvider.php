@@ -8,7 +8,7 @@ use App\Plugins\PluginServiceProvider;
 use TroopTracker\Plugins\OfOurOwn\Support\Book;
 
 /**
- * Entry point for the Of Our Own plugin: a menu link, the reader's styles and its
+ * Entry point for the Of Our Own plugin: a footer link, the reader's styles and its
  * loading signal.
  * The pages themselves are in routes/public.php.
  */
@@ -25,8 +25,8 @@ class OfOurOwnServiceProvider extends PluginServiceProvider
     public function bootPlugin(): void
     {
         $this->addToSlot(
-            'navbar.links',
-            'of-our-own::navbar.of-our-own-link',
+            'footer.links',
+            'of-our-own::footer-link',
             fn (): array => ['menu_title' => $this->app->make(Book::class)->title()],
         );
 
