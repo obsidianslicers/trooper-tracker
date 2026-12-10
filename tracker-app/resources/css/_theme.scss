@@ -96,11 +96,9 @@ $themes: (
 // --- 2. DYNAMIC THEMING LOOP ---
 @each $name, $map in $themes {
     $primary: map.get($custom-theme-colors, $name);
-    $contrast-color: #fff;
-
-    @if $name =='stormtrooper' {
-        $contrast-color: #000;
-    }
+    // Every theme's primary is bright (white, orange, red, gold, cyan): white text on it is
+    // 1.8 to 4:1, black 5.3:1 or more
+    $contrast-color: #000;
 
     body.theme-#{$name}, div.theme-#{$name} {
         // --- Core Base ---
@@ -163,6 +161,11 @@ $themes: (
             --bs-btn-hover-bg: #{color.adjust($primary, $lightness: -10%)};
             --bs-btn-hover-border-color: #{color.adjust($primary, $lightness: -10%)};
             --bs-btn-hover-color: #{$contrast-color};
+        }
+
+        // Darkly's .text-primary is its own blue in every theme, 2.7:1 on these backgrounds
+        .text-primary {
+            color: #{$primary} !important;
         }
 
         // Darkly's outline-primary keeps its own blue whatever the theme, too dark to read here
@@ -313,4 +316,131 @@ $themes: (
     a:not(.btn, .nav-link, .dropdown-item, .badge, .card-link, .page-link, .list-group-item, .alert-link) {
     text-decoration: underline;
     text-underline-offset: 0.15em;
+}
+
+// --- Status colours ---
+// Darkly's success, info and danger fills are too light for its white text (2.4 to 3.8:1), and
+// white on its warning or light fills can't be made readable at all. Deeper fills keep the white
+// text at 4.5:1 or more; warning and light fills get dark text. Text set in these colours
+// (.text-danger, outline buttons) uses a lighter tone, readable on every theme's cards. Darkly
+// reads one --bs-*-rgb for both .bg-* and .text-*, so the text colour is set on its own.
+$status-fills: (
+    success: #008664,
+    info: #217cb9,
+    danger: #c0392b,
+);
+$status-text: (
+    success: #00bc8c,
+    info: #4aa3df,
+    danger: #f27a70,
+    warning: #f39c12,
+);
+$on-light: #000;
+$muted-on-light: rgba(0, 0, 0, 0.7);
+$light-fills: (
+    warning: #f39c12,
+    light: #adb5bd,
+);
+
+body {
+    // Darkly's muted grey (#888) is 3.6:1 on the lighter cards, and .text-secondary is its
+    // button grey (#444), 2.2:1 on black
+    .text-muted,
+    .text-secondary,
+    .form-text {
+        color: #9a9a9a !important;
+    }
+
+    @each $name, $fill in $status-fills {
+        --bs-#{$name}-rgb: #{color.channel($fill, "red", $space: rgb)},
+            #{color.channel($fill, "green", $space: rgb)},
+            #{color.channel($fill, "blue", $space: rgb)};
+
+        .btn-#{$name} {
+            --bs-btn-bg: #{$fill};
+            --bs-btn-border-color: #{$fill};
+            --bs-btn-hover-bg: #{color.adjust($fill, $lightness: -6%)};
+            --bs-btn-hover-border-color: #{color.adjust($fill, $lightness: -6%)};
+            --bs-btn-active-bg: #{color.adjust($fill, $lightness: -9%)};
+            --bs-btn-active-border-color: #{color.adjust($fill, $lightness: -9%)};
+            --bs-btn-disabled-bg: #{$fill};
+            --bs-btn-disabled-border-color: #{$fill};
+        }
+
+        .text-bg-#{$name} {
+            background-color: rgba(var(--bs-#{$name}-rgb), var(--bs-bg-opacity, 1)) !important;
+        }
+
+        .alert-#{$name} {
+            background-color: #{$fill};
+        }
+
+        .btn-outline-#{$name} {
+            --bs-btn-hover-bg: #{$fill};
+            --bs-btn-hover-border-color: #{$fill};
+            --bs-btn-active-bg: #{$fill};
+            --bs-btn-active-border-color: #{$fill};
+        }
+    }
+
+    @each $name, $fill in $light-fills {
+        .btn-#{$name},
+        .btn-outline-#{$name} {
+            --bs-btn-hover-color: #{$on-light};
+            --bs-btn-active-color: #{$on-light};
+        }
+
+        .btn-#{$name} {
+            --bs-btn-color: #{$on-light};
+            --bs-btn-disabled-color: #{$on-light};
+        }
+
+        .text-bg-#{$name},
+        .badge.bg-#{$name} {
+            color: #{$on-light} !important;
+        }
+
+        .table-#{$name} {
+            --bs-table-color: #{$on-light};
+            --bs-table-striped-color: #{$on-light};
+            --bs-table-active-color: #{$on-light};
+            --bs-table-hover-color: #{$on-light};
+        }
+
+        .bg-#{$name} {
+            --bs-table-color: #{$on-light};
+            color: #{$on-light};
+        }
+
+        :is(.bg-#{$name}, .text-bg-#{$name}, .table-#{$name}) .text-muted {
+            color: #{$muted-on-light} !important;
+        }
+    }
+
+    // a dark card header that asks for white text keeps it for its title too (the theme's heading
+    // colour, Sith red, is 3.3:1 there)
+    .card-header.bg-dark.text-white :is(h1, h2, h3, h4, h5, h6) {
+        color: inherit;
+    }
+
+    .alert-warning {
+        color: #{$on-light};
+
+        .text-muted {
+            color: #{$muted-on-light} !important;
+        }
+    }
+
+    @each $name, $text in $status-text {
+        .text-#{$name} {
+            color: #{$text} !important;
+        }
+
+        .btn-outline-#{$name} {
+            --bs-btn-color: #{$text};
+            --bs-btn-border-color: #{$text};
+            --bs-btn-disabled-color: #{$text};
+            --bs-btn-disabled-border-color: #{$text};
+        }
+    }
 }
