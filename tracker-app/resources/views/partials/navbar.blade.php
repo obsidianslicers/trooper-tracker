@@ -2,6 +2,20 @@
      aria-label="{{ __('layout.Main') }}">
     <div class="container-fluid">
         @include('partials.inc.navbar-brand')
+        @auth
+            @if(Auth::user()->membership_status?->value === 'active')
+                {{-- On narrow screens, beside the menu button rather than inside the menu. --}}
+                @php
+                    $navbar_compact = trim(app(\App\Plugins\PluginSlots::class)
+                        ->render('navbar.compact', get_defined_vars()));
+                @endphp
+                @if($navbar_compact !== '')
+                    <ul class="navbar-nav flex-row ms-auto me-2 d-lg-none">
+                        {!! $navbar_compact !!}
+                    </ul>
+                @endif
+            @endif
+        @endauth
         <button class="navbar-toggler"
                 type="button"
                 data-bs-toggle="collapse"

@@ -136,6 +136,21 @@ class WrappedPagesTest extends TestCase
             ->assertSeeInOrder(['navbar-search', 'navbar-links', 'wrapped-nav', '2026 Wrapped', 'Events'], false);
     }
 
+    public function test_phones_see_the_menu_item_beside_the_menu_button(): void
+    {
+        $this->travelTo('2026-12-08 12:00');
+
+        $this->actingAs($this->trooper)->get(route('plugins.wrapped.index'))
+            ->assertSeeInOrder([
+                'navbar-brand',
+                'd-lg-none',
+                'class="nav-item wrapped-nav"',
+                '2026 Wrapped',
+                'navbar-toggler',
+                'class="nav-item wrapped-nav d-none d-lg-flex"',
+            ], false);
+    }
+
     public function test_the_story_json_waits_for_the_year_and_needs_troops(): void
     {
         $this->travelTo('2026-11-20 12:00');

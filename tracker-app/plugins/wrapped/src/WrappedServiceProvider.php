@@ -37,12 +37,16 @@ class WrappedServiceProvider extends PluginServiceProvider
             'wrapped::plugin.Your Wrapped is ready',
         );
 
-        $this->addToSlot(
-            'navbar.start',
-            'wrapped::navbar.wrapped-link',
-            data: fn (): array => ['year' => $this->featuredYear()],
-            when: fn (): bool => $this->isMember() && $this->featuredYear() !== null,
-        );
+        // Wide screens show it in the menu; narrow ones beside the menu button, never folded away.
+        foreach (['navbar.start' => false, 'navbar.compact' => true] as $slot => $compact)
+        {
+            $this->addToSlot(
+                $slot,
+                'wrapped::navbar.wrapped-link',
+                data: fn (): array => ['year' => $this->featuredYear(), 'compact' => $compact],
+                when: fn (): bool => $this->isMember() && $this->featuredYear() !== null,
+            );
+        }
 
         $this->addToSlot(
             'page.bottom',

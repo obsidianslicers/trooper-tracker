@@ -1,10 +1,11 @@
 <x-nav-link :url="route('plugins.wrapped.show', ['year' => $year])"
-            class="wrapped-nav"
+            @class(['wrapped-nav', 'd-none d-lg-flex' => !($compact ?? false)])
             :data-wrapped-story="route('plugins.wrapped.story', ['year' => $year])">
     <i class="fa fa-fw fa-star wrapped-nav-star"
        aria-hidden="true"></i>
     {{ __('wrapped::wrapped.:year Wrapped', ['year' => $year]) }}
 </x-nav-link>
+@once
 @vite('plugins/wrapped/resources/svelte/wrapped.ts')
 
 <style>
@@ -49,7 +50,7 @@
 
     @media (max-width: 991.98px) {
         .wrapped-nav {
-            margin: 0.5rem 0;
+            margin-right: 0;
         }
     }
 
@@ -61,3 +62,4 @@
         }
     }
 </style>
+@endonce

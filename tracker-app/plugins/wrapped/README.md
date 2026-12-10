@@ -16,7 +16,8 @@ The plugin is off until an administrator enables it (**Command Staff > Plugins**
   watch it, and every past year they trooped in, from **Wrapped** (`/plugins/wrapped`, also a
   button on their own service record).
 - **The menu links the new year** (`:year Wrapped`, a glowing item in the navbar, left of Events,
-  `navbar.start` slot) from the opening day until the end of January. The menu link and the
+  `navbar.start` slot) from the opening day until the end of January. On phones it sits beside
+  the menu button instead of inside the menu (`navbar.compact` slot). The menu link and the
   corner star play the story over the page the trooper is on (`/plugins/wrapped/{year}/story`
   loads it as JSON); opened in a new tab, they go to the Wrapped page.
 - **Command Staff preview** (setting, off by default): moderators, Staff Officers and System
