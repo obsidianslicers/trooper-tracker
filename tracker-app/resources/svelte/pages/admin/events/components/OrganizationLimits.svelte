@@ -107,14 +107,14 @@
                         </div>
                         <div class="form-check form-switch">
                             <input
-                                id="org-{organization.id}-can-attend"
+                                id="org-{organization.id}-can-attend-card"
                                 type="checkbox"
                                 class="form-check-input"
                                 bind:checked={organization.can_attend}
                             />
                             <label
                                 class="form-check-label"
-                                for="org-{organization.id}-can-attend"
+                                for="org-{organization.id}-can-attend-card"
                             >
                                 {t("Can Sign Up")}
                             </label>

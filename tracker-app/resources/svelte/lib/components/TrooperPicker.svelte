@@ -154,9 +154,9 @@
 >
     <div class="trooper-picker-modal">
         <div class="mb-3">
-            <label class="form-label" for="trooper-search">{t("Search")}</label>
+            <label class="form-label" for="{id}-search">{t("Search")}</label>
             <input
-                id="trooper-search"
+                id="{id}-search"
                 type="text"
                 class="form-control"
                 placeholder={vm.options.search_placeholder}
