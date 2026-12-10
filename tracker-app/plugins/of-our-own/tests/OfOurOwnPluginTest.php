@@ -165,4 +165,15 @@ class OfOurOwnPluginTest extends TestCase
             ->assertSee('Rain fell.')
             ->assertCookie(ShowChapterController::BOOKMARK_COOKIE, 'pr');
     }
+
+    public function test_footer_links_to_the_book_and_navbar_does_not(): void
+    {
+        $response = $this->get(route('faq'))->assertOk();
+
+        $response->assertSeeInOrder(['<footer>', 'TEST BOOK', '</footer>'], false);
+        $this->assertStringNotContainsString(
+            'TEST BOOK',
+            explode('<footer>', $response->getContent())[0],
+        );
+    }
 }

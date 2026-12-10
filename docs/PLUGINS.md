@@ -316,6 +316,7 @@ $this->addToSlot(
 | `navbar.compact` | Main navbar on phones and narrow windows only, beside the menu button rather than inside the folded menu; signed-in active troopers only. Room for one short `<x-nav-link>`; pair it with a `navbar.start` item hidden on narrow screens (`d-none d-lg-flex`). | |
 | `navbar.links` | Main navbar, before Help. Render `<x-nav-link>` items. | |
 | `navbar.member-links` | Main navbar, before Command Staff; signed-in troopers who aren't denied or pending only. Render `<x-nav-link>` items. | |
+| `footer.links` | Page footer, end of the Contribute links; everyone. Render `<li class="my-2"><a ...></a></li>` items. | |
 | `admin.dashboard.cards` | Command Staff dashboard. Render `<x-dashboard-card>` items. | |
 | `events.display.sections` | Event page, below the shifts. | `$event` |
 | `events.display.discussion` | Event page, at the bottom, below the photos. | `$event` |

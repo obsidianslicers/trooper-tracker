@@ -18,7 +18,7 @@ php artisan plugins:enable of-our-own
   card.
 - **A bookmark.** Opening a chapter saves it in the `of_our_own_bookmark` cookie for a year, and the
   contents page offers to continue from there.
-- **A navbar link** (the `navbar.links` slot, shown to everyone) named after the book's title.
+- **A footer link** (the `footer.links` slot, shown to everyone) named after the book's title.
 - **The console theme**: Share Tech Mono for headings and labels, IBM Plex Mono for the text,
   phosphor green on black. Styles and fonts load only on the plugin's own pages
   (`page.head:plugins.of-our-own.*`).

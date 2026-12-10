@@ -128,6 +128,7 @@
                             {{ __('layout.Report Issues') }}
                         </a>
                     </li>
+                    @pluginSlot('footer.links')
                 </ul>
             </div>
 

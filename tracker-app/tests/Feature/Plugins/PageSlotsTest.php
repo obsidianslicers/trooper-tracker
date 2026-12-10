@@ -69,4 +69,13 @@ class PageSlotsTest extends TestCase
         $this->assertStringContainsString('Login bottom', $slots['page.bottom']);
         $this->assertStringNotContainsString('Signup bottom', $slots['page.bottom']);
     }
+
+    public function test_footer_shows_the_footer_links_slot_to_guests(): void
+    {
+        $this->slots->add('footer.links', 'slot-test::greeting', ['greeting' => 'In the footer']);
+
+        $this->get(route('faq'))
+            ->assertOk()
+            ->assertSeeInOrder(['<footer>', 'In the footer', '</footer>'], false);
+    }
 }
