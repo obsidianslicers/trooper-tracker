@@ -1,11 +1,17 @@
 <script lang="ts">
+    import { TABS_CONTEXT } from '$lib/constants';
+    import { hasContext } from 'svelte';
     import ScrollHint from '../ScrollHint.svelte';
 
     let { children } = $props();
+
+    // Inside <Tabs> the row switches panels on the page; on its own it holds links to other pages
+    // (AwardTabs), which is plain navigation, not a tab list.
+    const role = hasContext(TABS_CONTEXT) ? 'tablist' : undefined;
 </script>
 
 <ScrollHint class="tabs-scroll-mobile">
-    <ul class="nav nav-tabs flex-nowrap flex-md-wrap w-max-content w-md-auto">
+    <ul class="nav nav-tabs flex-nowrap flex-md-wrap w-max-content w-md-auto" {role}>
         {@render children()}
     </ul>
 </ScrollHint>

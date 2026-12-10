@@ -175,7 +175,7 @@ test.describe('tabs on a phone', () => {
     test('a chevron shows there are more tabs, and tapping it scrolls to them', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await openTabs(page);
-        const missionReview = page.getByRole('button', { name: 'Mission Review' });
+        const missionReview = page.getByRole('tab', { name: 'Mission Review' });
 
         await expect(chevron(page, 'before')).toHaveCount(0);
         await expect(missionReview).not.toBeInViewport({ ratio: 1 });
@@ -193,14 +193,14 @@ test.describe('tabs on a phone', () => {
         await page.setViewportSize({ width: 390, height: 844 });
         await openTabs(page, 'mission-review');
 
-        await expect(page.getByRole('button', { name: 'Mission Review' })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole('tab', { name: 'Mission Review' })).toBeInViewport({ ratio: 1 });
         await expect(chevron(page, 'before')).toBeVisible();
     });
 
     test('wide screens show every tab and no chevrons', async ({ page }) => {
         await openTabs(page);
 
-        await expect(page.getByRole('button', { name: 'Mission Review' })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole('tab', { name: 'Mission Review' })).toBeInViewport({ ratio: 1 });
         await expect(page.locator('.scroll-hint-chevron')).toHaveCount(0);
     });
 });
