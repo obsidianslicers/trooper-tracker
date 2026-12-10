@@ -4,4 +4,4 @@
     let { children, classes = "" }: { children: Snippet; classes?: string } = $props();
 </script>
 
-<h6 class={["text-uppercase text-muted", classes]}>{@render children()}</h6>
+<h3 class={["h6 text-uppercase text-muted", classes]}>{@render children()}</h3>

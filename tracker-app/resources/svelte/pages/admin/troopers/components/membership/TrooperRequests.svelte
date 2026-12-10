@@ -10,7 +10,7 @@
     let { vm }: Props = $props();
 </script>
 
-<h5 class="mt-4">{t("Trooper Requests")}</h5>
+<h2 class="h5 mt-4">{t("Trooper Requests")}</h2>
 
 {#if vm.trooper_requests.length > 0}
     <p class="text-muted small mb-3">

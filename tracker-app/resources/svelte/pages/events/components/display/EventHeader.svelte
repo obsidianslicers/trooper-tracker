@@ -37,7 +37,7 @@
         {/if}
     </span>
     <span class="p-2">
-        <h4 class="text-white">{event.name}</h4>
+        <h2 class="h4 text-white">{event.name}</h2>
     </span>
     {@render adminButtons("ms-auto d-none d-md-flex")}
 </div>

@@ -112,7 +112,7 @@
     <hr />
 
     {#if details.can_mark_untrusted}
-        <h5 class="mt-4">{t("Trust Issues")}</h5>
+        <h2 class="h5 mt-4">{t("Trust Issues")}</h2>
         {#if details.is_untrusted}
             <Button
                 label={t("Clear Untrusted")}

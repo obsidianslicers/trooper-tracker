@@ -89,10 +89,10 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header border-0 py-3">
-                    <h5 class="mb-0 fw-bold">
+                    <h3 class="h5 mb-0 fw-bold">
                         <i class="fa-fw fa-solid fa-hand-holding-dollar me-2 text-primary"></i>
                         {t("Galactic Impact")}
-                    </h5>
+                    </h3>
                 </div>
                 <div class="card-body border-top">
                     <div class="row text-center">
@@ -103,7 +103,7 @@
                             >
                                 {t("Total Credits")}
                             </p>
-                            <h4 class="fw-bold mb-0 text-success">${dashboard.impact.total_credits}</h4>
+                            <h4 class="fw-bold mb-0 text-success" role="presentation">${dashboard.impact.total_credits}</h4>
                         </div>
                         <div class="col-4 border-end">
                             <p
@@ -112,7 +112,7 @@
                             >
                                 {t("Volunteer Hours")}
                             </p>
-                            <h4 class="fw-bold mb-0">
+                            <h4 class="fw-bold mb-0" role="presentation">
                                 {t(":hoursh", { hours: dashboard.impact.volunteer_hours })}
                             </h4>
                         </div>
@@ -123,7 +123,7 @@
                             >
                                 {t("Internal Support")}
                             </p>
-                            <h4 class="fw-bold mb-0">${dashboard.impact.internal_donations}</h4>
+                            <h4 class="fw-bold mb-0" role="presentation">${dashboard.impact.internal_donations}</h4>
                         </div>
                     </div>
                 </div>
@@ -159,10 +159,10 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-header border-0 py-3 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold">
+            <h3 class="h5 mb-0 fw-bold">
                 <i class="fa-fw fa-solid fa-trophy me-2 text-warning"></i>
                 {t("Unit Performance Leaderboard")}
-            </h5>
+            </h3>
             <small class="text-muted">{t("Ranked by Funds Raised")}</small>
         </div>
         <div class="table-responsive">
