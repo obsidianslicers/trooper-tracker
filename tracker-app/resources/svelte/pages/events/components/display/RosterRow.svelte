@@ -1,7 +1,8 @@
 <!--
     One row of a shift's roster: who, their costume and their status. Rows the viewer may change
     (their own, friends they added, a child they're the guardian of) get Edit, which opens the
-    pickers under the row so it keeps its spot in sign-up order.
+    pickers under the row so it keeps its spot in sign-up order. After Made It, while the costume
+    can still change, "Wrong costume? Change it" under the costume opens the same pickers.
 -->
 <script lang="ts">
     import { t } from "$lib/i18n";
@@ -20,6 +21,9 @@
 
     const key = $derived(trooperRowKey(row.id));
     const editing = $derived(row.editor !== null && vm.isEditing(key));
+    //  after Made It is when a wrong costume gets noticed, and it can still change for a while
+    const offers_costume_fix = $derived(
+        row.actions.attendance?.answer === "attended" && !!row.editor?.costumes && !editing);
 </script>
 
 <div class={["roster-row", `trooper-status-${row.status.value}`, row.is_mine && "roster-row--mine"]}
@@ -60,6 +64,12 @@
                 {#if row.costume.backup}
                     <div class="small text-muted">{t("Backup: :costume", { costume: row.costume.backup })}</div>
                 {/if}
+            {/if}
+            {#if offers_costume_fix}
+                <div>
+                    <button type="button" class="btn btn-link btn-sm p-0" aria-controls="roster-row-editor-{row.id}"
+                            onclick={() => vm.toggleEdit(key)}>{t("Wrong costume? Change it")}</button>
+                </div>
             {/if}
         </div>
         <div class="roster-row__status">

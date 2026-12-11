@@ -377,6 +377,7 @@ return [
     'Watch Event' => 'Watch Event',
     'Watching' => 'Watching',
     'Wed' => 'Wed',
+    'Wrong costume? Change it' => 'Wrong costume? Change it',
     'When was the troop?' => 'When was the troop?',
     'Which clubs should get credit?' => 'Which clubs should get credit?',
     'Were they at your troop?' => 'Were they at your troop?',
