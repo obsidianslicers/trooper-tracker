@@ -86,6 +86,18 @@ test.describe('finding a troop', () => {
         await page.goto('/events');
         await expect(page.getByRole('link', { name: seeded.pastParade })).toHaveCount(0);
     });
+
+    test("completed events' filter, finding nothing here, hands its text to the site search", async ({ page }) => {
+        await page.goto('/events/closed');
+        //  an open event: never in this list, so the filter empties it
+        await page.getByRole('searchbox', { name: 'Search events' }).fill(seeded.signupEvent);
+
+        await expect(page.getByText('None of the events listed here match.')).toBeVisible();
+        await page.getByRole('link', { name: `Search all events for “${seeded.signupEvent}”` }).click();
+
+        await expect(page).toHaveURL(/\/search\/all\?/);
+        await expect(page.getByRole('link', { name: seeded.signupEvent })).toBeVisible();
+    });
 });
 
 test.describe('signing up', () => {
