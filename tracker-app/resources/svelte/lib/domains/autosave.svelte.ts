@@ -66,6 +66,11 @@ export abstract class AutosaveViewModel<TForm extends Record<string, any>, TResu
             );
     };
 
+    /** Drops a change that came in during the save that just finished. */
+    protected discardQueuedSave(): void {
+        this.queued = false;
+    }
+
     private saveQueued() {
         if (this.queued) {
             this.queued = false;

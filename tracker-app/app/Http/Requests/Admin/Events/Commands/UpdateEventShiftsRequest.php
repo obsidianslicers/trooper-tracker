@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin\Events\Commands;
 
 use App\Enums\EventStatus;
+use App\Models\Event;
+use App\Models\EventShift;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
@@ -103,7 +105,7 @@ class UpdateEventShiftsRequest extends FormRequest
 
     private function validateUniqueShiftStartTimes(Validator $validator): void
     {
-        $seen_shift_start_times = [];
+        $seen_shift_start_times = $this->savedShiftStartTimes();
 
         foreach ($this->input('shifts', []) as $key => $shift)
         {
@@ -129,7 +131,9 @@ class UpdateEventShiftsRequest extends FormRequest
 
             $shift_key = $shift_date.'|'.$shift_starts_at;
 
-            if (array_key_exists($shift_key, $seen_shift_start_times))
+            $taken_by = $seen_shift_start_times[$shift_key] ?? null;
+
+            if ($taken_by !== null && $taken_by !== (int) $key)
             {
                 $validator->errors()->add(
                     "shifts.{$key}.starts_at",
@@ -139,8 +143,30 @@ class UpdateEventShiftsRequest extends FormRequest
                 continue;
             }
 
-            $seen_shift_start_times[$shift_key] = $key;
+            $seen_shift_start_times[$shift_key] = (int) $key;
         }
+    }
+
+    /**
+     * The event's saved shifts, so a new or moved shift can't take another's start time.
+     *
+     * @return array<string, int> Shift id keyed by "date|H:i"
+     */
+    private function savedShiftStartTimes(): array
+    {
+        $event = $this->route('event');
+
+        if (!$event instanceof Event)
+        {
+            return [];
+        }
+
+        return $event->event_shifts()
+            ->get([EventShift::ID, EventShift::SHIFT_STARTS_AT])
+            ->mapWithKeys(fn (EventShift $shift): array => [
+                $shift->shift_starts_at->format('Y-m-d|H:i') => $shift->id,
+            ])
+            ->all();
     }
 
     /**
