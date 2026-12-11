@@ -58,25 +58,25 @@ class EventObserver
      */
     public function created(Event $event): void
     {
-        // Geocode the event location after creation to ensure we have an ID for any related data.
-        $this->storeGeocode($event);
+        //  a copied event keeps its pin, which someone may have moved by hand
+        if ($event->latitude === null || $event->longitude === null)
+        {
+            $this->storeGeocode($event);
+        }
     }
 
     /**
      * Handle the Event "updated" event.
      *
-     * Re-geocodes the event location if any address components have changed.
+     * Re-geocodes the event location when the address changed, unless the pin was moved by hand
+     * in the same save. The changes are read first: saving the coordinates resets them.
      *
      * @param  Event  $event  The event instance that was updated.
      */
     public function updated(Event $event): void
     {
-        $attributes = [Event::VENUE_ADDRESS];
-
-        if ($event->wasChanged($attributes))
-        {
-            $this->storeGeocode($event);
-        }
+        $should_geocode = $event->wasChanged(Event::VENUE_ADDRESS)
+            && !$event->wasChanged([Event::LATITUDE, Event::LONGITUDE]);
 
         $watch_fields = [
             Event::NAME,
@@ -86,10 +86,15 @@ class EventObserver
             Event::VENUE_ADDRESS,
             Event::COMMENTS,
         ];
+        $changed = array_values(array_intersect($watch_fields, array_keys($event->getChanges())));
 
-        if ($event->wasChanged($watch_fields))
+        if ($should_geocode)
         {
-            $changed = array_values(array_intersect($watch_fields, array_keys($event->getChanges())));
+            $this->storeGeocode($event);
+        }
+
+        if ($changed !== [])
+        {
             dispatch(new SendEventUpdatedNotificationsJob($event, $changed));
 
             EventDetailsChanged::dispatch($event, $changed);
@@ -155,6 +160,12 @@ class EventObserver
 
                 $event->latitude = $latitude;
                 $event->longitude = $longitude;
+            }
+
+            //  the row is already written by now, and nothing saves the event after this
+            if ($event->exists)
+            {
+                $event->saveQuietly();
             }
         }
         catch (Throwable $e)
