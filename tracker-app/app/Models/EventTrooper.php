@@ -316,7 +316,10 @@ class EventTrooper extends BaseEventTrooper
 
         if ($this->event_shift->is_closed && $this->event_shift->event->is_within_grace_period)
         {
-            if ($this->intendsToGo() && $this->hasOwnership($actor))
+            //  answering Made It doesn't lock the costume: it's when troopers notice a wrong one
+            $may_fix = $this->intendsToGo() || $this->status === EventTrooperStatus::ATTENDED;
+
+            if ($may_fix && $this->hasOwnership($actor))
             {
                 return true;
             }
