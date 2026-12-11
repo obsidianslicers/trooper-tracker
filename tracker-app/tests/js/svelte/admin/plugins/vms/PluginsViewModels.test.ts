@@ -29,7 +29,7 @@ const plugin = (overrides: Partial<PluginRow> = {}): PluginRow => ({
     name: 'Discord',
     description: null,
     author: null,
-    capabilities: null,
+    capabilities: [],
     version: '1.0.0',
     pending_upgrade: null,
     source: 'Bundled',

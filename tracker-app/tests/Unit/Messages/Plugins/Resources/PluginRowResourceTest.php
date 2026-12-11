@@ -27,7 +27,28 @@ class PluginRowResourceTest extends TestCase
 
     public function test_to_array_enables_without_asking_when_it_does_nothing_special(): void
     {
-        $this->assertNull($this->rowFor()['enable_confirm']);
+        $row = $this->rowFor();
+
+        $this->assertNull($row['enable_confirm']);
+        $this->assertSame([], $row['capabilities']);
+    }
+
+    public function test_to_array_lists_each_capability_as_a_chip(): void
+    {
+        $row = $this->rowFor([], [PluginCapability::SCHEDULE, PluginCapability::LOGIN]);
+
+        $this->assertSame([
+            [
+                'value' => 'schedule',
+                'label' => 'Scheduled tasks',
+                'explanation' => 'Runs scheduled tasks.',
+            ],
+            [
+                'value' => 'login',
+                'label' => 'Sign-in',
+                'explanation' => 'Adds a way to sign in.',
+            ],
+        ], $row['capabilities']);
     }
 
     public function test_to_array_shows_an_enabled_plugin_that_failed_to_load(): void
