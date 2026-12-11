@@ -8,6 +8,7 @@
 <script>window.__authState = {{ auth()->check() ? 'true' : 'false' }};</script>
 
 <title>{{ config('app.name') }} - Troop Tracker</title>
+@include('partials.link-preview')
 
 <link rel="icon"
       href="{{ url('img/favicon.png') }}"

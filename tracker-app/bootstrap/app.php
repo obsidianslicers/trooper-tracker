@@ -48,11 +48,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             App\Http\Middleware\SetLocaleMiddleware::class,
+            App\Http\Middleware\ServeLinkPreviewToCrawlersMiddleware::class,
             App\Http\Middleware\HandleInertiaRequests::class,
             App\Http\Middleware\UpdateLastActiveMiddleware::class,
             App\Http\Middleware\TrooperSetupRequiredMiddleware::class,
             App\Http\Middleware\CheckVisitorAccessMiddleware::class,
         ]);
+
+        // A link-preview bot must get its preview before auth sends it to the login page.
+        $middleware->prependToPriorityList(
+            before: Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: App\Http\Middleware\ServeLinkPreviewToCrawlersMiddleware::class,
+        );
 
         $middleware->alias([
             'check.role' => App\Http\Middleware\CheckActorRoleMiddleware::class,

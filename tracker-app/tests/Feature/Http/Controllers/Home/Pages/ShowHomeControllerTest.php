@@ -6,6 +6,7 @@ namespace Tests\Feature\Http\Controllers\Home\Pages;
 
 use App\Models\Trooper;
 use App\Plugins\PluginLoginProviders;
+use App\Support\LinkPreview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Fixtures\Auth\ForumLoginProvider;
 use Tests\TestCase;
@@ -20,6 +21,14 @@ class ShowHomeControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('pages.home');
+    }
+
+    public function test_invoke_has_the_generic_link_preview(): void
+    {
+        $this->get(route('home'))
+            ->assertSee('<meta property="og:title"', false)
+            ->assertSee(e(LinkPreview::siteName()), false)
+            ->assertSee(url('img/logo.jpg'), false);
     }
 
     public function test_invoke_shows_the_configured_navbar_icon(): void
