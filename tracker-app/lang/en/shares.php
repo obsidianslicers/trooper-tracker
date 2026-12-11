@@ -3,13 +3,17 @@
 // Keys are the English text; see docs/LOCALIZATION.md.
 
 return [
+    ':club Troop Tracker' => ':club Troop Tracker',
+    ':time, hosted by :club. Members can log in for the details.' => ':time, hosted by :club. Members can log in for the details.',
     'Costume' => 'Costume',
     'FULL TROOP' => 'FULL TROOP',
+    'Events, sign-ups and troop history for :club members.' => 'Events, sign-ups and troop history for :club members.',
     'Guest' => 'Guest',
     'Guests' => 'Guests',
     'NOT ENOUGH!' => 'NOT ENOUGH!',
     'Note on Roster Flexibility:' => 'Note on Roster Flexibility:',
     'Share Event' => 'Share Event',
+    'Photo from :event' => 'Photo from :event',
     'Shared Event Roster' => 'Shared Event Roster',
     'Shift Status:' => 'Shift Status:',
     'Status' => 'Status',

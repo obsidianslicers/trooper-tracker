@@ -194,4 +194,22 @@ return [
         'renotify_after_minutes' => (int) env('TRACKER_SUPERVISOR_RENOTIFY_MINUTES', 60),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Link Preview Crawlers
+    |--------------------------------------------------------------------------
+    |
+    | User agents (matched case-insensitively, anywhere in the header) of the
+    | bots that chat apps and social sites send to build a link preview. When
+    | one asks for a members-only page that has a public preview (an event),
+    | it gets that preview instead of a redirect to the login page.
+    |
+    */
+
+    'link_preview_crawlers' => [
+        'facebookexternalhit', 'Facebot', 'Twitterbot', 'Discordbot', 'Slackbot',
+        'WhatsApp', 'TelegramBot', 'LinkedInBot', 'SkypeUriPreview', 'MicrosoftPreview',
+        'redditbot', 'Pinterestbot', 'Mastodon', 'Iframely', 'Embedly', 'Google-PageRenderer',
+    ],
+
 ];
