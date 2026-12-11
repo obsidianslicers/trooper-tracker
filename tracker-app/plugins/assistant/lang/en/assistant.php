@@ -5,10 +5,13 @@
 return [
     'Answers come from the Help page and can be wrong; check with command staff when it matters. Your question is sent to Claude (Anthropic), so leave out personal details.' => 'Answers come from the Help page and can be wrong; check with command staff when it matters. Your question is sent to Claude (Anthropic), so leave out personal details.',
     'Ask' => 'Ask',
+    'Ask a question' => 'Ask a question',
     'Ask a question about the tracker, and Ask will point you to the right page.' => 'Ask a question about the tracker, and Ask will point you to the right page.',
+    'Type your question in your own words and get a short answer, with a link to the page that helps.' => 'Type your question in your own words and get a short answer, with a link to the page that helps.',
     'Ask couldn\'t answer just now. Please try again in a moment.' => 'Ask couldn\'t answer just now. Please try again in a moment.',
     'Ask is resting until the 1st of next month. The Help page has answers to common questions.' => 'Ask is resting until the 1st of next month. The Help page has answers to common questions.',
     'Ask is turned off right now. The Help page has answers to common questions.' => 'Ask is turned off right now. The Help page has answers to common questions.',
+    'Can\'t find your answer?' => 'Can\'t find your answer?',
     'Checking how hours and charity are counted...' => 'Checking how hours and charity are counted...',
     'Checking how troops are counted...' => 'Checking how troops are counted...',
     'Checking milestones and rank...' => 'Checking milestones and rank...',

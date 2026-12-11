@@ -426,6 +426,53 @@ class EventTrooperTest extends TestCase
         $this->assertFalse($result);
     }
 
+    public function test_can_update_costume_returns_true_after_made_it_within_thirty_days(): void
+    {
+        $trooper = Trooper::factory()->create();
+        $subject = $this->closedEventSignUp($trooper, EventTrooperStatus::ATTENDED, days_ago: 29);
+
+        $this->assertTrue($subject->canUpdateCostume($trooper));
+    }
+
+    public function test_can_update_costume_returns_false_after_made_it_past_thirty_days(): void
+    {
+        $trooper = Trooper::factory()->create();
+        $subject = $this->closedEventSignUp($trooper, EventTrooperStatus::ATTENDED, days_ago: 31);
+
+        $this->assertFalse($subject->canUpdateCostume($trooper));
+    }
+
+    public function test_can_update_costume_returns_false_after_missed_it(): void
+    {
+        $trooper = Trooper::factory()->create();
+        $subject = $this->closedEventSignUp($trooper, EventTrooperStatus::UNABLE_TO_ATTEND, days_ago: 1);
+
+        $this->assertFalse($subject->canUpdateCostume($trooper));
+    }
+
+    private function closedEventSignUp(Trooper $trooper, EventTrooperStatus $status, int $days_ago): EventTrooper
+    {
+        $ended = \Carbon\Carbon::now()->subDays($days_ago);
+        $event = Event::factory()->state([
+            Event::STATUS => EventStatus::CLOSED,
+            Event::EVENT_START => $ended->copy()->subHours(4),
+            Event::EVENT_END => $ended,
+        ])->create();
+        $shift = EventShift::factory()
+            ->state([
+                EventShift::EVENT_ID => $event->{Event::ID},
+                EventShift::STATUS => EventStatus::CLOSED,
+                EventShift::SHIFT_ENDS_AT => $ended,
+            ])
+            ->create();
+
+        return EventTrooper::factory()
+            ->forEventShift($shift)
+            ->forTrooper($trooper)
+            ->state([EventTrooper::STATUS => $status])
+            ->create();
+    }
+
     public function test_can_update_costume_returns_false_when_no_ownership(): void
     {
         $trooper = Trooper::factory()->create();
