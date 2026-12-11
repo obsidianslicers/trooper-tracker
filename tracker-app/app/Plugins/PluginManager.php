@@ -732,6 +732,11 @@ class PluginManager
             Artisan::call('route:cache');
         }
 
+        $this->app->make(OpcodeCache::class)->forget(
+            $this->app->getCachedConfigPath(),
+            $this->app->getCachedRoutesPath(),
+        );
+
         Artisan::call('queue:restart');
     }
 }

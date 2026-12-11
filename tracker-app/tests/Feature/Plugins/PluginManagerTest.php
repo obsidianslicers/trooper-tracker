@@ -8,6 +8,7 @@ use App\Events\EventPosted;
 use App\Messages\Plugins\Commands\DisablePlugin;
 use App\Models\Event;
 use App\Models\Plugin;
+use App\Plugins\OpcodeCache;
 use App\Plugins\PluginManager;
 use App\Plugins\PluginSlots;
 use HelloPlugin\HelloServiceProvider;
@@ -64,6 +65,17 @@ class PluginManagerTest extends TestCase
 
         $this->assertFalse($this->subject->isEnabled('hello'));
         $this->assertDatabaseHas('tt_plugins', ['slug' => 'hello', 'is_enabled' => false]);
+    }
+
+    public function test_enable_and_disable_make_web_requests_reload_the_cached_routes(): void
+    {
+        $this->mock(OpcodeCache::class)
+            ->shouldReceive('forget')
+            ->with($this->app->getCachedConfigPath(), $this->app->getCachedRoutesPath())
+            ->twice();
+
+        $this->subject->enable('hello');
+        $this->subject->disable('hello');
     }
 
     public function test_enable_rejects_unknown_plugins(): void
