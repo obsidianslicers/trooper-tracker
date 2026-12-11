@@ -4,6 +4,18 @@
 import { test, expect } from '@playwright/test';
 import { personas } from './support/personas.js';
 
+async function enableAsk(page) {
+    await page.goto('/admin/plugins');
+    const enable = askRow(page).getByRole('button', { name: 'Enable' });
+    test.skip(
+        (await enable.count()) === 0 || !(await enable.isEnabled()),
+        'anthropic-ai/sdk is not installed, so Ask cannot be enabled',
+    );
+
+    await setAsk(page, 'Enable');
+    await expect(askRow(page)).toContainText('Enabled');
+}
+
 function askRow(page) {
     return page.getByRole('row').filter({ hasText: '(assistant)' });
 }
@@ -22,15 +34,7 @@ test.describe('Ask', () => {
     test.use({ storageState: personas.admin.storageState });
 
     test('answers a question and takes the member to the page', async ({ page }) => {
-        await page.goto('/admin/plugins');
-        const enable = askRow(page).getByRole('button', { name: 'Enable' });
-        test.skip(
-            (await enable.count()) === 0 || !(await enable.isEnabled()),
-            'anthropic-ai/sdk is not installed, so Ask cannot be enabled',
-        );
-
-        await setAsk(page, 'Enable');
-        await expect(askRow(page)).toContainText('Enabled');
+        await enableAsk(page);
 
         try {
             // The answer streams as server-sent events: pieces of text, then the final reply.
@@ -63,6 +67,22 @@ test.describe('Ask', () => {
             // The account page is a Svelte page; the conversation is still there.
             await page.locator('.navbar').getByRole('button', { name: 'Ask' }).click();
             await expect(page.getByRole('dialog', { name: 'Ask' }).getByText('How do I add a costume?')).toBeVisible();
+        } finally {
+            await setAsk(page, 'Disable');
+        }
+    });
+
+    test('the FAQ page offers Ask for questions it does not answer', async ({ page }) => {
+        await enableAsk(page);
+
+        try {
+            await page.goto('/faq');
+            await expect(page.getByText("Can't find your answer?")).toBeVisible();
+            await page.locator('.assistant-faq-prompt').getByRole('button', { name: 'Ask a question' }).click();
+
+            const drawer = page.getByRole('dialog', { name: 'Ask' });
+            await expect(drawer).toBeVisible();
+            await expect(drawer.getByLabel('Your question')).toBeFocused();
         } finally {
             await setAsk(page, 'Disable');
         }

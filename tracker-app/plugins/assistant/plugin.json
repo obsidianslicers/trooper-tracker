@@ -25,6 +25,20 @@
             "help": "The Claude model that answers: claude-haiku-5-5 (cheapest), claude-sonnet-5-5 (default) or claude-opus-5-5."
         },
         {
+            "key": "show_in_navbar",
+            "label": "Show Ask in the navbar",
+            "type": "boolean",
+            "default": true,
+            "help": "An Ask button beside the other member links, on every page."
+        },
+        {
+            "key": "show_on_faq",
+            "label": "Show Ask on the FAQ page",
+            "type": "boolean",
+            "default": true,
+            "help": "An \"Ask a question\" box at the top of the FAQ page, for questions the FAQ doesn't answer."
+        },
+        {
             "key": "monthly_cap",
             "label": "Monthly spending cap (US dollars)",
             "type": "number",

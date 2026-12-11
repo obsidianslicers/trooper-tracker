@@ -137,10 +137,68 @@ class AssistantRoutesTest extends TestCase
     public function test_the_navbar_offers_ask_to_active_members(): void
     {
         $this->actingAs($this->trooper)
-            ->get(route('faq'))
+            ->get(route('events.list'))
             ->assertOk()
             ->assertSee('data-assistant-open', false)
+            ->assertSee('assistant-drawer-root', false)
+            ->assertDontSee('assistant-faq-prompt', false);
+    }
+
+    public function test_the_faq_page_offers_ask_to_active_members(): void
+    {
+        $this->actingAs($this->trooper)
+            ->get(route('faq'))
+            ->assertOk()
+            ->assertSee('assistant-faq-prompt', false)
+            ->assertSee('Ask a question')
             ->assertSee('assistant-drawer-root', false);
+    }
+
+    public function test_guests_see_no_ask_on_the_faq_page(): void
+    {
+        $this->get(route('faq'))
+            ->assertOk()
+            ->assertDontSee('assistant-faq-prompt', false)
+            ->assertDontSee('assistant-drawer-root', false);
+    }
+
+    public function test_the_faq_box_can_be_turned_off(): void
+    {
+        $this->enableAssistant(['show_in_navbar' => true, 'show_on_faq' => false]);
+
+        $this->actingAs($this->trooper)
+            ->get(route('faq'))
+            ->assertOk()
+            ->assertDontSee('assistant-faq-prompt', false)
+            ->assertSee('data-assistant-open', false);
+    }
+
+    public function test_with_the_navbar_button_off_ask_shows_only_on_the_faq_page(): void
+    {
+        $this->enableAssistant(['show_in_navbar' => false, 'show_on_faq' => true]);
+
+        $this->actingAs($this->trooper)
+            ->get(route('events.list'))
+            ->assertOk()
+            ->assertDontSee('data-assistant-open', false)
+            ->assertDontSee('assistant-drawer-root', false);
+
+        $this->actingAs($this->trooper)
+            ->get(route('faq'))
+            ->assertOk()
+            ->assertSee('assistant-faq-prompt', false)
+            ->assertSee('assistant-drawer-root', false);
+    }
+
+    public function test_with_every_place_off_ask_loads_nowhere(): void
+    {
+        $this->enableAssistant(['show_in_navbar' => false, 'show_on_faq' => false]);
+
+        $this->actingAs($this->trooper)
+            ->get(route('faq'))
+            ->assertOk()
+            ->assertDontSee('data-assistant-open', false)
+            ->assertDontSee('assistant-drawer-root', false);
     }
 
     public function test_the_usage_page_is_for_administrators(): void

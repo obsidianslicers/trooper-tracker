@@ -35,13 +35,24 @@ class AssistantServiceProvider extends PluginServiceProvider
 
     public function bootPlugin(): void
     {
-        $this->addToSlot('navbar.member-links', 'assistant::navbar-button', when: $this->forMembers(...));
+        $this->addToSlot(
+            'navbar.member-links',
+            'assistant::navbar-button',
+            when: fn (): bool => $this->forMembers() && $this->settings()->showsInNavbar(),
+        );
+        $this->addToSlot(
+            'page.top:faq',
+            'assistant::faq-prompt',
+            when: fn (): bool => $this->forMembers() && $this->settings()->showsOnFaq(),
+        );
 
+        // The drawer opens from the navbar on any page, so it loads everywhere unless the
+        // navbar button is off; then only the FAQ page needs it.
         $this->addToSlot(
             'page.scripts',
             'assistant::drawer',
             data: fn (): array => ['drawer' => $this->drawerProps()],
-            when: $this->forMembers(...),
+            when: fn (): bool => $this->forMembers() && $this->drawerIsNeeded(),
         );
 
         $this->addToSlot('admin.dashboard.cards', 'assistant::admin.dashboard-card', when: fn (): bool => (bool) Auth::user()?->is_administrator);
@@ -64,6 +75,19 @@ class AssistantServiceProvider extends PluginServiceProvider
         $trooper = Auth::user();
 
         return $trooper instanceof Trooper && $trooper->is_active;
+    }
+
+    private function drawerIsNeeded(): bool
+    {
+        $settings = $this->settings();
+
+        return $settings->showsInNavbar()
+            || ($settings->showsOnFaq() && request()->routeIs('faq'));
+    }
+
+    private function settings(): AssistantSettings
+    {
+        return $this->app->make(AssistantSettings::class);
     }
 
     /**

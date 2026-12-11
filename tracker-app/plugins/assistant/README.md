@@ -1,6 +1,7 @@
 # Ask (help assistant) plugin
 
-Adds an **Ask** button to the navbar. A member types a question ("how do I add a costume?",
+Adds an **Ask** button to the navbar, and an **Ask a question** box at the top of the FAQ page
+(each can be turned off in the settings). A member types a question ("how do I add a costume?",
 "why doesn't my troop show yet?") and gets a short answer from Claude, with a **Take me there**
 button for the page that helps. Answers come from three places only:
 
@@ -32,6 +33,8 @@ spend limit in the Anthropic Console, as a backstop to the cap below.
 | **Claude API key** (`api_key`) | secret | `ANTHROPIC_API_KEY` | Without a key Ask says it is turned off. |
 | **Model** (`model`) | text | `claude-sonnet-5-5` | `claude-haiku-5-5` is about 1/40th the cost and nearly as good for FAQ answers; `claude-opus-5-5` costs about twice Sonnet. |
 | **Monthly spending cap** (`monthly_cap`) | number | 20 | US dollars. When the month's estimated cost reaches it, Ask says it is resting until the 1st. 0 turns Ask off. |
+| **Show Ask in the navbar** (`show_in_navbar`) | boolean | on | The Ask button among the member links, on every page. |
+| **Show Ask on the FAQ page** (`show_on_faq`) | boolean | on | An "Ask a question" box at the top of the FAQ page. With the navbar button off, Ask is only on the FAQ page. |
 | **Questions per member per minute** (`questions_per_minute`) | number | 5 | |
 | **Questions per member per day** (`questions_per_day`) | number | 20 | |
 
