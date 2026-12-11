@@ -38,6 +38,10 @@ club, Charity, and the Mission Roster. How members use the event page:
 - "Watch Event": get notified when the event or its roster changes, without signing up.
 - "How sign-up works" opens a short tour of signing up.
 - After the troop, their row asks "Did you make it?": press "Made It" or "Missed It".
+- Changing the costume after the troop: once sign-ups close, Edit on their row still changes the
+  costume (and club) for 30 days after the event ends, before or after answering "Made It" (not
+  after "Missed It"). After 30 days only command staff can change it, on the event's Roster tab.
+  Cancelling isn't possible once sign-ups close.
 - Photos: drag in or pick JPG, PNG, WEBP or HEIC photos, uploaded as "Troop photo" or
   "Instructional" (maps, parking and directions). "Tag me" on a photo adds it to the Photos tab of
   their service record.

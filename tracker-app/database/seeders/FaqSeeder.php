@@ -312,7 +312,11 @@ MD,
             [
                 'section_id'  => $sigup,
                 'title'       => 'Can I update my signup after the fact?',
-                'description' => 'Yes. Once you\'re signed up, your row on the shift\'s roster is your sign-up. Press **Edit** on it to change your costume, backup costume, or switch between **Going** and **Tentative**, then press **Done**. Each change saves as soon as you pick it.',
+                'description' => <<<'MD'
+Yes. Once you're signed up, your row on the shift's roster is your sign-up. Press **Edit** on it to change your costume, backup costume, or switch between **Going** and **Tentative**, then press **Done**. Each change saves as soon as you pick it.
+
+After sign-ups close, you can still fix the costume you wore for **30 days after the event ends**, even after you've answered **Made It**. After that, ask command staff to change it.
+MD,
                 'sort_order'  => 2,
             ],
             [
