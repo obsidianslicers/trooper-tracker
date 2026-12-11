@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const { post, formPost } = vi.hoisted(() => ({ post: vi.fn(), formPost: vi.fn() }));
+const { post, reload, formPost } = vi.hoisted(() => ({
+    post: vi.fn(),
+    reload: vi.fn(),
+    formPost: vi.fn(),
+}));
 
 vi.mock('@inertiajs/svelte', () => ({
-    router: { post },
+    router: { post, reload },
     useForm: (data: Record<string, unknown>) => ({
         ...data,
         post: formPost,
@@ -22,7 +26,10 @@ import {
     ListViewModel,
     UpdateSettingsViewModel,
 } from '../../../../../../resources/svelte/pages/admin/plugins/models/vms';
-import type { PluginRow } from '../../../../../../resources/svelte/pages/admin/plugins/models/types';
+import type {
+    PluginDeployStatus,
+    PluginRow,
+} from '../../../../../../resources/svelte/pages/admin/plugins/models/types';
 
 const plugin = (overrides: Partial<PluginRow> = {}): PluginRow => ({
     slug: 'discord',
@@ -44,8 +51,20 @@ const plugin = (overrides: Partial<PluginRow> = {}): PluginRow => ({
     ...overrides,
 });
 
-const listVm = (plugins: PluginRow[]) =>
-    new ListViewModel({ plugins, uploads: { is_enabled: true, max_megabytes: '10' }, missing: [] });
+const idle: PluginDeployStatus = {
+    state: 'idle',
+    message: null,
+    last_run: null,
+    is_runner_missing: false,
+};
+
+const listVm = (plugins: PluginRow[], deploy: PluginDeployStatus = idle) =>
+    new ListViewModel({
+        plugins,
+        uploads: { is_enabled: true, max_megabytes: '10' },
+        missing: [],
+        deploy,
+    });
 
 describe('ListViewModel', () => {
     it('enables a plain plugin straight away and shows its new state', () => {
@@ -110,6 +129,48 @@ describe('ListViewModel', () => {
 
         expect(vm.form.archive).toBe(archive);
         expect(formPost).toHaveBeenLastCalledWith('/admin.plugins.install?', expect.objectContaining({ forceFormData: true }));
+    });
+});
+
+describe('ListViewModel deploy', () => {
+    const requested: PluginDeployStatus = {
+        state: 'requested',
+        message: 'Requested at 2:59pm. The server starts it within a minute.',
+        last_run: null,
+        is_runner_missing: false,
+    };
+
+    it('asks the server to deploy and shows the request', () => {
+        const vm = listVm([plugin()]);
+        expect(vm.is_deploying).toBe(false);
+
+        vm.requestDeploy();
+
+        const [url, , options] = post.mock.calls.at(-1)!;
+        expect(url).toBe('/admin.plugins.request-deploy?');
+        expect(vm.is_requesting_deploy).toBe(true);
+
+        options.onSuccess({ props: { plugins: [plugin()], deploy: requested } });
+        options.onFinish();
+
+        expect(vm.deploy).toEqual(requested);
+        expect(vm.is_deploying).toBe(true);
+        expect(vm.is_requesting_deploy).toBe(false);
+    });
+
+    it('reloads the deploy status and the plugins it turned on', () => {
+        const vm = listVm([plugin()], requested);
+
+        vm.refreshDeploy();
+
+        const [options] = reload.mock.calls.at(-1)!;
+        expect(options.only).toEqual(['deploy', 'plugins']);
+
+        const enabled = plugin({ toggle: 'disable', status: { label: 'Enabled', tone: 'success', title: null } });
+        options.onSuccess({ props: { plugins: [enabled], deploy: idle } });
+
+        expect(vm.is_deploying).toBe(false);
+        expect(vm.plugins[0].status.label).toBe('Enabled');
     });
 });
 

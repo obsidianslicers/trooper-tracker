@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\Plugins\Commands\DisablePluginController;
 use App\Http\Controllers\Admin\Plugins\Commands\EnablePluginController;
 use App\Http\Controllers\Admin\Plugins\Commands\InstallPluginController;
+use App\Http\Controllers\Admin\Plugins\Commands\RequestPluginDeployController;
 use App\Http\Controllers\Admin\Plugins\Commands\UninstallPluginController;
 use App\Http\Controllers\Admin\Plugins\Commands\UpdatePluginSettingsController;
 use App\Http\Controllers\Admin\Plugins\Pages\EditPluginSettingsController;
@@ -19,6 +20,7 @@ Route::prefix('admin/plugins')
     {
         Route::get('/', IndexPluginsController::class)->name('index');
         Route::post('/install', InstallPluginController::class)->name('install');
+        Route::post('/request-deploy', RequestPluginDeployController::class)->name('request-deploy');
         Route::post('/{slug}/enable', EnablePluginController::class)->name('enable');
         Route::post('/{slug}/disable', DisablePluginController::class)->name('disable');
         Route::post('/{slug}/uninstall', UninstallPluginController::class)->name('uninstall');

@@ -30,7 +30,25 @@ class IndexPluginsControllerTest extends TestCase
                     && $plugin['name'] === 'Hello'
                     && $plugin['description'] === 'A test plugin.'
                     && $plugin['has_settings'] === true
-            )));
+            ))
+            ->where('deploy.state', 'idle'));
+    }
+
+    public function test_invoke_shows_a_plugin_deploy_waiting_for_the_server(): void
+    {
+        $this->useFixturePlugins();
+        $trooper = Trooper::factory()->asSystemOwner()->create();
+        @mkdir($this->plugin_deploy_path, 0775, true);
+        file_put_contents(
+            $this->plugin_deploy_path.'/deploy-requested.json',
+            json_encode(['requested_at' => now()->toIso8601String()])
+        );
+
+        $response = $this->actingAs($trooper)->get(route('admin.plugins.index'));
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('deploy.state', 'requested')
+            ->where('deploy.is_runner_missing', true));
     }
 
     public function test_invoke_is_forbidden_for_moderators(): void

@@ -35,10 +35,18 @@ export type MissingPlugin = {
     last_error: string | null;
 };
 
+export type PluginDeployStatus = {
+    state: "idle" | "requested" | "running";
+    message: string | null;
+    last_run: { succeeded: boolean; text: string; log: string | null } | null;
+    is_runner_missing: boolean;
+};
+
 export type ListPageData = {
     plugins: PluginRow[];
     uploads: { is_enabled: boolean; max_megabytes: string };
     missing: MissingPlugin[];
+    deploy: PluginDeployStatus;
 };
 
 export type PluginSettingField = {
