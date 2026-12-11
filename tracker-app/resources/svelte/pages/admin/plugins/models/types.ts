@@ -4,12 +4,18 @@ export type PluginStatus = {
     title: string | null;
 };
 
+export type PluginCapability = {
+    value: string;
+    label: string;
+    explanation: string;
+};
+
 export type PluginRow = {
     slug: string;
     name: string;
     description: string | null;
     author: string | null;
-    capabilities: string | null;
+    capabilities: PluginCapability[];
     version: string;
     pending_upgrade: string | null;
     source: string;

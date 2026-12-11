@@ -14,29 +14,14 @@
     let vm = new ListViewModel(page.props);
 </script>
 
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>{t("Plugin")}</th>
-                <th>{t("Version")}</th>
-                <th>{t("Source")}</th>
-                <th>{t("Status")}</th>
-                <th><span class="visually-hidden">{t("Actions")}</span></th>
-            </tr>
-        </thead>
-        <tbody>
-            {#each vm.plugins as plugin (plugin.slug)}
-                <PluginRow {vm} {plugin} />
-            {:else}
-                <tr>
-                    <td colspan="5" class="text-muted">
-                        {t("No plugins found. Upload one below or add it to the plugins folder.")}
-                    </td>
-                </tr>
-            {/each}
-        </tbody>
-    </table>
+<div class="row row-cols-1 row-cols-xl-2 g-3">
+    {#each vm.plugins as plugin (plugin.slug)}
+        <PluginRow {vm} {plugin} />
+    {:else}
+        <p class="col text-muted">
+            {t("No plugins found. Upload one below or add it to the plugins folder.")}
+        </p>
+    {/each}
 </div>
 
 {#if page.props.missing.length > 0}

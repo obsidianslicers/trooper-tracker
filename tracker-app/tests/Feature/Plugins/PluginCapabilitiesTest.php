@@ -118,7 +118,10 @@ class PluginCapabilitiesTest extends TestCase
         $this->actingAs($trooper)->get(route('admin.plugins.index'))
             ->assertInertia(fn (Assert $page) => $page->where(
                 'plugins',
-                fn ($rows) => collect($rows)->firstWhere('slug', 'honest')['capabilities'] === 'It runs on every page request and adds a way to sign in.'
+                fn ($rows) => collect($rows)->firstWhere('slug', 'honest')['capabilities'] === [
+                    ['value' => 'middleware', 'label' => 'Every page request', 'explanation' => 'Runs on every page request.'],
+                    ['value' => 'login', 'label' => 'Sign-in', 'explanation' => 'Adds a way to sign in.'],
+                ]
                     && str_starts_with(collect($rows)->firstWhere('slug', 'honest')['enable_confirm'], 'Turn on Honest? It runs on every page request'),
             ));
     }

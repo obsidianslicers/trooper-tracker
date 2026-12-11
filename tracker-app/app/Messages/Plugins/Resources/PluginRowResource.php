@@ -25,9 +25,6 @@ class PluginRowResource extends JsonResource
         $manifest = $this->resource['manifest'];
         $plugin = $this->resource;
         $has_capabilities = $manifest->capabilities !== [];
-        $capabilities = $has_capabilities
-            ? __('admin.It :capabilities.', ['capabilities' => $plugin['capability_summary']])
-            : null;
 
         return [
             'slug' => $manifest->slug,
@@ -38,7 +35,8 @@ class PluginRowResource extends JsonResource
             'author' => $manifest->author !== ''
                 ? __('admin.By :author', ['author' => $manifest->author])
                 : null,
-            'capabilities' => $capabilities,
+            'capabilities' => PluginCapabilityResource::collection($manifest->capabilities)
+                ->resolve($request),
             'version' => $manifest->version,
             'pending_upgrade' => $plugin['has_pending_upgrade']
                 ? __('admin.Update pending from :version', ['version' => $plugin['installed_version']])
@@ -53,7 +51,8 @@ class PluginRowResource extends JsonResource
             'toggle' => $this->toggle($plugin),
             'can_enable' => $plugin['unmet_requirements'] === [] || $plugin['can_install_on_deploy'],
             'enable_confirm' => $has_capabilities
-                ? __('admin.Turn on :plugin?', ['plugin' => $manifest->name]).' '.$capabilities
+                ? __('admin.Turn on :plugin?', ['plugin' => $manifest->name]).' '
+                    .__('admin.It :capabilities.', ['capabilities' => $plugin['capability_summary']])
                 : null,
             'is_installed' => $plugin['is_installed'],
         ];

@@ -4,13 +4,13 @@
 import { test, expect } from '@playwright/test';
 import { personas } from './support/personas.js';
 
-function askRow(page) {
-    return page.getByRole('row').filter({ hasText: '(assistant)' });
+function askCard(page) {
+    return page.getByRole('article', { name: 'Ask (Help Assistant)', exact: true });
 }
 
 async function setAsk(page, action) {
     await page.goto('/admin/plugins');
-    await askRow(page).getByRole('button', { name: action }).click();
+    await askCard(page).getByRole('button', { name: action }).click();
 
     const dialog = page.getByRole('dialog');
     if (await dialog.isVisible()) {
@@ -23,14 +23,14 @@ test.describe('Ask', () => {
 
     test('answers a question and takes the member to the page', async ({ page }) => {
         await page.goto('/admin/plugins');
-        const enable = askRow(page).getByRole('button', { name: 'Enable' });
+        const enable = askCard(page).getByRole('button', { name: 'Enable' });
         test.skip(
             (await enable.count()) === 0 || !(await enable.isEnabled()),
             'anthropic-ai/sdk is not installed, so Ask cannot be enabled',
         );
 
         await setAsk(page, 'Enable');
-        await expect(askRow(page)).toContainText('Enabled');
+        await expect(askCard(page)).toContainText('Enabled');
 
         try {
             // The answer streams as server-sent events: pieces of text, then the final reply.

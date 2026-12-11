@@ -2,8 +2,8 @@
 import { test, expect } from '@playwright/test';
 import { personas, seeded } from './support/personas.js';
 
-function pluginRow(page, name) {
-    return page.getByRole('row').filter({ hasText: name });
+function pluginCard(page, name) {
+    return page.getByRole('article', { name, exact: true });
 }
 
 test.describe('as a system owner', () => {
@@ -11,7 +11,7 @@ test.describe('as a system owner', () => {
 
     test('configures a plugin, enables it, then disables it', async ({ page }) => {
         await page.goto('/admin/plugins');
-        const discord = pluginRow(page, 'Discord (discord)');
+        const discord = pluginCard(page, 'Discord');
         await expect(discord).toContainText('Disabled');
 
         await discord.getByRole('link', { name: 'Settings' }).click();
@@ -19,12 +19,12 @@ test.describe('as a system owner', () => {
         await page.getByRole('button', { name: 'Save' }).click();
 
         await page.goto('/admin/plugins');
-        await pluginRow(page, 'Discord (discord)').getByRole('button', { name: 'Enable' }).click();
+        await pluginCard(page, 'Discord').getByRole('button', { name: 'Enable' }).click();
         await page.getByRole('dialog').getByRole('button', { name: 'Enable' }).click();
-        await expect(pluginRow(page, 'Discord (discord)')).toContainText('Enabled');
+        await expect(pluginCard(page, 'Discord')).toContainText('Enabled');
 
-        await pluginRow(page, 'Discord (discord)').getByRole('button', { name: 'Disable' }).click();
-        await expect(pluginRow(page, 'Discord (discord)')).toContainText('Disabled');
+        await pluginCard(page, 'Discord').getByRole('button', { name: 'Disable' }).click();
+        await expect(pluginCard(page, 'Discord')).toContainText('Disabled');
     });
 
     test('System Check reports on PHP, the database and storage', async ({ page }) => {
