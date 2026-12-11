@@ -1,0 +1,38 @@
+#!/bin/bash
+# Runs bin/plugins-update when a System Owner presses "Deploy now" on Admin > Plugins.
+# The web request only leaves storage/app/plugin-deploy/deploy-requested.json; this
+# script, run every minute by the user that runs deploy.sh, does the work:
+#
+#   * * * * * bash /home/admin/trooper-tracker/tracker-app/bin/plugins-deploy-requested
+#
+# With no request it only records that it ran, so the page can tell it is set up.
+set -uo pipefail
+umask 002
+
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIR="$APP_DIR/storage/app/plugin-deploy"
+
+# Cron starts with a bare PATH; find php and composer where they usually live.
+export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
+
+mkdir -p "$DIR"
+touch "$DIR/deploy-runner-seen"
+
+[ -f "$DIR/deploy-requested.json" ] || exit 0
+
+# A deploy is running: leave the request for a later minute.
+exec 8>"$APP_DIR/storage/framework/deploy.lock"
+if ! flock -n 8; then
+    exit 0
+fi
+flock -u 8
+exec 8>&-
+
+mv -f "$DIR/deploy-requested.json" "$DIR/deploy-running"
+
+bash "$APP_DIR/bin/plugins-update" > "$DIR/deploy.log" 2>&1
+EXIT_CODE=$?
+
+printf '{"finished_at":"%s","exit_code":%d}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$EXIT_CODE" \
+    > "$DIR/deploy-result.json"
+rm -f "$DIR/deploy-running"

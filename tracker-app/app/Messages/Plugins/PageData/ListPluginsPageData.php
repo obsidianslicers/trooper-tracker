@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Messages\Plugins\PageData;
 
+use App\Messages\Plugins\Queries\GetPluginDeployStatus;
 use App\Messages\Plugins\Queries\GetPlugins;
 use App\Messages\Plugins\Resources\MissingPluginResource;
+use App\Messages\Plugins\Resources\PluginDeployStatusResource;
 use App\Messages\Plugins\Resources\PluginRowResource;
 use App\Messages\Plugins\Resources\PluginUploadLimits;
 use App\Models\Plugin;
@@ -14,7 +16,8 @@ use Hyperdrive\Message;
 
 /**
  * Everything the Admin > Plugins page shows: each plugin, whether administrators
- * may upload new ones, and plugins whose files are missing.
+ * may upload new ones, plugins whose files are missing, and where a plugin deploy
+ * asked for from the page stands.
  *
  * @method static array call()
  */
@@ -35,6 +38,7 @@ final class ListPluginsPageData extends Message
             'plugins' => PluginRowResource::collection(GetPlugins::call()),
             'uploads' => new PluginUploadLimits,
             'missing' => MissingPluginResource::collection($missing),
+            'deploy' => new PluginDeployStatusResource(GetPluginDeployStatus::call()),
         ];
     }
 }

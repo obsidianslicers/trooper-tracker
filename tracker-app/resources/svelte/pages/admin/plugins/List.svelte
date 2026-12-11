@@ -4,6 +4,7 @@
     import InputError from "$lib/components/form/InputError.svelte";
     import pageState from "$lib/states/page-state.svelte";
     import { usePage } from "@inertiajs/svelte";
+    import DeployCard from "./components/DeployCard.svelte";
     import PluginRow from "./components/PluginRow.svelte";
     import { ListViewModel, type ListPageData } from "./models";
 
@@ -38,6 +39,8 @@
         </tbody>
     </table>
 </div>
+
+<DeployCard {vm} />
 
 {#if page.props.missing.length > 0}
     <div class="card mt-4">

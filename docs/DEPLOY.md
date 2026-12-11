@@ -266,6 +266,18 @@ So core packages always match the release, plugin packages keep the versions the
 
 **Rollback.** Each good deploy saves its `composer.plugins.json`, `composer.plugins.lock` and installed requirements under `storage/app/plugin-deploy/releases/<commit>/` (the last ten). `bash deploy.sh --rollback` deploys the release before the last good one, starting from the plugin packages it had. A rollback does not undo migrations, and it does not bring back older files of uploaded or copied plugins, which live outside git.
 
+#### Plugin deploys from Command Staff
+
+A System Owner can make plugin changes go live without waiting for the next deploy: **Deploy now** on Command Staff > Plugins. It does what a deploy does for plugins (installs their Composer packages, migrates, `plugins:reconcile`) without pulling new code or rebuilding the front end, by running `bin/plugins-update`. The site shows a maintenance page for a few seconds.
+
+The web server never runs it. The button only leaves `storage/app/plugin-deploy/deploy-requested.json`; `bin/plugins-deploy-requested` picks it up and must run every minute as the user that runs `deploy.sh`. Add it to that user's crontab once (`crontab -e` as `admin`):
+
+```cron
+* * * * * bash /home/admin/trooper-tracker/tracker-app/bin/plugins-deploy-requested
+```
+
+With no request it only touches `deploy-runner-seen`; the Plugins page warns when a request is waiting and the script hasn't run for ten minutes. A request made while a deploy is running waits for it to finish. The last run's output is in `storage/app/plugin-deploy/deploy.log`, and the page shows it when the run failed.
+
 Set the webhook under Command Staff > Plugins > Discord > Settings, or keep `DISCORD_WEBHOOK_URL` in `.env`. See [PLUGINS.md](PLUGINS.md).
 
 Administrators can install plugins by uploading a zip under Command Staff > Plugins; nothing needs setting in `.env`. Set `TRACKER_PLUGINS_ALLOW_UPLOADS=false` to turn that off. The PHP user must be able to write to `storage/app/plugins` (or `TRACKER_PLUGINS_UPLOADS_PATH`). Uploaded plugins live outside the git checkout, so deploys leave them in place. The web server's upload limit (`upload_max_filesize`, `post_max_size`, nginx `client_max_body_size`) must be at least `TRACKER_PLUGINS_MAX_UPLOAD_KB`.

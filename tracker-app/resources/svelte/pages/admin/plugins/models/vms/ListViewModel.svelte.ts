@@ -2,7 +2,7 @@ import { t } from "$lib/i18n";
 import { SubmitableViewModel } from "$lib/domains/types.svelte";
 import { getRoute } from "$lib/utils";
 import { router, useForm } from "@inertiajs/svelte";
-import type { ListPageData, PluginRow } from "../types";
+import type { ListPageData, PluginDeployStatus, PluginRow } from "../types";
 
 type InstallForm = { archive: File | null };
 
@@ -18,11 +18,19 @@ export class ListViewModel extends SubmitableViewModel<ListViewModel, InstallFor
     plugins: PluginRow[] = $state([]);
     pending: PendingAction | null = $state(null);
     working: string | null = $state(null);
+    deploy: PluginDeployStatus = $state({
+        state: "idle",
+        message: null,
+        last_run: null,
+        is_runner_missing: false,
+    });
+    is_requesting_deploy: boolean = $state(false);
 
     constructor(pageData: ListPageData) {
         super();
 
         this.plugins = pageData.plugins;
+        this.deploy = pageData.deploy;
         this.form = useForm<InstallForm>({ archive: null });
     }
 
@@ -80,6 +88,36 @@ export class ListViewModel extends SubmitableViewModel<ListViewModel, InstallFor
             onSuccess: () => this.form.reset(),
         });
     };
+
+    get is_deploying(): boolean {
+        return this.deploy.state !== "idle";
+    }
+
+    /** Asks the server to install plugin packages and turn plugins on now. */
+    requestDeploy = () => {
+        this.is_requesting_deploy = true;
+
+        router.post(getRoute("admin.plugins.request-deploy"), {}, {
+            preserveScroll: true,
+            onSuccess: (page) => this.take(page.props as unknown as ListPageData),
+            onFinish: () => {
+                this.is_requesting_deploy = false;
+            },
+        });
+    };
+
+    /** Reloads the deploy status, and the plugins it changes, while a deploy is under way. */
+    refreshDeploy = () => {
+        router.reload({
+            only: ["deploy", "plugins"],
+            onSuccess: (page) => this.take(page.props as unknown as ListPageData),
+        });
+    };
+
+    private take(pageData: ListPageData) {
+        this.plugins = pageData.plugins;
+        this.deploy = pageData.deploy;
+    }
 
     private send(route: string, plugin: PluginRow) {
         this.working = plugin.slug;
