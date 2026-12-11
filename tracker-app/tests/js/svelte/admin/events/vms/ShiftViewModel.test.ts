@@ -9,6 +9,7 @@ const { post, transform, useForm } = vi.hoisted(() => {
         post,
         processing: false,
         errors: {},
+        clearErrors: vi.fn(),
     }));
 
     return { post, transform, useForm };
@@ -76,5 +77,49 @@ describe('ShiftViewModel stations', () => {
         subject.change();
 
         expect(Object.keys(lastPayload(subject).shifts[7].stations)).toEqual(['3']);
+    });
+});
+
+describe('ShiftViewModel saving', () => {
+    type Visit = { onSuccess: (page: unknown) => void; onFinish: () => void };
+
+    beforeEach(() => {
+        post.mockClear();
+    });
+
+    /** Finishes the last save, as Inertia does: onSuccess, then onFinish. */
+    const finishSave = (subject: ShiftViewModel) => {
+        const visit = post.mock.calls.at(-1)?.[1] as unknown as Visit;
+
+        subject.form.processing = false;
+        visit.onSuccess({ props: { results: { shifts: [] } } });
+        visit.onFinish();
+    };
+
+    /** Saves, then makes a change while that save is still running. */
+    const changeWhileSaving = (subject: ShiftViewModel) => {
+        subject.change();
+        subject.form.processing = true;
+        subject.form.ends_at = '16:30';
+        subject.change();
+        finishSave(subject);
+    };
+
+    it('adds a new shift once, even when it changes again while saving', () => {
+        const onsaved = vi.fn();
+        const subject = new ShiftViewModel(1, -1, shift(), onsaved);
+
+        changeWhileSaving(subject);
+
+        expect(post).toHaveBeenCalledTimes(1);
+        expect(onsaved).toHaveBeenCalledTimes(1);
+    });
+
+    it('saves a change to a saved shift that came in while it was saving', () => {
+        const subject = new ShiftViewModel(1, 7, shift());
+
+        changeWhileSaving(subject);
+
+        expect(post).toHaveBeenCalledTimes(2);
     });
 });

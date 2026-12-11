@@ -7,6 +7,7 @@ namespace Tests\Feature\Http\Requests\Admin\Events\Commands;
 use App\Enums\EventStatus;
 use App\Http\Requests\Admin\Events\Commands\UpdateEventShiftsRequest;
 use App\Models\Event;
+use App\Models\EventShift;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
@@ -327,6 +328,63 @@ class UpdateEventShiftsRequestTest extends TestCase
         );
     }
 
+    public function test_with_validator_rejects_new_shift_starting_with_a_saved_shift(): void
+    {
+        $this->createShift('2024-01-15 10:00:00', '2024-01-15 11:00:00');
+
+        $validator = $this->makeValidator([
+            'shifts' => [
+                -1 => [
+                    'date' => '2024-01-15',
+                    'starts_at' => '10:00',
+                    'ends_at' => '12:00',
+                ],
+            ],
+        ]);
+
+        $this->assertTrue($validator->fails());
+        $this->assertSame(
+            'Shift date and start time must be unique.',
+            $validator->errors()->first('shifts.-1.starts_at'),
+        );
+    }
+
+    public function test_with_validator_rejects_moving_a_shift_onto_another_shifts_start(): void
+    {
+        $this->createShift('2024-01-15 10:00:00', '2024-01-15 11:00:00');
+        $moved = $this->createShift('2024-01-15 12:00:00', '2024-01-15 13:00:00');
+
+        $validator = $this->makeValidator([
+            'shifts' => [
+                $moved->id => [
+                    'date' => '2024-01-15',
+                    'starts_at' => '10:00',
+                    'ends_at' => '13:00',
+                ],
+            ],
+        ]);
+
+        $this->assertTrue($validator->fails());
+        $this->assertArrayHasKey("shifts.{$moved->id}.starts_at", $validator->errors()->toArray());
+    }
+
+    public function test_with_validator_accepts_saved_shift_keeping_its_start_time(): void
+    {
+        $shift = $this->createShift('2024-01-15 10:00:00', '2024-01-15 11:00:00');
+
+        $validator = $this->makeValidator([
+            'shifts' => [
+                $shift->id => [
+                    'date' => '2024-01-15',
+                    'starts_at' => '10:00',
+                    'ends_at' => '12:00',
+                ],
+            ],
+        ]);
+
+        $this->assertFalse($validator->fails());
+    }
+
     public function test_with_validator_rejects_non_array_stations(): void
     {
         $validator = $this->makeValidator([
@@ -363,5 +421,14 @@ class UpdateEventShiftsRequestTest extends TestCase
         $subject->withValidator($validator);
 
         return $validator;
+    }
+
+    private function createShift(string $starts_at, string $ends_at): EventShift
+    {
+        return EventShift::factory()->create([
+            EventShift::EVENT_ID => $this->event->id,
+            EventShift::SHIFT_STARTS_AT => $starts_at,
+            EventShift::SHIFT_ENDS_AT => $ends_at,
+        ]);
     }
 }

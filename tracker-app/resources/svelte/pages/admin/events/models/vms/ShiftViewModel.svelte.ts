@@ -171,9 +171,15 @@ export class ShiftViewModel extends AutosaveViewModel<ShiftForm, EventPageResult
         return { shifts: { [this.shift_id]: shift } };
     }
 
-    /** Saved stations get their ids from the server; unfinished new ones stay. */
+    /**
+     * Saved stations get their ids from the server; unfinished new ones stay.
+     *
+     * A new shift is now saved and shows as an ordinary row, so a change made while it saved
+     * is not posted again: that would add the same shift a second time.
+     */
     protected synced(results: EventPageResults | undefined): void {
         if (this.shift_id < 0) {
+            this.discardQueuedSave();
             this.onsaved?.();
             return;
         }
