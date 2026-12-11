@@ -39,6 +39,16 @@ final class AssistantSettings
         return max(1, (int) ($this->plugins->setting('assistant', 'questions_per_minute') ?? 5));
     }
 
+    public function showsInNavbar(): bool
+    {
+        return (bool) ($this->plugins->setting('assistant', 'show_in_navbar') ?? true);
+    }
+
+    public function showsOnFaq(): bool
+    {
+        return (bool) ($this->plugins->setting('assistant', 'show_on_faq') ?? true);
+    }
+
     public function questionsPerDay(): int
     {
         return max(1, (int) ($this->plugins->setting('assistant', 'questions_per_day') ?? 20));
