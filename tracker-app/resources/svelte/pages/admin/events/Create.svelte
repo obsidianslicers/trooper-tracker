@@ -115,6 +115,7 @@
                     status_options={page.props.status_options}
                     smilies={page.props.smilies}
                     plugin_fields={page.props.plugin_fields}
+                    is_new
                 />
             {/if}
         {/if}

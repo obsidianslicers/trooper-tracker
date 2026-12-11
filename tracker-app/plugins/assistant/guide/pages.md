@@ -188,7 +188,11 @@ The list of events to manage: search by name (at least 3 letters), open one to e
 to make a new event from it (pick the host, name and new start). The edit page has tabs:
 - Overview: the event's details and status. Open allows sign-ups, Locked stops them, Closed is
   for after the event, Cancelled cancels it, and in Manual Selection every sign-up starts on
-  stand-by until command staff moves them to going.
+  stand-by until command staff moves them to going. The map pin is placed from the venue address
+  when the event is saved (Create Event doesn't ask for coordinates); a pin in the wrong place is
+  fixed under "Map pin" below the address. Where the forum is connected, its thread and post IDs
+  fill themselves in when the event is posted; they're folded under "Forum thread" (edit page
+  only) and rarely need changing.
 - Shifts: add shifts (date, start and end) and stations with their capacity; drag stations to
   order them. Changes save as they are made. Shifts change only while the event is active.
 - Charity: per shift, hours, direct and indirect dollars, and notes.
