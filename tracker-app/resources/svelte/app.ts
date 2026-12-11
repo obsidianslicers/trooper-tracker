@@ -1,3 +1,4 @@
+import '$lib/polyfills';
 import toastState from '$lib/states/toast-state.svelte';
 import { setupProgress } from '@inertiajs/core';
 import { createInertiaApp, router } from '@inertiajs/svelte';

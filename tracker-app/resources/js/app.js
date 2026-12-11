@@ -1,3 +1,5 @@
+import '../svelte/lib/polyfills';
+
 import './bootstrap';
 
 // Bootstrap (bundle includes Popper)
