@@ -108,7 +108,7 @@ class EventObserverTest extends TestCase
             ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way')
             ->andReturn([41.88, -87.63]);
         $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
-        $event = Event::factory()->make([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+        $event = $this->unlocatedEvent('1 Echo Base Way');
 
         (new EventObserver)->created($event);
 
@@ -124,7 +124,7 @@ class EventObserverTest extends TestCase
         $this->mock(GeocodingService::class)
             ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way')
             ->andReturn([41.88, -87.63]);
-        $event = Event::factory()->make([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+        $event = $this->unlocatedEvent('1 Echo Base Way');
 
         (new EventObserver)->created($event);
 
@@ -171,6 +171,92 @@ class EventObserverTest extends TestCase
 
         $event->venue_address = '2 Hangar Row';
         $event->save();
+    }
+
+    public function test_a_new_event_is_saved_with_the_coordinates_of_its_address(): void
+    {
+        Queue::fake();
+        $this->outsideTesting();
+        config(['services.google.maps_api_key' => null]);
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->andReturn([41.88, -87.63]);
+
+        $event = Event::factory()->create([
+            Event::VENUE_ADDRESS => '1 Echo Base Way',
+            Event::LATITUDE => null,
+            Event::LONGITUDE => null,
+        ]);
+
+        $this->assertEquals(41.88, $event->fresh()->latitude);
+        $this->assertEquals(-87.63, $event->fresh()->longitude);
+    }
+
+    public function test_a_changed_address_saves_its_new_coordinates(): void
+    {
+        Queue::fake();
+        $event = Event::factory()->create([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+        $this->outsideTesting();
+        config(['services.google.maps_api_key' => null]);
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->with('2 Hangar Row')
+            ->andReturn([39.78, -89.65]);
+
+        $event->venue_address = '2 Hangar Row';
+        $event->save();
+
+        $this->assertEquals(39.78, $event->fresh()->latitude);
+        $this->assertEquals(-89.65, $event->fresh()->longitude);
+    }
+
+    public function test_created_keeps_the_pin_a_copied_event_brings(): void
+    {
+        $this->outsideTesting();
+        $this->mock(GoogleService::class)->shouldNotReceive('getLatitudeLongitude');
+        $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
+        $event = Event::factory()->make([
+            Event::VENUE_ADDRESS => '1 Echo Base Way',
+            Event::LATITUDE => 41.5,
+            Event::LONGITUDE => -88.1,
+        ]);
+
+        (new EventObserver)->created($event);
+
+        $this->assertEquals(41.5, $event->latitude);
+    }
+
+    public function test_a_pin_moved_by_hand_wins_over_the_new_address(): void
+    {
+        Queue::fake();
+        $event = Event::factory()->create([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+        $this->outsideTesting();
+        $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
+
+        $event->venue_address = '2 Hangar Row';
+        $event->latitude = 41.5;
+        $event->longitude = -88.1;
+        $event->save();
+
+        $this->assertEquals(41.5, $event->fresh()->latitude);
+        $this->assertEquals(-88.1, $event->fresh()->longitude);
+    }
+
+    public function test_a_changed_address_still_notifies_about_the_address(): void
+    {
+        Queue::fake();
+        EventFacade::fake([EventDetailsChanged::class]);
+        $event = Event::factory()->create([Event::VENUE_ADDRESS => '1 Echo Base Way']);
+        $this->outsideTesting();
+        config(['services.google.maps_api_key' => null]);
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->andReturn([39.78, -89.65]);
+
+        $event->venue_address = '2 Hangar Row';
+        $event->save();
+
+        EventFacade::assertDispatched(
+            EventDetailsChanged::class,
+            fn (EventDetailsChanged $e): bool => $e->changed_fields === [Event::VENUE_ADDRESS],
+        );
     }
 
     public function test_updated_leaves_coordinates_alone_when_the_address_is_unchanged(): void
