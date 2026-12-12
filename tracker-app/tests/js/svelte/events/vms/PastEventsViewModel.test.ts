@@ -47,6 +47,18 @@ describe('PastEventsViewModel', () => {
         expect(vm.filtered.map((e) => e.id)).toEqual([2]);
     });
 
+    it('offers the site search once the filter text is long enough to search', () => {
+        const vm = new PastEventsViewModel({ events: [event()] });
+
+        expect(vm.search_all_term).toBeNull();
+
+        vm.setSearch(' w ');
+        expect(vm.search_all_term).toBeNull();
+
+        vm.setSearch('  Comic Con ');
+        expect(vm.search_all_term).toBe('Comic Con');
+    });
+
     it('restores the squad filter saved by the other events pages', () => {
         cookies.set('hosting_organization_ids', '4');
         const vm = new PastEventsViewModel({

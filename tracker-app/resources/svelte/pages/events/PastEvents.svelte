@@ -19,6 +19,13 @@
     const money = new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 </script>
 
+<!-- The filter only narrows this page's events; the site search looks through all of them. -->
+{#snippet searchAll(term: string)}
+    <a href={getRoute("search.all", { q: term, type: "events" })}>
+        {t("Search all events for “:term”", { term })}
+    </a>
+{/snippet}
+
 <FilterBar {vm} active={vm.is_cancelled ? "cancelled" : "closed"} count={vm.filtered.length} />
 
 <p class="small text-muted mb-2">
@@ -70,11 +77,14 @@
                 <tr>
                     <td colspan="6" class="text-center text-muted py-4">
                         {#if vm.events.length > 0}
-                            {t("No events match your filters.")}
+                            {vm.search_all_term ? t("None of the events listed here match.") : t("No events match your filters.")}
                         {:else if vm.is_cancelled}
                             {t("There are not any events that have been cancelled in the last :days days.", { days: vm.lookback_days ?? 0 })}
                         {:else}
                             {t("No closed events found.")}
+                        {/if}
+                        {#if vm.search_all_term}
+                            <div class="mt-2">{@render searchAll(vm.search_all_term)}</div>
                         {/if}
                     </td>
                 </tr>
@@ -108,6 +118,13 @@
         {/if}
     </table>
 </div>
+
+{#if vm.search_all_term && vm.filtered.length > 0}
+    <p class="small text-muted">
+        {t("Looking for an older event?")}
+        {@render searchAll(vm.search_all_term)}
+    </p>
+{/if}
 
 {#if pagination && pagination.last_page > 1}
     <nav class="d-flex justify-content-center align-items-center gap-3" aria-label={t("Pages")}>

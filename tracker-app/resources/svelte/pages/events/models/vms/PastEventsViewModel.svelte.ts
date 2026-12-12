@@ -15,4 +15,15 @@ export class PastEventsViewModel extends EventFiltersViewModel {
     }
 
     filtered: PastEvent[] = $derived.by(() => this.events.filter((event) => this.matches(event)));
+
+    //  The box only narrows the events already on this page, so a typed term also gets a link to
+    //  the site search, which looks through every event. Null until it is long enough to search.
+    get search_all_term(): string | null {
+        const term = this.search_term.trim();
+
+        return term.length >= SEARCH_MIN_LENGTH ? term : null;
+    }
 }
+
+//  SearchAllPageData::MIN_TERM_LENGTH
+const SEARCH_MIN_LENGTH = 2;
