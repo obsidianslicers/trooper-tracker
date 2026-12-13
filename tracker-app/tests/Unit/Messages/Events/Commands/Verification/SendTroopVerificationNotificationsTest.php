@@ -88,6 +88,7 @@ class SendTroopVerificationNotificationsTest extends TestCase
             event_name: 'Comic Con',
             costume_name: 'Emperor Palpatine',
             club_names: ['501st Legion'],
+            event_trooper_id: 7,
         );
 
         $html = $subject->toMail($admin)->render();
@@ -100,6 +101,7 @@ class SendTroopVerificationNotificationsTest extends TestCase
         $this->assertSame('Troop Verification Request', $payload['title']);
         $this->assertSame('TK-1480 confirmed Comic Con for 501st Legion.', $payload['body']);
         $this->assertSame('/admin/troopers/troop-verifications', $payload['url']);
+        $this->assertSame(7, $payload['event_trooper_id']);
     }
 
     /**

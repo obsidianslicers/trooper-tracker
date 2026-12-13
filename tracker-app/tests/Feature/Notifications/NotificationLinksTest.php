@@ -43,7 +43,7 @@ class NotificationLinksTest extends TestCase
 
         $expected = [
             'admin.troopers.approvals.index' => [
-                new TrooperRegisteredNotification,
+                new TrooperRegisteredNotification($notifiable),
                 new TrooperResubmittedNotification($notifiable),
                 new TrooperRequestSubmittedNotification($trooper_request),
             ],

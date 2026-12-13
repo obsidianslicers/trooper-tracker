@@ -35,7 +35,7 @@ class SendTrooperRegisteredNotificationsJob implements ShouldQueue
 
         foreach ($admins as $admin)
         {
-            $admin->notify(new TrooperRegisteredNotification);
+            $admin->notify(new TrooperRegisteredNotification($this->trooper));
         }
 
         $moderators = GetTroopersByRole::call(membership_role: MembershipRole::MODERATOR);
@@ -46,7 +46,7 @@ class SendTrooperRegisteredNotificationsJob implements ShouldQueue
         {
             if ($policy->moderate($moderator, $this->trooper))
             {
-                $moderator->notify(new TrooperRegisteredNotification);
+                $moderator->notify(new TrooperRegisteredNotification($this->trooper));
             }
         }
     }

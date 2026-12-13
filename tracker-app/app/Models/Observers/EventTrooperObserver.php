@@ -7,9 +7,11 @@ namespace App\Models\Observers;
 use App\Enums\EventTrooperStatus;
 use App\Events\TrooperSignupStatusChanged;
 use App\Messages\Events\Commands\ForgetAttendanceReminders;
+use App\Messages\Troopers\Commands\Notifications\ForgetDecidedRequestNotifications;
 use App\Models\Event;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
+use App\Notifications\Admin\TroopVerificationRequestedNotification;
 
 /**
  * Handles lifecycle events for the EventTrooper model.
@@ -25,6 +27,11 @@ class EventTrooperObserver
         $this->dispatchStatusChange($event_trooper);
         $this->forgetAnsweredReminders($event_trooper);
 
+        if ($event_trooper->wasChanged(EventTrooper::REQUESTED_ORGANIZATION_IDS))
+        {
+            $this->forgetVerifiedRequests($event_trooper);
+        }
+
         $still_eligible = in_array($event_trooper->status, Event::COORDINATOR_STATUSES, true)
             && !$event_trooper->trashed()
             && !$event_trooper->wasChanged([EventTrooper::EVENT_SHIFT_ID, EventTrooper::TROOPER_ID]);
@@ -39,6 +46,19 @@ class EventTrooperObserver
     {
         $this->releaseCoordinator($event_trooper);
         ForgetAttendanceReminders::call(event_trooper: $event_trooper);
+        $this->forgetVerifiedRequests($event_trooper);
+    }
+
+    /**
+     * Each club verified or rejected leaves less for the officers; once nothing is left that
+     * an officer can verify, their "troop verification request" goes.
+     */
+    private function forgetVerifiedRequests(EventTrooper $event_trooper): void
+    {
+        ForgetDecidedRequestNotifications::call(
+            notification: TroopVerificationRequestedNotification::class,
+            subject_id: $event_trooper->id,
+        );
     }
 
     /**

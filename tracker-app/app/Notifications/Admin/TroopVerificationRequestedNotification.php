@@ -7,16 +7,19 @@ namespace App\Notifications\Admin;
 use App\Enums\AdministrativeNotifications;
 use App\Enums\TrooperNotifications;
 use App\Mail\Admin\Troopers\TroopVerificationRequested;
+use App\Models\EventTrooper;
 use App\Models\Trooper;
 use App\Notifications\BaseNotification;
 
 /**
  * Tells an officer that a flagged trooper's troop is waiting for them to verify it.
  */
-class TroopVerificationRequestedNotification extends BaseNotification
+class TroopVerificationRequestedNotification extends BaseNotification implements AwaitsDecision
 {
     protected AdministrativeNotifications|TrooperNotifications|string|null $notification_category =
         AdministrativeNotifications::TROOP_VERIFICATIONS;
+
+    public const EVENT_TROOPER_ID = 'event_trooper_id';
 
     /**
      * @param  array<int, string>  $club_names
@@ -26,7 +29,21 @@ class TroopVerificationRequestedNotification extends BaseNotification
         public readonly string $event_name,
         public readonly ?string $costume_name,
         public readonly array $club_names,
+        public readonly int $event_trooper_id,
     ) {}
+
+    public static function subjectKey(): string
+    {
+        return self::EVENT_TROOPER_ID;
+    }
+
+    public static function isStillPending(array $data, Trooper $officer): bool
+    {
+        $event_trooper = EventTrooper::find($data[self::EVENT_TROOPER_ID] ?? null);
+
+        return $event_trooper !== null
+            && $event_trooper->verifiableOrganizationIdsFor($officer) !== [];
+    }
 
     public function toMail(Trooper $notifiable): TroopVerificationRequested
     {
@@ -39,7 +56,7 @@ class TroopVerificationRequestedNotification extends BaseNotification
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function toArray(Trooper $notifiable): array
     {
@@ -53,6 +70,7 @@ class TroopVerificationRequestedNotification extends BaseNotification
                 'clubs' => $clubs,
             ]),
             'url' => '/admin/troopers/troop-verifications',
+            self::EVENT_TROOPER_ID => $this->event_trooper_id,
         ];
     }
 

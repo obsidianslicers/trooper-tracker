@@ -50,6 +50,7 @@ final class SendCostumeRequestNotifications extends Message
                 club_names: $reviewable->map(
                     fn (TrooperCostume $row): string => $row->organization_costume->organization->name
                 )->unique()->values()->all(),
+                trooper_costume_ids: $reviewable->modelKeys(),
             ));
         }
     }

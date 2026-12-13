@@ -9,9 +9,11 @@ use App\Enums\PermissionRequestStatus;
 use App\Events\TrooperPermissionsApproved;
 use App\Exceptions\PermissionApprovalException;
 use App\Jobs\SendPermissionRequestReviewedNotificationsJob;
+use App\Messages\Troopers\Commands\Notifications\ForgetDecidedRequestNotifications;
 use App\Models\PermissionRequest;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
+use App\Notifications\Admin\PermissionRequestSubmittedNotification;
 use App\Plugins\PluginPermissionRequests;
 use Hyperdrive\Concerns\ShouldBeTransactional;
 use Hyperdrive\Contracts\Actor;
@@ -62,6 +64,11 @@ final class ApproveTrooperPermissions extends Message
         $this->permission_request->reviewer_trooper_id = $this->actor->id;
         $this->permission_request->reviewed_at = now();
         $this->permission_request->save();
+
+        ForgetDecidedRequestNotifications::call(
+            notification: PermissionRequestSubmittedNotification::class,
+            subject_id: $this->permission_request->id,
+        );
 
         // After commit so a rolled-back approval never notifies anyone.
         SendPermissionRequestReviewedNotificationsJob::dispatch($this->permission_request)

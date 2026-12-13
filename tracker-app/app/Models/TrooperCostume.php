@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Base\TrooperCostume as BaseTrooperCostume;
+use App\Models\Concerns\HasObserver;
 use App\Models\Concerns\HasTrooperStamps;
 use App\Models\Scopes\ApprovedTrooperCostumeScope;
 use App\Models\Scopes\HasTrooperCostumeScopes;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TrooperCostume extends BaseTrooperCostume
 {
     use HasFactory;
+    use HasObserver;
     use HasTrooperCostumeScopes;
     use HasTrooperStamps;
 
