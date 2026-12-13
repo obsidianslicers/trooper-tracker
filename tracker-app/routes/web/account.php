@@ -22,9 +22,11 @@ use App\Http\Controllers\Account\Pages\ListNoticesController;
 use App\Http\Controllers\Account\Pages\ListPushNotificationsController;
 use App\Http\Controllers\Account\Pages\ShowAccountController;
 use App\Http\Controllers\Account\Pages\ShowDeniedMembershipController;
+use App\Http\Controllers\Account\Pages\ShowNotificationBellController;
 use App\Http\Controllers\Account\Pages\ShowPendingMembershipController;
 use App\Http\Controllers\Account\Pages\ShowRenewVisitorFormController;
 use App\Http\Controllers\Account\Pages\ShowSetupFormController;
+use App\Http\Middleware\UpdateLastActiveMiddleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -68,6 +70,10 @@ Route::prefix('account')
         Route::get('/push-notifications', ListPushNotificationsController::class)->name('push-notifications');
         Route::post('/push-notifications/{notification}/read', MarkPushNotificationAsReadController::class)->name('push-notifications.read');
         Route::delete('/push-notifications', ClearPushNotificationsController::class)->name('push-notifications.clear');
+        //  polled by open pages: not activity, so it leaves "last seen" alone
+        Route::get('/notification-bell', ShowNotificationBellController::class)
+            ->withoutMiddleware(UpdateLastActiveMiddleware::class)
+            ->name('notification-bell');
 
         Route::get('/setup', ShowSetupFormController::class)->name('setup');
         Route::post('/setup', SetUpTrooperController::class)->name('setup-submit');

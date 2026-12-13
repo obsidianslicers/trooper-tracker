@@ -1,5 +1,6 @@
 @auth
-    <li class="nav-item dropdown">
+    <li class="nav-item dropdown"
+        data-notification-bell="{{ route('account.notification-bell') }}">
         <a class="nav-link {{ request()->routeIs('account.push-notifications') ? 'active' : '' }}"
            href="#"
            role="button"

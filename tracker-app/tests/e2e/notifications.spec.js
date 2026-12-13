@@ -36,6 +36,8 @@ test('the bell opens the notifications in place, and they work on both kinds of 
     await menu(page).getByRole('button', { name: 'Clear all' }).click();
 
     await expect(page).toHaveURL(/\/account$/);
+    // the URL changes before the page's scripts run, and the bell needs them to open
+    await page.waitForLoadState('domcontentloaded');
     await bell(page).click();
     await expect(menu(page).getByText('No notifications yet.')).toBeVisible();
 
