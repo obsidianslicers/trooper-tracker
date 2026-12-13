@@ -24,11 +24,13 @@ final class DeleteTrooperRequests extends Message
 
     public function handle(): void
     {
-        // Cancel any other pending request in this primary-club family.
+        // Cancel any other pending request in this primary-club family. One by one, so the
+        // observer forgets the officers' notifications about each.
         TrooperRequest::query()
             ->where(TrooperRequest::TROOPER_ID, $this->trooper->id)
             ->where(TrooperRequest::STATUS, TrooperRequestStatus::PENDING)
             ->where(TrooperRequest::PRIMARY_ORGANIZATION_ID, $this->primary_organization->id)
-            ->delete();
+            ->get()
+            ->each(fn (TrooperRequest $trooper_request) => $trooper_request->delete());
     }
 }

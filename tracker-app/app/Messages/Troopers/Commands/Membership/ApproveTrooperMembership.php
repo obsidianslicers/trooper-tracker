@@ -6,8 +6,11 @@ namespace App\Messages\Troopers\Commands\Membership;
 
 use App\Enums\MembershipStatus;
 use App\Events\TrooperMembershipApproved;
+use App\Messages\Troopers\Commands\Notifications\ForgetDecidedRequestNotifications;
 use App\Models\Trooper;
 use App\Models\TrooperRequest;
+use App\Notifications\Admin\TrooperRegisteredNotification;
+use App\Notifications\Admin\TrooperResubmittedNotification;
 use App\Notifications\Troopers\MembershipApprovedNotification;
 use Hyperdrive\Concerns\ShouldBeTransactional;
 use Hyperdrive\Message;
@@ -50,6 +53,14 @@ final class ApproveTrooperMembership extends Message
         });
 
         $this->trooper->notify(new MembershipApprovedNotification);
+
+        foreach ([TrooperRegisteredNotification::class, TrooperResubmittedNotification::class] as $type)
+        {
+            ForgetDecidedRequestNotifications::call(
+                notification: $type,
+                subject_id: $this->trooper->id,
+            );
+        }
 
         TrooperMembershipApproved::dispatch($this->trooper);
     }

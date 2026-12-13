@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Messages\Troopers\Commands\Membership;
 
 use App\Enums\MembershipStatus;
+use App\Messages\Troopers\Commands\Notifications\ForgetDecidedRequestNotifications;
 use App\Models\Trooper;
 use App\Models\TrooperRequest;
+use App\Notifications\Admin\TrooperRegisteredNotification;
+use App\Notifications\Admin\TrooperResubmittedNotification;
 use App\Notifications\Troopers\TrooperDeniedNotification;
 use Hyperdrive\Message;
 
@@ -40,5 +43,13 @@ final class DenyTrooperMembership extends Message
             });
 
         $this->trooper->notify(new TrooperDeniedNotification($this->denial_reason));
+
+        foreach ([TrooperRegisteredNotification::class, TrooperResubmittedNotification::class] as $type)
+        {
+            ForgetDecidedRequestNotifications::call(
+                notification: $type,
+                subject_id: $this->trooper->id,
+            );
+        }
     }
 }

@@ -6,8 +6,10 @@ namespace App\Messages\Troopers\Commands\Permissions;
 
 use App\Enums\PermissionRequestStatus;
 use App\Jobs\SendPermissionRequestReviewedNotificationsJob;
+use App\Messages\Troopers\Commands\Notifications\ForgetDecidedRequestNotifications;
 use App\Models\PermissionRequest;
 use App\Models\Trooper;
+use App\Notifications\Admin\PermissionRequestSubmittedNotification;
 use Hyperdrive\Contracts\Actor;
 use Hyperdrive\Message;
 use RuntimeException;
@@ -40,6 +42,11 @@ final class DenyTrooperPermissions extends Message
         $this->permission_request->reviewer_trooper_id = $this->actor->id;
         $this->permission_request->reviewed_at = now();
         $this->permission_request->save();
+
+        ForgetDecidedRequestNotifications::call(
+            notification: PermissionRequestSubmittedNotification::class,
+            subject_id: $this->permission_request->id,
+        );
 
         SendPermissionRequestReviewedNotificationsJob::dispatch($this->permission_request);
     }

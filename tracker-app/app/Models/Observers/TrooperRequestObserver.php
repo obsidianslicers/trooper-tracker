@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Models\Observers;
 
 use App\Enums\TrooperRequestStatus;
+use App\Messages\Troopers\Commands\Notifications\ForgetDecidedRequestNotifications;
 use App\Messages\Troopers\Queries\Membership\AssertOrganizationIdentifierAvailable;
 use App\Models\TrooperRequest;
+use App\Notifications\Admin\TrooperRequestSubmittedNotification;
 use Exception;
 
 /**
@@ -48,5 +50,26 @@ class TrooperRequestObserver
         {
             throw new Exception('Join request is not pending.');
         }
+    }
+
+    public function updated(TrooperRequest $trooper_request): void
+    {
+        if ($trooper_request->wasChanged(TrooperRequest::STATUS))
+        {
+            $this->forgetDecidedRequest($trooper_request);
+        }
+    }
+
+    public function deleted(TrooperRequest $trooper_request): void
+    {
+        $this->forgetDecidedRequest($trooper_request);
+    }
+
+    private function forgetDecidedRequest(TrooperRequest $trooper_request): void
+    {
+        ForgetDecidedRequestNotifications::call(
+            notification: TrooperRequestSubmittedNotification::class,
+            subject_id: $trooper_request->id,
+        );
     }
 }

@@ -52,6 +52,7 @@ final class SendTroopVerificationNotifications extends Message
                     ->orderBy(Organization::NAME)
                     ->pluck(Organization::NAME)
                     ->all(),
+                event_trooper_id: $event_trooper->id,
             ));
         }
     }

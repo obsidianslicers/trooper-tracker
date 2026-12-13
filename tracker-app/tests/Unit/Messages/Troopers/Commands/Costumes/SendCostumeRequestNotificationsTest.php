@@ -100,6 +100,7 @@ class SendCostumeRequestNotificationsTest extends TestCase
             trooper_name: 'TK-1480',
             costume_name: 'Emperor Palpatine',
             club_names: ['501st Legion'],
+            trooper_costume_ids: [7],
         );
 
         $html = $subject->toMail($admin)->render();
@@ -111,5 +112,6 @@ class SendCostumeRequestNotificationsTest extends TestCase
         $this->assertSame('Costume Approval Request', $payload['title']);
         $this->assertSame('TK-1480 added Emperor Palpatine for 501st Legion.', $payload['body']);
         $this->assertSame('/admin/troopers/costume-approvals', $payload['url']);
+        $this->assertSame([7], $payload['trooper_costume_ids']);
     }
 }
