@@ -48,4 +48,20 @@ describe('RowEditor', () => {
         expect(screen.getByLabelText('Costume')).toBeTruthy();
         expect(screen.queryByText('No costume needed for this event')).toBeNull();
     });
+
+    it('warns when someone else is already the face character of the costume worn', () => {
+        show({
+            costumes: {
+                value: '7',
+                backup_value: '',
+                options: [
+                    { value: '5', label: 'Clone Trooper' },
+                    { value: '7', label: 'Darth Vader: ESB', warning: 'Jane is already signed up as Darth Vader on this shift.' },
+                ],
+            },
+        });
+
+        expect(screen.getByRole('option', { name: 'Darth Vader: ESB (taken on this shift)' })).toBeTruthy();
+        expect(screen.getByRole('note').textContent).toContain('Jane is already signed up as Darth Vader on this shift.');
+    });
 });

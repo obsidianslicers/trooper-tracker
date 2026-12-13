@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The costume on the Command Staff costume update page: its name, the clubs that offer it, and
- * whether it can be deleted (the handler costume can't).
+ * The costume on the Command Staff costume update page: its name, its face character, the clubs
+ * that offer it, and whether it can be deleted (the handler costume can't).
  *
  * @mixin Costume
  */
@@ -26,6 +26,7 @@ class CostumeResource extends JsonResource
         return [
             Costume::ID => $this->id,
             Costume::NAME => $this->name,
+            Costume::FACE_CHARACTER => $this->face_character,
             'organization_ids' => OrganizationCostume::query()
                 ->where(OrganizationCostume::COSTUME_ID, $this->id)
                 ->pluck(OrganizationCostume::ORGANIZATION_ID),

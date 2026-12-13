@@ -523,6 +523,37 @@ class ShowEventControllerTest extends TestCase
             ->where('shifts.0.sign_up.costumes', fn ($costumes) => collect($costumes)->pluck('label')->contains($first->name)));
     }
 
+    public function test_invoke_warns_about_a_face_character_someone_already_has_on_the_shift(): void
+    {
+        $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $organization = Organization::factory()->create();
+        TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($organization)->asMember()->create();
+        $mine = Costume::factory()->withName('Darth Vader: ESB')->withFaceCharacter('Darth Vader')->create();
+        $organization_costume = OrganizationCostume::factory()->forOrganization($organization)->forCostume($mine)->create();
+        TrooperCostume::factory()->forTrooper($trooper)->forOrganizationCostume($organization_costume)->create();
+        $event = Event::factory()->withOrganization($organization)->create();
+        EventOrganization::factory()->forEvent($event)->forOrganization($organization)->create([
+            EventOrganization::CAN_ATTEND => true,
+        ]);
+        $event_shift = EventShift::factory()->forEvent($event)->create();
+        EventTrooper::factory()->forEventShift($event_shift)
+            ->forTrooper(Trooper::factory()->asActive()->create([Trooper::DISPLAY_NAME => 'Jane Doe']))
+            ->asGoing()
+            ->create([
+                EventTrooper::COSTUME_ID => Costume::factory()->withFaceCharacter('Darth Vader')->create()->id,
+            ]);
+
+        $response = $this->actingAs($trooper)->get(route('events.display', ['event' => $event->id]));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('shifts.0.sign_up.costumes', [[
+                'value' => (string) $mine->id,
+                'label' => 'Darth Vader: ESB',
+                'warning' => 'Jane Doe is already signed up as Darth Vader on this shift.',
+            ]]));
+    }
+
     public function test_invoke_shows_your_sign_up_as_your_roster_row_with_an_edit_area(): void
     {
         $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();

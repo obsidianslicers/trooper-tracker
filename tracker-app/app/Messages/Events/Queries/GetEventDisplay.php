@@ -84,6 +84,7 @@ final class GetEventDisplay extends Message
         $costume_columns = [
             Costume::ID,
             Costume::NAME,
+            Costume::FACE_CHARACTER,
         ];
 
         return [

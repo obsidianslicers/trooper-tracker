@@ -81,6 +81,22 @@ test.describe('costume list', () => {
         await searchCostumes(page, seeded.doomedCostume);
         await expect(costumeRow(page, seeded.doomedCostume)).toHaveCount(0);
     });
+
+    test('an administrator tags every costume of one character at once', async ({ page }) => {
+        await searchCostumes(page, seeded.bountyHunterCostumes);
+        await page.getByLabel('Tick every costume on this page').check();
+
+        const bulk = page.getByRole('form', { name: 'Set the face character of the ticked costumes' });
+        await expect(bulk).toContainText('Face character for the 2 ticked costumes');
+        await bulk.getByPlaceholder('e.g. Darth Vader').fill('E2E Bounty Hunter');
+        await bulk.getByRole('button', { name: 'Set' }).click();
+
+        await expect(page.locator('.toast:visible').getByText('Set 2 costumes to E2E Bounty Hunter.')).toBeVisible();
+        await expect(page.getByText('Face character: E2E Bounty Hunter')).toHaveCount(2);
+
+        await openCostume(page, `${seeded.bountyHunterCostumes}: Classic`, 'edit');
+        await expect(page.getByLabel('Face character (optional)')).toHaveValue('E2E Bounty Hunter');
+    });
 });
 
 test.describe('costume review', () => {

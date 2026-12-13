@@ -38,4 +38,17 @@ class EditCostumeControllerTest extends TestCase
 
         $response->assertRedirect(route('auth.login'));
     }
+
+    public function test_invoke_sends_the_face_character_and_the_ones_in_use(): void
+    {
+        $trooper = Trooper::factory()->asSystemOwner()->create();
+        $costume = Costume::factory()->withFaceCharacter('Darth Vader')->create();
+        Costume::factory()->withFaceCharacter('Boba Fett')->create();
+
+        $response = $this->actingAs($trooper)->get(route('admin.costumes.edit', ['costume' => $costume->id]));
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('costume.face_character', 'Darth Vader')
+            ->where('face_characters', ['Boba Fett', 'Darth Vader']));
+    }
 }

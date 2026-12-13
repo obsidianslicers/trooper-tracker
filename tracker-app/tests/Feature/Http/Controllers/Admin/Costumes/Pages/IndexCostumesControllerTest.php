@@ -34,4 +34,20 @@ class IndexCostumesControllerTest extends TestCase
 
         $response->assertRedirect(route('auth.login'));
     }
+
+    public function test_invoke_finds_costumes_by_their_face_character(): void
+    {
+        $trooper = Trooper::factory()->asSystemOwner()->create();
+        $vader = Costume::factory()->withName('Darth Vader: ANH')->withFaceCharacter('Darth Vader')->create();
+        $tagged = Costume::factory()->withName('Sith Lord in Black')->withFaceCharacter('Darth Vader')->create();
+        Costume::factory()->withName('Stormtrooper')->create();
+
+        $response = $this->actingAs($trooper)->get(route('admin.costumes.index', ['search_term' => 'vader']));
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('costumes.data', fn ($rows) => collect($rows)->pluck('id')->sort()->values()->all()
+                === collect([$vader->id, $tagged->id])->sort()->values()->all())
+            ->where('costumes.data.0.face_character', 'Darth Vader')
+            ->where('face_characters', ['Darth Vader']));
+    }
 }

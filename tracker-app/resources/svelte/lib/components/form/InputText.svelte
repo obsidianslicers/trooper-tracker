@@ -17,6 +17,8 @@
         oninput?: (() => void) | null;
         onfocus?: (() => void) | null;
         onblur?: (() => void) | null;
+        /** Suggestions offered as you type (a datalist); any other value can still be typed. */
+        options?: string[] | null;
     }
 
     const id = "id-" + crypto.randomUUID();
@@ -37,8 +39,21 @@
         oninput = null,
         onfocus = null,
         onblur = null,
+        options = null,
     }: Props = $props();
+
+    const list_id = $derived(options ? `${id}-options` : undefined);
 </script>
+
+{#snippet suggestions()}
+    {#if options}
+        <datalist id={list_id}>
+            {#each options as option (option)}
+                <option value={option}></option>
+            {/each}
+        </datalist>
+    {/if}
+{/snippet}
 
 {#if bare}
     {#if multiline}
@@ -73,10 +88,12 @@
             {oninput}
             {onfocus}
             {onblur}
+            list={list_id}
             bind:value
             autocomplete="off"
         />
     {/if}
+    {@render suggestions()}
     <InputError {errors} />
 {:else}
     <div class="form-floating">
@@ -112,11 +129,13 @@
                 {oninput}
                 {onfocus}
                 {onblur}
+                list={list_id}
                 bind:value
                 autocomplete="off"
             />
         {/if}
         <InputLabel {id} {label} />
+        {@render suggestions()}
         <InputError {errors} />
     </div>
 {/if}

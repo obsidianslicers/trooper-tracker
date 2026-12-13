@@ -23,13 +23,6 @@ use Illuminate\Support\Collection;
  */
 final class GetOverlappingSignUps extends Message
 {
-    private const HOLDING_A_PLACE = [
-        EventTrooperStatus::GOING,
-        EventTrooperStatus::TENTATIVE,
-        EventTrooperStatus::STAND_BY,
-        EventTrooperStatus::PENDING,
-    ];
-
     public function __construct(
         private readonly EventShift $event_shift,
         private readonly Trooper $trooper,
@@ -40,7 +33,7 @@ final class GetOverlappingSignUps extends Message
         return EventTrooper::query()
             ->where(EventTrooper::TROOPER_ID, $this->trooper->id)
             ->where(EventTrooper::EVENT_SHIFT_ID, '!=', $this->event_shift->id)
-            ->whereIn(EventTrooper::STATUS, self::HOLDING_A_PLACE)
+            ->whereIn(EventTrooper::STATUS, EventTrooperStatus::holdingAPlaceArray())
             ->whereHas('event_shift', function (Builder $q)
             {
                 $q->where(EventShift::SHIFT_STARTS_AT, '<', $this->event_shift->shift_ends_at)

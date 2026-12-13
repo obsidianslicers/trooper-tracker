@@ -98,6 +98,50 @@ describe('ShiftSignUp', () => {
         expect(send).toHaveBeenCalledTimes(1);
     });
 
+    it('asks before signing up as a face character someone already has on the shift', async () => {
+        show(withCostume({
+            costumes: [
+                { value: '5', label: 'Clone Trooper' },
+                { value: '7', label: 'Darth Vader: ESB', warning: 'Jane is already signed up as Darth Vader on this shift.' },
+            ],
+        }));
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+        await fireEvent.change(screen.getByLabelText('Costume'), { target: { value: '7' } });
+        await fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+        expect(send).not.toHaveBeenCalled();
+        expect(vm.confirmation?.title).toBe('Face character taken');
+        expect(vm.confirmation?.message).toBe(
+            'Jane is already signed up as Darth Vader on this shift. Most troops want only one of each character.',
+        );
+        expect(vm.confirmation?.label).toBe('Sign up anyway');
+
+        vm.runConfirmation();
+
+        expect(send).toHaveBeenCalledWith(
+            '/events/1/sign-up',
+            expect.objectContaining({ costume_id: '7' }),
+            expect.objectContaining({ shift_id: 3 }),
+        );
+    });
+
+    it('signs up without asking in a costume nobody has on the shift', async () => {
+        show(withCostume({
+            default_costume: '5',
+            costumes: [
+                { value: '5', label: 'Clone Trooper' },
+                { value: '7', label: 'Darth Vader: ESB', warning: 'Jane is already signed up as Darth Vader on this shift.' },
+            ],
+        }));
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+        await fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+        expect(vm.confirmation).toBeNull();
+        expect(send).toHaveBeenCalledTimes(1);
+    });
+
     it('gets ready when Sign Up above a long roster is pressed', async () => {
         show(withCostume());
 

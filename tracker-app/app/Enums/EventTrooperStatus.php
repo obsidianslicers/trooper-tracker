@@ -181,4 +181,15 @@ enum EventTrooperStatus: string
     {
         return [self::GOING, self::TENTATIVE];
     }
+
+    /**
+     * The statuses that still hold a place on a shift: going, tentative, stand-by, or signed up
+     * but still picking a costume.
+     *
+     * @return array<EventTrooperStatus>
+     */
+    public static function holdingAPlaceArray(): array
+    {
+        return [self::GOING, self::TENTATIVE, self::STAND_BY, self::PENDING];
+    }
 }

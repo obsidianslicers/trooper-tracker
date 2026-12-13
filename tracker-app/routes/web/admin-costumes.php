@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\Costumes\Commands\AssignCostumeFaceCharacterController;
 use App\Http\Controllers\Admin\Costumes\Commands\DestroyCostumeController;
 use App\Http\Controllers\Admin\Costumes\Commands\MergeCostumesController;
 use App\Http\Controllers\Admin\Costumes\Commands\StoreCostumeController;
@@ -28,6 +29,8 @@ Route::prefix('admin/costumes')
                 Route::get('/merge', ShowMergeCostumesFormController::class)->name('merge.create');
                 Route::post('/merge', MergeCostumesController::class)->name('merge.store');
             });
+        Route::post('/face-character', AssignCostumeFaceCharacterController::class)
+            ->name('assign-face-character');
         Route::get('/{costume}/edit', EditCostumeController::class)->name('edit');
         Route::post('/{costume}', UpdateCostumeController::class)->name('update');
         Route::get('/{costume}/delete', DeleteCostumeController::class)->name('delete');

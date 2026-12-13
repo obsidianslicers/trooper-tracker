@@ -81,4 +81,24 @@ class MergeCostumesTest extends TestCase
 
         MergeCostumes::call(target_costume: $target, source_costume: $handler);
     }
+
+    public function test_call_gives_the_kept_costume_the_duplicates_face_character_when_it_has_none(): void
+    {
+        $target = Costume::factory()->create();
+        $source = Costume::factory()->withFaceCharacter('Darth Vader')->create();
+
+        MergeCostumes::call(target_costume: $target, source_costume: $source);
+
+        $this->assertSame('Darth Vader', $target->fresh()->face_character);
+    }
+
+    public function test_call_keeps_the_kept_costumes_own_face_character(): void
+    {
+        $target = Costume::factory()->withFaceCharacter('Anakin Skywalker')->create();
+        $source = Costume::factory()->withFaceCharacter('Darth Vader')->create();
+
+        MergeCostumes::call(target_costume: $target, source_costume: $source);
+
+        $this->assertSame('Anakin Skywalker', $target->fresh()->face_character);
+    }
 }

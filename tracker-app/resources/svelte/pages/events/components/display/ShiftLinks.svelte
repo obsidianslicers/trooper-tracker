@@ -33,10 +33,11 @@
         },
     });
 
-    const addFriend = () => vm.send(links.signup_url, friend.payload(), {
-        shift_id: shift.id,
-        onSuccess: friend.reset,
-    });
+    const addFriend = () => vm.confirmFaceCharacter(friend.form?.costume_warning ?? null, () =>
+        vm.send(links.signup_url, friend.payload(), {
+            shift_id: shift.id,
+            onSuccess: friend.reset,
+        }));
 </script>
 
 {#if links.can_add_friend || links.can_add_guest || links.calendar || links.csv_url}

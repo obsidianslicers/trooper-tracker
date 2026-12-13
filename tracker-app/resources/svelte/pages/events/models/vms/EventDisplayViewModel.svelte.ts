@@ -206,18 +206,28 @@ export class EventDisplayViewModel {
      * anyway, then run. Without a warning it runs straight away. Never a block.
      */
     confirmOverlap(warning: string | null, run: () => void): void {
+        this.confirmWarning(t("Overlapping sign-up"), warning, run);
+    }
+
+    /**
+     * Signing up as a face character someone else already has on the shift: ask whether to sign
+     * up anyway, then run. Some troops are happy with two, so never a block.
+     */
+    confirmFaceCharacter(warning: string | null, run: () => void): void {
+        this.confirmWarning(
+            t("Face character taken"),
+            warning ? `${warning} ${t("Most troops want only one of each character.")}` : null,
+            run,
+        );
+    }
+
+    private confirmWarning(title: string, warning: string | null, run: () => void): void {
         if (!warning) {
             run();
             return;
         }
 
-        this.confirm({
-            title: t("Overlapping sign-up"),
-            message: warning,
-            label: t("Sign up anyway"),
-            danger: false,
-            run,
-        });
+        this.confirm({ title, message: warning, label: t("Sign up anyway"), danger: false, run });
     }
 
     cancelConfirmation = () => {

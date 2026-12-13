@@ -39,6 +39,11 @@ export class SignUpFormViewModel {
         return this.choices.organizations.length === 1 ? this.choices.organizations[0] : null;
     }
 
+    /** Someone else is already the picked costume's face character on the shift, or null. */
+    get costume_warning(): string | null {
+        return this.choices.costumes.find((option) => option.value === this.costume_id)?.warning ?? null;
+    }
+
     get can_confirm(): boolean {
         const needs_station = this.for_friend && this.choices.stations.length > 0;
 

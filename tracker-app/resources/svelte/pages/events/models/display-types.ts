@@ -65,7 +65,10 @@ export type EventDetails = {
     uploads_default_to_instructional: boolean;
 };
 
-export type CostumePicker = { value: string; backup_value: string; options: PickOption[] };
+/** warning: someone else is already this costume's face character on the shift (not a block). */
+export type CostumeOption = { value: string; label: string; warning?: string };
+
+export type CostumePicker = { value: string; backup_value: string; options: CostumeOption[] };
 
 export type RowEditor = {
     stations: { value: number | null; options: PickOption[] } | null;
@@ -127,7 +130,7 @@ export type SignUpChoices = {
     organizations: PickOption[];
     stations: PickOption[];
     requires_costume: boolean;
-    costumes: PickOption[];
+    costumes: CostumeOption[];
     default_costume: string;
 };
 

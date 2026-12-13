@@ -313,6 +313,27 @@ test.describe('signing up', () => {
         await expect(acknowledge).toBeVisible();
         await expect(page.getByText('step 10: check in')).toBeVisible();
     });
+
+    test('signing up as a face character someone already has on the shift asks first', async ({ page }) => {
+        await openEvent(page, seeded.faceCharacterEvent);
+
+        await shift(page).getByRole('button', { name: 'Sign Up' }).click();
+        const form = shift(page).locator('.shift-signup .shift-signup-primary--form');
+        await form.getByLabel('Costume', { exact: true })
+            .selectOption({ label: `${seeded.trooperCostume} (taken on this shift)` });
+        await expect(form.getByRole('note')).toContainText(
+            `${seeded.faceCharacterOwner} is already signed up as E2E Sith Lord on this shift.`,
+        );
+
+        await form.getByRole('button', { name: 'Confirm' }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toContainText('Face character taken');
+        const signedUp = page.waitForResponse((r) => r.url().includes('/events/signup/') && r.request().method() === 'POST');
+        await dialog.getByRole('button', { name: 'Sign up anyway' }).click();
+        await signedUp;
+
+        await expect(shift(page).locator('.roster-row--mine')).toContainText('Going');
+    });
 });
 
 test.describe('around the event page', () => {
