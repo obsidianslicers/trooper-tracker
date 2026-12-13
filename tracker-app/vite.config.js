@@ -18,6 +18,7 @@ export default defineConfig({
             input: ['resources/css/app.scss',
                 'resources/js/app.js',
                 'resources/js/fcm-register.js',
+                'resources/js/notification-bell.js',
                 'resources/svelte/app.ts',
                 ...pluginEntries,],
             refresh: true,

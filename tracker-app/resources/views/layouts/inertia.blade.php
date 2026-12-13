@@ -33,6 +33,7 @@
 
     @auth
         @vite('resources/js/fcm-register.js')
+        @vite('resources/js/notification-bell.js')
     @endauth
 
 </body>
