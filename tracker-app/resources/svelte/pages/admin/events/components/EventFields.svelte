@@ -12,6 +12,7 @@
     import type { Option, Smiley } from "$lib/domains/types.svelte";
     import { t } from "$lib/i18n";
     import type { EventFormViewModel, EventTypeOption } from "../models";
+    import MapPin from "./MapPin.svelte";
     import OrganizationLimits from "./OrganizationLimits.svelte";
     import StatusHelp from "./StatusHelp.svelte";
     import YesNo from "./YesNo.svelte";
@@ -24,6 +25,8 @@
         plugin_fields: string;
         /** Who can run the event; left out where the creator always does (a new event). */
         coordinator_options?: Option[] | null;
+        /** A new event has no map pin to fix yet: saving places it from the venue address. */
+        is_new?: boolean;
     }
     let {
         vm,
@@ -32,6 +35,7 @@
         smilies,
         plugin_fields,
         coordinator_options = null,
+        is_new = false,
     }: Props = $props();
 
     /** The fields in each collapsed section; a section a pasted request filled in starts open. */
@@ -149,22 +153,6 @@
         label={t("Location (Mission Coordinates)")}
         open={vm.wasPasted(SECTIONS.location)}
     >
-        <div class="row">
-            <div class="col-12 col-md-6 mb-3">
-                <InputText
-                    label={t("Latitude")}
-                    bind:value={vm.form.latitude}
-                    errors={vm.errors.latitude}
-                />
-            </div>
-            <div class="col-12 col-md-6 mb-3">
-                <InputText
-                    label={t("Longitude")}
-                    bind:value={vm.form.longitude}
-                    errors={vm.errors.longitude}
-                />
-            </div>
-        </div>
         <InputContainer>
             <InputText
                 label={t("Venue")}
@@ -179,9 +167,12 @@
         />
         <InputHelp>
             {t(
-                "The full address of the venue, including street, city, state, and zip.",
+                "The full address of the venue, including street, city, state, and zip. The map pin is placed from it.",
             )}
         </InputHelp>
+        {#if !is_new}
+            <MapPin {vm} />
+        {/if}
     </AccordionPanel>
 
     <AccordionPanel

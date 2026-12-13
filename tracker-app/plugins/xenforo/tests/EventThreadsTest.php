@@ -147,7 +147,20 @@ class EventThreadsTest extends TestCase
 
         $response->assertInertia(fn ($page) => $page
             ->where('overview.plugin_fields', fn (string $html): bool => str_contains($html, 'name="xenforo_thread_id"')
-                && str_contains($html, 'value="321"')));
+                && str_contains($html, 'value="321"')
+                && str_contains($html, 'Forum thread: #321')));
+    }
+
+    public function test_create_event_leaves_out_the_thread_ids_the_forum_fills_in(): void
+    {
+        $trooper = Trooper::factory()->asSystemOwner()->create();
+
+        $response = $this->actingAs($trooper)->get(route('admin.events.create'));
+
+        $response->assertInertia(fn ($page) => $page
+            ->where('plugin_fields', fn (string $html): bool => str_contains($html, 'name="xenforo_create_thread"')
+                && !str_contains($html, 'name="xenforo_thread_id"')
+                && !str_contains($html, 'name="xenforo_post_id"')));
     }
 
     public function test_event_page_offers_forum_smilies_in_the_comments_editor(): void
