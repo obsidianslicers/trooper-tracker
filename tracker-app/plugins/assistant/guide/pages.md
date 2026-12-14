@@ -26,6 +26,11 @@ club, Charity, and the Mission Roster. How members use the event page:
   backup costume, and Going or Tentative when both are offered. Then press Confirm. Until a
   costume (or no costume) is picked, the spot isn't confirmed. Costumes come from their account's
   Costumes tab, so a missing costume is added there first.
+- Face character taken: when someone on the shift is already signed up as the same character
+  (for example Darth Vader, in any version of the costume), the costume list marks it "(taken on
+  this shift)", the page names who has it, and Confirm first asks "Face character taken". Most
+  troops want only one of each character; "Sign up anyway" goes ahead, it's never a block.
+  Signing up a friend gets the same warning.
 - Full shifts: the button becomes "Join stand-by". Stand-by moves up in sign-up order when someone
   going cancels. On events where command staff picks who goes, every sign-up starts on stand-by.
 - Change or cancel: press Edit on their own row in the roster (or "Change" under "Your sign-up")
