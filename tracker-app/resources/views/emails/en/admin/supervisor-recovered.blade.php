@@ -2,7 +2,10 @@
 
 @section('message')
 
-    <h1 style="margin-top: 0;">✅ Queue Worker Recovered</h1>
+    <h1 style="margin-top: 0;">
+        <img src="{{ asset('img/emoji/success.png') }}" alt="" width="32" height="32" style="vertical-align: middle;">
+        Queue Worker Recovered
+    </h1>
 
     <p>Hi {{ $trooper->first_name }},</p>
 

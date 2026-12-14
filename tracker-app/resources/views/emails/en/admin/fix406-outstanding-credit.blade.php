@@ -2,7 +2,10 @@
 
 @section('message')
 
-    <h1 style="margin-top: 0;">⚠️ Fix406: Outstanding Credit Records</h1>
+    <h1 style="margin-top: 0;">
+        <img src="{{ asset('img/emoji/warning.png') }}" alt="" width="32" height="32" style="vertical-align: middle;">
+        Fix406: Outstanding Credit Records
+    </h1>
 
     <p>Hi {{ $trooper->display_name }},</p>
 

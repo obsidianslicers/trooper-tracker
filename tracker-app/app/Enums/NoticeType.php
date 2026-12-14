@@ -61,19 +61,4 @@ enum NoticeType: string
             'danger' => 'BATTLE STATIONS!',
         ];
     }
-
-    /**
-     * Get an array of notice type options with emoji icons.
-     *
-     * @return array{danger: string, info: string, success: string, warning: string} Associative array of type => emoji + description
-     */
-    public static function toOptions(): array
-    {
-        return [
-            'info' => 'ℹ️ NOW HEAR THIS!',
-            'success' => '✔️ MISSION ACCOMPLISHED!',
-            'warning' => '⚠️ ATTENTION TROOPERS!',
-            'danger' => '❌ BATTLE STATIONS!',
-        ];
-    }
 }
