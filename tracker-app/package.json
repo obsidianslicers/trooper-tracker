@@ -12,6 +12,7 @@
         "videos": "playwright test -c playwright.videos.config.js"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "~1.63.0",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@tailwindcss/vite": "^4.0.0",
