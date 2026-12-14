@@ -9,6 +9,7 @@ return [
     'Command Staff' => 'Command Staff',
     'Command staff members' => 'Command staff members',
     'Costume approvals' => 'Costume approvals',
+    'Costumes' => 'Costumes',
     'Create an event' => 'Create an event',
     'Edit the FAQ' => 'Edit the FAQ',
     'Event calendar' => 'Event calendar',

@@ -65,6 +65,7 @@ final class PageCatalogue
             'admin_awards' => ['admin.awards.index', 'Manage awards', self::MODERATOR],
             'admin_reports' => ['admin.reports.index', 'Reports', self::MODERATOR],
             'admin_permission_approvals' => ['admin.troopers.permissions.approvals.index', 'Permission approvals', self::ADMINISTRATOR],
+            'admin_costumes' => ['admin.costumes.index', 'Costumes', self::ADMINISTRATOR],
             'admin_faq' => ['admin.faq.index', 'Edit the FAQ', self::ADMINISTRATOR],
             'admin_event_types' => ['admin.event-types.index', 'Event types', self::ADMINISTRATOR],
         ];
