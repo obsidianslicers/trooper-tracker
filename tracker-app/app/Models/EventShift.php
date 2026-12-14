@@ -8,6 +8,7 @@ use App\Enums\EventGuestStatus;
 use App\Enums\EventStatus;
 use App\Enums\EventTrooperStatus;
 use App\Enums\MembershipRole;
+use App\Enums\SignUpRefusal;
 use App\Models\Base\EventShift as BaseEventShift;
 use App\Models\Casts\MoneyCast;
 use App\Models\Casts\SanitizeHtmlCast;
@@ -492,11 +493,7 @@ class EventShift extends BaseEventShift
     }
 
     /**
-     * Check if a trooper can sign up for this shift.
-     *
-     * A trooper can sign up if the shift is open and they are not already signed up.
-     * If shifts_allowed is set on the event, also checks that the trooper hasn't
-     * exceeded the maximum number of shifts they can attend for this event.
+     * Check if a trooper can sign up for this shift: see signUpRefusal().
      *
      * @param Trooper $trooper The trooper attempting to sign up
      * @param bool $require_own_mission_brief_ack Whether $trooper must have personally
@@ -506,55 +503,67 @@ class EventShift extends BaseEventShift
      */
     public function canSignUp(Trooper $trooper, bool $require_own_mission_brief_ack = true): bool
     {
-        if ($this->is_open)
+        return $this->signUpRefusal($trooper, $require_own_mission_brief_ack) === null;
+    }
+
+    /**
+     * Why a trooper can't sign up for this shift, or null when they can.
+     *
+     * The shift must be open; the mission brief acknowledged when the event requires it; a minor
+     * needs a club that can attend to accept minors, and their guardian on the shift; they can't
+     * already be on it; and when the event sets shifts_allowed, they must have fewer shifts on
+     * the event than that.
+     *
+     * @param Trooper $trooper The trooper attempting to sign up
+     * @param bool $require_own_mission_brief_ack Whether $trooper must have personally
+     *   acknowledged the mission brief. Set to false when a friend is being added by
+     *   someone who has already acknowledged it on the event.
+     */
+    public function signUpRefusal(
+        Trooper $trooper,
+        bool $require_own_mission_brief_ack = true,
+    ): ?SignUpRefusal {
+        if (!$this->is_open)
         {
-            // Require mission brief acknowledgement when configured on the event
-            if ($require_own_mission_brief_ack
-                && $this->event->require_mission_brief_ack
-                && !$this->event->hasMissionBriefAcknowledgementFor($trooper))
-            {
-                return false;
-            }
-
-            // For minor troopers, also check if the guardian is attending if
-            // the event does not allow minors without guardians
-            // default to true for non-minors and minors with no guardian
-            // requirement, so it doesn't block sign-up in those cases
-            $guardian_attending = true;
-
-            if ($trooper->is_minor)
-            {
-                if ($this->event->minorCannotAttend())
-                {
-                    return false;
-                }
-
-                $guardian_attending = $this->isGuardianAttending($trooper);
-
-                if (!$guardian_attending)
-                {
-                    return false;
-                }
-            }
-
-            $already_signed_up = $this->isSignedUp($trooper);
-
-            if ($already_signed_up)
-            {
-                return false;
-            }
-
-            if ($this->event->shifts_allowed === null)
-            {
-                return $guardian_attending;
-            }
-
-            $count = $this->event->getShiftCountFor($trooper);
-
-            return $guardian_attending && $count < $this->event->shifts_allowed;
+            return SignUpRefusal::SHIFT_NOT_OPEN;
         }
 
-        return false;
+        if ($require_own_mission_brief_ack && $this->isMissingMissionBriefAck($trooper))
+        {
+            return SignUpRefusal::MISSION_BRIEF_NOT_ACKNOWLEDGED;
+        }
+
+        if ($trooper->is_minor)
+        {
+            if ($this->event->minorCannotAttend())
+            {
+                return SignUpRefusal::MINORS_NOT_ALLOWED;
+            }
+
+            if (!$this->isGuardianAttending($trooper))
+            {
+                return SignUpRefusal::GUARDIAN_NOT_SIGNED_UP;
+            }
+        }
+
+        if ($this->isSignedUp($trooper))
+        {
+            return SignUpRefusal::ALREADY_SIGNED_UP;
+        }
+
+        return $this->hasReachedShiftLimit($trooper) ? SignUpRefusal::SHIFT_LIMIT_REACHED : null;
+    }
+
+    private function isMissingMissionBriefAck(Trooper $trooper): bool
+    {
+        return $this->event->require_mission_brief_ack
+            && !$this->event->hasMissionBriefAcknowledgementFor($trooper);
+    }
+
+    private function hasReachedShiftLimit(Trooper $trooper): bool
+    {
+        return $this->event->shifts_allowed !== null
+            && $this->event->getShiftCountFor($trooper) >= $this->event->shifts_allowed;
     }
 
     /**

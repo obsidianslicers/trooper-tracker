@@ -6,6 +6,7 @@ namespace Tests\Feature\Models;
 
 use App\Enums\EventStatus;
 use App\Enums\EventTrooperStatus;
+use App\Enums\SignUpRefusal;
 use App\Models\Event;
 use App\Models\EventOrganization;
 use App\Models\EventGuest;
@@ -396,6 +397,7 @@ class EventShiftTest extends TestCase
         $result = $subject->canSignUp($trooper);
 
         $this->assertTrue($result);
+        $this->assertNull($subject->signUpRefusal($trooper));
     }
 
     public function test_can_sign_up_returns_false_when_already_signed_up(): void
@@ -414,6 +416,7 @@ class EventShiftTest extends TestCase
         $result = $subject->canSignUp($trooper);
 
         $this->assertFalse($result);
+        $this->assertSame(SignUpRefusal::ALREADY_SIGNED_UP, $subject->signUpRefusal($trooper));
     }
 
     public function test_can_sign_up_returns_false_when_shift_not_open(): void
@@ -428,6 +431,24 @@ class EventShiftTest extends TestCase
         $result = $subject->canSignUp($trooper);
 
         $this->assertFalse($result);
+        $this->assertSame(SignUpRefusal::SHIFT_NOT_OPEN, $subject->signUpRefusal($trooper));
+    }
+
+    public function test_sign_up_refusal_asks_for_the_mission_brief_only_of_the_trooper_signing_up(): void
+    {
+        $trooper = Trooper::factory()->create();
+        $event = Event::factory()->state([
+            Event::STATUS => EventStatus::OPEN,
+            Event::REQUIRE_MISSION_BRIEF_ACK => true,
+        ])->create();
+        $subject = EventShift::factory()
+            ->forEvent($event)
+            ->state([EventShift::STATUS => EventStatus::OPEN])
+            ->create();
+
+        $this->assertSame(SignUpRefusal::MISSION_BRIEF_NOT_ACKNOWLEDGED, $subject->signUpRefusal($trooper));
+        $this->assertFalse($subject->canSignUp($trooper));
+        $this->assertNull($subject->signUpRefusal($trooper, require_own_mission_brief_ack: false));
     }
 
     public function test_can_sign_up_returns_true_when_event_manual_selection_and_shift_open(): void
@@ -470,6 +491,7 @@ class EventShiftTest extends TestCase
         $result = $shift_three->canSignUp($trooper);
 
         $this->assertFalse($result);
+        $this->assertSame(SignUpRefusal::SHIFT_LIMIT_REACHED, $shift_three->signUpRefusal($trooper));
     }
 
     public function test_can_sign_up_returns_false_for_minor_when_event_disallows_minors(): void
@@ -486,6 +508,7 @@ class EventShiftTest extends TestCase
         $result = $subject->canSignUp($minor_trooper);
 
         $this->assertFalse($result);
+        $this->assertSame(SignUpRefusal::MINORS_NOT_ALLOWED, $subject->signUpRefusal($minor_trooper));
     }
 
     public function test_can_sign_up_returns_false_for_minor_when_guardian_not_attending(): void
@@ -513,6 +536,7 @@ class EventShiftTest extends TestCase
         $result = $subject->canSignUp($minor_trooper);
 
         $this->assertFalse($result);
+        $this->assertSame(SignUpRefusal::GUARDIAN_NOT_SIGNED_UP, $subject->signUpRefusal($minor_trooper));
     }
 
     public function test_can_sign_up_returns_true_for_minor_when_guardian_attending_and_event_allows_minors(): void
@@ -545,6 +569,7 @@ class EventShiftTest extends TestCase
         $result = $subject->canSignUp($minor_trooper);
 
         $this->assertTrue($result);
+        $this->assertNull($subject->signUpRefusal($minor_trooper));
     }
 
     public function test_can_sign_up_trooper_returns_true_when_going_and_within_limit(): void
