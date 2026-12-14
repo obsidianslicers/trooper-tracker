@@ -6,7 +6,9 @@ namespace TroopTracker\Plugins\Assistant\Tests;
 
 use App\Models\Faq;
 use App\Models\FaqSection;
+use App\Models\Organization;
 use App\Models\Trooper;
+use App\Models\TrooperAssignment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
@@ -112,6 +114,31 @@ class AskAssistantTest extends TestCase
         $messages = $this->claude->requests[0]['messages'];
         $this->assertSame(['Q3', 'A3', 'Q4', 'A4', 'Q5', 'A5', 'Q6'], array_column($messages, 'content'));
         $this->assertStringNotContainsString($this->trooper->email, json_encode($this->claude->requests[0]));
+        $this->assertStringNotContainsString($this->trooper->display_name, json_encode($this->claude->requests[0]));
+    }
+
+    public function test_says_who_is_asking_and_from_which_page_after_the_cached_part(): void
+    {
+        $legion = Organization::factory()->withName('501st Legion')->create();
+        $garrison = Organization::factory()->withName('Midwest Garrison')->withParent($legion)->asRegion()->create();
+        TrooperAssignment::factory()->forTrooper($this->trooper)->forOrganization($garrison)->asMember()->create();
+        $this->claude->queue(FakeClaudeClient::answer('Press Sign Up.'));
+
+        AskAssistant::call(
+            actor: $this->trooper,
+            question: 'How do I sign up here?',
+            page: (string) parse_url(route('events.display', ['event' => 7]), PHP_URL_PATH),
+        );
+
+        $system = $this->claude->requests[0]['system'];
+        $this->assertCount(3, $system);
+        $this->assertArrayHasKey('cache_control', $system[1]);
+        $this->assertArrayNotHasKey('cache_control', $system[2]);
+        $this->assertStringContainsString('- Role: member', $system[2]['text']);
+        $this->assertStringContainsString('- Member of: 501st Legion › Midwest Garrison', $system[2]['text']);
+        $this->assertStringContainsString('- Asked from: a page within "Upcoming events" (page key events)', $system[2]['text']);
+        $this->assertStringNotContainsString('Moderator for', $system[2]['text']);
+        $this->assertStringNotContainsString($this->trooper->display_name, json_encode($this->claude->requests[0]));
     }
 
     public function test_offers_only_pages_the_trooper_may_open(): void

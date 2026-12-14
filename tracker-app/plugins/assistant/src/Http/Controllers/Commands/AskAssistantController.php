@@ -27,8 +27,9 @@ class AskAssistantController extends Controller
         $trooper = $request->user();
         $question = trim($request->validated('question'));
         $history = $request->history();
+        $page = $request->validated('page');
 
-        return response()->stream(function () use ($trooper, $question, $history): void
+        return response()->stream(function () use ($trooper, $question, $history, $page): void
         {
             // Finish the question even if the member closes the page, so its cost is recorded.
             ignore_user_abort(true);
@@ -37,6 +38,7 @@ class AskAssistantController extends Controller
                 actor: $trooper,
                 question: $question,
                 history: $history,
+                page: $page,
                 on_answer_text: fn (string $text) => $this->send('delta', ['text' => $text]),
                 on_lookup: fn (string $tool, array $input) => $this->send(
                     'status',

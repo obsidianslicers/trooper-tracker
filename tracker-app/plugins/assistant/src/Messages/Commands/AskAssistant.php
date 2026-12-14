@@ -14,6 +14,7 @@ use Throwable;
 use TroopTracker\Plugins\Assistant\Contracts\ClaudeClient;
 use TroopTracker\Plugins\Assistant\Enums\AskOutcome;
 use TroopTracker\Plugins\Assistant\Messages\Queries\GetAssistantMonthSpend;
+use TroopTracker\Plugins\Assistant\Messages\Queries\GetMemberContext;
 use TroopTracker\Plugins\Assistant\Models\AssistantUsage;
 use TroopTracker\Plugins\Assistant\Support\AnswerStream;
 use TroopTracker\Plugins\Assistant\Support\AssistantPrompt;
@@ -25,8 +26,9 @@ use TroopTracker\Plugins\Assistant\Support\PageCatalogue;
 
 /**
  * Answers one member question with Claude, which may search the FAQ and look up how this tracker
- * is set up before answering. Read-only: nothing about the member is sent, only the question and
- * the last few exchanges of this conversation.
+ * is set up before answering. Read-only. Besides the question and the last few exchanges of this
+ * conversation, Claude is told only what fits the answer to the member and doesn't identify them
+ * (GetMemberContext: role, clubs) and which page they asked from ($page, the drawer's path).
  *
  * Spend guardrails, in order: the plugin's monthly cap, a per-minute and a per-day limit per
  * trooper, a short answer (max_tokens) and a fixed number of tool rounds. Every response's tokens
@@ -37,7 +39,7 @@ use TroopTracker\Plugins\Assistant\Support\PageCatalogue;
  * only known at the end, and a reply that fails or is declined after some text replaces it.
  * $on_lookup hears about each tool call before it runs, so the drawer can say what Ask is doing.
  *
- * @method static AssistantReply call(Actor $actor, string $question, array $history = [], ?Closure $on_answer_text = null, ?Closure $on_lookup = null)
+ * @method static AssistantReply call(Actor $actor, string $question, array $history = [], ?string $page = null, ?Closure $on_answer_text = null, ?Closure $on_lookup = null)
  */
 final class AskAssistant extends Message
 {
@@ -49,6 +51,7 @@ final class AskAssistant extends Message
     /**
      * @param  Actor&Trooper  $actor
      * @param  list<array{question: string, answer: string}>  $history  Earlier exchanges, oldest first.
+     * @param  string|null  $page  The path of the page the member asked from.
      * @param  (Closure(string): void)|null  $on_answer_text  Receives the answer text as it streams.
      * @param  (Closure(string, array<string, mixed>): void)|null  $on_lookup  Gets each tool call.
      */
@@ -56,6 +59,7 @@ final class AskAssistant extends Message
         private readonly Actor $actor,
         private readonly string $question,
         private readonly array $history = [],
+        private readonly ?string $page = null,
         private readonly ?Closure $on_answer_text = null,
         private readonly ?Closure $on_lookup = null,
     ) {}
@@ -128,12 +132,12 @@ final class AskAssistant extends Message
     /**
      * The tool loop. Returns Claude's last response.
      *
-     * @param  array<string, array{label: string, notes: string, url: string}>  $pages
+     * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
      * @return array<string, mixed>
      */
     private function converse(ClaudeClient $claude, string $model, array $pages): array
     {
-        $prompt = new AssistantPrompt($pages, $model);
+        $prompt = new AssistantPrompt($pages, $model, $this->member($pages));
         $messages = $prompt->messages($this->history, $this->question);
         $max_rounds = (int) config('plugins.assistant.max_tool_rounds');
         $made = [];
@@ -162,6 +166,17 @@ final class AskAssistant extends Message
             $messages[] = ['role' => 'assistant', 'content' => $response['content']];
             $messages[] = ['role' => 'user', 'content' => AssistantTools::run($response['content'], $made)];
         }
+    }
+
+    /**
+     * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
+     * @return array<string, mixed>
+     */
+    private function member(array $pages): array
+    {
+        return GetMemberContext::call(actor: $this->actor) + [
+            'page' => $this->page === null ? null : PageCatalogue::forPath($pages, $this->page),
+        ];
     }
 
     /**
@@ -205,7 +220,7 @@ final class AskAssistant extends Message
 
     /**
      * @param  array<string, mixed>|null  $response
-     * @param  array<string, array{label: string, notes: string, url: string}>  $pages
+     * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
      */
     private function reply(?array $response, array $pages): AssistantReply
     {
