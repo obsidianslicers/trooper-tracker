@@ -8,6 +8,8 @@ export class ListViewModel extends ViewModel {
     costumes: CostumeRow[] = $state([]);
     search_term: string = $state("");
     face_characters: string[] = $state([]);
+    /** Show only this character's costumes; ANY_FACE_CHARACTER for every tagged one, "" for all. */
+    character_filter: string = $state("");
 
     /** The costumes ticked on this page, to tag as one face character. */
     selected = new SvelteSet<number>();
@@ -21,15 +23,33 @@ export class ListViewModel extends ViewModel {
         this.costumes = pageData.costumes.data;
         this.search_term = pageData.search_term;
         this.face_characters = pageData.face_characters;
+        this.character_filter = pageData.face_character;
     }
 
     search = (e: Event) => {
         e.preventDefault();
 
+        this.visitList();
+    };
+
+    filterByCharacter = () => {
+        this.visitList();
+    };
+
+    private visitList() {
+        const params: Record<string, string> = {};
         const term = this.search_term.trim();
 
-        router.visit(getRoute("admin.costumes.index", term.length > 0 ? { search_term: term } : {}));
-    };
+        if (term.length > 0) {
+            params.search_term = term;
+        }
+
+        if (this.character_filter !== "") {
+            params.face_character = this.character_filter;
+        }
+
+        router.visit(getRoute("admin.costumes.index", params));
+    }
 
     get all_selected(): boolean {
         return this.costumes.length > 0 && this.costumes.every((costume) => this.selected.has(costume.id));

@@ -94,6 +94,12 @@ test.describe('costume list', () => {
         await expect(page.locator('.toast:visible').getByText('Set 2 costumes to E2E Bounty Hunter.')).toBeVisible();
         await expect(page.getByText('Face character: E2E Bounty Hunter')).toHaveCount(2);
 
+        await page.goto('/admin/costumes');
+        await page.getByLabel('Show costumes by face character').selectOption('E2E Bounty Hunter');
+        await expect(page).toHaveURL(/face_character=E2E/);
+        await expect(page.getByText('Face character: E2E Bounty Hunter')).toHaveCount(2);
+        await expect(page.getByText('Face character: E2E Sith Lord')).toHaveCount(0);
+
         await openCostume(page, `${seeded.bountyHunterCostumes}: Classic`, 'edit');
         await expect(page.getByLabel('Face character (optional)')).toHaveValue('E2E Bounty Hunter');
     });

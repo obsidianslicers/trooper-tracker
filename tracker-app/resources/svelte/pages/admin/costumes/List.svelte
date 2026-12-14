@@ -9,7 +9,7 @@
     import pageState from "$lib/states/page-state.svelte";
     import { getRoute } from "$lib/utils";
     import { usePage } from "@inertiajs/svelte";
-    import { ListViewModel, type ListPageData } from "./models";
+    import { ANY_FACE_CHARACTER, ListViewModel, type ListPageData } from "./models";
 
     const page = usePage<ListPageData>();
 
@@ -37,6 +37,16 @@
                 <i class="fa fa-fw fa-search"></i>
             </button>
         </form>
+    </div>
+    <div class="col-sm-12 col-md-4 mt-2 mt-md-0">
+        <select class="form-select" bind:value={vm.character_filter} onchange={vm.filterByCharacter}
+                aria-label={t("Show costumes by face character")}>
+            <option value="">{t("All costumes")}</option>
+            <option value={ANY_FACE_CHARACTER}>{t("Every face character")}</option>
+            {#each vm.face_characters as character (character)}
+                <option value={character}>{character}</option>
+            {/each}
+        </select>
     </div>
 </div>
 

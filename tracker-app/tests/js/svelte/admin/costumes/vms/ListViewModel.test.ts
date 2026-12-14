@@ -20,10 +20,33 @@ const pageData = (): ListPageData => ({
         data: [row(1, 'Darth Vader: ANH'), row(2, 'Darth Vader: ESB')],
     } as ListPageData['costumes'],
     search_term: 'vader',
+    face_character: '',
     face_characters: ['Boba Fett'],
 });
 
 describe('ListViewModel', () => {
+    it('shows one face character, keeping the search', () => {
+        const vm = new ListViewModel(pageData());
+        vm.character_filter = 'Boba Fett';
+
+        vm.filterByCharacter();
+
+        expect(visit).toHaveBeenLastCalledWith('/admin.costumes.index?search_term=vader&face_character=Boba+Fett');
+    });
+
+    it('keeps the chosen face character when searching, and drops it once cleared', () => {
+        const vm = new ListViewModel({ ...pageData(), face_character: '*' });
+        expect(vm.character_filter).toBe('*');
+
+        vm.search(new Event('submit'));
+        expect(visit).toHaveBeenLastCalledWith('/admin.costumes.index?search_term=vader&face_character=*');
+
+        vm.character_filter = '';
+        vm.search_term = '';
+        vm.filterByCharacter();
+        expect(visit).toHaveBeenLastCalledWith('/admin.costumes.index?');
+    });
+
     it('ticks every costume on the page, then none', () => {
         const vm = new ListViewModel(pageData());
 

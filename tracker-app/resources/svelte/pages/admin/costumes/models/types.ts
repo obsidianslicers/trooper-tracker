@@ -11,6 +11,7 @@ export type CostumeRow = {
 export type ListPageData = {
     costumes: PaginatedResource<CostumeRow>;
     search_term: string;
+    face_character: string;
     face_characters: string[];
 };
 
