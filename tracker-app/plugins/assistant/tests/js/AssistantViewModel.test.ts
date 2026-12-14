@@ -64,6 +64,17 @@ describe('AssistantViewModel', () => {
         expect(vm.is_asking).toBe(false);
     });
 
+    it('sends the path of the page the question was asked from', async () => {
+        vi.stubGlobal('window', { location: { pathname: '/events/details/12', search: '?tab=roster' } });
+        const fetch = stubFetch(answered('Press Sign Up.'));
+        const vm = new AssistantViewModel(props, vi.fn(), memoryStorage());
+
+        vm.draft = 'How do I sign up here?';
+        await vm.ask();
+
+        expect(JSON.parse(fetch.mock.calls[0][1].body).page).toBe('/events/details/12');
+    });
+
     it('shows the answer as it is written, then the final reply', async () => {
         const seen: Array<string | null> = [];
         const streamEvents = vi.fn(async ({ onEvent }) => {

@@ -11,16 +11,21 @@ use App\Plugins\PluginManifest;
  * Builds the Messages API request for one question, and reads Claude's structured answer.
  *
  * The instructions and tools come first and don't change between questions, so they are cached;
- * the page list (which depends on the member's role) comes after them.
+ * the page list (which depends on the member's role) comes after them. What is known about the
+ * member asking (GetMemberContext, and the page they asked from) comes last, after the cache
+ * breakpoint, so members with the same access still share the cached part.
  */
 final class AssistantPrompt
 {
     /**
-     * @param  array<string, array{label: string, notes: string, url: string}>  $pages
+     * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
+     * @param  array<string, mixed>|null  $member  GetMemberContext's result, plus "page" (the
+     *                                             PageCatalogue::forPath() page they asked from).
      */
     public function __construct(
         private readonly array $pages,
         private readonly string $model,
+        private readonly ?array $member = null,
     ) {}
 
     /**
@@ -56,10 +61,7 @@ final class AssistantPrompt
             // today's date) is shared by every question; the conversation so far is re-read by
             // the next tool round. After the forced last round nothing reads it, so that round
             // doesn't cache it.
-            'system' => [
-                ['type' => 'text', 'text' => $this->instructions()],
-                ['type' => 'text', 'text' => $this->context(), 'cache_control' => ['type' => 'ephemeral']],
-            ],
+            'system' => $this->system(),
             'messages' => $messages,
             'tools' => AssistantTools::definitions(),
             'output_config' => $this->outputConfig(),
@@ -75,6 +77,24 @@ final class AssistantPrompt
         }
 
         return $request;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function system(): array
+    {
+        $system = [
+            ['type' => 'text', 'text' => $this->instructions()],
+            ['type' => 'text', 'text' => $this->context(), 'cache_control' => ['type' => 'ephemeral']],
+        ];
+
+        if ($this->member !== null)
+        {
+            $system[] = ['type' => 'text', 'text' => $this->aboutMember($this->member)];
+        }
+
+        return $system;
     }
 
     /**
@@ -175,6 +195,14 @@ final class AssistantPrompt
           asking command staff. Never invent features, menus, rules, people or dates.
         - You can't see this member's own records (their troops, sign-ups or costumes) and you
           can't change anything. When they ask about their own record, explain where to look.
+        - "About the member asking" says their role, their clubs and the page they asked from.
+          Fit the answer to them: "this page" or "here" means the page they asked from, so answer
+          about it and don't send them to it again. Answer for their role and clubs: no staff
+          tools for a member, and say what applies to a visitor or to a member of another club.
+          Roles: member; handler (helps at troops without a costume); visitor (access for a
+          limited time, usually a member of another garrison); event_coordinator (creates and
+          runs events for their clubs); moderator (command staff for the clubs they moderate);
+          staff_officer and system_owner (administrators of the whole tracker).
         - Tell the member which page to open, and which tab when the page has tabs. Put the keys of
           the pages that help in "pages" (at most two, most useful first); each one becomes a
           "Take me there" button under your answer. Use only keys from the page list.
@@ -211,6 +239,45 @@ final class AssistantPrompt
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * @param  array<string, mixed>  $member
+     */
+    private function aboutMember(array $member): string
+    {
+        $lines = ['About the member asking:', "- Role: {$member['role']}"];
+        $facts = [
+            'Member of' => implode('; ', $member['clubs']),
+            'Moderator for' => implode('; ', $member['moderates']),
+            'Visitor access ends' => (string) $member['visitor_until'],
+            'Asked from' => $this->askedFrom($member['page']),
+        ];
+
+        foreach (array_filter($facts) as $label => $value)
+        {
+            $lines[] = "- {$label}: {$value}";
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @param  array{key: string, is_exact: bool}|null  $page
+     */
+    private function askedFrom(?array $page): string
+    {
+        if ($page === null)
+        {
+            return '';
+        }
+
+        $label = $this->pages[$page['key']]['label'] ?? $page['key'];
+
+        return $page['is_exact']
+            ? "the \"{$label}\" page (page key {$page['key']})"
+            : "a page within \"{$label}\" (page key {$page['key']}), such as a tab of it or"
+                .' something opened from it';
     }
 
     /**

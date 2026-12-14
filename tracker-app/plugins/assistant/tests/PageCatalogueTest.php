@@ -92,6 +92,23 @@ class PageCatalogueTest extends TestCase
         $this->assertArrayHasKey('staff_only', $moderator_pages);
     }
 
+    public function test_a_path_is_the_page_or_the_page_it_is_reached_from(): void
+    {
+        $member = Trooper::factory()->asMember()->withVerifiedEmail()->create();
+        $coordinator = Trooper::factory()->asEventCoordinator()->withVerifiedEmail()->create();
+        $path = fn (string $route, array $parameters = []): string => (string) parse_url(route($route, $parameters), PHP_URL_PATH);
+        $member_pages = PageCatalogue::for($member);
+
+        $this->assertSame(['key' => 'events_calendar', 'is_exact' => true], PageCatalogue::forPath($member_pages, $path('events.calendar')));
+        $this->assertSame(['key' => 'events', 'is_exact' => false], PageCatalogue::forPath($member_pages, $path('events.display', ['event' => 12])));
+        $this->assertSame(
+            ['key' => 'admin_events', 'is_exact' => false],
+            PageCatalogue::forPath(PageCatalogue::for($coordinator), $path('admin.events.edit', ['event' => 12])),
+        );
+        $this->assertNull(PageCatalogue::forPath($member_pages, $path('admin.events.edit', ['event' => 12])));
+        $this->assertNull(PageCatalogue::forPath($member_pages, '/no/such/page'));
+    }
+
     public function test_the_instructions_name_the_optional_features_that_are_off(): void
     {
         $this->withNotesPlugin(enabled: false);

@@ -25,6 +25,7 @@ class AskAssistantRequest extends FormRequest
             'history' => ['sometimes', 'array', 'max:10'],
             'history.*.question' => ['required', 'string', 'max:'.$max],
             'history.*.answer' => ['required', 'string', 'max:4000'],
+            'page' => ['sometimes', 'nullable', 'string', 'max:500', 'starts_with:/'],
         ];
     }
 

@@ -16,6 +16,14 @@ export interface AssistantPage {
     url: string;
 }
 
+/** The body of POST /plugins/assistant/ask (AskAssistantRequest). */
+export interface AskRequest {
+    question: string;
+    history: Array<{ question: string; answer: string }>;
+    /** The path of the page the question was asked from. */
+    page?: string;
+}
+
 /** The final reply: the "done" event of POST /plugins/assistant/ask (AskAssistantController). */
 export type AskResponse =
     | { status: 'answered'; answer: string; pages: AssistantPage[] }
