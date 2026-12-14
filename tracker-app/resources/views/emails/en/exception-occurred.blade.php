@@ -2,7 +2,10 @@
 
 @section('message')
 
-    <h1 style="margin-top: 0;">🚨 Exception Occurred</h1>
+    <h1 style="margin-top: 0;">
+        <img src="{{ asset('img/emoji/danger.png') }}" alt="" width="32" height="32" style="vertical-align: middle;">
+        Exception Occurred
+    </h1>
 
     <p><strong>Message:</strong><br>
         {{ $exception->getMessage() }}

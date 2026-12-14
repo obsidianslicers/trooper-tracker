@@ -35,10 +35,10 @@ class NoticeTypeOptions extends JsonResource
     {
         return match ($type)
         {
-            NoticeType::INFO => 'ℹ️ '.__('admin.NOW HEAR THIS!'),
-            NoticeType::SUCCESS => '✔️ '.__('admin.MISSION ACCOMPLISHED!'),
-            NoticeType::WARNING => '⚠️ '.__('admin.ATTENTION TROOPERS!'),
-            NoticeType::DANGER => '❌ '.__('admin.BATTLE STATIONS!'),
+            NoticeType::INFO => __('admin.NOW HEAR THIS!'),
+            NoticeType::SUCCESS => __('admin.MISSION ACCOMPLISHED!'),
+            NoticeType::WARNING => __('admin.ATTENTION TROOPERS!'),
+            NoticeType::DANGER => __('admin.BATTLE STATIONS!'),
         };
     }
 }

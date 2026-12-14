@@ -14,6 +14,7 @@ use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
+use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeHelper;
 
 class ForumThreadMessageServiceTest extends TestCase
 {
@@ -61,7 +62,7 @@ class ForumThreadMessageServiceTest extends TestCase
 
         $result = $subject->buildThreadMessage($event);
 
-        $this->assertStringContainsString('[b]👥 Event Roster[/b]', $result);
+        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji('group', 28).' Event Roster[/b]', $result);
         $this->assertStringContainsString('[tr][td]Jane Doe (TK-421)[/td][td]Shadow Trooper[/td][td][i]Stand By[/i][/td][/tr]', $result);
         $this->assertStringContainsString('[url="'.url('/events/details/'.$event->id).'"]', $result);
     }
@@ -86,7 +87,7 @@ class ForumThreadMessageServiceTest extends TestCase
         $result = (new ForumThreadMessageService)->buildThreadMessage($event);
 
         $roster_end = strpos($result, '[/table]', strpos($result, 'Event Roster'));
-        $guests_heading = strpos($result, '[b]🎟️ Guests[/b]');
+        $guests_heading = strpos($result, '[b]'.ForumBBCodeHelper::emoji('ticket', 28).' Guests[/b]');
 
         $this->assertNotFalse($guests_heading);
         $this->assertLessThan($guests_heading, $roster_end);

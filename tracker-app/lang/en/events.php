@@ -187,6 +187,7 @@ return [
     'Instructional: maps, parking and directions.' => 'Instructional: maps, parking and directions.',
     'Join stand-by' => 'Join stand-by',
     'Jump to month' => 'Jump to month',
+    'Keep the momentum' => 'Keep the momentum',
     'List' => 'List',
     'Logistical Notes:' => 'Logistical Notes:',
     'Logistics & Support' => 'Logistics & Support',
@@ -325,6 +326,7 @@ return [
     'Summary of Cancelled Events over the last :days days.' => 'Summary of Cancelled Events over the last :days days.',
     'Sun' => 'Sun',
     'Support' => 'Support',
+    'Support the Garrison' => 'Support the Garrison',
     'Switch between Going and Tentative here. Can\'t make it after all? Press <b>Cancel my sign-up</b>.' => 'Switch between Going and Tentative here. Can\'t make it after all? Press <b>Cancel my sign-up</b>.',
     'Tag me' => 'Tag me',
     'Thank you, troopers! We reached this month\'s goal. Anything more goes toward next month\'s costs.' => 'Thank you, troopers! We reached this month\'s goal. Anything more goes toward next month\'s costs.',
@@ -433,6 +435,4 @@ return [
     'Your signal was faint, trooper. The Empire noticed.' => 'Your signal was faint, trooper. The Empire noticed.',
     'Your squad marched on without you.' => 'Your squad marched on without you.',
     'Your squadmates carried the banner without you.' => 'Your squadmates carried the banner without you.',
-    '❤️ Keep the momentum' => '❤️ Keep the momentum',
-    '❤️ Support the Garrison' => '❤️ Support the Garrison',
 ];
