@@ -15,6 +15,7 @@ return [
     'The last day of the next year that the menu links to the past year\'s Wrapped, as month-day (MM-DD). Past years can always be watched again from the service record.' => 'The last day of the next year that the menu links to the past year\'s Wrapped, as month-day (MM-DD). Past years can always be watched again from the service record.',
     'Troopers with fewer troops in the year get no Wrapped and no notification for it.' => 'Troopers with fewer troops in the year get no Wrapped and no notification for it.',
     'Troops needed for a Wrapped' => 'Troops needed for a Wrapped',
+    'Your Wrapped' => 'Your Wrapped',
     'Your Wrapped is ready' => 'Your Wrapped is ready',
     'Command Staff preview' => 'Command Staff preview',
     'Lets Command Staff watch this year\'s Wrapped before it opens, to check it. Other troopers and notifications still wait for the opening day.' => 'Lets Command Staff watch this year\'s Wrapped before it opens, to check it. Other troopers and notifications still wait for the opening day.',
