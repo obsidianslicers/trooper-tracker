@@ -1,7 +1,8 @@
 <!-- The pickers before Confirm, for your own Sign Up or a friend's. -->
 <script lang="ts">
     import { t } from "$lib/i18n";
-    import type { SignUpFormViewModel } from "../../models";
+    import { costumeOptionLabel, type SignUpFormViewModel } from "../../models";
+    import FaceCharacterNote from "./FaceCharacterNote.svelte";
 
     let { form, key }: { form: SignUpFormViewModel; key: string } = $props();
 
@@ -36,10 +37,13 @@
     <select id="costume-{key}" class="form-select form-select-sm" aria-label={t("Costume")} bind:value={form.costume_id}>
         <option value="">{t("-- Select Costume --")}</option>
         {#each choices.costumes as option (option.value)}
-            <option value={String(option.value)}>{option.label}</option>
+            <option value={String(option.value)}>{costumeOptionLabel(option)}</option>
         {/each}
         <option value="none">{t("Attending without a costume")}</option>
     </select>
+    {#if form.costume_warning}
+        <FaceCharacterNote warning={form.costume_warning} />
+    {/if}
 {:else}
     <!-- where the costume picker would be: an event type troopers don't wear a costume to -->
     <span class="small text-muted flex-grow-1">

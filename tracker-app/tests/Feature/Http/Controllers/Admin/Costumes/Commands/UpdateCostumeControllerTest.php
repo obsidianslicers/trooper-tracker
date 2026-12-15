@@ -85,4 +85,22 @@ class UpdateCostumeControllerTest extends TestCase
 
         $response->assertRedirect(route('auth.login'));
     }
+
+    public function test_invoke_saves_the_face_character_and_clears_it_when_blank(): void
+    {
+        $trooper = Trooper::factory()->asSystemOwner()->create();
+        $costume = Costume::factory()->create();
+
+        $this->actingAs($trooper)->post('/admin/costumes/'.$costume->id, [
+            'name' => $costume->name,
+            'face_character' => '  Darth Vader ',
+        ]);
+        $this->assertSame('Darth Vader', $costume->fresh()->face_character);
+
+        $this->actingAs($trooper)->post('/admin/costumes/'.$costume->id, [
+            'name' => $costume->name,
+            'face_character' => '',
+        ]);
+        $this->assertNull($costume->fresh()->face_character);
+    }
 }

@@ -333,7 +333,7 @@ class E2eSeeder extends Seeder
     {
         $trooper = $this->persona('trooper@e2e.test', 'E2E Trooper', MembershipRole::MEMBER);
         $this->assign($trooper, $legion, is_moderator: false);
-        $this->trooperCostume($trooper, $legion, 'E2E Trooper Armor');
+        $armor = $this->trooperCostume($trooper, $legion, 'E2E Trooper Armor');
 
         $friend = $this->persona('friend@e2e.test', 'E2E Trooper Friend', MembershipRole::MEMBER);
         $this->assign($friend, $legion, is_moderator: false);
@@ -361,6 +361,39 @@ class E2eSeeder extends Seeder
         ]);
 
         $this->pastEvent($legion, $trooper, 'E2E Past Parade', 1);
+
+        $this->faceCharacterEvent($legion, $armor);
+    }
+
+    /**
+     * The trooper's armor is a face character that someone else already wears on the one shift
+     * of "E2E Face Character Troop", a week after the other open events so it overlaps none of
+     * them. Two more costumes of one character wait on the costume list to be tagged together.
+     */
+    private function faceCharacterEvent(Organization $legion, Costume $armor): void
+    {
+        $armor->update([Costume::FACE_CHARACTER => 'E2E Sith Lord']);
+
+        $holder = $this->persona('sith-lord@e2e.test', 'E2E Sith Lord Owner', MembershipRole::MEMBER);
+        $this->assign($holder, $legion, is_moderator: false);
+        $their_armor = $this->trooperCostume($holder, $legion, 'E2E Sith Lord Armor');
+        $their_armor->update([Costume::FACE_CHARACTER => 'E2E Sith Lord']);
+
+        $start = now()->addWeeks(3)->setTime(10, 0);
+        $event = $this->openEvent($legion, 'E2E Face Character Troop', attributes: [
+            Event::EVENT_START => $start,
+            Event::EVENT_END => $start->copy()->addHours(4),
+        ]);
+        $shift = $event->event_shifts()->firstOrFail();
+        $shift->update([EventShift::SHIFT_STARTS_AT => $start, EventShift::SHIFT_ENDS_AT => $start->copy()->addHours(4)]);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($holder)->asGoing()->create([
+            EventTrooper::ORGANIZATION_ID => $legion->id,
+            EventTrooper::COSTUME_ID => $their_armor->id,
+            EventTrooper::BACKUP_COSTUME_ID => null,
+        ]);
+
+        Costume::create([Costume::NAME => 'E2E Bounty Hunter: Classic']);
+        Costume::create([Costume::NAME => 'E2E Bounty Hunter: Special Edition']);
     }
 
     /**

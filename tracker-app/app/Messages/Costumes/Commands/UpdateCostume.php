@@ -10,10 +10,11 @@ use Hyperdrive\Concerns\ShouldBeTransactional;
 use Hyperdrive\Message;
 
 /**
- * Renames a costume and sets the clubs that offer it. A club taken off keeps its soft-deleted
- * link, which comes back if the club is ticked again.
+ * Renames a costume, sets the face character it portrays (null when it isn't one) and the clubs
+ * that offer it. A club taken off keeps its soft-deleted link, which comes back if the club is
+ * ticked again.
  *
- * @method static Costume call(Costume $costume, string $name, array $organization_ids)
+ * @method static Costume call(Costume $costume, string $name, array $organization_ids, ?string $face_character = null)
  */
 final class UpdateCostume extends Message
 {
@@ -24,11 +25,13 @@ final class UpdateCostume extends Message
         private readonly Costume $costume,
         private readonly string $name,
         private readonly array $organization_ids,
+        private readonly ?string $face_character = null,
     ) {}
 
     public function handle(): Costume
     {
         $this->costume->name = $this->name;
+        $this->costume->face_character = $this->face_character;
         $this->costume->save();
 
         $current_ids = OrganizationCostume::query()

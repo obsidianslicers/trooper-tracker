@@ -3,6 +3,7 @@
     import ConfirmationModal from "$lib/components/ConfirmationModal.svelte";
     import InputCheckbox from "$lib/components/form/InputCheckbox.svelte";
     import InputContainer from "$lib/components/form/InputContainer.svelte";
+    import InputHelp from "$lib/components/form/InputHelp.svelte";
     import InputText from "$lib/components/form/InputText.svelte";
     import SubmitButtonContainer from "$lib/components/form/SubmitButtonContainer.svelte";
     import TrooperStamps from "$lib/components/TrooperStamps.svelte";
@@ -26,6 +27,19 @@
     <form onsubmit={vm.submit} novalidate>
         <InputContainer>
             <InputText label={t("Name")} bind:value={vm.form.name} errors={vm.errors.name} />
+        </InputContainer>
+
+        <InputContainer>
+            <InputText label={t("Face character (optional)")} bind:value={vm.form.face_character}
+                       options={vm.face_characters} errors={vm.errors.face_character} />
+            <InputHelp>
+                {t("For a costume of one particular character, like Darth Vader. Give each version of that character the same name, so the event page can warn when someone is already that character on the shift.")}
+                {#if vm.suggested_face_character}
+                    <button type="button" class="btn btn-link btn-sm" onclick={vm.useSuggestedFaceCharacter}>
+                        {t("Use “:character”", { character: vm.suggested_face_character })}
+                    </button>
+                {/if}
+            </InputHelp>
         </InputContainer>
 
         <p class="mb-2">{t("Assigned Organizations")}</p>

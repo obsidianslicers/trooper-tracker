@@ -48,4 +48,15 @@ class UpdateCostumeTest extends TestCase
         $this->assertNotSoftDeleted($link);
         $this->assertSame(1, OrganizationCostume::withTrashed()->where(OrganizationCostume::COSTUME_ID, $costume->id)->count());
     }
+
+    public function test_handle_sets_and_clears_the_face_character(): void
+    {
+        $costume = Costume::factory()->create();
+
+        (new UpdateCostume($costume, $costume->name, [], 'Darth Vader'))->handle();
+        $this->assertSame('Darth Vader', $costume->fresh()->face_character);
+
+        (new UpdateCostume($costume, $costume->name, []))->handle();
+        $this->assertNull($costume->fresh()->face_character);
+    }
 }

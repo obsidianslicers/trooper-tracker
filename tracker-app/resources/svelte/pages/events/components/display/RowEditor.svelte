@@ -6,8 +6,9 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
     import { untrack } from "svelte";
-    import type { EventDisplayViewModel, RowEditor, TrooperRow } from "../../models";
+    import { costumeOptionLabel, type EventDisplayViewModel, type RowEditor, type TrooperRow } from "../../models";
     import BusySpinner from "./BusySpinner.svelte";
+    import FaceCharacterNote from "./FaceCharacterNote.svelte";
 
     interface Props {
         vm: EventDisplayViewModel;
@@ -37,6 +38,11 @@
     const cancel_key = $derived(`cancel-${row.id}`);
 
     const id = (name: string) => `${name}-${row.id}`;
+
+    //  someone else is already the face character of the costume worn here
+    const costume_warning = $derived(
+        editor.costumes?.options.find((option) => option.value === editor.costumes?.value)?.warning ?? null,
+    );
 </script>
 
 <div id="roster-row-editor-{row.id}">
@@ -79,9 +85,12 @@
                     <option value="">{t("-- Select Costume --")}</option>
                     <option value="none">{t("Attending without a costume")}</option>
                     {#each editor.costumes.options as option (option.value)}
-                        <option value={String(option.value)}>{option.label}</option>
+                        <option value={String(option.value)}>{costumeOptionLabel(option)}</option>
                     {/each}
                 </select>
+                {#if costume_warning}
+                    <div class="mt-2"><FaceCharacterNote warning={costume_warning} /></div>
+                {/if}
 
                 {#if wants_backup}
                     <label class="form-label small text-muted mb-1 mt-2" for={id("backup")}>

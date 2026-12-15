@@ -1181,8 +1181,10 @@ html body .btn.btn-secondary-action {
 
 //  not Bootstrap's .alert-info: the themes paint that solid, which hides the icon
 //  (.same-day-notice: "one troop per day" on the event page and its shifts)
+//  (.face-character-notice: someone else is already the picked costume's character)
 .not-counted-notice,
-.same-day-notice {
+.same-day-notice,
+.face-character-notice {
     border: 1px solid var(--bs-border-color);
     border-left: 4px solid var(--bs-info);
     border-radius: var(--bs-border-radius);
@@ -1191,7 +1193,8 @@ html body .btn.btn-secondary-action {
 }
 
 //  beside the Sign Up button of a second shift on the same day
-.same-day-notice--warning {
+.same-day-notice--warning,
+.face-character-notice {
     border-left-color: var(--bs-warning);
 
     .fa {

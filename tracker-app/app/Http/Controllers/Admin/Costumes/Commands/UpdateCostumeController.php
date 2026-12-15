@@ -19,6 +19,7 @@ class UpdateCostumeController extends Controller
             costume: $costume,
             name: $request->validated('name'),
             organization_ids: $request->selected_organization_ids(),
+            face_character: $request->validated('face_character'),
         );
 
         FlashType::updated($costume);

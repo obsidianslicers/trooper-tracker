@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SignUpChoices from '../../../../../resources/svelte/pages/events/components/display/SignUpChoices.svelte';
 import { SignUpFormViewModel } from '../../../../../resources/svelte/pages/events/models/vms/SignUpFormViewModel.svelte';
@@ -19,6 +19,27 @@ describe('SignUpChoices', () => {
 
         expect(screen.getByText('No costume needed for this event')).toBeTruthy();
         expect(screen.queryByLabelText('Costume')).toBeNull();
+    });
+
+    it('marks a taken face character and warns once it is picked', async () => {
+        const vm = new SignUpFormViewModel({
+            organizations: [],
+            stations: [],
+            requires_costume: true,
+            costumes: [
+                { value: '5', label: 'Clone Trooper' },
+                { value: '7', label: 'Darth Vader: ESB', warning: 'Jane is already signed up as Darth Vader on this shift.' },
+            ],
+            default_costume: '5',
+        });
+        render(SignUpChoices, { form: vm, key: 'shift-1' });
+
+        expect(screen.getByRole('option', { name: 'Darth Vader: ESB (taken on this shift)' })).toBeTruthy();
+        expect(screen.queryByRole('note')).toBeNull();
+
+        await fireEvent.change(screen.getByLabelText('Costume'), { target: { value: '7' } });
+
+        expect(screen.getByRole('note').textContent).toContain('Jane is already signed up as Darth Vader on this shift.');
     });
 
     it('offers the costume picker when the event needs one', () => {

@@ -53,7 +53,9 @@ trait HasCostumeScopes
     {
         $term = '%'.trim($search_term, '%').'%';
 
-        return $query->where(self::NAME, 'like', $term);
+        return $query->where(fn (Builder $q) => $q
+            ->where(self::NAME, 'like', $term)
+            ->orWhere(self::FACE_CHARACTER, 'like', $term));
     }
 
     public function scopeForTrooper(

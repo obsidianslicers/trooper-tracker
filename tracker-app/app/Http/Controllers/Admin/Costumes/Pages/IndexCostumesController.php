@@ -23,6 +23,9 @@ class IndexCostumesController extends PageController
         $data = ListCostumesPageData::call(
             filter: $filter,
             search_term: $request->query('search_term'),
+            face_character: is_string($request->query('face_character'))
+                ? $request->query('face_character')
+                : null,
         );
 
         return Inertia::render('admin/costumes/List', $data);

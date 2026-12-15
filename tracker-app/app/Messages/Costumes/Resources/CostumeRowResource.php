@@ -23,6 +23,7 @@ class CostumeRowResource extends JsonResource
         return [
             Costume::ID => $this->id,
             Costume::NAME => $this->name,
+            Costume::FACE_CHARACTER => $this->face_character,
             'organizations' => $this->organizations->pluck('name')->implode(', '),
             'can_delete' => !$this->countsAsHandler(),
         ];

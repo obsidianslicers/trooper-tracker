@@ -25,4 +25,11 @@ class CostumeFactory extends BaseCostumeFactory
             Costume::NAME => $name,
         ]);
     }
+
+    public function withFaceCharacter(string $face_character): static
+    {
+        return $this->state(fn(array $attributes): array => [
+            Costume::FACE_CHARACTER => $face_character,
+        ]);
+    }
 }

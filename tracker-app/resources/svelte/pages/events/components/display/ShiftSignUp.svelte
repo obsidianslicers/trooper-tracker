@@ -2,7 +2,8 @@
     Sign up, at the end of the roster, where the new row will land. Pressing it shows what there
     is to choose (costume, preselected when we can guess it; plans where the event allows them;
     club or station when needed) and Confirm. With nothing to choose, it signs up straight away.
-    When the shift overlaps another of their sign-ups, it first asks whether to sign up anyway.
+    When the shift overlaps another of their sign-ups, or someone else is already the picked
+    costume's face character on the shift, it first asks whether to sign up anyway.
 -->
 <script lang="ts">
     import { t } from "$lib/i18n";
@@ -31,7 +32,7 @@
             then();
         });
 
-    const confirm = () => checkOverlap(send);
+    const confirm = () => checkOverlap(() => vm.confirmFaceCharacter(form.costume_warning, send));
 
     const openForm = async () => {
         form.open();

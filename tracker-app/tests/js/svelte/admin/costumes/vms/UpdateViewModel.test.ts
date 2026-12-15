@@ -29,10 +29,12 @@ const pageData = (overrides: Partial<UpdatePageData> = {}): UpdatePageData => ({
     costume: {
         id: 3,
         name: 'TK',
+        face_character: null,
         organization_ids: [1],
         can_delete: true,
         trooper_stamps: {} as UpdatePageData['costume']['trooper_stamps'],
     },
+    face_characters: ['Darth Vader'],
     organizations: [{ id: 1, name: '501st Legion' }, { id: 2, name: 'Rebel Legion' }],
     deletion_impact: { event_troopers: 0, trooper_costumes: 0 },
     confirm_delete: false,
@@ -58,9 +60,23 @@ describe('UpdateViewModel', () => {
 
         expect(transform).toHaveBeenLastCalledWith({
             name: 'TK',
+            face_character: '',
             organizations: { 1: { selected: '1' }, 2: { selected: '1' } },
         });
         expect(formPost).toHaveBeenLastCalledWith('/admin.costumes.update?costume=3');
+    });
+
+    it('offers the character the name points to while the field is empty', () => {
+        const vm = new UpdateViewModel(pageData({
+            costume: { ...pageData().costume, name: 'Darth Vader: ESB' },
+        }));
+
+        expect(vm.suggested_face_character).toBe('Darth Vader');
+
+        vm.useSuggestedFaceCharacter();
+
+        expect(vm.form.face_character).toBe('Darth Vader');
+        expect(vm.suggested_face_character).toBeNull();
     });
 
     it('opens the delete confirmation when the page asks for it', () => {

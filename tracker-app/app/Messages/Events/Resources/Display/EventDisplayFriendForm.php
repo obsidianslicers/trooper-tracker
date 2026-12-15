@@ -15,7 +15,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The choices for signing a friend up to a shift from the event page (Add a friend): their
- * organization when the event limits clubs, the station, and their costume.
+ * organization when the event limits clubs, the station, and their costume (each warning when
+ * someone is already its face character on the shift).
  *
  * @mixin Trooper
  */
@@ -45,9 +46,7 @@ class EventDisplayFriendForm extends JsonResource
                 ->map(fn (EventShiftStation $s) => ['value' => $s->id, 'label' => $s->name])
                 ->values(),
             'requires_costume' => $requires_costume,
-            'costumes' => collect($costume_options)
-                ->map(fn (string $name, int $id) => ['value' => (string) $id, 'label' => $name])
-                ->values(),
+            'costumes' => EventDisplayFaceCharacterWarnings::options($this->event_shift, $costume_options),
             'default_costume' => $requires_costume
                 ? ($costume_default !== null ? (string) $costume_default : '') : 'none',
         ];

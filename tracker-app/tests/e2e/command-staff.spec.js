@@ -23,8 +23,9 @@ test('an administrator merges a duplicate costume into the one to keep', async (
     await page.getByRole('button', { name: 'Merge Costumes' }).click();
 
     await page.goto('/admin/costumes');
-    await expect(page.getByRole('cell', { name: seeded.keptCostume })).toBeVisible();
-    await expect(page.getByRole('cell', { name: seeded.duplicateCostume })).toHaveCount(0);
+    const rows = page.getByRole('row');
+    await expect(rows.filter({ hasText: seeded.keptCostume })).toBeVisible();
+    await expect(rows.filter({ hasText: seeded.duplicateCostume })).toHaveCount(0);
 });
 
 test('an administrator merges a duplicate trooper into another', async ({ page }) => {

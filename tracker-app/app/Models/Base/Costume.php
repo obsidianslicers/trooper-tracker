@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * 
  * @property int $id
  * @property string $name
+ * @property string|null $face_character
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $deleted_at
@@ -38,6 +39,7 @@ class Costume extends Model
     use SoftDeletes;
     const ID = 'id';
     const NAME = 'name';
+    const FACE_CHARACTER = 'face_character';
     const CREATED_AT = 'created_at';
     const UPDATED_AT = 'updated_at';
     const DELETED_AT = 'deleted_at';
@@ -56,7 +58,8 @@ class Costume extends Model
     ];
 
     protected $fillable = [
-        self::NAME
+        self::NAME,
+        self::FACE_CHARACTER
     ];
 
     public function event_troopers(): HasMany

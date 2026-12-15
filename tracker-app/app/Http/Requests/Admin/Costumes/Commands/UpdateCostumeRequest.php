@@ -58,6 +58,7 @@ class UpdateCostumeRequest extends FormRequest
                 Rule::unique(Costume::class, Costume::NAME)
                     ->ignore($this->route('costume')),
             ],
+            'face_character' => ['nullable', 'string', 'max:128'],
             'organizations' => ['nullable', 'array'],
             'organizations.*.selected' => ['nullable', 'in:1'],
         ];

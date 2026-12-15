@@ -280,10 +280,11 @@ class EventDisplayTrooperRow extends JsonResource
             return null;
         }
 
-        $options = collect($this->costumes ?? [])
-            ->map(fn (string $name, int $id) => ['value' => (string) $id, 'label' => $name])
-            ->values()
-            ->all();
+        $options = EventDisplayFaceCharacterWarnings::options(
+            $this->eventShift(),
+            $this->costumes ?? [],
+            $this->resource,
+        );
 
         return [
             'value' => $this->is_attending_without_costume
