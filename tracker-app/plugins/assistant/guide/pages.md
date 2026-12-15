@@ -264,8 +264,9 @@ changes until an administrator approves it. "Your Requests" shows what was sent 
 
 ## admin_notices
 Notices shown to troopers on the site: Active, Past and Future. Create one with a club (or
-Everyone), type, title, start and end, and the message. "Copy" starts a new notice from an old
-one.
+Everyone), type, title, start and end, and the message. The type is a row of buttons: Now Hear
+This! (info), Mission Accomplished! (success), Attention Troopers! (warning) and Battle Stations!
+(danger). "Copy" starts a new notice from an old one.
 
 ## admin_awards
 The garrison's awards. Open one to see who has it, "Award Trooper" to give it (Find a Trooper and
