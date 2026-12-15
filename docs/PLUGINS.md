@@ -487,6 +487,7 @@ These plugins ship in `tracker-app/plugins`. Each has a README covering what it 
 
 | Plugin | Purpose | README |
 |--------|---------|--------|
+| Analytics (`analytics`) | Shows how members use the site through PostHog, Microsoft Clarity or both: pages, clicks and session recordings, with page text hidden and troopers known only by id and role | [README](../tracker-app/plugins/analytics/README.md) |
 | Ask (`assistant`) | A navbar help drawer: Claude answers members' questions from the FAQ and the tracker's settings and links the right page | [README](../tracker-app/plugins/assistant/README.md) |
 | Discord (`discord`) | Announces newly posted events in a Discord channel, mentioning the hosting organization's role | [README](../tracker-app/plugins/discord/README.md) |
 | Google Sheets (`google-sheets`) | Lets the club synchronizers and member lookups read a club's roster from a Google Sheet | [README](../tracker-app/plugins/google-sheets/README.md) |

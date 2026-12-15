@@ -1,0 +1,47 @@
+{
+    "slug": "analytics",
+    "name": "Analytics",
+    "version": "1.0.0",
+    "description": "Shows how members use the site: the pages they visit, what they click and, where the service records them, replays of their visits. Works with PostHog and Microsoft Clarity, one or both.",
+    "author": "501st Legion Midwest Garrison",
+    "namespace": "TroopTracker\\Plugins\\Analytics",
+    "provider": "TroopTracker\\Plugins\\Analytics\\AnalyticsServiceProvider",
+    "capabilities": [],
+    "requires": {
+        "trooptracker": "^1.0"
+    },
+    "settings": [
+        {
+            "key": "posthog_key",
+            "label": "PostHog project token",
+            "type": "text",
+            "help": "From the PostHog project's settings (it starts with phc_). It is visible in each page. Leave empty to use POSTHOG_KEY from the .env file; with neither, PostHog isn't used."
+        },
+        {
+            "key": "posthog_host",
+            "label": "PostHog host",
+            "type": "url",
+            "help": "https://us.i.posthog.com for a US project, https://eu.i.posthog.com for an EU one. Leave empty to use POSTHOG_HOST from the .env file, then the US host."
+        },
+        {
+            "key": "clarity_project_id",
+            "label": "Clarity project ID",
+            "type": "text",
+            "help": "From the Clarity project's Settings > Setup. Leave empty to use CLARITY_PROJECT_ID from the .env file; with neither, Clarity isn't used."
+        },
+        {
+            "key": "mask_text",
+            "label": "Hide page text in recordings",
+            "type": "boolean",
+            "default": true,
+            "help": "Recordings show the layout, clicks and scrolling with the text blocked out, so names, emails and phone numbers on the page are not sent. What members type in forms is never recorded either way."
+        },
+        {
+            "key": "identify_members",
+            "label": "Link visits to the trooper",
+            "type": "boolean",
+            "default": true,
+            "help": "Sends the trooper's id number and role (never their name or email), so one member's visits can be followed across pages and devices."
+        }
+    ]
+}
