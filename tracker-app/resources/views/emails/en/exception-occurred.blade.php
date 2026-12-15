@@ -2,7 +2,10 @@
 
 @section('message')
 
-    <h1 style="margin-top: 0;">🚨 Exception Occurred</h1>
+    <h1 style="margin-top: 0;">
+        <x-emoji :name="App\Enums\Emoji::DANGER" :size="32" />
+        Exception Occurred
+    </h1>
 
     <p><strong>Message:</strong><br>
         {{ $exception->getMessage() }}

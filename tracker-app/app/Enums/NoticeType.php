@@ -48,6 +48,20 @@ enum NoticeType: string
     }
 
     /**
+     * The drawn emoji that marks this type of notice.
+     */
+    public function emoji(): Emoji
+    {
+        return match ($this)
+        {
+            self::INFO => Emoji::INFO,
+            self::SUCCESS => Emoji::SUCCESS,
+            self::WARNING => Emoji::WARNING,
+            self::DANGER => Emoji::DANGER,
+        };
+    }
+
+    /**
      * Get an array of all notice type descriptions.
      *
      * @return array{danger: string, info: string, success: string, warning: string} Associative array of type => description
@@ -59,21 +73,6 @@ enum NoticeType: string
             'success' => 'MISSION ACCOMPLISHED!',
             'warning' => 'ATTENTION TROOPERS!',
             'danger' => 'BATTLE STATIONS!',
-        ];
-    }
-
-    /**
-     * Get an array of notice type options with emoji icons.
-     *
-     * @return array{danger: string, info: string, success: string, warning: string} Associative array of type => emoji + description
-     */
-    public static function toOptions(): array
-    {
-        return [
-            'info' => 'ℹ️ NOW HEAR THIS!',
-            'success' => '✔️ MISSION ACCOMPLISHED!',
-            'warning' => '⚠️ ATTENTION TROOPERS!',
-            'danger' => '❌ BATTLE STATIONS!',
         ];
     }
 }

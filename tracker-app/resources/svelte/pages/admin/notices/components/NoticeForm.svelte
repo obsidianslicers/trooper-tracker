@@ -3,13 +3,13 @@
     import InputContainer from "$lib/components/form/InputContainer.svelte";
     import InputDate from "$lib/components/form/InputDate.svelte";
     import InputMarkdown from "$lib/components/form/InputMarkdown.svelte";
-    import InputSelect from "$lib/components/form/InputSelect.svelte";
     import InputText from "$lib/components/form/InputText.svelte";
     import OrganizationPicker from "$lib/components/OrganizationPicker.svelte";
     import SubmitButtonContainer from "$lib/components/form/SubmitButtonContainer.svelte";
     import CancelButton from "$lib/components/ui/buttons/CancelButton.svelte";
     import SubmitButton from "$lib/components/ui/buttons/SubmitButton.svelte";
     import type { NoticeFormViewModel } from "../models";
+    import NoticeTypePicker from "./NoticeTypePicker.svelte";
 
     interface Props {
         vm: NoticeFormViewModel;
@@ -37,7 +37,7 @@
     </InputContainer>
 
     <InputContainer>
-        <InputSelect
+        <NoticeTypePicker
             label={t("Type")}
             options={vm.type_options}
             bind:value={vm.form.type}

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { t } from "$lib/i18n";
+    import Emoji from "$lib/components/ui/Emoji.svelte";
     import type { SupportGoal } from "../models";
     import { SupportGoalViewModel } from "../models/vms/SupportGoalViewModel.svelte";
 
@@ -46,15 +47,16 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <h5 class="mb-0">
                 {#if vm.is_reached}
-                    🏆 <span class="reached-title">{t("Goal reached!")}</span>
+                    <Emoji name="trophy" /> <span class="reached-title">{t("Goal reached!")}</span>
                 {:else}
-                    🎯 {t("This Month's Support Goal")}
+                    <Emoji name="target" /> {t("This Month's Support Goal")}
                 {/if}
                 <span class="text-muted">- ${vm.goal}</span>
             </h5>
             {#if support.url}
                 <a href={support.url} target="_blank" rel="noopener" class="btn btn-sm btn-outline-success col-12 col-sm-auto">
-                    {vm.is_reached ? t("❤️ Keep the momentum") : t("❤️ Support the Garrison")}
+                    <Emoji name="heart" />
+                    {vm.is_reached ? t("Keep the momentum") : t("Support the Garrison")}
                     <i class="fa fa-fw fa-external-link"></i>
                 </a>
             {/if}

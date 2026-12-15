@@ -21,13 +21,14 @@ class NoticeTypeOptions extends JsonResource
     }
 
     /**
-     * @return array<int, array{value: string, label: string}>
+     * @return array<int, array{value: string, label: string, emoji: string}>
      */
     public function toArray(Request $request): array
     {
         return array_map(fn (NoticeType $type) => [
             'value' => $type->value,
             'label' => $this->banner($type),
+            'emoji' => $type->emoji()->value,
         ], $this->resource);
     }
 
@@ -35,10 +36,10 @@ class NoticeTypeOptions extends JsonResource
     {
         return match ($type)
         {
-            NoticeType::INFO => 'ℹ️ '.__('admin.NOW HEAR THIS!'),
-            NoticeType::SUCCESS => '✔️ '.__('admin.MISSION ACCOMPLISHED!'),
-            NoticeType::WARNING => '⚠️ '.__('admin.ATTENTION TROOPERS!'),
-            NoticeType::DANGER => '❌ '.__('admin.BATTLE STATIONS!'),
+            NoticeType::INFO => __('admin.NOW HEAR THIS!'),
+            NoticeType::SUCCESS => __('admin.MISSION ACCOMPLISHED!'),
+            NoticeType::WARNING => __('admin.ATTENTION TROOPERS!'),
+            NoticeType::DANGER => __('admin.BATTLE STATIONS!'),
         };
     }
 }

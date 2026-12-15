@@ -2,7 +2,10 @@
 
 @section('message')
 
-    <h1 style="margin-top: 0;">✅ Queue Worker Recovered</h1>
+    <h1 style="margin-top: 0;">
+        <x-emoji :name="App\Enums\Emoji::SUCCESS" :size="32" />
+        Queue Worker Recovered
+    </h1>
 
     <p>Hi {{ $trooper->first_name }},</p>
 

@@ -96,7 +96,7 @@ test.describe('notices', () => {
 
         await page.goto('/admin/notices/create');
         await pickOrganization(page, 'E2E Garrison');
-        await page.getByLabel('Type').selectOption({ index: 2 });
+        await page.getByText('ATTENTION TROOPERS!').click();
         await page.getByLabel('Title').fill(seeded.newNotice);
         await setDate(page, page.getByLabel('Starts'), today);
         await setDate(page, page.getByLabel('Ends'), next_week);

@@ -30,17 +30,6 @@ class NoticeTypeTest extends TestCase
         }
     }
 
-    public function test_to_options_contains_all_enum_keys_with_prefix_icons(): void
-    {
-        $options = NoticeType::toOptions();
-
-        foreach (NoticeType::cases() as $case)
-        {
-            $this->assertArrayHasKey($case->value, $options);
-            $this->assertTrue(strlen($options[$case->value]) > strlen(NoticeType::from($case->value)->description()));
-        }
-    }
-
     public function test_to_array_and_to_validator_cover_all_cases_sorted_by_name(): void
     {
         $cases = NoticeType::cases();

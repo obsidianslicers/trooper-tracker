@@ -179,6 +179,12 @@ Buttons look the same everywhere, on Blade and Svelte pages:
   font size, font, weight or case: the theme makes every button uppercase in its own font.
 - A link-style action (Never mind, Download CSV) is `btn-link` and stays a normal-case text link.
 
+No Unicode emoji in anything people see: they look different on every device. Use the drawn
+ones in `App\Enums\Emoji` (images in `public/img/emoji`): `<Emoji name="trophy" />`
+(`$lib/components/ui/Emoji.svelte`) in Svelte, `<x-emoji :name="Emoji::TROPHY" />` in Blade
+(add `:size` for the PNG in emails), and `Emoji::TROPHY->imageUrl()` anywhere else, plugins
+included. A new one is drawn as an original SVG plus a PNG, added to the enum and to `EmojiName`.
+
 Links take you somewhere; buttons do something. Prefer an `<a>` that looks like a link for going
 to another page, and a `<button>` that looks like a button for an action (save, sign up, cancel,
 open a form). This is a strong default, not a hard rule: a page's main call to action may be a link
