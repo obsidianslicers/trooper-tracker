@@ -406,6 +406,10 @@ Do not edit anything in `app/Models/Base/` — it is overwritten on regeneration
 - Test DB: SQLite in-memory (configured in `phpunit.xml`)
 - Front-end: `npm test` runs Vitest (`vitest.config.js`, `tests/js/**/*.test.js`)
 - Before calling a change done, follow `.claude/skills/verify-changes/SKILL.md`: the tests that cover it first, then the gates CI runs
+- If the change adds or changes something members or command staff see or do, update Ask's page
+  notes in the same PR: `plugins/assistant/guide/pages.md` for core pages (a new page also gets
+  a `PageCatalogue` entry), or the plugin's own `guide/assistant.md`. Use the button and tab
+  names on the page. Changes nobody would ask about (accessibility, internals) need none.
 
 ```php
 public function test_handle_returns_troopers_with_role(): void
