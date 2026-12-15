@@ -7,7 +7,10 @@ namespace TroopTracker\Plugins\Assistant\Support;
 use App\Models\Trooper;
 use App\Plugins\PluginManager;
 use App\Plugins\PluginManifest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * The pages Ask may send a member to. Claude only ever picks a key from this list; the URL is
@@ -65,6 +68,7 @@ final class PageCatalogue
             'admin_awards' => ['admin.awards.index', 'Manage awards', self::MODERATOR],
             'admin_reports' => ['admin.reports.index', 'Reports', self::MODERATOR],
             'admin_permission_approvals' => ['admin.troopers.permissions.approvals.index', 'Permission approvals', self::ADMINISTRATOR],
+            'admin_costumes' => ['admin.costumes.index', 'Costumes', self::ADMINISTRATOR],
             'admin_faq' => ['admin.faq.index', 'Edit the FAQ', self::ADMINISTRATOR],
             'admin_event_types' => ['admin.event-types.index', 'Event types', self::ADMINISTRATOR],
         ];
@@ -74,7 +78,7 @@ final class PageCatalogue
      * Pages this trooper may open, keyed by page key, with the notes on each that their access
      * lets them see: the tracker's own pages, then pages enabled plugins describe.
      *
-     * @return array<string, array{label: string, notes: string, url: string}>
+     * @return array<string, array{label: string, notes: string, url: string, route: string}>
      */
     public static function for(Trooper $trooper): array
     {
@@ -100,10 +104,68 @@ final class PageCatalogue
                 'label' => $page['label'],
                 'notes' => implode("\n\n", $sections),
                 'url' => self::url($route, $parameters, $trooper),
+                'route' => $route,
             ];
         }
 
         return $pages;
+    }
+
+    /**
+     * The page a member asked from, by the path the drawer sends: the catalogue page itself, or
+     * for a deeper page (an event's page, a tab of My account, an event's edit page) the page it
+     * is reached from: the group's list (admin.events.index for admin.events.edit), or else the
+     * first page whose route is in the same group (events.list for events.display). Null for a
+     * path that is no page, or none of the trooper's pages.
+     *
+     * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
+     * @return array{key: string, is_exact: bool}|null
+     */
+    public static function forPath(array $pages, string $path): ?array
+    {
+        $route = self::routeName($path);
+
+        if ($route === null)
+        {
+            return null;
+        }
+
+        $group = Str::contains($route, '.') ? self::group($route) : null;
+        $matchers = [
+            fn (string $candidate): bool => $candidate === $route,
+            fn (string $candidate): bool => $candidate === "{$group}.index",
+            fn (string $candidate): bool => $group !== null && self::group($candidate) === $group,
+        ];
+
+        foreach ($matchers as $pass => $matches)
+        {
+            foreach ($pages as $key => $page)
+            {
+                if ($matches($page['route']))
+                {
+                    return ['key' => $key, 'is_exact' => $pass === 0];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static function routeName(string $path): ?string
+    {
+        try
+        {
+            return Route::getRoutes()->match(Request::create($path))->getName();
+        }
+        catch (Throwable)
+        {
+            return null;
+        }
+    }
+
+    private static function group(string $route): string
+    {
+        return Str::beforeLast($route, '.');
     }
 
     /**

@@ -16,8 +16,10 @@ button for the page that helps. Answers come from three places only:
 How the software works belongs in the page notes, so every garrison gets it and it changes with
 the feature; what a garrison decides belongs in its FAQ. When a page changes, update its notes.
 
-Ask is read-only. It can't see a member's records or change anything, and it sends Claude only
-the question and the last few exchanges of the conversation: no names, emails or troop history.
+Ask is read-only. It can't see a member's records or change anything. With the question and the
+last few exchanges of the conversation it tells Claude only what fits the answer to the member
+without identifying them: their role, the clubs they belong to (and moderate), when a visitor's
+access ends, and which page they asked from. No names, emails or troop history.
 
 The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable assistant`). See [docs/PLUGINS.md](../../../docs/PLUGINS.md) for how
@@ -114,6 +116,13 @@ still holds.
   against the cap, questions per day for the last 30 days, and the latest feedback. A card on the
   Command Staff dashboard links to it.
 - **System Check rows.** The SDK is installed; an API key is set.
+- **Who is asking, and from where.** The drawer sends the path of the page it is open on;
+  `PageCatalogue::forPath()` turns it into that page's key, or for a deeper page (an event's page,
+  an event's edit page) the key of the page it is reached from, and only the key goes to Claude.
+  `GetMemberContext` adds the member's role, their clubs and the clubs they moderate (as
+  "501st Legion › Midwest Garrison") and a visitor's end date. This block comes after the cache
+  breakpoint, so members with the same access still share the cached instructions; "this page"
+  in a question then means the page they're on.
 - **Optional features that are off.** The instructions name every plugin the site has but hasn't
   turned on, and say FAQ entries about them don't apply. The default FAQ describes the HoloNet,
   for example, and without this Ask would send members to it on a site that doesn't run it.
@@ -147,8 +156,9 @@ What only moderators see or do there.
 ## Privacy
 
 Ask sends Anthropic the member's question, the last three questions and answers of the same
-conversation, the page notes, the FAQ entries it looks up and the tracker's rules. It never sends the member's
-name, email, troops or any other record. The drawer tells members their question goes to Claude
+conversation, the page notes, the FAQ entries it looks up and the tracker's rules, plus the
+member's role, clubs, a visitor's end date and the page they asked from (as a page key, not the
+URL). It never sends the member's name, email, troops or any other record. The drawer tells members their question goes to Claude
 (Anthropic) and to leave out personal details. Usage is stored per member per day as counts and
 tokens only; feedback is stored without the member. Garrisons should mention Ask in their privacy
 policy.

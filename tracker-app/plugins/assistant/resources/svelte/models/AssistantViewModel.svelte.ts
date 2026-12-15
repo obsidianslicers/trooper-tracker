@@ -1,6 +1,6 @@
 import { StreamResponseError, streamJsonEvents } from '@laravel/stream-svelte';
 import { translate, type Replacements } from '$lib/translate';
-import type { AskEvent, AskResponse, DrawerProps, Exchange } from './types';
+import type { AskEvent, AskRequest, AskResponse, DrawerProps, Exchange } from './types';
 
 /** After this many questions the drawer asks the member to start over, to keep each request small. */
 export const MAX_EXCHANGES = 10;
@@ -15,6 +15,9 @@ export type StreamEvents = typeof streamJsonEvents;
 /**
  * The Ask drawer: the conversation, sending questions and ratings, and keeping the conversation
  * in sessionStorage so it survives the full page load a "Take me there" button causes.
+ *
+ * A question goes with the path of the page it was asked from, so Ask knows what "this page"
+ * means; the server turns it into one of the pages Ask knows and sends Claude only that.
  *
  * A question is answered as a stream (AskAssistantController): "status" events say what Ask is
  * looking up, "delta" events carry the answer as Claude writes it, then a "done" event has the
@@ -100,9 +103,9 @@ export class AssistantViewModel {
         let reply: AskResponse | null = null;
 
         try {
-            await this.streamEvents<AskEvent, { question: string; history: typeof history }>({
+            await this.streamEvents<AskEvent, AskRequest>({
                 url: this.props.ask_url,
-                body: { question, history },
+                body: { question, history, page: currentPath() },
                 signal: asking.signal,
                 csrfToken: csrfToken() || undefined,
                 // Laravel answers errors (validation, an expired session) as JSON; the stream doesn't depend on it.
@@ -232,6 +235,11 @@ function errorMessage(error: unknown): string | null {
     } catch {
         return null;
     }
+}
+
+/** The page the drawer is open on; Inertia keeps it current as members move between pages. */
+function currentPath(): string | undefined {
+    return typeof window === 'undefined' ? undefined : window.location.pathname;
 }
 
 function csrfToken(): string {

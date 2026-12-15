@@ -31,6 +31,9 @@ club, Charity, and the Mission Roster. How members use the event page:
   this shift)", the page names who has it, and Confirm first asks "Face character taken". Most
   troops want only one of each character; "Sign up anyway" goes ahead, it's never a block.
   Signing up a friend gets the same warning.
+- Overlapping sign-up: when they're already signed up for another shift at the same time, on
+  this or another event, Confirm first asks "Overlapping sign-up" and names it. "Sign up anyway"
+  goes ahead; it's never a block.
 - Full shifts: the button becomes "Join stand-by". Stand-by moves up in sign-up order when someone
   going cancels. On events where command staff picks who goes, every sign-up starts on stand-by.
 - Change or cancel: press Edit on their own row in the roster (or "Change" under "Your sign-up")
@@ -53,6 +56,8 @@ club, Charity, and the Mission Roster. How members use the event page:
 - "I was here, request credit": for a troop they attended but never signed up for.
 - Two shifts on the same day add one troop to their total, not two; hours and charity still count
   for each shift.
+- Sharing: a link to a tracker event pasted into a chat or social post shows a preview with the
+  event name, date and hosting club. The details still need a login.
 
 ### event_creator
 On an event page, the event's coordinator and command staff also see: "Edit" (the event's edit
@@ -72,10 +77,15 @@ Same search and squad filter as the Upcoming events list.
 
 ## events_closed
 Completed (closed) events, newest first, with search and squad filter, and each event's shifts,
-troopers and charity raised. Has a "Missing a troop? Request credit" link.
+troopers and charity raised. Has a "Missing a troop? Request credit" link. The search box only
+narrows the events already listed, which are the recent ones. To find an older event, type at
+least two letters and press "Search all events for ..." (under "Looking for an older event?", or
+in the "None of the events listed here match." message): the site search looks through every
+event.
 
 ## events_cancelled
-Events cancelled recently, with search and squad filter.
+Events cancelled recently, with search and squad filter. Like Past events, a search that finds
+nothing here offers "Search all events for ..." to look through older events.
 
 ## request_credit
 For a troop the member attended but never signed up for in the tracker. Steps: say when the troop
@@ -102,7 +112,9 @@ The member's account, with tabs. Name the tab in the answer.
 - Notifications: which clubs, garrisons and squads to hear about when events are created; how
   often (Notification Frequency); "Allow Push Notifications" for the phone app; and per type of
   notification, which channels: Email, Push (phone app) or Website (the notification inbox).
-  Each change saves as it is made; there is no Save button on this tab.
+  Each change saves as it is made; there is no Save button on this tab. Website notifications
+  show under the bell at the top of every page; the bell's count updates by itself about once a
+  minute while the page is open, with no need to reload.
 - Costumes: under "Find Your Costume", search for the costume (for example "Shadow Scout"), pick
   the clubs that approved it under "Select Approved Organizations", and press "Add to Armory".
   Some costumes wait for an officer's review before they can be used ("Pending officer review").
@@ -165,8 +177,12 @@ Link accounts on other garrisons' trackers so their troops show on the service r
 ## admin_dashboard
 Command staff dashboard: a card for each admin tool, with counts of what is waiting: Trooper
 Approvals, Costume Approvals, Troop Verifications, Troopers, Missing Credit, Request Permissions,
-Notices, Events, Awards, Organizations and Reports. Permission Approvals, Event Types and the FAQ
-show only for administrators.
+Notices, Events, Awards, Organizations and Reports. Permission Approvals, Event Types, Costumes
+and the FAQ show only for administrators.
+A request that needs an officer's decision (a new trooper, a join request, a costume, a troop
+credit request, a permission request) notifies every officer who can decide it. Once one of them
+approves or denies it, the notification disappears for the others too (bell, notifications and
+the phone app), so nobody handles it twice.
 
 ## admin_create_event
 Form to create an event. New events start as Draft, hidden from members until their status is
@@ -175,8 +191,9 @@ set to Open (or Locked).
 2. "Parse Message" is selected by default: paste the request for appearance (the event request
    message, as posted on the forum or emailed; forum formatting is ignored) into the message box,
    then click outside the box. The tracker reads the 501st Legion and Mandalorian Mercs request
-   formats, fills in the form, and switches to "Input Manually" so every field can be checked.
-   Always check the dates and times. For other hosts nothing is filled in.
+   formats, fills in the form, and switches to "Input Manually" so every field can be checked;
+   the sections it filled in are opened. Always check the dates and times. For other hosts
+   nothing is filled in.
 3. Or choose "Input Manually" and fill the form in by hand: name, event type (types marked
    non-troop-credit don't count toward troop totals), event coordinator, status, start and end,
    website, venue and address, location, point of contact, requested characters and attendee
@@ -187,19 +204,28 @@ set to Open (or Locked).
    at its limit puts more of its troopers on stand-by).
 4. Press Create. The event gets one shift covering its whole time, and its edit page opens to add
    more shifts or change anything.
+The form doesn't ask for map coordinates or forum thread IDs: the map pin is placed from the venue
+address, and the forum IDs fill themselves in when the event is posted to the forum. "What do the
+statuses mean?" beside Status explains each one.
 
 ## admin_events
 The list of events to manage: search by name (at least 3 letters), open one to edit it, or "Copy"
 to make a new event from it (pick the host, name and new start). The edit page has tabs:
-- Overview: the event's details and status. Open allows sign-ups, Locked stops them, Closed is
-  for after the event, Cancelled cancels it, and in Manual Selection every sign-up starts on
-  stand-by until command staff moves them to going. The map pin is placed from the venue address
+- Overview: the event's details and status ("What do the statuses mean?" explains them). Draft
+  is hidden with no sign-ups; opening it from Draft tells troopers about the event. Open allows
+  sign-ups (a full shift puts new ones on stand-by). In Manual Selection every sign-up starts on
+  stand-by until command staff changes them to Going, and they are told. Locked stops new
+  sign-ups and troopers can't change or cancel theirs, but command staff can still change the
+  roster; setting it back to Open unlocks the shifts again. Closed is set by itself a few hours
+  after the last shift ends. Cancelled cancels every sign-up and tells those who were going. The
+  map pin is placed from the venue address
   when the event is saved (Create Event doesn't ask for coordinates); a pin in the wrong place is
   fixed under "Map pin" below the address. Where the forum is connected, its thread and post IDs
   fill themselves in when the event is posted; they're folded under "Forum thread" (edit page
   only) and rarely need changing.
 - Shifts: add shifts (date, start and end) and stations with their capacity; drag stations to
-  order them. Changes save as they are made. Shifts change only while the event is active.
+  order them. Changes save as they are made. Shifts change only while the event is active. Two
+  shifts can't start at the same time; change one start time.
 - Charity: per shift, hours, direct and indirect dollars, and notes.
 - Roster: add a trooper to a shift (Find a Trooper, costume, club, station), remove someone, or
   change the club credited. Only command staff of the hosting club can change the roster.
@@ -256,6 +282,12 @@ a chosen number of days. Results only cover the clubs the moderator looks after.
 ## admin_permission_approvals
 Permission requests from moderators waiting for an administrator: the trooper, the role and
 moderation asked for, and the note. Press Approve, or Deny with an optional reason.
+
+## admin_costumes
+The garrison's costume list, the costumes troopers pick from on their account's Costumes tab.
+Search by name (at least 3 letters). "Create Costume" adds one (name and Assigned Organizations,
+the clubs it belongs to); open a costume to update or delete it. Deleting removes it from
+troopers' profiles and resets it to N/A on their sign-ups; troop credit stays.
 
 ## admin_faq
 Where administrators edit the Help page that Ask also answers from: sections and items, dragged

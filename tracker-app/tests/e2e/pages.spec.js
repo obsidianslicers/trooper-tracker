@@ -3,62 +3,14 @@
 import { test } from '@playwright/test';
 import { personas } from './support/personas.js';
 import { expectPageLoads, expectForbidden } from './support/pages.js';
-
-const MEMBER_PAGES = [
-    '/',
-    '/faq',
-    '/events',
-    '/events/calendar',
-    '/events/closed',
-    '/events/cancelled',
-    '/account',
-    '/account/notices',
-    '/service-records/leaderboard',
-    '/service-records/awards',
-    '/service-records/achievements',
-    '/service-records/command-staff',
-    '/service-records/photo-gallery',
-];
-
-const MODERATOR_PAGES = [
-    '/admin',
-    '/admin/troopers',
-    '/admin/troopers/approvals',
-    '/admin/troopers/permissions/create',
-    '/admin/troopers/recruit',
-    '/admin/events',
-    '/admin/events/create',
-    '/admin/awards',
-    '/admin/awards/create',
-    '/admin/notices',
-    '/admin/notices/create',
-    '/admin/organizations',
-    '/admin/reports',
-    '/admin/service-records/missing-credits',
-];
-
-// Staff Officers and system owners.
-const STAFF_PAGES = [
-    '/admin/troopers/permissions/approvals',
-    '/admin/costumes',
-    '/admin/costumes/create',
-    '/admin/faq',
-    '/admin/event-types',
-    '/admin/event-types/create',
-];
-
-// System owners only: the developer tools.
-const OWNER_ONLY_PAGES = [
-    '/admin/system-check',
-    '/admin/troopers/merge',
-    '/admin/costumes/merge',
-    '/admin/plugins',
-];
-
-const ADMIN_ONLY_PAGES = [...STAFF_PAGES, ...OWNER_ONLY_PAGES];
-
-// Event coordinators only reach the Command Staff event pages.
-const EVENT_COORDINATOR_PAGES = ['/admin/events', '/admin/events/create'];
+import {
+    MEMBER_PAGES,
+    MODERATOR_PAGES,
+    STAFF_PAGES,
+    OWNER_ONLY_PAGES,
+    ADMIN_ONLY_PAGES,
+    EVENT_COORDINATOR_PAGES,
+} from './support/page-lists.js';
 
 test.describe('as a member', () => {
     test.use({ storageState: personas.member.storageState });

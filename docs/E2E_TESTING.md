@@ -69,7 +69,12 @@ report and traces when a test fails.
 - What a trooper would get by email (a signed verification link) comes from `support/artisan.js`,
   which runs `php artisan tinker` against the E2E database.
 - Find things the way a trooper does: labels, roles and visible text, not CSS classes.
-- Every new page gets a line in `pages.spec.js`; every new flow gets a spec.
+- Every new page gets a line in `support/page-lists.js`, under the lowest role that reaches it:
+  `pages.spec.js` checks it opens for each role and `a11y.spec.js` runs axe on it. Every new flow
+  gets a spec.
+- `a11y.spec.js` fails on any axe finding (WCAG 2.2 A and AA plus axe's best practices). Fix the
+  page; if a rule truly can't pass yet, turn just that rule off with `disableRules()` and a
+  comment saying why.
 
 ## Coverage plan
 
@@ -220,6 +225,14 @@ The `account` persona (`E2E Account Trooper`) owns these changes.
 | Handler and visitor open every member page and are refused Command Staff | ✅ |
 | Event coordinator opens member pages and the Command Staff event pages, and is refused the rest | ✅ |
 | Staff Officer opens moderator and staff pages, and is refused the developer tools (Plugins, System Check, Merge) | ✅ |
+
+### Accessibility (`a11y.spec.js`)
+
+| Area | Status |
+|------|--------|
+| Guest pages (login, sign up, FAQ) at desktop and phone width | ✅ |
+| Member pages and an event page at desktop and phone width | ✅ |
+| Command Staff pages, and every tab of the Command Staff event page | ✅ |
 
 Every area in the original plan is covered. New pages and flows add a row to their area's
 table, or a new section, in the PR that adds them.

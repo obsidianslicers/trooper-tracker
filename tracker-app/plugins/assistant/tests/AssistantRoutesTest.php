@@ -105,6 +105,14 @@ class AssistantRoutesTest extends TestCase
         $this->assertSame([], $this->claude->requests);
     }
 
+    public function test_the_page_must_be_a_path_on_this_site(): void
+    {
+        $this->actingAs($this->trooper)
+            ->postJson(route('plugins.assistant.ask'), ['question' => 'Where am I?', 'page' => 'https://example.com/'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('page');
+    }
+
     public function test_guests_and_pending_troopers_cannot_ask(): void
     {
         $this->postJson(route('plugins.assistant.ask'), ['question' => 'Hi?'])->assertUnauthorized();
