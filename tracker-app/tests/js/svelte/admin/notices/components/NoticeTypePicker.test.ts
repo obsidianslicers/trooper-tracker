@@ -5,8 +5,8 @@ import NoticeTypePicker from '../../../../../../resources/svelte/pages/admin/not
 import type { NoticeFormPageData } from '../../../../../../resources/svelte/pages/admin/notices/models/types';
 
 const options: NoticeFormPageData['type_options'] = [
-    { value: 'info', label: 'NOW HEAR THIS!' },
-    { value: 'warning', label: 'ATTENTION TROOPERS!' },
+    { value: 'info', label: 'NOW HEAR THIS!', emoji: 'info' },
+    { value: 'warning', label: 'ATTENTION TROOPERS!', emoji: 'warning' },
 ];
 
 describe('NoticeTypePicker', () => {

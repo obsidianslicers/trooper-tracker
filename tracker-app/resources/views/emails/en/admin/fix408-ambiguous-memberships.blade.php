@@ -3,7 +3,7 @@
 @section('message')
 
     <h1 style="margin-top: 0;">
-        <img src="{{ asset('img/emoji/warning.png') }}" alt="" width="32" height="32" style="vertical-align: middle;">
+        <x-emoji :name="App\Enums\Emoji::WARNING" :size="32" />
         Fix408: Ambiguous Club Memberships Need Review
     </h1>
 

@@ -2,6 +2,11 @@ import { useForm } from "@inertiajs/svelte";
 
 export type Option = { value: string | number | boolean | object, label: string };
 
+/** The tracker's drawn emoji: the values of App\Enums\Emoji. */
+export type EmojiName =
+    | 'bolt-left' | 'bolt-right' | 'calendar' | 'danger' | 'group' | 'heart' | 'info' | 'link'
+    | 'megaphone' | 'pin' | 'success' | 'target' | 'ticket' | 'trophy' | 'warning';
+
 /** A smiley a plugin offers in the markdown editors; `code` is the text inserted. */
 export type Smiley = { title: string; code: string; image_url: string };
 

@@ -28,7 +28,8 @@ class CreateNoticeControllerTest extends TestCase
             ->where('notice.id', null)
             ->where('notice.type', 'info')
             ->where('organization_options.0.value', null)
-            ->has('type_options', 4));
+            ->has('type_options', 4)
+            ->where('type_options.0.emoji', 'info'));
     }
 
     public function test_invoke_copies_a_notice(): void

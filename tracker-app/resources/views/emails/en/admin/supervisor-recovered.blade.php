@@ -3,7 +3,7 @@
 @section('message')
 
     <h1 style="margin-top: 0;">
-        <img src="{{ asset('img/emoji/success.png') }}" alt="" width="32" height="32" style="vertical-align: middle;">
+        <x-emoji :name="App\Enums\Emoji::SUCCESS" :size="32" />
         Queue Worker Recovered
     </h1>
 

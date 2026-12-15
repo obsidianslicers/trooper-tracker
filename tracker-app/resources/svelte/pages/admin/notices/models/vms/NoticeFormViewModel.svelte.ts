@@ -1,7 +1,7 @@
 import { SubmitableViewModel, type ISubmitableViewModel, type ITrooperStamps, type Option } from "$lib/domains/types.svelte";
 import { getRoute } from "$lib/utils";
 import { useForm, type InertiaForm } from "@inertiajs/svelte";
-import type { INoticeForm, NoticeFormPageData } from "../types";
+import type { INoticeForm, NoticeFormPageData, NoticeTypeOption } from "../types";
 
 function generateForm(notice: NoticeFormPageData["notice"]): InertiaForm<INoticeForm> {
     return useForm<INoticeForm>({
@@ -21,7 +21,7 @@ export class NoticeFormViewModel
 
     notice_id: number | null = $state(null);
     organization_name: string | null = $state(null);
-    type_options: Option[] = $state([]);
+    type_options: NoticeTypeOption[] = $state([]);
     organization_options: Option[] = $state([]);
     trooper_stamps: ITrooperStamps | null = $state(null);
 

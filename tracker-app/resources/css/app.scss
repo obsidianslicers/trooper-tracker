@@ -22,6 +22,13 @@ input[type="time"] {
     display: none !important;
 }
 
+.emoji {
+    // the drawn emoji (App\Enums\Emoji) sit in a line of text like a Unicode one would
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: -0.3em;
+}
+
 .pointer {
     cursor: pointer;
 }

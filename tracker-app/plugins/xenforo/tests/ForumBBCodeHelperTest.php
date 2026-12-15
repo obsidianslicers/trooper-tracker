@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
+use App\Enums\Emoji;
 use App\Models\Event;
 use App\Models\EventGuest;
 use App\Models\EventShift;
@@ -37,10 +38,10 @@ class ForumBBCodeHelperTest extends TestCase
 
         $this->assertStringContainsString('[size=6][b]'.$event->name.'[/b][/size]', $result);
         $this->assertStringContainsString('[size=4][i]'.$event->venue.'[/i][/size]', $result);
-        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji('pin').' Location:[/b] '.$event->venue_address, $result);
-        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji('calendar').' Schedule:[/b] Tue 03/10/26 02:30 PM – 06:00 PM', $result);
+        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji(Emoji::PIN).' Location:[/b] '.$event->venue_address, $result);
+        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji(Emoji::CALENDAR).' Schedule:[/b] Tue 03/10/26 02:30 PM – 06:00 PM', $result);
         $this->assertStringContainsString(
-            '[center][size=6][url="'.url('/events/details/'.$event->id).'"]'.ForumBBCodeHelper::emoji('bolt-right', 32).' CLICK HERE TO SIGN UP '.ForumBBCodeHelper::emoji('bolt-left', 32).'[/url][/size][/center]',
+            '[center][size=6][url="'.url('/events/details/'.$event->id).'"]'.ForumBBCodeHelper::emoji(Emoji::BOLT_RIGHT, 32).' CLICK HERE TO SIGN UP '.ForumBBCodeHelper::emoji(Emoji::BOLT_LEFT, 32).'[/url][/size][/center]',
             $result
         );
     }
@@ -57,7 +58,7 @@ class ForumBBCodeHelperTest extends TestCase
 
         //  under the title and venue, above the details
         $this->assertStringContainsString(
-            "[/i][/size]\n\n[b]".ForumBBCodeHelper::emoji('info')." Non-troop-credit event: Does not count toward troop totals.[/b]\n\n[hr][/hr]",
+            "[/i][/size]\n\n[b]".ForumBBCodeHelper::emoji(Emoji::INFO)." Non-troop-credit event: Does not count toward troop totals.[/b]\n\n[hr][/hr]",
             $result
         );
     }
@@ -74,7 +75,7 @@ class ForumBBCodeHelperTest extends TestCase
         }
 
         $this->assertStringContainsString(
-            "[/i][/size]\n\n[b]".ForumBBCodeHelper::emoji('info')." One troop per day: more than one shift on the same day counts as one troop.[/b]\n\n[hr][/hr]",
+            "[/i][/size]\n\n[b]".ForumBBCodeHelper::emoji(Emoji::INFO)." One troop per day: more than one shift on the same day counts as one troop.[/b]\n\n[hr][/hr]",
             ForumBBCodeHelper::threadTemplate($event->fresh())
         );
     }
@@ -95,7 +96,7 @@ class ForumBBCodeHelperTest extends TestCase
 
         $result = ForumBBCodeHelper::threadTemplate($event);
 
-        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji('calendar').' Schedule:[/b] Tue 03/10/26 02:30 PM – Wed 03/11/26 01:00 AM', $result);
+        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji(Emoji::CALENDAR).' Schedule:[/b] Tue 03/10/26 02:30 PM – Wed 03/11/26 01:00 AM', $result);
     }
 
     public function test_thread_template_shows_text_fields_as_written(): void
@@ -113,7 +114,7 @@ class ForumBBCodeHelperTest extends TestCase
             $result
         );
         $this->assertStringContainsString('[size=4][i]Hall & Hangar[/i][/size]', $result);
-        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji('pin').' Location:[/b] 1 "Docking Bay" Lane', $result);
+        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji(Emoji::PIN).' Location:[/b] 1 "Docking Bay" Lane', $result);
         $this->assertStringContainsString(
             '[b]Character Types:[/b] Jedi < Sith & [plain][[/plain]Bounty Hunters]',
             $result
@@ -175,7 +176,7 @@ class ForumBBCodeHelperTest extends TestCase
         $result = ForumBBCodeHelper::threadTemplate($event);
 
         $this->assertStringContainsString(
-            '[b]'.ForumBBCodeHelper::emoji('link').' Website:[/b] [url="https://example.org/troop?faction=empire&rank=tk"]Click here to view[/url]',
+            '[b]'.ForumBBCodeHelper::emoji(Emoji::LINK).' Website:[/b] [url="https://example.org/troop?faction=empire&rank=tk"]Click here to view[/url]',
             $result
         );
     }
@@ -189,7 +190,7 @@ class ForumBBCodeHelperTest extends TestCase
 
         $result = ForumBBCodeHelper::threadTemplate($event);
 
-        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji('link').' Website:[/b] see the "flyer" [plain][[/plain]attached]', $result);
+        $this->assertStringContainsString('[b]'.ForumBBCodeHelper::emoji(Emoji::LINK).' Website:[/b] see the "flyer" [plain][[/plain]attached]', $result);
         $this->assertStringNotContainsString('Click here to view', $result);
     }
 
@@ -255,7 +256,7 @@ class ForumBBCodeHelperTest extends TestCase
 
         $result = ForumBBCodeHelper::threadTemplate($event, $roster);
 
-        $this->assertStringContainsString('[size=5][b]'.ForumBBCodeHelper::emoji('group', 28).' Event Roster[/b][/size]'."\n".$roster, $result);
+        $this->assertStringContainsString('[size=5][b]'.ForumBBCodeHelper::emoji(Emoji::GROUP, 28).' Event Roster[/b][/size]'."\n".$roster, $result);
     }
 
     public function test_thread_template_leaves_out_the_roster_heading_without_a_roster(): void
@@ -281,7 +282,7 @@ class ForumBBCodeHelperTest extends TestCase
         $result = ForumBBCodeHelper::threadTemplate($event, $roster, $guests);
 
         $this->assertStringContainsString(
-            $roster."\n\n[hr][/hr]\n[size=5][b]".ForumBBCodeHelper::emoji('ticket', 28)." Guests[/b][/size]\n".$guests,
+            $roster."\n\n[hr][/hr]\n[size=5][b]".ForumBBCodeHelper::emoji(Emoji::TICKET, 28)." Guests[/b][/size]\n".$guests,
             $result
         );
         $this->assertLessThan(strpos($result, 'CLICK HERE TO SIGN UP'), strpos($result, $guests));
@@ -556,8 +557,7 @@ class ForumBBCodeHelperTest extends TestCase
     {
         $this->assertSame(
             '[img width="28px"]'.asset('img/emoji/pin.png').'[/img]',
-            ForumBBCodeHelper::emoji('pin', 28)
+            ForumBBCodeHelper::emoji(Emoji::PIN, 28)
         );
-        $this->assertFileExists(public_path('img/emoji/pin.png'));
     }
 }

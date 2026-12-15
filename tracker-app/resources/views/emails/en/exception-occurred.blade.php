@@ -3,7 +3,7 @@
 @section('message')
 
     <h1 style="margin-top: 0;">
-        <img src="{{ asset('img/emoji/danger.png') }}" alt="" width="32" height="32" style="vertical-align: middle;">
+        <x-emoji :name="App\Enums\Emoji::DANGER" :size="32" />
         Exception Occurred
     </h1>
 

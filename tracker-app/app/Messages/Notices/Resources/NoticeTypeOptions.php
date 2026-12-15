@@ -21,13 +21,14 @@ class NoticeTypeOptions extends JsonResource
     }
 
     /**
-     * @return array<int, array{value: string, label: string}>
+     * @return array<int, array{value: string, label: string, emoji: string}>
      */
     public function toArray(Request $request): array
     {
         return array_map(fn (NoticeType $type) => [
             'value' => $type->value,
             'label' => $this->banner($type),
+            'emoji' => $type->emoji()->value,
         ], $this->resource);
     }
 

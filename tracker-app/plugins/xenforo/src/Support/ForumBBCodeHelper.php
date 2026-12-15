@@ -2,6 +2,7 @@
 
 namespace TroopTracker\Plugins\Xenforo\Support;
 
+use App\Enums\Emoji;
 use App\Enums\EventGuestStatus;
 use App\Enums\EventTrooperStatus;
 use App\Models\Event;
@@ -16,9 +17,9 @@ class ForumBBCodeHelper
     /**
      * One of the tracker's drawn emoji, as an image so every forum reader sees the same picture.
      */
-    public static function emoji(string $name, int $size = 20): string
+    public static function emoji(Emoji $emoji, int $size = 20): string
     {
-        return '[img width="'.$size.'px"]'.asset('img/emoji/'.$name.'.png').'[/img]';
+        return '[img width="'.$size.'px"]'.$emoji->imageUrl().'[/img]';
     }
 
     /**
@@ -37,21 +38,22 @@ class ForumBBCodeHelper
         //  (the type name comes from an administrator, not the request)
         if ($notice = $event->troopCreditNotice())
         {
-            $bb .= "\n\n[b]".self::emoji('info').' '.$notice.'[/b]';
+            $bb .= "\n\n[b]".self::emoji(Emoji::INFO).' '.$notice.'[/b]';
         }
 
         $bb .= "\n\n[hr][/hr]\n";
 
         if ($event->venue_address)
         {
-            $bb .= "\n[b]".self::emoji('pin').' Location:[/b] '
+            $bb .= "\n[b]".self::emoji(Emoji::PIN).' Location:[/b] '
                 .MarkdownToBBCode::escape($event->venue_address);
         }
-        $bb .= "\n[b]".self::emoji('calendar').' Schedule:[/b] '.self::schedule($event);
+        $bb .= "\n[b]".self::emoji(Emoji::CALENDAR).' Schedule:[/b] '.self::schedule($event);
 
         if ($event->event_website)
         {
-            $bb .= "\n[b]".self::emoji('link').' Website:[/b] '.self::website($event->event_website);
+            $bb .= "\n[b]".self::emoji(Emoji::LINK).' Website:[/b] '
+                .self::website($event->event_website);
         }
 
         $bb .= self::detailsTable($event);
@@ -72,7 +74,7 @@ class ForumBBCodeHelper
         }
 
         $bb .= "\n[hr][/hr]";
-        $bb .= "\n[size=5][b]".self::emoji('megaphone', 28).' Organizer Comments[/b][/size]';
+        $bb .= "\n[size=5][b]".self::emoji(Emoji::MEGAPHONE, 28).' Organizer Comments[/b][/size]';
         $comments = MarkdownToBBCode::convert($event->comments) ?: 'No additional comments provided.';
         $referred_by = $event->referred_by ? MarkdownToBBCode::escape($event->referred_by) : 'N/A';
         $bb .= "\n\n[indent][size=4]".$comments.'[/size][/indent]';
@@ -81,7 +83,7 @@ class ForumBBCodeHelper
         if ($roster)
         {
             $bb .= "\n\n[hr][/hr]";
-            $bb .= "\n[size=5][b]".self::emoji('group', 28).' Event Roster[/b][/size]';
+            $bb .= "\n[size=5][b]".self::emoji(Emoji::GROUP, 28).' Event Roster[/b][/size]';
             $bb .= "\n".$roster;
         }
 
@@ -89,14 +91,15 @@ class ForumBBCodeHelper
         if ($guests)
         {
             $bb .= "\n\n[hr][/hr]";
-            $bb .= "\n[size=5][b]".self::emoji('ticket', 28).' Guests[/b][/size]';
+            $bb .= "\n[size=5][b]".self::emoji(Emoji::TICKET, 28).' Guests[/b][/size]';
             $bb .= "\n".$guests;
         }
 
         // Add sign-up link
         $bb .= "\n\n[hr][/hr]";
         $bb .= "\n[center][size=6][url=\"".url('/events/details/'.$event->id).'"]'
-            .self::emoji('bolt-right', 32).' CLICK HERE TO SIGN UP '.self::emoji('bolt-left', 32)
+            .self::emoji(Emoji::BOLT_RIGHT, 32).' CLICK HERE TO SIGN UP '
+            .self::emoji(Emoji::BOLT_LEFT, 32)
             .'[/url][/size][/center]';
 
         return $bb;

@@ -1,4 +1,12 @@
-import type { ITrooperStamps, Option, PaginatedResource } from "$lib/domains/types.svelte";
+import type {
+    EmojiName,
+    ITrooperStamps,
+    Option,
+    PaginatedResource,
+} from "$lib/domains/types.svelte";
+
+/** A notice type on the form, with the drawn emoji its button shows. */
+export type NoticeTypeOption = Option & { emoji: EmojiName };
 
 export type NoticeScope = "active" | "past" | "future";
 
@@ -32,6 +40,6 @@ export type NoticeFormPageData = {
         organization_name: string | null;
         trooper_stamps?: ITrooperStamps;
     };
-    type_options: Option[];
+    type_options: NoticeTypeOption[];
     organization_options?: Option[];
 };

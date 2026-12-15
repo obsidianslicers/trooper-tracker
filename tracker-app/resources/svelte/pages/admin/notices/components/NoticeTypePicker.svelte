@@ -1,11 +1,11 @@
 <script lang="ts">
     import InputError from "$lib/components/form/InputError.svelte";
     import Emoji from "$lib/components/ui/Emoji.svelte";
-    import type { Option } from "$lib/domains/types.svelte";
+    import type { NoticeTypeOption } from "../models/types";
 
     interface Props {
         label: string;
-        options: Option[];
+        options: NoticeTypeOption[];
         value: unknown;
         errors?: string | string[];
     }
@@ -28,7 +28,7 @@
                 bind:group={value}
             />
             <label class="btn btn-outline-secondary" for="{name}-{option.value}">
-                <Emoji name={String(option.value)} />
+                <Emoji name={option.emoji} />
                 {option.label}
             </label>
         {/each}
