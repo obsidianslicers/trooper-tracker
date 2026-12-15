@@ -26,14 +26,12 @@ club, Charity, and the Mission Roster. How members use the event page:
   backup costume, and Going or Tentative when both are offered. Then press Confirm. Until a
   costume (or no costume) is picked, the spot isn't confirmed. Costumes come from their account's
   Costumes tab, so a missing costume is added there first.
-- Face character taken: when someone on the shift is already signed up as the same character
-  (for example Darth Vader, in any version of the costume), the costume list marks it "(taken on
-  this shift)", the page names who has it, and Confirm first asks "Face character taken". Most
-  troops want only one of each character; "Sign up anyway" goes ahead, it's never a block.
-  Signing up a friend gets the same warning.
-- Overlapping sign-up: when they're already signed up for another shift at the same time, on
-  this or another event, Confirm first asks "Overlapping sign-up" and names it. "Sign up anyway"
-  goes ahead; it's never a block.
+- Warnings before Confirm (never a block; "Sign up anyway" goes ahead): "Overlapping sign-up"
+  when they're already signed up for another shift at the same time, on this or another event;
+  "Face character taken" when someone on that shift is already signed up as the same character
+  (for example Darth Vader, in any version of the costume). The costume list marks such a costume
+  "(taken on this shift)" and the page names who has it. Most troops want only one of each
+  character. Signing up a friend gets the same warning.
 - Full shifts: the button becomes "Join stand-by". Stand-by moves up in sign-up order when someone
   going cancels. On events where command staff picks who goes, every sign-up starts on stand-by.
 - Change or cancel: press Edit on their own row in the roster (or "Change" under "Your sign-up")
@@ -285,9 +283,16 @@ moderation asked for, and the note. Press Approve, or Deny with an optional reas
 
 ## admin_costumes
 The garrison's costume list, the costumes troopers pick from on their account's Costumes tab.
-Search by name (at least 3 letters). "Create Costume" adds one (name and Assigned Organizations,
-the clubs it belongs to); open a costume to update or delete it. Deleting removes it from
-troopers' profiles and resets it to N/A on their sign-ups; troop credit stays.
+Search by name or face character (at least 3 letters), or pick one face character in "Show
+costumes by face character". "Create Costume" adds one (name and Assigned Organizations, the
+clubs it belongs to); open a costume to update or delete it. Deleting removes it from troopers'
+profiles and resets it to N/A on their sign-ups; troop credit stays.
+Face character (optional): for a costume of one particular character, like Darth Vader. Give
+every version of that character (ANH, ESB, ROTJ...) the same name, so the event page warns when
+someone is already that character on a shift. Set it on the costume's own page, picking a name
+already in use, or for many at once: tick costumes on the list, type or pick the character under
+"Set the face character of the ticked costumes" and press Set (leave it blank and press Clear to
+remove it). Only one page of the list can be ticked at a time.
 
 ## admin_faq
 Where administrators edit the Help page that Ask also answers from: sections and items, dragged
