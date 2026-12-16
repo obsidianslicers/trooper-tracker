@@ -62,7 +62,17 @@ load, so the plugin also listens for Inertia's `inertia:navigate` and identifies
 trooper on each page change.
 
 **Tell members.** Recording visits is something members should know about: add a line to your
-privacy policy saying which service you use and what it records.
+privacy policy saying which service you use and what it records. With the default settings, for
+example:
+
+> **Usage analytics (PostHog / Microsoft Clarity):** to see which pages are used and where people
+> get stuck, the tracker records the pages you visit and what you click, including replays of
+> visits. Page text and anything you type are hidden in those recordings, and we send only your
+> account number and role, never your name or email. Browsers set to Do Not Track or Global
+> Privacy Control aren't recorded by PostHog or Clarity respectively.
+
+If your policy says your mobile app has no analytics, and the app shows the tracker in a web
+view, that sentence needs changing too: the tracker's pages load the service inside the app.
 
 ## What it adds
 
