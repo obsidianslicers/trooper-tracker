@@ -54,6 +54,8 @@ final class ExplainMemberSignUp extends Message
             'event_id' => $event->id,
             'event' => $event->name,
             'event_status' => $event->status->label(),
+            'event_type' => $event->event_type?->name,
+            'counts_as_a_troop' => $event->event_type?->is_counted ?? true,
             'clubs_that_can_attend' => $this->clubsThatCanAttend($event),
             'your_clubs_that_can_attend' => $this->actor->eligibleOrgsForEvent($event)
                 ->map(fn (Organization $o): string => $o->name)->values()->all(),

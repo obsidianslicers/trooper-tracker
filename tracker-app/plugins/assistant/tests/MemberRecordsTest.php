@@ -12,6 +12,7 @@ use App\Models\Event;
 use App\Models\EventOrganization;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
+use App\Models\EventType;
 use App\Models\Organization;
 use App\Models\OrganizationCostume;
 use App\Models\Trooper;
@@ -66,6 +67,23 @@ class MemberRecordsTest extends TestCase
         $this->assertArrayNotHasKey('waiting_for_did_you_make_it', $result['recent'][1]);
     }
 
+    public function test_sign_ups_and_explain_say_when_an_event_type_does_not_count_as_a_troop(): void
+    {
+        $social = $this->troopToConfirm($this->trooper, event_name: 'Holiday Social');
+        $social->event_shift->event->update([
+            Event::EVENT_TYPE_ID => EventType::factory()->uncounted()->create()->id,
+        ]);
+        $this->troopToConfirm($this->trooper, ended_at: now()->subDays(3), event_name: 'Library Day');
+
+        $recent = GetMemberSignUps::call(actor: $this->trooper)['recent'];
+        $explained = ExplainMemberSignUp::call(actor: $this->trooper, event_id: $social->event_shift->event_id);
+
+        $this->assertSame(['Holiday Social', 'Library Day'], array_column($recent, 'event'));
+        $this->assertTrue($recent[0]['does_not_count_as_a_troop']);
+        $this->assertArrayNotHasKey('does_not_count_as_a_troop', $recent[1]);
+        $this->assertFalse($explained['counts_as_a_troop']);
+    }
+
     public function test_sign_ups_leave_out_dropped_places_old_troops_and_other_members(): void
     {
         $shift = $this->openShift('Comic Con');
@@ -91,6 +109,7 @@ class MemberRecordsTest extends TestCase
         $this->assertSame('Comic Con', $result['event']);
         $this->assertSame(['Midwest Garrison'], $result['clubs_that_can_attend']);
         $this->assertSame(['Midwest Garrison'], $result['your_clubs_that_can_attend']);
+        $this->assertTrue($result['counts_as_a_troop']);
         $this->assertSame(EventTrooperStatus::GOING->label(), $result['shifts'][0]['your_sign_up']);
         $this->assertSame('Stormtrooper: ANH Stunt', $result['shifts'][0]['your_costume']);
     }

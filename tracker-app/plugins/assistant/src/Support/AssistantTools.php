@@ -82,14 +82,16 @@ final class AssistantTools
                 'The asking member\'s own sign-ups: the shifts they are signed up for from today on, '
                     .'and every shift of the last '.GetMemberSignUps::RECENT_DAYS.' days with its '
                     .'status (attended, no-show, cancelled, still waiting for their "Did you make '
-                    .'it?" answer, and so on). Each has the event id.',
+                    .'it?" answer, and so on). Each has the event id, and says when its event type '
+                    .'does not count as a troop.',
                 [],
             ),
             self::tool(
                 'explain_signup',
                 'Where the asking member stands on one event, shift by shift, as the event page '
                     .'decides it: their sign-up and status, or whether they can sign up and why not, '
-                    .'and whether they would go on stand-by. Also which clubs can attend and which '
+                    .'and whether they would go on stand-by. Also its event type and whether it '
+                    .'counts as a troop, which clubs can attend and which '
                     .'of theirs, and their costumes the event accepts. Use the event id from "Asked '
                     .'from" or from get_my_signups; never guess one.',
                 ['event_id' => ['type' => 'integer', 'description' => 'The event id.']],

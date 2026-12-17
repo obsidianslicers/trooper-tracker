@@ -69,7 +69,7 @@ final class GetMemberSignUps extends Message
         return EventTrooper::query()
             ->where(EventTrooper::TROOPER_ID, $this->actor->id)
             ->whereHas('event_shift.event', fn (Builder $q) => $q->whereNull(Event::DELETED_AT))
-            ->with(['event_shift.event', 'costume', 'event_shift_station', 'organization']);
+            ->with(['event_shift.event.event_type', 'costume', 'event_shift_station', 'organization']);
     }
 
     /**
@@ -88,6 +88,7 @@ final class GetMemberSignUps extends Message
             'club' => $sign_up->organization?->name,
             'station' => $sign_up->event_shift_station?->name,
             'waiting_for_did_you_make_it' => in_array($sign_up->id, $to_confirm, true) ?: null,
+            'does_not_count_as_a_troop' => $sign_up->event_shift->event->event_type?->is_counted === false ?: null,
         ], fn ($value) => $value !== null))->values()->all();
     }
 
