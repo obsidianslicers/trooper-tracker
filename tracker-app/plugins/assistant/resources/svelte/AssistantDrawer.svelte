@@ -197,7 +197,11 @@
             </button>
         </div>
         <p class="small text-muted mt-2 mb-0">
-            {t('Answers come from the Help page and can be wrong; check with command staff when it matters. Your question is sent to Claude (Anthropic), so leave out personal details.')}
+            {#if vm.reads_records}
+                {t('Ask can look up your own sign-ups and costumes to answer, and sends what it finds to Claude (Anthropic) with your question. Answers can be wrong; check with command staff when it matters.')}
+            {:else}
+                {t('Answers come from the Help page and can be wrong; check with command staff when it matters. Your question is sent to Claude (Anthropic), so leave out personal details.')}
+            {/if}
             <a href={vm.help_url}>{t('Open the Help page')}</a>
         </p>
     </form>

@@ -100,6 +100,7 @@ class AssistantServiceProvider extends PluginServiceProvider
             'feedback_url' => route('plugins.assistant.feedback'),
             'help_url' => route('faq'),
             'max_question_chars' => (int) config('plugins.assistant.max_question_chars'),
+            'reads_records' => $this->settings()->readsRecordsOf(Auth::user()),
             'messages' => $this->app->make(TranslationService::class)->groups('assistant::assistant'),
         ];
     }

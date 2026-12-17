@@ -39,6 +39,13 @@
             "help": "An \"Ask a question\" box at the top of the FAQ page, for questions the FAQ doesn't answer."
         },
         {
+            "key": "use_member_records",
+            "label": "Let Ask look up the member's own records",
+            "type": "boolean",
+            "default": false,
+            "help": "Ask may read the sign-ups and costumes of the member asking, and why they can or can't sign up for an event, to answer questions about them. It never sees other members' records, and is never on for members under 18. Say so in your privacy policy before turning it on."
+        },
+        {
             "key": "monthly_cap",
             "label": "Monthly spending cap (US dollars)",
             "type": "number",

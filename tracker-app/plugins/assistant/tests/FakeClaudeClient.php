@@ -59,14 +59,17 @@ final class FakeClaudeClient implements ClaudeClient
 
     /**
      * @param  list<string>  $pages
+     * @param  list<int>|null  $events  Event ids, as the answer has when Ask reads member records.
      * @return array<string, mixed>
      */
-    public static function answer(string $answer, array $pages = [], int $input = 1000, int $output = 100): array
+    public static function answer(string $answer, array $pages = [], int $input = 1000, int $output = 100, ?array $events = null): array
     {
+        $json = ['answer' => $answer, 'pages' => $pages] + ($events === null ? [] : ['events' => $events]);
+
         return [
             'model' => 'claude-sonnet-5-5',
             'stop_reason' => 'end_turn',
-            'content' => [['type' => 'text', 'text' => json_encode(['answer' => $answer, 'pages' => $pages])]],
+            'content' => [['type' => 'text', 'text' => json_encode($json)]],
             'usage' => ['input_tokens' => $input, 'output_tokens' => $output],
         ];
     }

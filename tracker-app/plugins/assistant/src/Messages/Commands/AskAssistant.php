@@ -8,8 +8,10 @@ use App\Models\Trooper;
 use Closure;
 use Hyperdrive\Contracts\Actor;
 use Hyperdrive\Message;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Throwable;
 use TroopTracker\Plugins\Assistant\Contracts\ClaudeClient;
 use TroopTracker\Plugins\Assistant\Enums\AskOutcome;
@@ -29,6 +31,9 @@ use TroopTracker\Plugins\Assistant\Support\PageCatalogue;
  * is set up before answering. Read-only. Besides the question and the last few exchanges of this
  * conversation, Claude is told only what fits the answer to the member and doesn't identify them
  * (GetMemberContext: role, clubs) and which page they asked from ($page, the drawer's path).
+ * When the site lets Ask read members' own records (and the member isn't a minor), Claude also
+ * gets tools that read this member's sign-ups and costumes, and the event of the page asked
+ * from; the answer may then link to events, but only ones those tools returned.
  *
  * Spend guardrails, in order: the plugin's monthly cap, a per-minute and a per-day limit per
  * trooper, a short answer (max_tokens) and a fixed number of tool rounds. Every response's tokens
@@ -74,10 +79,11 @@ final class AskAssistant extends Message
         }
 
         $pages = PageCatalogue::for($this->actor);
+        $tools = new AssistantTools($settings->readsRecordsOf($this->actor) ? $this->actor : null);
 
         try
         {
-            $response = $this->converse($claude, $settings->model(), $pages);
+            $response = $this->converse($claude, $settings->model(), $pages, $tools);
         }
         catch (Throwable $e)
         {
@@ -89,7 +95,7 @@ final class AskAssistant extends Message
             RecordAssistantUsage::call(trooper: $this->actor, tokens: $this->tokens, cost: $this->cost);
         }
 
-        return $this->reply($response, $pages);
+        return $this->reply($response, $pages, $tools);
     }
 
     private function refusal(AssistantSettings $settings): ?AskOutcome
@@ -135,9 +141,9 @@ final class AskAssistant extends Message
      * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
      * @return array<string, mixed>
      */
-    private function converse(ClaudeClient $claude, string $model, array $pages): array
+    private function converse(ClaudeClient $claude, string $model, array $pages, AssistantTools $tools): array
     {
-        $prompt = new AssistantPrompt($pages, $model, $this->member($pages));
+        $prompt = new AssistantPrompt($pages, $model, $this->member($pages, $tools), $tools);
         $messages = $prompt->messages($this->history, $this->question);
         $max_rounds = (int) config('plugins.assistant.max_tool_rounds');
         $made = [];
@@ -164,7 +170,7 @@ final class AskAssistant extends Message
             }
 
             $messages[] = ['role' => 'assistant', 'content' => $response['content']];
-            $messages[] = ['role' => 'user', 'content' => AssistantTools::run($response['content'], $made)];
+            $messages[] = ['role' => 'user', 'content' => $tools->run($response['content'], $made)];
         }
     }
 
@@ -172,11 +178,38 @@ final class AskAssistant extends Message
      * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
      * @return array<string, mixed>
      */
-    private function member(array $pages): array
+    private function member(array $pages, AssistantTools $tools): array
     {
         return GetMemberContext::call(actor: $this->actor) + [
             'page' => $this->page === null ? null : PageCatalogue::forPath($pages, $this->page),
+            'event_id' => $tools->readsMemberRecords() ? $this->pageEventId() : null,
         ];
+    }
+
+    /**
+     * The event of the page asked from, when it is an event's page (or a tab of it).
+     */
+    private function pageEventId(): ?int
+    {
+        if ($this->page === null)
+        {
+            return null;
+        }
+
+        try
+        {
+            $route = Route::getRoutes()->match(Request::create($this->page));
+        }
+        catch (Throwable)
+        {
+            return null;
+        }
+
+        $event = $route->parameter('event');
+
+        return str_starts_with((string) $route->getName(), 'events.') && is_numeric($event)
+            ? (int) $event
+            : null;
     }
 
     /**
@@ -222,7 +255,7 @@ final class AskAssistant extends Message
      * @param  array<string, mixed>|null  $response
      * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
      */
-    private function reply(?array $response, array $pages): AssistantReply
+    private function reply(?array $response, array $pages, AssistantTools $tools): AssistantReply
     {
         if ($response === null)
         {
@@ -243,7 +276,7 @@ final class AskAssistant extends Message
             return AssistantReply::of(AskOutcome::FAILED);
         }
 
-        $links = [];
+        $links = $this->eventLinks($parsed['events'], $tools);
 
         foreach (array_unique($parsed['pages']) as $key)
         {
@@ -254,5 +287,32 @@ final class AskAssistant extends Message
         }
 
         return new AssistantReply(AskOutcome::ANSWERED, $parsed['answer'], array_slice($links, 0, 3));
+    }
+
+    /**
+     * Buttons for the events the answer names, only those this question's tools returned: an id
+     * Claude made up, or one from an earlier answer, gets no button.
+     *
+     * @param  list<int>  $event_ids
+     * @return list<array{key: string, label: string, url: string}>
+     */
+    private function eventLinks(array $event_ids, AssistantTools $tools): array
+    {
+        $known = $tools->events();
+        $links = [];
+
+        foreach (array_slice(array_unique($event_ids), 0, 2) as $id)
+        {
+            if (isset($known[$id]))
+            {
+                $links[] = [
+                    'key' => "event-{$id}",
+                    'label' => $known[$id],
+                    'url' => route('events.display', ['event' => $id]),
+                ];
+            }
+        }
+
+        return $links;
     }
 }

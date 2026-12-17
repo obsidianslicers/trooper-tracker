@@ -54,6 +54,10 @@ export class AssistantViewModel {
         return this.props.max_question_chars;
     }
 
+    get reads_records(): boolean {
+        return this.props.reads_records;
+    }
+
     get is_full(): boolean {
         return this.exchanges.length >= MAX_EXCHANGES;
     }
