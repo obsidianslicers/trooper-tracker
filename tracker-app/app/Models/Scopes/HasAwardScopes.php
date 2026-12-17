@@ -14,13 +14,10 @@ use Illuminate\Support\Facades\DB;
 trait HasAwardScopes
 {
     /**
-     * Scope a query to only include awards visible to a given trooper.
-     *
-     * An award is visible if it is global (no organization) or if the trooper is a
-     * member of an organization within the award's organizational hierarchy.
+     * Scope a query to awards whose name contains the given search term.
      *
      * @param Builder $query The Eloquent query builder.
-     * @param Trooper $trooper The trooper whose visibility is being checked.
+     * @param string $search_term The text to look for in the award name.
      * @return Builder<self>
      */
     public function scopeSearchFor(Builder $query, string $search_term): Builder
@@ -28,25 +25,6 @@ trait HasAwardScopes
         $term = '%' . trim($search_term, '%') . '%';
 
         return $query->where(self::NAME, 'like', $term);
-    }
-
-    public function scopeVisibleTo(Builder $query, Trooper $trooper): Builder
-    {
-        $query->where(function ($outer) use ($trooper)
-        {
-            $outer->whereExists(function ($sub) use ($trooper)
-            {
-                $sub->select(DB::raw(1))
-                    ->from('tt_trooper_assignments as ta_assign')
-                    ->join('tt_organizations as org_assign', 'ta_assign.organization_id', '=', 'org_assign.id')
-                    ->join('tt_organizations as org_award', 'tt_awards.organization_id', '=', 'org_award.id')
-                    ->where('ta_assign.trooper_id', $trooper->id)
-                    ->where('ta_assign.is_member', true)
-                    ->whereRaw('org_assign.node_path LIKE CONCAT(org_award.node_path, "%")');
-            })->orWhereNull('tt_awards.organization_id');
-        });
-
-        return $query;
     }
 
     /**

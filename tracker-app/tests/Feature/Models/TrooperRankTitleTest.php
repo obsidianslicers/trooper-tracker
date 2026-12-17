@@ -60,6 +60,21 @@ class TrooperRankTitleTest extends TestCase
         $this->assertSame('Sith Lord', $subject->getTitleByTrooperRank());
     }
 
+    /**
+     * The title match has no fallback, so a new theme must get its own ladder.
+     */
+    public function test_every_theme_has_titles(): void
+    {
+        foreach (TrooperTheme::cases() as $theme)
+        {
+            $newcomer = Trooper::factory()->create([Trooper::THEME => $theme]);
+            $ranked = $this->rankedTrooper($theme, 1);
+
+            $this->assertNotSame('', $newcomer->getTitleByTrooperRank(), "{$theme->value} newcomer");
+            $this->assertNotSame('', $ranked->getTitleByTrooperRank(), "{$theme->value} rank 1");
+        }
+    }
+
     public static function ladders(): array
     {
         return [
