@@ -48,7 +48,7 @@ class DailyEventNotificationTest extends TestCase
         $second = EventNotification::factory()->create();
 
         $mail = new DailyEventNotification(new EloquentCollection([$first, $second]));
-        $mail->sent(new Email());
+        $mail->sent(new Email);
 
         $this->assertNotNull($first->fresh()->sent_at);
         $this->assertNotNull($second->fresh()->sent_at);
