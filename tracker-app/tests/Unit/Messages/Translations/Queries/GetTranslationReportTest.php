@@ -115,6 +115,28 @@ class GetTranslationReportTest extends TestCase
         $this->assertSame(['formats.g:ia'], array_keys($this->report()['undefined']));
     }
 
+    public function test_handle_flags_keys_picked_in_code_and_translated_through_a_variable(): void
+    {
+        $this->writeGroup('lang/en/notifications.php', [':trooper has signed up.' => ':trooper has signed up.']);
+        $this->writeGroup('plugin/lang/en/plugin.php', ['Forum Reply' => 'Forum Reply']);
+        $this->write('code/Notice.php', <<<'PHP'
+            <?php
+            $body = match ($action) {
+                'cancel' => 'notifications.:trooper has cancelled.',
+                default => 'notifications.:trooper has signed up.',
+            };
+            __($body, ['trooper' => $name]);
+            $labels = ['demo::plugin.Forum Reply', 'demo::plugin.Forum Thread'];
+            route('notifications.index'); config('notifications.mail.from'); view('notifications.inc.row');
+            $note = 'notifications.*'; $unknown = 'settings.Not A Group'; __("notifications.{$name} Text");
+            PHP);
+
+        $this->assertSame([
+            'demo::plugin.Forum Thread' => ['code/Notice.php'],
+            'notifications.:trooper has cancelled.' => ['code/Notice.php'],
+        ], $this->relative($this->report()['undefined']));
+    }
+
     public function test_handle_reads_escaped_quotes_in_keys(): void
     {
         $this->writeGroup('lang/en/common.php', ["Don't panic" => "Don't panic"]);
