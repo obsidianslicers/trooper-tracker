@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n";
 import { ViewModel } from "$lib/domains/types.svelte";
 import toastStateSvelte from "$lib/states/toast-state.svelte";
 import { createPartialReloadOptions, getRoute } from "$lib/utils";
@@ -65,7 +66,7 @@ export class CostumesViewModel extends ViewModel {
         //  fire & forget the request, but we want to preserve the current URL and state
         const options = createPartialReloadOptions({
             onSuccess: (page: any) => {
-                toastStateSvelte.success(`${trooper_costume.name} removed successfully.`);
+                toastStateSvelte.success(t(":name removed successfully.", { name: trooper_costume.name }));
                 trooper_costume.submitting = false;
                 this.trooper_costumes = page.props.results.trooper_costumes ?? [];
             }
@@ -86,7 +87,11 @@ export class CostumesViewModel extends ViewModel {
         //  fire & forget the request, but we want to preserve the current URL and state
         const options = createPartialReloadOptions({
             onSuccess: (page: any) => {
-                toastStateSvelte.success(`${this.selected_costume?.name} added. An officer reviews new costumes before you can use them.`);
+                toastStateSvelte.success(
+                    t(":name added. An officer reviews new costumes before you can use them.", {
+                        name: this.selected_costume?.name ?? "",
+                    }),
+                );
                 this.selected_costume = null;
                 this.submitting = false;
                 this.trooper_costumes = page.props.results.trooper_costumes ?? [];

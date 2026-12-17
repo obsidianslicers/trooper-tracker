@@ -103,13 +103,13 @@ export class MissingCreditsViewModel extends ViewModel {
         const options = createPartialReloadOptions({
             only: ["flash"],
             onSuccess: () => {
-                toastStateSvelte.success(`Credit assigned for ${row.trooper_name}.`);
+                toastStateSvelte.success(t("Credit assigned for :name.", { name: row.trooper_name }));
                 this.rows = this.rows.filter((r) => r.event_trooper_id !== row.event_trooper_id);
                 this.total = Math.max(0, this.total - 1);
             },
             onError: (errors) => {
                 const message =
-                    Object.values(errors)[0] ?? "Couldn't assign credit — please try again.";
+                    Object.values(errors)[0] ?? t("Couldn't assign credit — please try again.");
                 toastStateSvelte.danger(Array.isArray(message) ? message[0] : message);
             },
             onFinish: () => {

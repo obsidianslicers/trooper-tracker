@@ -118,7 +118,7 @@ export class CostumePickerViewModel extends ViewModel {
         } catch {
             if (current_sequence === this.request_sequence) {
                 this.costumes = [];
-                this.error_message = "Unable to search costumes right now.";
+                this.error_message = t("Unable to search costumes right now.");
             }
         } finally {
             if (current_sequence === this.request_sequence) {

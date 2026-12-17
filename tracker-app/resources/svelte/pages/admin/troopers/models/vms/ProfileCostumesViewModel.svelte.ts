@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n";
 import { getRoute } from "$lib/utils";
 import { router } from "@inertiajs/svelte";
 import type { ProfileCostumesPageData } from "../profile-types";
@@ -15,13 +16,13 @@ export class ProfileCostumesViewModel {
     }
 
     get confirm_title(): string {
-        return this.pending_action === "unrevoke" ? "Undo revoke" : "Revoke costume";
+        return this.pending_action === "unrevoke" ? t("Undo revoke") : t("Revoke costume");
     }
 
     get confirm_message(): string {
         return this.pending_action === "unrevoke"
-            ? "Are you sure you want to undo the revoke of this costume?"
-            : "Are you sure you want to revoke this costume?";
+            ? t("Are you sure you want to undo the revoke of this costume?")
+            : t("Are you sure you want to revoke this costume?");
     }
 
     approve = (trooper_costume_id: number) => this.post(trooper_costume_id, "approve");

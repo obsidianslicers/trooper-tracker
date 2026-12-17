@@ -58,6 +58,8 @@ return [
     'Troop Tracker' => 'Troop Tracker',
     'Trooper' => 'Trooper',
     'Trooper Tracker Logo' => 'Trooper Tracker Logo',
+    'Unable to search costumes right now.' => 'Unable to search costumes right now.',
+    'Unable to search troopers right now.' => 'Unable to search troopers right now.',
     'Unexpected Error' => 'Unexpected Error',
     'Unit/Squad' => 'Unit/Squad',
     'Update' => 'Update',
