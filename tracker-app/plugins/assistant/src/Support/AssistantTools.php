@@ -89,8 +89,9 @@ final class AssistantTools
             self::tool(
                 'explain_signup',
                 'Where the asking member stands on one event, shift by shift, as the event page '
-                    .'decides it: their sign-up and status, or whether they can sign up and why not, '
-                    .'and whether they would go on stand-by. Also its event type and whether it '
+                    .'decides it: their sign-up and status (on stand-by: which limit is full and '
+                    .'their place in line), or whether they can sign up and why not, and whether '
+                    .'they would go on stand-by. Also its event type and whether it '
                     .'counts as a troop, which clubs can attend and which '
                     .'of theirs, and their costumes the event accepts. Use the event id from "Asked '
                     .'from" or from get_my_signups; never guess one.',

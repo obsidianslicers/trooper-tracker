@@ -126,6 +126,59 @@ class MemberRecordsTest extends TestCase
         $this->assertStringContainsString('stand-by as number 1', $result['shifts'][0]['note']);
     }
 
+    public function test_explain_says_which_limit_keeps_their_sign_up_on_stand_by_and_their_place(): void
+    {
+        $shift = $this->openShift('Comic Con', [Event::TROOPERS_ALLOWED => 1]);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper(Trooper::factory()->asActive()->create())
+            ->asGoing()->create([EventTrooper::IS_HANDLER => false]);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper(Trooper::factory()->asActive()->create())
+            ->create([
+                EventTrooper::STATUS => EventTrooperStatus::STAND_BY,
+                EventTrooper::IS_HANDLER => false,
+                EventTrooper::SIGNED_UP_AT => now()->subHour(),
+            ]);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($this->trooper)->create([
+            EventTrooper::STATUS => EventTrooperStatus::STAND_BY,
+            EventTrooper::IS_HANDLER => false,
+            EventTrooper::SIGNED_UP_AT => now(),
+        ]);
+
+        $row = ExplainMemberSignUp::call(actor: $this->trooper, event_id: $shift->event_id)['shifts'][0];
+
+        $this->assertSame(EventTrooperStatus::STAND_BY->label(), $row['your_sign_up']);
+        $this->assertSame("The shift's trooper spots are full.", $row['why_on_stand_by']);
+        $this->assertSame(2, $row['place_in_stand_by_line']);
+    }
+
+    public function test_explain_says_command_staff_pick_on_a_manual_selection_event(): void
+    {
+        $shift = $this->openShift('Gala', [Event::STATUS => EventStatus::MANUAL_SELECTION]);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($this->trooper)->create([
+            EventTrooper::STATUS => EventTrooperStatus::STAND_BY,
+        ]);
+
+        $row = ExplainMemberSignUp::call(actor: $this->trooper, event_id: $shift->event_id)['shifts'][0];
+
+        $this->assertStringContainsString('Command staff pick who goes', $row['why_on_stand_by']);
+        $this->assertArrayNotHasKey('place_in_stand_by_line', $row);
+    }
+
+    public function test_explain_says_a_full_club_puts_a_new_sign_up_on_stand_by(): void
+    {
+        $shift = $this->openShift('Comic Con', club_spots: 1);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper(Trooper::factory()->asActive()->create())
+            ->asGoing()->create([
+                EventTrooper::IS_HANDLER => false,
+                EventTrooper::ORGANIZATION_ID => $this->club->id,
+            ]);
+
+        $row = ExplainMemberSignUp::call(actor: $this->trooper, event_id: $shift->event_id)['shifts'][0];
+
+        $this->assertTrue($row['can_sign_up']);
+        $this->assertStringContainsString('The spots for Midwest Garrison are full', $row['note']);
+        $this->assertStringContainsString('stand-by as number 1', $row['note']);
+    }
+
     public function test_explain_says_why_they_cannot_sign_up(): void
     {
         $shift = $this->openShift('Comic Con', [Event::REQUIRE_MISSION_BRIEF_ACK => true]);
@@ -175,7 +228,7 @@ class MemberRecordsTest extends TestCase
      *
      * @param  array<string, mixed>  $attributes
      */
-    private function openShift(string $name, array $attributes = []): EventShift
+    private function openShift(string $name, array $attributes = [], ?int $club_spots = null): EventShift
     {
         $event = Event::factory()->withOrganization($this->club)->create($attributes + [
             Event::NAME => $name,
@@ -187,6 +240,7 @@ class MemberRecordsTest extends TestCase
             EventOrganization::EVENT_ID => $event->id,
             EventOrganization::ORGANIZATION_ID => $this->club->id,
             EventOrganization::CAN_ATTEND => true,
+            EventOrganization::TROOPERS_ALLOWED => $club_spots,
         ])->create();
 
         return EventShift::factory()->forEvent($event)->create([
