@@ -8,6 +8,7 @@ const props: DrawerProps = {
     feedback_url: '/plugins/assistant/feedback',
     help_url: '/faq',
     max_question_chars: 500,
+    reads_records: false,
     messages: { 'Take me there: :page': 'Hin: :page' },
 };
 

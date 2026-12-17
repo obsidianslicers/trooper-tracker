@@ -39,6 +39,7 @@ spend limit in the Anthropic Console, as a backstop to the cap below.
 | **Show Ask on the FAQ page** (`show_on_faq`) | boolean | on | An "Ask a question" box at the top of the FAQ page. With the navbar button off, Ask is only on the FAQ page. |
 | **Questions per member per minute** (`questions_per_minute`) | number | 5 | |
 | **Questions per member per day** (`questions_per_day`) | number | 20 | |
+| **Let Ask look up the member's own records** (`use_member_records`) | boolean | off | Ask may read the asking member's sign-ups and costumes, and why they can or can't sign up for an event (see *Member records* below). Never for members under 18. Update your privacy policy before turning it on. |
 
 **Hosts that hold back the stream.** Shared hosting that runs PHP through FastCGI may keep a
 response until a buffer fills (64 KB on DreamHost), so the answer, and the "Checking..." lines
@@ -91,7 +92,7 @@ still holds.
   Laravel's `response()->eventStream()` writes: `delta` events with the answer text as Claude
   writes it (`AnswerStream` pulls it out of the JSON reply as it arrives), then one `done` event
   with the final reply and its links. The drawer reads it with `streamJsonEvents` from
-  `@laravel/stream-svelte`. Claude may call two read-only tools, at most two rounds of look-ups per question:
+  `@laravel/stream-svelte`. Claude may call two read-only tools (five with member records, below), at most two rounds of look-ups per question:
   - `search_faq`: the five best-matching FAQ entries (`SearchFaqs`).
   - `get_tracker_rules`: how this tracker counts troops, credits clubs, awards milestones and
     rank, counts hours and charity, and handles sign-ups, built from its event types and settings
@@ -123,6 +124,24 @@ still holds.
   "501st Legion › Midwest Garrison") and a visitor's end date. This block comes after the cache
   breakpoint, so members with the same access still share the cached instructions; "this page"
   in a question then means the page they're on.
+- **Member records** (`use_member_records`, off by default). Ask gets three more tools, all read
+  only, all for the member asking and nobody else (none takes a trooper id, so Claude can't ask
+  for anyone else's):
+  - `get_my_signups` (`GetMemberSignUps`): the shifts they hold a place on from today, and every
+    shift of the last 30 days with its status, marking the ones still waiting for their "Did you
+    make it?" answer (`GetTroopsToConfirm`, as the bell does).
+  - `explain_signup` (`ExplainMemberSignUp`): one event, shift by shift, as the event page decides
+    it: their sign-up, or whether they can sign up and why not (`EventShift::signUpRefusal()`),
+    and whether they'd land on stand-by or wait to be picked; the clubs that can attend and which
+    of theirs; their costumes the event accepts. A draft they can't edit is "not found". When they
+    ask from an event's page, its id goes in the member block, so "this event" works.
+  - `get_my_costumes` (`GetMemberCostumes`): their costumes with the clubs that approved each one
+    and the clubs still to approve it.
+
+  The answer then also carries event ids; the server turns only the ids those tools returned in
+  this question into "Take me there" buttons for the events, so a made-up id gets no link. The
+  drawer's notice says Ask can look up the member's sign-ups and costumes. Members under 18 never
+  get these tools, whatever the setting.
 - **Optional features that are off.** The instructions name every plugin the site has but hasn't
   turned on, and say FAQ entries about them don't apply. The default FAQ describes the HoloNet,
   for example, and without this Ask would send members to it on a site that doesn't run it.
@@ -162,6 +181,17 @@ URL). It never sends the member's name, email, troops or any other record. The d
 (Anthropic) and to leave out personal details. Usage is stored per member per day as counts and
 tokens only; feedback is stored without the member. Garrisons should mention Ask in their privacy
 policy.
+
+With **member records** on, Ask also sends Anthropic what its tools find for that question: the
+member's own sign-ups (event names, shift times, statuses, costumes, clubs, stations), where they
+stand on an event they ask about, and their costumes. Still never their name or email, and never
+another member's records; nothing is stored beyond the usage counts. Say so in your privacy
+policy first, for example:
+
+> **Ask (help assistant, Claude by Anthropic):** when you ask a question, Ask may look up your
+> own sign-ups, costumes and whether you can sign up for an event, and send what it finds to
+> Anthropic with your question to answer it. It never sends your name or email, never looks at
+> other members' records, and is never used for members under 18.
 
 ## Tests
 

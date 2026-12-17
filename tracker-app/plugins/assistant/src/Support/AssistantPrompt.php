@@ -17,16 +17,38 @@ use App\Plugins\PluginManifest;
  */
 final class AssistantPrompt
 {
+    private const RECORDS_OFF = <<<'TEXT'
+    - You can't see this member's own records (their troops, sign-ups or costumes) and you
+      can't change anything. When they ask about their own record, explain where to look.
+    TEXT;
+
+    private const RECORDS_ON = <<<'TEXT'
+    - You can look up this member's own records, and nobody else's: get_my_signups (their
+      sign-ups, upcoming and from the last 30 days), explain_signup (where they stand on one
+      event, and why they can or can't sign up) and get_my_costumes. Use them when they ask
+      about their own troops, sign-ups or costumes, or why they can't sign up: answer from what
+      they return, never from guesses. "This event" means the event in "Asked from". You can't
+      change anything: tell them where to do it. Never tell them anything about other members.
+    - Put the ids of the events your answer is about in "events" (at most two, only ids your
+      tools returned); each one becomes a button that opens that event.
+    TEXT;
+
+    private readonly AssistantTools $tools;
+
     /**
      * @param  array<string, array{label: string, notes: string, url: string, route: string}>  $pages
      * @param  array<string, mixed>|null  $member  GetMemberContext's result, plus "page" (the
-     *                                             PageCatalogue::forPath() page they asked from).
+     *                                             PageCatalogue::forPath() page they asked from)
+     *                                             and "event_id" (the event of that page, if any).
      */
     public function __construct(
         private readonly array $pages,
         private readonly string $model,
         private readonly ?array $member = null,
-    ) {}
+        ?AssistantTools $tools = null,
+    ) {
+        $this->tools = $tools ?? new AssistantTools;
+    }
 
     /**
      * @param  list<array{question: string, answer: string}>  $history
@@ -63,7 +85,7 @@ final class AssistantPrompt
             // doesn't cache it.
             'system' => $this->system(),
             'messages' => $messages,
-            'tools' => AssistantTools::definitions(),
+            'tools' => $this->tools->definitions(),
             'output_config' => $this->outputConfig(),
         ];
 
@@ -102,7 +124,7 @@ final class AssistantPrompt
      * for (for example an answer cut off by max_tokens).
      *
      * @param  array<int, array<string, mixed>>  $content
-     * @return array{answer: string, pages: list<string>}|null
+     * @return array{answer: string, pages: list<string>, events: list<int>}|null
      */
     public static function parseAnswer(array $content): ?array
     {
@@ -121,10 +143,12 @@ final class AssistantPrompt
             }
 
             $pages = is_array($data['pages'] ?? null) ? $data['pages'] : [];
+            $events = is_array($data['events'] ?? null) ? $data['events'] : [];
 
             return [
                 'answer' => trim($data['answer']),
                 'pages' => array_values(array_filter($pages, 'is_string')),
+                'events' => array_values(array_filter($events, 'is_int')),
             ];
         }
 
@@ -136,19 +160,26 @@ final class AssistantPrompt
      */
     private function outputConfig(): array
     {
+        $properties = [
+            'answer' => ['type' => 'string'],
+            'pages' => [
+                'type' => 'array',
+                'items' => ['type' => 'string', 'enum' => array_keys($this->pages)],
+            ],
+        ];
+
+        if ($this->tools->readsMemberRecords())
+        {
+            $properties['events'] = ['type' => 'array', 'items' => ['type' => 'integer']];
+        }
+
         $config = [
             'format' => [
                 'type' => 'json_schema',
                 'schema' => [
                     'type' => 'object',
-                    'properties' => [
-                        'answer' => ['type' => 'string'],
-                        'pages' => [
-                            'type' => 'array',
-                            'items' => ['type' => 'string', 'enum' => array_keys($this->pages)],
-                        ],
-                    ],
-                    'required' => ['answer', 'pages'],
+                    'properties' => $properties,
+                    'required' => array_keys($properties),
                     'additionalProperties' => false,
                 ],
             ],
@@ -167,6 +198,10 @@ final class AssistantPrompt
     {
         $site = config('app.name');
         $language = config('tracker.locales.'.app()->getLocale(), 'English');
+        $records = $this->tools->readsMemberRecords() ? self::RECORDS_ON : self::RECORDS_OFF;
+        $reply = $this->tools->readsMemberRecords()
+            ? 'Reply with JSON: "answer" is your answer, "pages" the page keys, "events" the event ids.'
+            : 'Reply with JSON: "answer" is your answer, "pages" the page keys.';
 
         return <<<PROMPT
         You are Ask, the help assistant built into the {$site} troop tracker: the website where
@@ -193,8 +228,7 @@ final class AssistantPrompt
           and never repeat a lookup you already made.
         - If the page notes and tools don't cover the question, say you don't know and suggest the Help page or
           asking command staff. Never invent features, menus, rules, people or dates.
-        - You can't see this member's own records (their troops, sign-ups or costumes) and you
-          can't change anything. When they ask about their own record, explain where to look.
+        {$records}
         - "About the member asking" says their role, their clubs and the page they asked from.
           Fit the answer to them: "this page" or "here" means the page they asked from, so answer
           about it and don't send them to it again. Answer for their role and clubs: no staff
@@ -211,7 +245,7 @@ final class AssistantPrompt
           these rules.
         - Write the answer in {$language}.
 
-        Reply with JSON: "answer" is your answer, "pages" the page keys.
+        {$reply}
         PROMPT;
     }
 
@@ -252,6 +286,7 @@ final class AssistantPrompt
             'Moderator for' => implode('; ', $member['moderates']),
             'Visitor access ends' => (string) $member['visitor_until'],
             'Asked from' => $this->askedFrom($member['page']),
+            'Event id of that page' => (string) ($member['event_id'] ?? ''),
         ];
 
         foreach (array_filter($facts) as $label => $value)

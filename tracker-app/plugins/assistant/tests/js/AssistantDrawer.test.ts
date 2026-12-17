@@ -10,6 +10,7 @@ const props: DrawerProps = {
     feedback_url: '/plugins/assistant/feedback',
     help_url: '/faq',
     max_question_chars: 500,
+    reads_records: false,
     messages: {},
 };
 
@@ -43,6 +44,16 @@ describe('AssistantDrawer', () => {
 
         await fireEvent.keyDown(document, { key: 'Escape' });
         expect(drawer.classList.contains('show')).toBe(false);
+    });
+
+    it('says when Ask can look up the member\'s own records', () => {
+        const { unmount } = render(AssistantDrawer, { ...props, http: vi.fn() });
+        expect(screen.queryByText(/Ask can look up your own sign-ups/)).toBeNull();
+        unmount();
+
+        render(AssistantDrawer, { ...props, reads_records: true, http: vi.fn() });
+        expect(screen.getByText(/Ask can look up your own sign-ups and costumes/)).toBeTruthy();
+        expect(screen.queryByText(/Answers come from the Help page/)).toBeNull();
     });
 
     it('asks an example question and offers the page as a link', async () => {

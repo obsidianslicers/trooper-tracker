@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Assistant\Support;
 
+use App\Models\Trooper;
 use App\Plugins\PluginManager;
 
 /**
@@ -52,5 +53,15 @@ final class AssistantSettings
     public function questionsPerDay(): int
     {
         return max(1, (int) ($this->plugins->setting('assistant', 'questions_per_day') ?? 20));
+    }
+
+    /**
+     * Whether Ask may look up this trooper's own sign-ups and costumes: when the site turns it
+     * on, and never for a minor.
+     */
+    public function readsRecordsOf(Trooper $trooper): bool
+    {
+        return (bool) ($this->plugins->setting('assistant', 'use_member_records') ?? false)
+            && !$trooper->is_minor;
     }
 }

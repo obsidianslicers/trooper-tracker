@@ -120,6 +120,9 @@ class AskAssistantController extends Controller
             'milestones_and_rank' => __('assistant::assistant.Checking milestones and rank...'),
             'hours_and_charity' => __('assistant::assistant.Checking how hours and charity are counted...'),
             'sign_ups' => __('assistant::assistant.Checking the sign-up rules...'),
+            'get_my_signups' => __('assistant::assistant.Checking your sign-ups...'),
+            'explain_signup' => __('assistant::assistant.Checking that event...'),
+            'get_my_costumes' => __('assistant::assistant.Checking your costumes...'),
             default => __('assistant::assistant.Looking that up...'),
         };
     }

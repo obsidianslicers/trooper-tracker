@@ -6,6 +6,8 @@ export interface DrawerProps {
     feedback_url: string;
     help_url: string;
     max_question_chars: number;
+    /** Ask may look up this member's own sign-ups and costumes (AssistantSettings::readsRecordsOf). */
+    reads_records: boolean;
     messages: Messages;
 }
 
