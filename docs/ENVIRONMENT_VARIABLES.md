@@ -599,6 +599,12 @@ See [PLUGINS.md](PLUGINS.md).
 - **Default**: none (no browser reporting without a browser DSN); the environment defaults to `APP_ENV`
 - **Note**: The browser DSN appears in every page, as Sentry intends for browser DSNs. See [PLUGINS.md](PLUGINS.md#the-sentry-plugin).
 
+### POSTHOG_KEY / POSTHOG_HOST / CLARITY_PROJECT_ID
+- **Purpose**: Analytics plugin: the PostHog project token and host, and the Microsoft Clarity project id. Each service set here loads on every page
+- **Required**: No; only read while the Analytics plugin is enabled, and only when nothing is saved under Command Staff > Plugins > Analytics > Settings
+- **Default**: none (a service without its id isn't loaded); the PostHog host defaults to `https://us.i.posthog.com`
+- **Note**: Both ids appear in every page, as each service intends. See [the plugin's README](../tracker-app/plugins/analytics/README.md).
+
 ---
 
 ## Example Production .env

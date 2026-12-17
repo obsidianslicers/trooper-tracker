@@ -239,7 +239,7 @@ tracker-app/
 │   ├── Policies/              # Authorization (HasTrooperPermissionsTrait)
 │   ├── Rules/                 # Custom validation rules, organized by feature
 │   └── Services/              # Standalone services (Flash, BreadCrumb, Geocoding, Google)
-├── plugins/<slug>/            # Local plugins (assistant, discord, google-sheets, holonet, of-our-own, sentry, wrapped, xenforo); see docs/PLUGINS.md
+├── plugins/<slug>/            # Local plugins (analytics, assistant, discord, google-sheets, holonet, of-our-own, sentry, wrapped, xenforo); see docs/PLUGINS.md
 │   ├── src/                   # Plugin code, namespace from plugin.json
 │   └── tests/                 # Plugin tests (`<namespace>\Tests`, Plugins suite)
 ├── tests/
