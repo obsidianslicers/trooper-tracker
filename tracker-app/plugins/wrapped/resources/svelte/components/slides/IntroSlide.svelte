@@ -61,7 +61,9 @@
         line-height: 1.5;
         transform-origin: 50% 100%;
         transform: rotateX(24deg);
-        animation: crawl 7s linear 3s both;
+        /* hidden until it rolls: tilted back, its first lines would show over the prelude */
+        visibility: hidden;
+        animation: crawl 7s linear 3s forwards;
     }
 
     .episode,
@@ -81,12 +83,12 @@
     }
 
     @keyframes crawl {
-        from { transform: rotateX(24deg) translateY(0); }
-        to { transform: rotateX(24deg) translateY(-190%); }
+        from { visibility: visible; transform: rotateX(24deg) translateY(0); }
+        to { visibility: visible; transform: rotateX(24deg) translateY(-190%); }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .prelude { display: none; }
-        .crawl { animation: none; transform: none; top: 10%; }
+        .crawl { animation: none; transform: none; top: 10%; visibility: visible; }
     }
 </style>
