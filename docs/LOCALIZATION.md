@@ -43,7 +43,7 @@ Rules:
 2. **Periods in keys are fine** (`'Saved. Thanks!'`) as long as the key exists, because Laravel tries the whole key before splitting on dots.
 3. **Use `:placeholders`**, never sentences glued together from pieces: word order changes between languages. Plurals use Laravel's form: `'{0} No troops|{1} One troop|[2,*] :count troops'` with `trans_choice()`.
 4. **Rewording English changes the key.** Translations of the old wording become orphaned; `TranslationFilesTest` fails until they are re-keyed or removed.
-5. **Keep keys literal.** `__('events.Sign up')` can be checked; `__("events.{$label}")` can't. Enum labels are the one built-in exception and have their own test.
+5. **Keep keys literal.** `__('events.Sign up')` can be checked; `__("events.{$label}")` can't. A whole key picked in code and passed on in a variable (`match` arms, label arrays) is checked too, as long as it reads like text: the check skips lowercase dotted strings such as `'events.list'`, because route, view and config names look like that. Enum labels are the one built-in exception and have their own test.
 
 ## Using translations
 

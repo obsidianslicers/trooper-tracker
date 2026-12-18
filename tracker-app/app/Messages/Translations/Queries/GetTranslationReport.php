@@ -22,6 +22,11 @@ use RecursiveIteratorIterator;
  * named after the page's folder (see isFrontEndLineDefined).
  * $date->localFormat('M j, Y') uses the key "formats.M j, Y".
  *
+ * A key picked in code and passed to __() through a variable (a `match` arm, a
+ * label array) is found as a PHP string literal that reads like a key: it starts
+ * with an English group and its line isn't lowercase-dotted, which is how route,
+ * view and config names look ('events.list', 'admin.troopers.index').
+ *
  * @method static array call(array $lang_paths, array $code_paths)
  */
 final class GetTranslationReport extends Message
@@ -35,6 +40,10 @@ final class GetTranslationReport extends Message
 
     private const string LOCAL_FORMAT_CALL = '/->localFormat\(\s*'
         ."(['\"])((?:\\\\.|(?!\\1).)*)\\1/s";
+
+    private const string KEY_LITERAL = '/([\'"])((?:[a-z0-9_-]+::)?[a-z0-9_-]+\.(?:\\\\.|(?!\1)[^\n])+)\1/';
+
+    private const string NAME_LIKE_LINE = '/^[a-z0-9_.*-]+$/';
 
     private const string GROUPED_KEY = '/^(?:([a-z0-9_-]+)::)?([a-z0-9_-]+)\.(.+)$/s';
 
@@ -159,17 +168,18 @@ final class GetTranslationReport extends Message
     private function findUndefined(array $english): array
     {
         $groups_by_line = [];
+        $groups = [];
 
         foreach (array_keys($english) as $key)
         {
-            preg_match(self::GROUPED_KEY, $key, $parts);
-            $group = ($parts[1] === '' ? '' : "{$parts[1]}::").$parts[2];
-            $groups_by_line[$parts[3]][$group] = true;
+            [$group, $line] = self::splitKey($key);
+            $groups_by_line[$line][$group] = true;
+            $groups[$group] = true;
         }
 
         $undefined = [];
 
-        foreach ($this->findUsages() as [$key, $is_grouped, $file])
+        foreach ($this->findUsages($groups) as [$key, $is_grouped, $file])
         {
             $is_defined = $is_grouped
                 ? isset($english[$key])
@@ -209,9 +219,10 @@ final class GetTranslationReport extends Message
     }
 
     /**
+     * @param  array<string, true>  $groups  English groups ("events", "discord::admin")
      * @return array<int, array{0: string, 1: bool, 2: string}> [key, is grouped, relative file]
      */
-    private function findUsages(): array
+    private function findUsages(array $groups): array
     {
         $usages = [];
 
@@ -237,9 +248,29 @@ final class GetTranslationReport extends Message
             {
                 $usages[] = ["formats.{$format}", true, $relative];
             }
+
+            foreach ($is_php ? $this->extractKeys($source, self::KEY_LITERAL) : [] as $literal)
+            {
+                [$group, $line] = self::splitKey($literal);
+
+                if (isset($groups[$group]) && preg_match(self::NAME_LIKE_LINE, $line) !== 1)
+                {
+                    $usages[] = [$literal, true, $relative];
+                }
+            }
         }
 
         return $usages;
+    }
+
+    /**
+     * @return array{0: string, 1: string} ["slug::group" or "group", line]
+     */
+    private static function splitKey(string $key): array
+    {
+        preg_match(self::GROUPED_KEY, $key, $parts);
+
+        return [($parts[1] === '' ? '' : "{$parts[1]}::").$parts[2], $parts[3]];
     }
 
     /**
