@@ -79,7 +79,7 @@ class SearchTroopersTest extends TestCase
         $this->assertSame('Alpha Trooper', $result->first()->legal_name);
     }
 
-    public function test_handle_excludes_troopers_without_setup_completed(): void
+    public function test_handle_finds_members_who_have_not_finished_account_setup(): void
     {
         Trooper::factory()->asMember()->withSetupIncomplete()->withLegalName('Incomplete Setup')->create();
         Trooper::factory()->asMember()->withSetupCompleted()->withLegalName('Complete Setup')->create();
@@ -89,8 +89,10 @@ class SearchTroopersTest extends TestCase
 
         $result = $subject->handle();
 
-        $this->assertCount(1, $result);
-        $this->assertSame('Complete Setup', $result->first()->legal_name);
+        $this->assertEqualsCanonicalizing(
+            ['Complete Setup', 'Incomplete Setup'],
+            $result->pluck(Trooper::LEGAL_NAME)->all()
+        );
     }
 
     public function test_handle_includes_minor_when_requesting_trooper_is_guardian(): void
@@ -289,7 +291,10 @@ class SearchTroopersTest extends TestCase
 
         $result = $subject->handle();
 
-        $this->assertSame(['Admin Gate Adult'], $result->pluck(Trooper::LEGAL_NAME)->all());
+        $this->assertEqualsCanonicalizing(
+            ['Admin Gate Adult', 'Admin Gate Incomplete'],
+            $result->pluck(Trooper::LEGAL_NAME)->all()
+        );
     }
 
     public function test_handle_with_friends_search_mode_returns_results_without_filter_criteria(): void

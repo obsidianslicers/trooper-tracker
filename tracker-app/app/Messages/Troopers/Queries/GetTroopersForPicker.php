@@ -139,7 +139,6 @@ final class GetTroopersForPicker extends Message
     private function buildBaseQuery(): Builder
     {
         $query = Trooper::active()
-            ->whereNotNull(Trooper::SETUP_COMPLETED_AT)
             ->where(function ($q)
             {
                 $q->whereNull(Trooper::GUARDIAN_ID)
