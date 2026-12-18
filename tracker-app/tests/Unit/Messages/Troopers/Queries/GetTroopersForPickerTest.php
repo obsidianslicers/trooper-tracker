@@ -176,7 +176,7 @@ class GetTroopersForPickerTest extends TestCase
         $this->assertSame(['Matthew Drennan'], $result->pluck(Trooper::DISPLAY_NAME)->all());
     }
 
-    public function test_handle_excludes_troopers_without_setup_completed(): void
+    public function test_handle_finds_members_who_have_not_finished_account_setup(): void
     {
         Trooper::factory()->asMember()->withSetupIncomplete()->withDisplayName('Incomplete Setup')->create();
         Trooper::factory()->asMember()->withSetupCompleted()->withDisplayName('Complete Setup')->create();
@@ -186,8 +186,10 @@ class GetTroopersForPickerTest extends TestCase
 
         $result = (new GetTroopersForPicker($trooper, $filter, []))->handle();
 
-        $this->assertCount(1, $result);
-        $this->assertSame('Complete Setup', $result->first()->display_name);
+        $this->assertEqualsCanonicalizing(
+            ['Complete Setup', 'Incomplete Setup'],
+            $result->pluck(Trooper::DISPLAY_NAME)->all()
+        );
     }
 
     public function test_handle_includes_minor_when_requesting_trooper_is_guardian(): void
@@ -387,7 +389,7 @@ class GetTroopersForPickerTest extends TestCase
         ]))->handle();
 
         $this->assertSame(
-            ['AA Goodall', 'TK Goodall'],
+            ['AA Goodall', 'DZ Goodall', 'TK Goodall'],
             $result->pluck(Trooper::DISPLAY_NAME)->all()
         );
     }

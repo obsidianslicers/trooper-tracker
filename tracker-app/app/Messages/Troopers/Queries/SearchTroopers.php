@@ -43,7 +43,6 @@ final class SearchTroopers extends Message
         {
             //  not an admin - so don't allow the search of ALL
             $query = $query->active()
-                ->whereNotNull(Trooper::SETUP_COMPLETED_AT)
                 ->where(function ($q)
                 {
                     $q->whereNull(Trooper::GUARDIAN_ID)
