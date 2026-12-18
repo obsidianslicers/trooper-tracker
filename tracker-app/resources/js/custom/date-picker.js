@@ -199,6 +199,8 @@ function attachCalendar(input, withTime, onChange) {
     }
 
     let writing = false;
+    // the value the calendar last wrote: syncing it back would redraw the time sliders mid-drag
+    let written = null;
 
     const calendar = new Calendar(input, {
         inputMode: true,
@@ -218,6 +220,7 @@ function attachCalendar(input, withTime, onChange) {
 
             writing = true;
             input.value = toTextValue(parsed, withTime);
+            written = input.value;
             notify(input);
             writing = false;
             onChange?.(input.value);
@@ -232,7 +235,7 @@ function attachCalendar(input, withTime, onChange) {
 
     // typed by hand, or set by other code: point the calendar at it
     const sync = () => {
-        if (writing) {
+        if (writing || input.value === written) {
             return;
         }
         const selection = calendarSelection(parsePickerValue(input.value), withTime);
