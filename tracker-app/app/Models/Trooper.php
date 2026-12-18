@@ -469,22 +469,21 @@ class Trooper extends BaseTrooper implements
 
         if ($shifts === null || $shifts < 2)
         {
-            return match ($this->theme->value)
+            return match ($this->theme)
             {
-                TrooperTheme::CLONE->value => __('achievements.Cadet'),
-                TrooperTheme::BOUNTY_HUNTER->value => __('achievements.Foundling'),
-                TrooperTheme::REBEL->value => __('achievements.Outcast'),
-                TrooperTheme::SITH->value => __('achievements.Initiate'),
-                TrooperTheme::STORMTROOPER->value => __('achievements.Recruit'),
-                default => __('achievements.Recruit'),
+                TrooperTheme::CLONE => __('achievements.Cadet'),
+                TrooperTheme::BOUNTY_HUNTER => __('achievements.Foundling'),
+                TrooperTheme::REBEL => __('achievements.Outcast'),
+                TrooperTheme::SITH => __('achievements.Initiate'),
+                TrooperTheme::STORMTROOPER => __('achievements.Recruit'),
             };
         }
 
         $rank = (int) $this->getAchievementValue(AchievementType::TROOPER_RANK);
 
-        return match ($this->theme->value)
+        return match ($this->theme)
         {
-            TrooperTheme::CLONE->value => match (true)
+            TrooperTheme::CLONE => match (true)
             {
                 $rank === 1 => __('achievements.Supreme Commander'),
                 $rank <= 3 => __('achievements.Marshal Commander'),
@@ -499,7 +498,7 @@ class Trooper extends BaseTrooper implements
                 $rank <= 2047 => __('achievements.Trooper'),
                 default => __('achievements.Cadet'),
             },
-            TrooperTheme::BOUNTY_HUNTER->value => match (true)
+            TrooperTheme::BOUNTY_HUNTER => match (true)
             {
                 $rank === 1 => __('achievements.Guild Master'),
                 $rank <= 3 => __('achievements.Apex Predator'),
@@ -514,7 +513,7 @@ class Trooper extends BaseTrooper implements
                 $rank <= 2047 => __('achievements.Fledgling'),
                 default => __('achievements.Foundling'),
             },
-            TrooperTheme::REBEL->value => match (true)
+            TrooperTheme::REBEL => match (true)
             {
                 $rank === 1 => __('achievements.Supreme Commander'),
                 $rank <= 3 => __('achievements.General'),
@@ -529,7 +528,7 @@ class Trooper extends BaseTrooper implements
                 $rank <= 2047 => __('achievements.Recruit'),
                 default => __('achievements.Outcast'),
             },
-            TrooperTheme::SITH->value => match (true)
+            TrooperTheme::SITH => match (true)
             {
                 $rank === 1 => __('achievements.Sith Emperor'),
                 $rank <= 3 => __('achievements.Sith Lord'),
@@ -544,22 +543,7 @@ class Trooper extends BaseTrooper implements
                 $rank <= 2047 => __('achievements.Adept'),
                 default => __('achievements.Initiate'),
             },
-            TrooperTheme::STORMTROOPER->value => match (true)
-            {
-                $rank === 1 => __('achievements.Grand Moff'),
-                $rank <= 3 => __('achievements.Moff'),
-                $rank <= 7 => __('achievements.General'),
-                $rank <= 15 => __('achievements.Colonel'),
-                $rank <= 31 => __('achievements.Major'),
-                $rank <= 63 => __('achievements.Captain'),
-                $rank <= 127 => __('achievements.Lieutenant'),
-                $rank <= 255 => __('achievements.Sergeant Major'),
-                $rank <= 511 => __('achievements.Sergeant'),
-                $rank <= 1023 => __('achievements.Corporal'),
-                $rank <= 2047 => __('achievements.Trooper'),
-                default => __('achievements.Recruit'),
-            },
-            default => match (true)
+            TrooperTheme::STORMTROOPER => match (true)
             {
                 $rank === 1 => __('achievements.Grand Moff'),
                 $rank <= 3 => __('achievements.Moff'),
