@@ -1,7 +1,6 @@
-import { CARD_HEIGHT, CARD_WIDTH, TIMELINE } from './ShareCard';
+import { CARD_HEIGHT, CARD_WIDTH } from './ShareCard';
 import type { AppShareChannel } from './StorySharer';
-import { droid, hyperspace, ignite, saber } from './SynthVoices';
-import { cardStart, drawReelFrame, loadReelPhotos, reelLength, sceneStarts, type Reel } from './VideoReel';
+import { drawReelFrame, loadReelPhotos, reelLength, type Reel } from './VideoReel';
 
 export interface StoryVideo {
     blob: Blob;
@@ -18,13 +17,11 @@ export interface VideoDeps {
     nextFrame: (callback: () => void) => void;
     createRecorder: (stream: MediaStream, type: string) => MediaRecorder;
     isTypeSupported: (type: string) => boolean;
-    createAudio: () => AudioContext | null;
     loadPhoto?: (url: string) => Promise<CanvasImageSource>;
 }
 
 // MP4 first: iPhones save it to Photos and every app takes it. Chrome on Android records WebM.
 const TYPES = [
-    'video/mp4;codecs=avc1,mp4a.40.2',
     'video/mp4;codecs=avc1',
     'video/mp4',
     'video/webm;codecs=vp9',
@@ -33,8 +30,8 @@ const TYPES = [
 const FPS = 30;
 
 /**
- * Records the story's highlights and then the share card (a Reel) as a video with sound
- * effects, in real time, from a canvas on the page.
+ * Records the story's highlights and then the share card (a Reel) as a silent video, in real
+ * time, from a canvas on the page. The story's sound effects play only in the story itself.
  */
 export class StoryVideoMaker {
     private readonly deps: VideoDeps;
@@ -51,7 +48,6 @@ export class StoryVideoMaker {
             isTypeSupported:
                 deps.isTypeSupported ??
                 ((type) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type)),
-            createAudio: deps.createAudio ?? makeAudio,
             loadPhoto: deps.loadPhoto,
         };
     }
@@ -83,7 +79,6 @@ export class StoryVideoMaker {
         await loadReelPhotos(reel, this.deps.loadPhoto);
         drawReelFrame(ctx, reel, this.deps.font, 0);
         const stream = canvas.captureStream(FPS);
-        const audio = this.addSound(stream, reel);
         const recorder = this.deps.createRecorder(stream, type);
         const chunks: Blob[] = [];
         recorder.ondataavailable = (event) => {
@@ -98,7 +93,6 @@ export class StoryVideoMaker {
         recorder.stop();
         await stopped;
         stream.getTracks().forEach((track) => track.stop());
-        void audio?.close().catch(() => {});
 
         const base = type.split(';')[0];
         const extension = base === 'video/mp4' ? 'mp4' : 'webm';
@@ -131,47 +125,6 @@ export class StoryVideoMaker {
             frame();
         });
     }
-
-    /** The story's own effects, timed to the picture: a jump into each scene, then the sabers. */
-    private addSound(stream: MediaStream, reel: Reel): AudioContext | null {
-        const context = this.deps.createAudio();
-
-        if (!context) {
-            return null;
-        }
-
-        try {
-            const out = context.createMediaStreamDestination();
-            const gain = context.createGain();
-            gain.gain.value = 0.45;
-            gain.connect(out);
-            const at = context.currentTime + 0.05;
-            const card = at + cardStart(reel);
-            hyperspace(context, gain, at, 1.2);
-            sceneStarts(reel)
-                .slice(1, -1)
-                .filter((start) => at + start !== card)
-                .forEach((start) => saber(context, gain, at + start));
-            hyperspace(context, gain, card, 1.2);
-            ignite(context, gain, card + TIMELINE.ignite);
-            saber(context, gain, card + TIMELINE.clash);
-            droid(context, gain, card + TIMELINE.tagline);
-            out.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
-
-            return context;
-        } catch {
-            void context.close().catch(() => {});
-
-            return null;
-        }
-    }
-}
-
-function makeAudio(): AudioContext | null {
-    const Context =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-
-    return Context ? new Context() : null;
 }
 
 /**
