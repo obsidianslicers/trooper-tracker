@@ -45,7 +45,7 @@ class InstantEventNotificationTest extends TestCase
         $event_notification = EventNotification::factory()->create();
 
         $mail = new InstantEventNotification($event_notification);
-        $mail->sent(new Email());
+        $mail->sent(new Email);
 
         $this->assertNotNull($event_notification->fresh()->sent_at);
     }
