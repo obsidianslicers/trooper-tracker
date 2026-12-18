@@ -7,6 +7,8 @@ return [
     '(i.e. Darth Sidious)' => '(i.e. Darth Sidious)',
     '(i.e. Emperor Palpatine)' => '(i.e. Emperor Palpatine)',
     '30 days' => '30 days',
+    ':name added. An officer reviews new costumes before you can use them.' => ':name added. An officer reviews new costumes before you can use them.',
+    ':name removed successfully.' => ':name removed successfully.',
     ':organization :label :identifier is already assigned to another trooper.' => ':organization :label :identifier is already assigned to another trooper.',
     'A moderator will review your submission and you will receive an email when a decision has been made.' => 'A moderator will review your submission and you will receive an email when a decision has been made.',
     'Account deletion scheduled.' => 'Account deletion scheduled.',

@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n";
 import type { PickerCostume } from "$lib/components/models/CostumePickerViewModel.svelte";
 import { SubmitableViewModel } from "$lib/domains/types.svelte";
 import { getRoute } from "$lib/utils";
@@ -57,8 +58,10 @@ export class MergeCostumesViewModel extends SubmitableViewModel<
             return;
         }
 
-        const question = `Merge "${source.name}" into "${target.name}"? `
-            + `"${source.name}" will be permanently deleted.`;
+        const question = t('Merge ":source" into ":target"? ":source" will be permanently deleted.', {
+            source: source.name,
+            target: target.name,
+        });
 
         if (!confirm(question)) {
             return;

@@ -157,7 +157,7 @@ export class TrooperPickerViewModel extends ViewModel {
             }
 
             this.troopers = [];
-            this.error_message = "Unable to search troopers right now.";
+            this.error_message = t("Unable to search troopers right now.");
         } finally {
             if (current_sequence === this.request_sequence) {
                 this.is_loading = false;

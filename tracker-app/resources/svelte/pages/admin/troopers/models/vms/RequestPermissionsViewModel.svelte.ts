@@ -153,7 +153,7 @@ export class RequestPermissionsViewModel extends SubmitableViewModel<
 
         options.push({
             value: "moderator",
-            label: is_moderator ? "Moderator (change organizations)" : "Make moderator",
+            label: is_moderator ? t("Moderator (change organizations)") : t("Make moderator"),
         });
 
         if (is_moderator || is_event_coordinator) {

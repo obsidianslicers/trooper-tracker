@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n";
 import { ViewModel } from "$lib/domains/types.svelte";
 import toastStateSvelte from "$lib/states/toast-state.svelte";
 import { createPartialReloadOptions, getRoute } from "$lib/utils";
@@ -80,8 +81,8 @@ export class IndexViewModel extends ViewModel {
         const options = createPartialReloadOptions({
             onSuccess: () => {
                 const message = this.showing_sections
-                    ? "Sections reordered successfully."
-                    : "FAQ items reordered successfully.";
+                    ? t("Sections reordered successfully.")
+                    : t("FAQ items reordered successfully.");
 
                 toastStateSvelte.success(message);
             }

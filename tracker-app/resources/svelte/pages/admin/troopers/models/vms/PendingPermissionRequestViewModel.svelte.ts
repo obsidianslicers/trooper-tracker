@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n";
 import { ViewModel } from "$lib/domains/types.svelte";
 import { getRoute } from "$lib/utils";
 import { router } from "@inertiajs/svelte";
@@ -60,7 +61,7 @@ export class PendingPermissionRequestViewModel extends ViewModel {
             preserveScroll: true,
             preserveState: 'errors',
             onError: (errors) => {
-                this.error = Object.values(errors)[0] ?? 'Something went wrong.';
+                this.error = Object.values(errors)[0] ?? t('Something went wrong.');
             },
             onFinish: () => {
                 this.submitting = false;

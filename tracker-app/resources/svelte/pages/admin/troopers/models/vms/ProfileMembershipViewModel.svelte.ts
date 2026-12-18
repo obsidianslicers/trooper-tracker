@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n";
 import { SubmitableViewModel } from "$lib/domains/types.svelte";
 import { createPartialReloadOptions, getRoute } from "$lib/utils";
 import { router, useForm } from "@inertiajs/svelte";
@@ -25,7 +26,7 @@ export class ProfileMembershipViewModel extends SubmitableViewModel<ProfileMembe
     }
 
     get confirm_message(): string {
-        return `Remove this trooper from ${this.organization.name}?`;
+        return t("Remove this trooper from :name?", { name: this.organization.name });
     }
 
     submit = (e: Event) => {
