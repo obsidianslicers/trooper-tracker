@@ -5,21 +5,26 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Assistant\Messages\Queries;
 
 use App\Enums\EventStatus;
+use App\Enums\EventTrooperStatus;
 use App\Enums\SignUpRefusal;
 use App\Messages\Events\Queries\GetEventDisplay;
 use App\Models\Event;
 use App\Models\EventOrganization;
 use App\Models\EventShift;
+use App\Models\EventTrooper;
 use App\Models\Organization;
 use App\Models\Trooper;
+use App\Services\EventRosterCapacityService;
 use Hyperdrive\Contracts\Actor;
 use Hyperdrive\Message;
+use TroopTracker\Plugins\Assistant\Support\StandByReasons;
 
 /**
  * For Ask's explain_signup tool: where the asking member stands on each shift of one event, the
  * way the event page decides it. Their sign-up and its status when they have one; otherwise
  * whether they can sign up and, if not, why (EventShift::signUpRefusal()); and when they can,
- * whether they'd land on stand-by or wait to be picked. Also which clubs can attend and which of
+ * whether they'd land on stand-by or wait to be picked. A stand-by sign-up says why (the limit that
+ * is full) and their place in line. Also which clubs can attend and which of
  * theirs those are, and whether they have a costume the event accepts.
  *
  * Null when there's no such event, or it's a draft they can't edit: Ask says it can't find it.
@@ -28,6 +33,9 @@ use Hyperdrive\Message;
  */
 final class ExplainMemberSignUp extends Message
 {
+    private const MANUAL = 'Command staff pick who goes on this event: every sign-up waits on '
+        .'stand-by until they do.';
+
     /**
      * @param  Actor&Trooper  $actor
      */
@@ -36,11 +44,14 @@ final class ExplainMemberSignUp extends Message
         private readonly int $event_id,
     ) {}
 
+    private StandByReasons $stand_by;
+
     /**
      * @return array<string, mixed>|null
      */
-    public function handle(): ?array
+    public function handle(EventRosterCapacityService $capacity): ?array
     {
+        $this->stand_by = new StandByReasons($capacity);
         $event = Event::find($this->event_id);
 
         if ($event === null || ($event->status === EventStatus::DRAFT && !$this->actor->can('update', $event)))
@@ -90,12 +101,7 @@ final class ExplainMemberSignUp extends Message
 
         if ($sign_up !== null)
         {
-            return $row + [
-                'your_sign_up' => $sign_up->status->label(),
-                'your_costume' => $sign_up->is_attending_without_costume
-                    ? 'none (attending without a costume)'
-                    : $sign_up->costume?->name,
-            ];
+            return $row + $this->yourSignUp($event, $shift, $sign_up);
         }
 
         $refusal = $shift->signUpRefusal($this->actor);
@@ -111,21 +117,41 @@ final class ExplainMemberSignUp extends Message
     /**
      * @return array<string, mixed>
      */
+    private function yourSignUp(Event $event, EventShift $shift, EventTrooper $sign_up): array
+    {
+        $row = [
+            'your_sign_up' => $sign_up->status->label(),
+            'your_costume' => $sign_up->is_attending_without_costume
+                ? 'none (attending without a costume)'
+                : $sign_up->costume?->name,
+        ];
+
+        if ($sign_up->status !== EventTrooperStatus::STAND_BY)
+        {
+            return $row;
+        }
+
+        return $this->isManual($event, $shift)
+            ? $row + ['why_on_stand_by' => self::MANUAL]
+            : $row + $this->stand_by->forSignUp($event, $shift, $sign_up);
+    }
+
+    private function isManual(Event $event, EventShift $shift): bool
+    {
+        return in_array(EventStatus::MANUAL_SELECTION, [$shift->status, $event->status], true);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     private function whatHappens(Event $event, EventShift $shift): array
     {
-        $spots_left = $shift->trooperSpotsLeft();
         $costumes = $event->requiresCostume() ? $shift->costumeOptionsFor($this->actor) : null;
-        $is_manual = in_array(EventStatus::MANUAL_SELECTION, [$shift->status, $event->status], true);
 
         return array_filter([
-            'note' => match (true)
-            {
-                $is_manual => 'Command staff pick who goes from the sign-ups.',
-                $spots_left === 0 => 'The shift is full: they would go on stand-by as number '
-                    .($shift->standByCount() + 1).', and move up in order if someone going cancels.',
-                $spots_left !== null => "{$spots_left} trooper spots left.",
-                default => null,
-            },
+            'note' => $this->isManual($event, $shift)
+                ? self::MANUAL
+                : $this->stand_by->forNewSignUp($shift, $this->actor->eligibleOrgsForEvent($event)),
             'your_costumes_this_event_accepts' => $costumes === null ? null : array_values($costumes),
             'no_costume_note' => $costumes === []
                 ? 'They have no costume this event accepts: they can still sign up, and stay pending until they pick one.'

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Enums\RosterLimit;
 use App\Models\Event;
 use App\Models\EventOrganization;
 use App\Models\EventShift;
@@ -129,11 +130,54 @@ class EventRosterCapacityServiceTest extends TestCase
         $this->assertFalse($subject->canGo($shift, $organization->id, null, false));
     }
 
-    private function makeShift(?int $troopers_allowed = null): EventShift
+    public function test_full_limit_is_null_when_every_limit_has_room(): void
+    {
+        $shift = $this->makeShift(troopers_allowed: 2);
+        $this->addGoingTrooper($shift);
+
+        $subject = new EventRosterCapacityService;
+
+        $this->assertNull($subject->fullLimit($shift, null, null, false));
+    }
+
+    public function test_full_limit_names_the_first_full_limit_in_order(): void
+    {
+        $shift = $this->makeShift(troopers_allowed: 1, handlers_allowed: 1);
+        $organization = Organization::factory()->create();
+        EventOrganization::factory()->forEvent($shift->event)->forOrganization($organization)
+            ->canAttend()->create([EventOrganization::TROOPERS_ALLOWED => 1]);
+        $this->addGoingTrooper($shift, organization_id: $organization->id);
+        $this->addGoingTrooper($shift, is_handler: true);
+
+        $subject = new EventRosterCapacityService;
+
+        $this->assertSame(RosterLimit::TROOPERS, $subject->fullLimit($shift, $organization->id, null, false));
+        $this->assertSame(RosterLimit::HANDLERS, $subject->fullLimit($shift, null, null, true));
+
+        $this->makeStation($shift, 1);
+        $shift->unsetRelation('event_shift_stations');
+
+        $this->assertSame(RosterLimit::STATION, $subject->fullLimit($shift, $organization->id, null, false));
+    }
+
+    public function test_full_limit_is_the_club_when_only_its_limit_is_full(): void
+    {
+        $shift = $this->makeShift();
+        $organization = Organization::factory()->create();
+        EventOrganization::factory()->forEvent($shift->event)->forOrganization($organization)
+            ->canAttend()->create([EventOrganization::TROOPERS_ALLOWED => 1]);
+        $this->addGoingTrooper($shift, organization_id: $organization->id);
+
+        $subject = new EventRosterCapacityService;
+
+        $this->assertSame(RosterLimit::CLUB, $subject->fullLimit($shift, $organization->id, null, false));
+    }
+
+    private function makeShift(?int $troopers_allowed = null, ?int $handlers_allowed = null): EventShift
     {
         $event = Event::factory()->create([
             Event::TROOPERS_ALLOWED => $troopers_allowed,
-            Event::HANDLERS_ALLOWED => null,
+            Event::HANDLERS_ALLOWED => $handlers_allowed,
         ]);
 
         return EventShift::factory()->forEvent($event)->create();
@@ -151,6 +195,7 @@ class EventRosterCapacityServiceTest extends TestCase
         EventShift $shift,
         ?EventShiftStation $station = null,
         ?int $organization_id = null,
+        bool $is_handler = false,
     ): EventTrooper {
         $factory = EventTrooper::factory()->forEventShift($shift)->asGoing();
 
@@ -160,7 +205,7 @@ class EventRosterCapacityServiceTest extends TestCase
         }
 
         return $factory->create([
-            EventTrooper::IS_HANDLER => false,
+            EventTrooper::IS_HANDLER => $is_handler,
             EventTrooper::ORGANIZATION_ID => $organization_id,
         ]);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\RosterLimit;
 use App\Models\EventShift;
 
 /**
@@ -29,27 +30,48 @@ readonly class EventRosterCapacityService
         bool $is_handler,
         bool $lock = false,
     ): bool {
+        return $this->fullLimit(
+            $event_shift,
+            $organization_id,
+            $event_shift_station_id,
+            $is_handler,
+            $lock,
+        ) === null;
+    }
+
+    /**
+     * The limit that keeps a trooper from a GOING spot right now, or null when every limit has
+     * room. Same checks and order as canGo().
+     */
+    public function fullLimit(
+        EventShift $event_shift,
+        ?int $organization_id,
+        ?int $event_shift_station_id,
+        bool $is_handler,
+        bool $lock = false,
+    ): ?RosterLimit {
         if (!$this->canGoAtStation($event_shift, $event_shift_station_id, lock: $lock))
         {
-            return false;
+            return RosterLimit::STATION;
         }
 
-        $event_full = $is_handler
-            ? $event_shift->handlersMaxed(lock: $lock)
-            : $event_shift->troopersMaxed(lock: $lock);
-
-        if ($event_full)
+        if ($is_handler && $event_shift->handlersMaxed(lock: $lock))
         {
-            return false;
+            return RosterLimit::HANDLERS;
+        }
+
+        if (!$is_handler && $event_shift->troopersMaxed(lock: $lock))
+        {
+            return RosterLimit::TROOPERS;
         }
 
         if ($organization_id !== null
             && $event_shift->orgTroopersMaxed($organization_id, $is_handler, lock: $lock))
         {
-            return false;
+            return RosterLimit::CLUB;
         }
 
-        return true;
+        return null;
     }
 
     /**
