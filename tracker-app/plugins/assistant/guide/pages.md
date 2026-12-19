@@ -152,7 +152,8 @@ total troops and top troopers.
 
 ## achievements
 Achievements troopers earned recently, with the date each was earned. A member's own achievements
-are on their service record.
+are on their service record. Members who troop with more than one club see each milestone counted
+for "All clubs" and separately per club; with one club it is listed once.
 
 ## awards
 Awards given to troopers recently, with the date and the recipient. A member's own awards are on

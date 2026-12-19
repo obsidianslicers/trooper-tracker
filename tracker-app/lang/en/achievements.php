@@ -30,6 +30,7 @@ return [
     'Acolyte' => 'Acolyte',
     'Adept' => 'Adept',
     'All Squads - Sector Sweep' => 'All Squads - Sector Sweep',
+    'All clubs: :milestone' => 'All clubs: :milestone',
     'Apex Predator' => 'Apex Predator',
     'Apprentice' => 'Apprentice',
     'Assassin' => 'Assassin',

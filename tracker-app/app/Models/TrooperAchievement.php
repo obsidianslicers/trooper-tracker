@@ -7,7 +7,9 @@ namespace App\Models;
 use App\Enums\AchievementType;
 use App\Models\Base\TrooperAchievement as BaseTrooperAchievement;
 use App\Models\Casts\AchievementValueCast;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Represents an achievement or milestone earned by a trooper.
@@ -65,6 +67,34 @@ class TrooperAchievement extends BaseTrooperAchievement
 
     public const DISPLAY_GROUP_OTHER = 4;
 
+    private const CLUB_COUNT = 'club_count';
+
+    /**
+     * Adds how many clubs the trooper has milestones with, which repeatsOverallMilestone() and
+     * the "All clubs" label need. A trooper's first troop with a club is a milestone, so this is
+     * every club they have trooped with.
+     *
+     * @param  Builder<TrooperAchievement>  $query
+     */
+    public function scopeWithClubCount(Builder $query): void
+    {
+        $query->addSelect([
+            self::CLUB_COUNT => DB::table($this->getTable(), 'club_achievements')
+                ->selectRaw('count(distinct club_achievements.organization_id)')
+                ->whereColumn('club_achievements.trooper_id', $this->qualifyColumn(self::TROOPER_ID))
+                ->whereNull('club_achievements.deleted_at'),
+        ]);
+    }
+
+    /**
+     * Whether this club milestone only repeats the overall one, because the trooper troops with
+     * no other club. Needs withClubCount(); without it nothing counts as a repeat.
+     */
+    public function repeatsOverallMilestone(): bool
+    {
+        return $this->isClubScoped() && $this->clubCount() === 1;
+    }
+
     /**
      * Whether this achievement belongs to a specific top-level club.
      */
@@ -74,18 +104,24 @@ class TrooperAchievement extends BaseTrooperAchievement
     }
 
     /**
-     * Achievement description with club context when scoped to an organization.
+     * Achievement description with club context when scoped to an organization, and "All clubs"
+     * on the overall troop counts of a trooper with several clubs (needs withClubCount()).
      */
     public function getDisplayDescriptionAttribute(): string
     {
         $description = $this->type->toDescription();
 
-        if ($this->organization_id === null)
+        if ($this->isClubScoped())
         {
-            return $description;
+            return "{$this->organization?->name}: {$description}";
         }
 
-        return "{$this->organization?->name}: {$description}";
+        if ($this->isTroopCountMilestone() && $this->clubCount() > 1)
+        {
+            return __('achievements.All clubs: :milestone', ['milestone' => $description]);
+        }
+
+        return $description;
     }
 
     /**
@@ -183,5 +219,10 @@ class TrooperAchievement extends BaseTrooperAchievement
         //  and are not part of the achievement enumerable list
         //  but displayed as one-offs
         return self::DISPLAY_ORDER[$this->type->value] ?? PHP_INT_MAX;
+    }
+
+    private function clubCount(): int
+    {
+        return (int) ($this->getAttributes()[self::CLUB_COUNT] ?? 0);
     }
 }
