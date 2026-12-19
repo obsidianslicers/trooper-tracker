@@ -23,7 +23,7 @@ export const personas = {
 export const seeded = {
     recruit: { email: 'recruit@e2e.test', name: 'E2E Pending Recruit' },
     unverified: { email: 'unverified@e2e.test', name: 'E2E Unverified Trooper' },
-    needsSetup: { email: 'setup@e2e.test', name: 'E2E Setup Trooper' },
+    imported: { email: 'imported@e2e.test', name: 'E2E Imported Trooper' },
     denied: { email: 'denied@e2e.test', name: 'E2E Denied Recruit' },
     expiredVisitor: { email: 'expired-visitor@e2e.test', name: 'E2E Expired Visitor' },
     friend: { email: 'friend@e2e.test', name: 'E2E Trooper Friend' },

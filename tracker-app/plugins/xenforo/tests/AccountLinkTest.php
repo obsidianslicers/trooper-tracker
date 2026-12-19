@@ -39,17 +39,6 @@ class AccountLinkTest extends TestCase
             ->assertSee('XenForo account required');
     }
 
-    public function test_link_page_is_reachable_before_setup_is_finished(): void
-    {
-        config(['plugins.xenforo.require_xenforo' => true]);
-        $trooper = Trooper::factory()->asActive()->withSetupIncomplete()->create();
-
-        $this->actingAs($trooper)->get(route('account.index'))
-            ->assertRedirect(route('account.setup'));
-
-        $this->actingAs($trooper)->get(route('account.xenforo.required'))->assertOk();
-    }
-
     public function test_unlinked_trooper_is_let_through_when_not_required(): void
     {
         config(['plugins.xenforo.require_xenforo' => false]);

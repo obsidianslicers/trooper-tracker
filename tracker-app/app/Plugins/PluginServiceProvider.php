@@ -7,7 +7,6 @@ namespace App\Plugins;
 use App\Enums\PluginCapability;
 use App\Http\Middleware\CheckVisitorAccessMiddleware;
 use App\Http\Middleware\IsolatePluginMiddleware;
-use App\Http\Middleware\TrooperSetupRequiredMiddleware;
 use Closure;
 use Hyperdrive\Events\MessageHandled;
 use Hyperdrive\Events\MessageHandling;
@@ -298,7 +297,7 @@ abstract class PluginServiceProvider extends ServiceProvider
 
     /**
      * Receive webhooks at POST /webhooks/<path>, named "webhooks.<name>". Only
-     * this route skips the CSRF check and trooper setup redirects, so the
+     * this route skips the CSRF check and the visitor access check, so the
      * action must check the sender itself (a shared secret or a signature).
      */
     protected function addWebhook(string $path, Closure|string|array $action, string $name): void
@@ -314,7 +313,6 @@ abstract class PluginServiceProvider extends ServiceProvider
             ->post('/webhooks/'.ltrim($path, '/'), $action)
             ->withoutMiddleware([
                 ValidateCsrfToken::class,
-                TrooperSetupRequiredMiddleware::class,
                 CheckVisitorAccessMiddleware::class,
             ])
             ->name("webhooks.{$name}");

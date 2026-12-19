@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Account\Commands\AddCostumeController;
 use App\Http\Controllers\Account\Commands\CancelDeletionController;
 use App\Http\Controllers\Account\Commands\ClearPushNotificationsController;
+use App\Http\Controllers\Account\Commands\ConfirmDetailsController;
 use App\Http\Controllers\Account\Commands\CreateTrooperRequestController;
 use App\Http\Controllers\Account\Commands\MarkNoticeAsReadController;
 use App\Http\Controllers\Account\Commands\MarkPushNotificationAsReadController;
@@ -12,7 +13,6 @@ use App\Http\Controllers\Account\Commands\RemoveCostumeController;
 use App\Http\Controllers\Account\Commands\RenewVisitorMembershipController;
 use App\Http\Controllers\Account\Commands\RequestDeletionController;
 use App\Http\Controllers\Account\Commands\ResubmitDeniedTrooperController;
-use App\Http\Controllers\Account\Commands\SetUpTrooperController;
 use App\Http\Controllers\Account\Commands\UpdateNotificationFrequencyController;
 use App\Http\Controllers\Account\Commands\UpdateNotificationPreferenceController;
 use App\Http\Controllers\Account\Commands\UpdateOrganizationNotificationsController;
@@ -25,7 +25,6 @@ use App\Http\Controllers\Account\Pages\ShowDeniedMembershipController;
 use App\Http\Controllers\Account\Pages\ShowNotificationBellController;
 use App\Http\Controllers\Account\Pages\ShowPendingMembershipController;
 use App\Http\Controllers\Account\Pages\ShowRenewVisitorFormController;
-use App\Http\Controllers\Account\Pages\ShowSetupFormController;
 use App\Http\Middleware\UpdateLastActiveMiddleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -49,7 +48,9 @@ Route::prefix('account')
     {
         Route::get('/', ShowAccountController::class)->name('index');
         Route::redirect('/profile', '/account');
+        Route::redirect('/setup', '/account');
         Route::post('/update/profile', UpdateProfileController::class)->name('update-profile');
+        Route::post('/confirm/details', ConfirmDetailsController::class)->name('confirm-details');
         Route::post('/update/notifications/frequency', UpdateNotificationFrequencyController::class)->name('update-notification-frequency');
         Route::post('/update/notifications/push', UpdatePushNotificationsController::class)->name('update-push-notifications');
         Route::post('/update/notifications/organization', UpdateOrganizationNotificationsController::class)->name('update-organization-notifications');
@@ -74,7 +75,4 @@ Route::prefix('account')
         Route::get('/notification-bell', ShowNotificationBellController::class)
             ->withoutMiddleware(UpdateLastActiveMiddleware::class)
             ->name('notification-bell');
-
-        Route::get('/setup', ShowSetupFormController::class)->name('setup');
-        Route::post('/setup', SetUpTrooperController::class)->name('setup-submit');
     });

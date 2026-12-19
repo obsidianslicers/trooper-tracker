@@ -24,8 +24,7 @@ vi.mock('@inertiajs/svelte', async () => {
 vi.mock('$lib/utils', () => ({ getRoute: (name: string) => `/${name}` }));
 
 import Denied from '../../../../../resources/svelte/pages/account/Denied.svelte';
-import Setup from '../../../../../resources/svelte/pages/account/Setup.svelte';
-import type { DeniedPageData, SetupPageData } from '../../../../../resources/svelte/pages/account/models/onboarding-types';
+import type { DeniedPageData } from '../../../../../resources/svelte/pages/account/models/onboarding-types';
 import { DeniedViewModel } from '../../../../../resources/svelte/pages/account/models/vms/DeniedViewModel.svelte';
 
 const legion = {
@@ -120,36 +119,5 @@ describe('Denied page', () => {
         await fireEvent.click(screen.getByLabelText('Rebel Legion'));
 
         expect(screen.getByLabelText('RL ID')).toBeTruthy();
-    });
-});
-
-describe('Setup page', () => {
-    const setup: SetupPageData = {
-        trooper: {
-            email: 'tk@example.com',
-            legal_name: 'Ben Smith',
-            theme: 'stormtrooper',
-            notification_frequency: 'daily',
-            theme_options: [{ value: 'stormtrooper', label: 'Stormtrooper' }, { value: 'sith', label: 'Sith' }],
-            frequency_options: [{ value: 'daily', label: 'Daily' }, { value: 'never', label: 'Never' }],
-        },
-        memberships: [{ id: 1, name: '501st Legion', assignment: 'Florida Garrison' }],
-    };
-
-    it('starts with the trooper details and lists their clubs', () => {
-        render(Setup, { props: setup });
-
-        expect((screen.getByLabelText('Email:') as HTMLInputElement).value).toBe('tk@example.com');
-        expect((screen.getByLabelText('Legal Name:') as HTMLInputElement).value).toBe('Ben Smith');
-        expect((screen.getByLabelText('Theme:') as HTMLSelectElement).value).toBe('stormtrooper');
-        expect(screen.getByText('501st Legion')).toBeTruthy();
-    });
-
-    it('posts the form to the setup route', async () => {
-        render(Setup, { props: setup });
-
-        await fireEvent.click(screen.getByRole('button', { name: 'Update' }));
-
-        expect(formPost).toHaveBeenCalledWith('/account.setup-submit');
     });
 });

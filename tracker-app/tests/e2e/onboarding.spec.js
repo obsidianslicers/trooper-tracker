@@ -1,4 +1,4 @@
-// Joining the tracker: signing up, finishing setup, confirming an email, and the screens a
+// Joining the tracker: signing up, the first login after an import, confirming an email, and the screens a
 // trooper sees while their application is pending, after it is denied, or when visitor
 // access runs out.
 import { test, expect } from '@playwright/test';
@@ -77,32 +77,27 @@ test.describe('signing up', () => {
     });
 });
 
-test.describe('account setup', () => {
-    test('a trooper who has not finished setup is sent to it, and then gets in', async ({ page }) => {
-        await signIn(page, seeded.needsSetup.email);
+test.describe('imported from the old tracker', () => {
+    test('a first login lands on the account page, asking to check the details, without blocking anything', async ({ page }) => {
+        await signIn(page, seeded.imported.email);
 
-        await expect(page).toHaveURL(/\/account\/setup$/);
+        const card = page.getByRole('region', { name: 'Check your details' });
+        const legalName = page.getByLabel('Legal Name');
+        await expect(page).toHaveURL(/\/account$/);
+        await expect(card).toBeVisible();
 
         await page.goto('/events');
-        await expect(page).toHaveURL(/\/account\/setup$/);
-
-        await legalName(page).fill('');
-        await page.getByRole('button', { name: 'Update' }).click();
-        await expect(page.getByText('The legal name field is required.').first()).toBeVisible();
-
-        await legalName(page).fill('E2E Setup Legal Name');
-        await page.getByRole('button', { name: 'Update' }).click();
-
-        await expect(page).toHaveURL(/\/account\?welcome=1$/);
-        await expect(page.getByRole('heading', { name: 'Your account is set up' })).toBeVisible();
-
-        await page.getByRole('link', { name: 'See Upcoming Events' }).click();
         await expect(page).toHaveURL(/\/events$/);
 
-        // only the first time
+        // saving the profile answers it, for good
         await page.goto('/account');
-        await expect(page.getByText('Delete Account').first()).toBeVisible();
-        await expect(page.getByText('Your account is set up')).toHaveCount(0);
+        await legalName.fill('E2E Corrected Legal Name');
+        await page.getByRole('button', { name: 'Save' }).first().click();
+        await expect(card).toHaveCount(0);
+
+        await page.reload();
+        await expect(legalName).toHaveValue('E2E Corrected Legal Name');
+        await expect(card).toHaveCount(0);
     });
 });
 
@@ -189,8 +184,4 @@ async function fillIdentity(page, recruit) {
     await page.getByLabel('Password').fill(recruit.password);
     await page.getByLabel('Legal Name').fill(recruit.legalName);
     await page.getByLabel('Display Name').fill(recruit.displayName);
-}
-
-function legalName(page) {
-    return page.getByLabel('Legal Name:');
 }

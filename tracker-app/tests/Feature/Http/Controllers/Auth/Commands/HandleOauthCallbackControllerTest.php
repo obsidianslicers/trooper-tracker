@@ -176,6 +176,24 @@ class HandleOauthCallbackControllerTest extends TestCase
         $this->assertAuthenticatedAs($trooper);
     }
 
+    public function test_an_imported_troopers_first_login_lands_on_the_account_page(): void
+    {
+        $trooper = Trooper::factory()->asActive()->withSetupIncomplete()->create();
+
+        $socialite_user = Mockery::mock(SocialiteUser::class);
+        $socialite_user->shouldReceive('getId')->andReturn('google-790');
+        $socialite_user->shouldReceive('getEmail')->andReturn($trooper->email);
+
+        Socialite::shouldReceive('driver')
+            ->with('google')
+            ->andReturn(Mockery::self())
+            ->shouldReceive('user')
+            ->andReturn($socialite_user);
+
+        $this->get(route('auth.oauth-callback', ['provider' => 'google']))
+            ->assertRedirect(route('account.index'));
+    }
+
     public function test_invoke_redirects_to_login_on_invalid_state(): void
     {
         Socialite::shouldReceive('driver')
