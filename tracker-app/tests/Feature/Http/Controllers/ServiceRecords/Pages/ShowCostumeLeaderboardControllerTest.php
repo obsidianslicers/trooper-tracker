@@ -19,8 +19,8 @@ use Tests\TestCase;
 
 class ShowCostumeLeaderboardControllerTest extends TestCase
 {
-    use FakesMessages;
     use BuildsTroopsToConfirm;
+    use FakesMessages;
     use RefreshDatabase;
 
     public function test_invoke_requires_authentication(): void

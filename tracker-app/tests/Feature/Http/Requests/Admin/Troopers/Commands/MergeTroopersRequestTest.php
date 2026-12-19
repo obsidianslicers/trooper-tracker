@@ -6,9 +6,9 @@ namespace Tests\Feature\Http\Requests\Admin\Troopers\Commands;
 
 use App\Http\Requests\Admin\Troopers\Commands\MergeTroopersRequest;
 use App\Models\Trooper;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class MergeTroopersRequestTest extends TestCase
@@ -30,20 +30,20 @@ class MergeTroopersRequestTest extends TestCase
 
     private function setupMockedRoute(MergeTroopersRequest $request, ?Trooper $trooper): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('trooper')
             ->andReturn($trooper);
         $mock_route->shouldReceive('parameter')
-            ->with('trooper', \Mockery::any())
+            ->with('trooper', Mockery::any())
             ->andReturn($trooper);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_administrator(): void
     {
         $subject = new MergeTroopersRequest;
-        $subject->setUserResolver(fn() => $this->administrator);
+        $subject->setUserResolver(fn () => $this->administrator);
         $this->setupMockedRoute($subject, $this->target_trooper);
 
         $this->assertTrue($subject->authorize());
@@ -53,7 +53,7 @@ class MergeTroopersRequestTest extends TestCase
     {
         $moderator = Trooper::factory()->asModerator()->create();
         $subject = new MergeTroopersRequest;
-        $subject->setUserResolver(fn() => $moderator);
+        $subject->setUserResolver(fn () => $moderator);
         $this->setupMockedRoute($subject, $this->target_trooper);
 
         $this->assertFalse($subject->authorize());

@@ -26,7 +26,7 @@ class HandleInertiaRequestsTest extends TestCase
             'meta' => ['env' => 'testing'],
         ];
 
-        Mockery::mock('alias:' . GetConfig::class)
+        Mockery::mock('alias:'.GetConfig::class)
             ->shouldReceive('call')
             ->once()
             ->andReturn($config);
@@ -37,7 +37,7 @@ class HandleInertiaRequestsTest extends TestCase
         $request->session()->flash('success', 'Saved');
         $request->session()->flash('danger', 'Failed');
 
-        $subject = new HandleInertiaRequests();
+        $subject = new HandleInertiaRequests;
         $shared = $subject->share($request);
 
         $this->assertSame($config, $shared['config']);
@@ -61,7 +61,7 @@ class HandleInertiaRequestsTest extends TestCase
     {
         $config = ['meta' => ['env' => 'testing']];
 
-        Mockery::mock('alias:' . GetConfig::class)
+        Mockery::mock('alias:'.GetConfig::class)
             ->shouldReceive('call')
             ->once()
             ->andReturn($config);
@@ -76,9 +76,9 @@ class HandleInertiaRequestsTest extends TestCase
 
         $request = Request::create('/');
         $request->setLaravelSession(Session::driver());
-        $request->setUserResolver(static fn(): Trooper => $trooper);
+        $request->setUserResolver(static fn (): Trooper => $trooper);
 
-        $subject = new HandleInertiaRequests();
+        $subject = new HandleInertiaRequests;
         $shared = $subject->share($request);
 
         $this->assertSame($config, $shared['config']);

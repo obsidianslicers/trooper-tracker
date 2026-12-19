@@ -41,7 +41,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $this->assertTrue($subject->authorize());
     }
@@ -50,7 +50,7 @@ class StoreAwardRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
 
         $this->assertFalse($subject->authorize());
     }
@@ -58,7 +58,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_requires_name(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Award::NAME, $rules);
@@ -68,7 +68,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_validates_name_is_string(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertContains('string', $rules[Award::NAME]);
@@ -77,7 +77,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_validates_name_max_length(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -95,7 +95,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_requires_frequency(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Award::FREQUENCY, $rules);
@@ -105,7 +105,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_validates_frequency_is_valid_enum(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -123,7 +123,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_accepts_monthly_frequency(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -140,7 +140,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_accepts_yearly_frequency(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -157,7 +157,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_requires_organization_id(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Award::ORGANIZATION_ID, $rules);
@@ -167,7 +167,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_validates_organization_exists(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -186,7 +186,7 @@ class StoreAwardRequestTest extends TestCase
     {
         $other_organization = Organization::factory()->create();
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -204,7 +204,7 @@ class StoreAwardRequestTest extends TestCase
     public function test_rules_accepts_valid_award_creation(): void
     {
         $subject = new StoreAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [

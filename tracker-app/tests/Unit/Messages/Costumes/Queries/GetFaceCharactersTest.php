@@ -20,7 +20,7 @@ class GetFaceCharactersTest extends TestCase
         Costume::factory()->withFaceCharacter('Darth Vader')->create();
         Costume::factory()->create();
 
-        $subject = new GetFaceCharacters();
+        $subject = new GetFaceCharacters;
 
         $this->assertSame(['Boba Fett', 'Darth Vader'], $subject->handle());
     }

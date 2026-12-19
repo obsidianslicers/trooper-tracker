@@ -23,7 +23,6 @@ namespace App\Services
 
 namespace Tests\Feature\Services
 {
-
     use App\Services\GoogleService;
     use Illuminate\Foundation\Testing\DatabaseTransactions;
     use Tests\TestCase;

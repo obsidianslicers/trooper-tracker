@@ -19,8 +19,8 @@ class ExpireVisitorAccessCommandTest extends TestCase
     private function makeExpiredVisitor(array $overrides = []): Trooper
     {
         return Trooper::factory()->create(array_merge([
-            Trooper::MEMBERSHIP_ROLE    => MembershipRole::VISITOR,
-            Trooper::MEMBERSHIP_STATUS  => MembershipStatus::ACTIVE,
+            Trooper::MEMBERSHIP_ROLE => MembershipRole::VISITOR,
+            Trooper::MEMBERSHIP_STATUS => MembershipStatus::ACTIVE,
             Trooper::VISITOR_EXPIRES_AT => now()->subMonth(),
             Trooper::VISITOR_NOTIFIED_AT => null,
         ], $overrides));

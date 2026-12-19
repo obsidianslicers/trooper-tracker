@@ -14,10 +14,10 @@ use App\Models\EventType;
 use App\Models\Organization;
 use App\Models\Trooper;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\CalendarLinks\Link;
 use Tests\TestCase;
 

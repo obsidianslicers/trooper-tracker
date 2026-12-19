@@ -6,9 +6,9 @@ namespace Tests\Unit\Models\Filters;
 
 use App\Models\Filters\QueryFilter;
 use App\Models\Trooper;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
-use Illuminate\Database\Eloquent\Builder;
 use Tests\TestCase;
 
 class QueryFilterTest extends TestCase
@@ -49,25 +49,24 @@ class QueryFilterTest extends TestCase
 
     private function makeFilter(Request $request): QueryFilter
     {
-        return new class ($request) extends QueryFilter
-        {
+        return new class($request) extends QueryFilter {
             protected function filters(): array
             {
                 return [
-                'needle' => 'needle',
+                    'needle' => 'needle',
                 ];
             }
 
             protected function defaults(): array
             {
                 return [
-                'needle' => 'trooper',
+                    'needle' => 'trooper',
                 ];
             }
 
             protected function needle(Builder $query, string $value): Builder
             {
-                return $query->where(Trooper::DISPLAY_NAME, 'like', '%' . $value . '%');
+                return $query->where(Trooper::DISPLAY_NAME, 'like', '%'.$value.'%');
             }
         };
     }

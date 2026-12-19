@@ -30,7 +30,7 @@ class TrooperAssignmentObserverTest extends TestCase
             ->asMember()
             ->create();
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $assignment = TrooperAssignment::factory()
             ->forTrooper($trooper)
@@ -56,7 +56,7 @@ class TrooperAssignmentObserverTest extends TestCase
             ->asMember()
             ->create();
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $assignment = TrooperAssignment::factory()
             ->forTrooper($trooper)
@@ -87,7 +87,7 @@ class TrooperAssignmentObserverTest extends TestCase
             ->asMember()
             ->create();
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $assignment = TrooperAssignment::factory()
             ->forTrooper($trooper)
@@ -118,7 +118,7 @@ class TrooperAssignmentObserverTest extends TestCase
             ->asMember()
             ->create();
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $assignment = TrooperAssignment::factory()
             ->forTrooper($trooper)
@@ -141,7 +141,7 @@ class TrooperAssignmentObserverTest extends TestCase
         $root = Organization::factory()->asOrganization()->create();
         $region = Organization::factory()->asRegion()->withParent($root)->create();
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $assignment = TrooperAssignment::factory()
             ->forTrooper($trooper)
@@ -180,7 +180,7 @@ class TrooperAssignmentObserverTest extends TestCase
 
         $root = Organization::factory()->asOrganization()->create();
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $assignment = TrooperAssignment::factory()
             ->forTrooper($trooper)
@@ -205,11 +205,10 @@ class TrooperAssignmentObserverTest extends TestCase
 
         $existing->{TrooperAssignment::SHOULD_NOTIFY} = true;
 
-        $subject = new TrooperAssignmentObserver();
+        $subject = new TrooperAssignmentObserver;
 
         $subject->saving($existing);
 
         $this->assertTrue(true);
     }
-
 }

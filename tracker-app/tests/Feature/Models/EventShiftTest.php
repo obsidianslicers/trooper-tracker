@@ -8,8 +8,8 @@ use App\Enums\EventStatus;
 use App\Enums\EventTrooperStatus;
 use App\Enums\SignUpRefusal;
 use App\Models\Event;
-use App\Models\EventOrganization;
 use App\Models\EventGuest;
+use App\Models\EventOrganization;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Organization;
@@ -69,7 +69,7 @@ class EventShiftTest extends TestCase
         $event = Event::factory()->state([Event::STATUS => EventStatus::OPEN])->create();
         $subject = EventShift::factory()
             ->forEvent($event)
-            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => \Carbon\Carbon::now()->subDay()])
+            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => Carbon::now()->subDay()])
             ->create();
 
         $this->assertFalse($subject->is_open);
@@ -102,7 +102,7 @@ class EventShiftTest extends TestCase
         $event = Event::factory()->state([Event::STATUS => EventStatus::OPEN])->create();
         $subject = EventShift::factory()
             ->forEvent($event)
-            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => \Carbon\Carbon::now()->subDay()])
+            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => Carbon::now()->subDay()])
             ->create();
 
         $this->assertFalse($subject->is_open);
@@ -425,7 +425,7 @@ class EventShiftTest extends TestCase
         $event = Event::factory()->state([Event::STATUS => EventStatus::CLOSED])->create();
         $subject = EventShift::factory()
             ->forEvent($event)
-            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => \Carbon\Carbon::now()->subDay()])
+            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => Carbon::now()->subDay()])
             ->create();
 
         $result = $subject->canSignUp($trooper);
@@ -656,7 +656,7 @@ class EventShiftTest extends TestCase
         $event = Event::factory()->state([Event::STATUS => EventStatus::CLOSED])->create();
         $subject = EventShift::factory()
             ->forEvent($event)
-            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => \Carbon\Carbon::now()->subDay()])
+            ->state([EventShift::STATUS => EventStatus::CLOSED, EventShift::SHIFT_ENDS_AT => Carbon::now()->subDay()])
             ->create();
 
         $result = $subject->canSignUpTrooper($trooper);
@@ -858,7 +858,7 @@ class EventShiftTest extends TestCase
         EventTrooper::factory()
             ->forEventShift($subject)
             ->state([
-                EventTrooper::STATUS => \App\Enums\EventTrooperStatus::STAND_BY,
+                EventTrooper::STATUS => EventTrooperStatus::STAND_BY,
                 EventTrooper::IS_HANDLER => false,
                 EventTrooper::ORGANIZATION_ID => $organization->id,
             ])

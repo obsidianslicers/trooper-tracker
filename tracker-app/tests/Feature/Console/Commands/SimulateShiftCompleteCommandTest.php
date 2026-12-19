@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Console\Commands;
 
 use App\Models\Costume;
-use App\Models\Event;
-use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Organization;
 use App\Models\OrganizationCostume;
@@ -14,7 +12,6 @@ use App\Models\Trooper;
 use App\Models\TrooperAssignment;
 use App\Models\TrooperCostume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SimulateShiftCompleteCommandTest extends TestCase
@@ -50,7 +47,7 @@ class SimulateShiftCompleteCommandTest extends TestCase
 
         $this->artisan('tracker:simulate-shift-complete', [
             'trooper_id' => $trooper->id,
-            '--expired'  => true,
+            '--expired' => true,
         ])
             ->assertExitCode(0)
             ->expectsOutputToContain('outside 30-day window')
@@ -64,8 +61,8 @@ class SimulateShiftCompleteCommandTest extends TestCase
         TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($organization)->asMember()->create();
 
         $this->artisan('tracker:simulate-shift-complete', [
-            'trooper_id'      => $trooper->id,
-            '--dual-costume'  => true,
+            'trooper_id' => $trooper->id,
+            '--dual-costume' => true,
         ])
             ->assertExitCode(1)
             ->expectsOutputToContain('at least 2 clubs');
@@ -80,7 +77,7 @@ class SimulateShiftCompleteCommandTest extends TestCase
         TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($org2)->asMember()->create();
 
         $this->artisan('tracker:simulate-shift-complete', [
-            'trooper_id'       => $trooper->id,
+            'trooper_id' => $trooper->id,
             '--triple-costume' => true,
         ])
             ->assertExitCode(1)
@@ -97,8 +94,8 @@ class SimulateShiftCompleteCommandTest extends TestCase
         TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($org2)->asMember()->create();
 
         $this->artisan('tracker:simulate-shift-complete', [
-            'trooper_id'      => $trooper->id,
-            '--dual-costume'  => true,
+            'trooper_id' => $trooper->id,
+            '--dual-costume' => true,
         ])
             ->assertExitCode(0)
             ->expectsOutputToContain('Florida Garrison')
@@ -131,8 +128,8 @@ class SimulateShiftCompleteCommandTest extends TestCase
         TrooperCostume::factory()->forTrooper($trooper)->forOrganizationCostume($single_org_costume)->create();
 
         $this->artisan('tracker:simulate-shift-complete', [
-            'trooper_id'      => $trooper->id,
-            '--dual-costume'  => true,
+            'trooper_id' => $trooper->id,
+            '--dual-costume' => true,
         ])
             ->assertExitCode(0)
             ->expectsOutputToContain('Club selection will be shown');
@@ -155,7 +152,7 @@ class SimulateShiftCompleteCommandTest extends TestCase
         TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($org3)->asMember()->create();
 
         $this->artisan('tracker:simulate-shift-complete', [
-            'trooper_id'       => $trooper->id,
+            'trooper_id' => $trooper->id,
             '--triple-costume' => true,
         ])
             ->assertExitCode(0)
@@ -195,7 +192,7 @@ class SimulateShiftCompleteCommandTest extends TestCase
         }
 
         $this->artisan('tracker:simulate-shift-complete', [
-            'trooper_id'       => $trooper->id,
+            'trooper_id' => $trooper->id,
             '--triple-costume' => true,
         ])
             ->assertExitCode(0)

@@ -6,8 +6,8 @@ namespace Tests\Feature\Messages\Troopers\Commands;
 
 use App\Enums\NotificationFrequency;
 use App\Enums\TrooperTheme;
-use App\Models\Trooper;
 use App\Messages\Troopers\Commands\SetUpTrooper;
+use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

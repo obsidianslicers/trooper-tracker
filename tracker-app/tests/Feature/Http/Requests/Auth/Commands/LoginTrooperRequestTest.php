@@ -107,8 +107,8 @@ class LoginTrooperRequestTest extends TestCase
         $subject = new LoginTrooperRequest;
         $messages = $subject->messages();
 
-        $this->assertArrayHasKey(Trooper::EMAIL . '.required', $messages);
-        $this->assertSame('Email is required.', $messages[Trooper::EMAIL . '.required']);
+        $this->assertArrayHasKey(Trooper::EMAIL.'.required', $messages);
+        $this->assertSame('Email is required.', $messages[Trooper::EMAIL.'.required']);
     }
 
     public function test_messages_provides_custom_error_for_email_exists(): void
@@ -116,8 +116,8 @@ class LoginTrooperRequestTest extends TestCase
         $subject = new LoginTrooperRequest;
         $messages = $subject->messages();
 
-        $this->assertArrayHasKey(Trooper::EMAIL . '.exists', $messages);
-        $this->assertStringContainsString('setup your account', $messages[Trooper::EMAIL . '.exists']);
+        $this->assertArrayHasKey(Trooper::EMAIL.'.exists', $messages);
+        $this->assertStringContainsString('setup your account', $messages[Trooper::EMAIL.'.exists']);
     }
 
     public function test_messages_provides_custom_error_for_password_required(): void
@@ -125,7 +125,7 @@ class LoginTrooperRequestTest extends TestCase
         $subject = new LoginTrooperRequest;
         $messages = $subject->messages();
 
-        $this->assertArrayHasKey(Trooper::PASSWORD . '.required', $messages);
-        $this->assertSame('Password is required.', $messages[Trooper::PASSWORD . '.required']);
+        $this->assertArrayHasKey(Trooper::PASSWORD.'.required', $messages);
+        $this->assertSame('Password is required.', $messages[Trooper::PASSWORD.'.required']);
     }
 }

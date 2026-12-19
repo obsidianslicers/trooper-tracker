@@ -26,7 +26,7 @@ class GetFaqSectionsTest extends TestCase
             FaqSection::SORT_ORDER => 2,
         ]);
 
-        $result = (new GetFaqSections())->handle();
+        $result = (new GetFaqSections)->handle();
 
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(
@@ -44,7 +44,7 @@ class GetFaqSectionsTest extends TestCase
             FaqSection::SORT_ORDER => 1,
         ]);
 
-        $result = (new GetFaqSections())->handle();
+        $result = (new GetFaqSections)->handle();
 
         $this->assertSame(
             [$first_section->id, $second_section->id],
@@ -54,10 +54,9 @@ class GetFaqSectionsTest extends TestCase
 
     public function test_handle_returns_empty_collection_when_no_sections_exist(): void
     {
-        $result = (new GetFaqSections())->handle();
+        $result = (new GetFaqSections)->handle();
 
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertCount(0, $result);
     }
 }
-

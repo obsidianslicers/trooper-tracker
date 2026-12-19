@@ -11,6 +11,7 @@ use App\Models\Trooper;
 use App\Notifications\Admin\TroopersMergedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use RuntimeException;
 use Tests\Concerns\FakesMessages;
 use Tests\TestCase;
 
@@ -51,7 +52,7 @@ class MergeTroopersJobTest extends TestCase
         $owner = Trooper::factory()->asSystemOwner()->create();
 
         $this->fakeMessages([
-            MergeTroopers::class => fn (): never => throw new \RuntimeException('merge failed'),
+            MergeTroopers::class => fn (): never => throw new RuntimeException('merge failed'),
             GetAdministrators::class => collect([$owner]),
         ]);
 
@@ -62,7 +63,7 @@ class MergeTroopersJobTest extends TestCase
             $subject->handle();
             $this->fail('The merge failure should reach the queue so the job is retried.');
         }
-        catch (\RuntimeException $e)
+        catch (RuntimeException $e)
         {
             $this->assertSame('merge failed', $e->getMessage());
         }

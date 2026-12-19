@@ -29,7 +29,7 @@ class StoreFaqItemRequestTest extends TestCase
     public function test_authorize_returns_true_for_admin(): void
     {
         $subject = new StoreFaqItemRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $this->assertTrue($subject->authorize());
     }
@@ -38,7 +38,7 @@ class StoreFaqItemRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new StoreFaqItemRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
 
         $this->assertFalse($subject->authorize());
     }

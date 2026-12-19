@@ -12,6 +12,7 @@ use App\Models\Trooper;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class UpdateGuestSignUpRequestTest extends TestCase
@@ -41,21 +42,21 @@ class UpdateGuestSignUpRequestTest extends TestCase
 
     private function setupMockedRoute(UpdateGuestSignUpRequest $request, ?EventGuest $event_guest): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('event_guest')
             ->andReturn($event_guest);
         $mock_route->shouldReceive('parameter')
-            ->with('event_guest', \Mockery::any())
+            ->with('event_guest', Mockery::any())
             ->andReturn($event_guest);
 
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_own_guest_signup(): void
     {
         $subject = new UpdateGuestSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_guest);
 
         $this->assertTrue($subject->authorize());
@@ -67,7 +68,7 @@ class UpdateGuestSignUpRequestTest extends TestCase
         $this->expectExceptionMessage('EventGuest not found or unauthorized.');
 
         $subject = new UpdateGuestSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();
@@ -78,7 +79,7 @@ class UpdateGuestSignUpRequestTest extends TestCase
         $other_trooper = Trooper::factory()->asMember()->create();
 
         $subject = new UpdateGuestSignUpRequest;
-        $subject->setUserResolver(fn() => $other_trooper);
+        $subject->setUserResolver(fn () => $other_trooper);
         $this->setupMockedRoute($subject, $this->event_guest);
 
         $this->assertFalse($subject->authorize());
@@ -87,7 +88,7 @@ class UpdateGuestSignUpRequestTest extends TestCase
     public function test_rules_name_and_status_are_nullable(): void
     {
         $subject = new UpdateGuestSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_guest);
 
         $rules = $subject->rules();
@@ -102,7 +103,7 @@ class UpdateGuestSignUpRequestTest extends TestCase
     public function test_rules_reject_invalid_status_value(): void
     {
         $subject = new UpdateGuestSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_guest);
 
         $validator = Validator::make([
@@ -116,7 +117,7 @@ class UpdateGuestSignUpRequestTest extends TestCase
     public function test_rules_accept_valid_status_value(): void
     {
         $subject = new UpdateGuestSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_guest);
 
         $validator = Validator::make([

@@ -23,7 +23,7 @@ final class ExpiredVisitorMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper],
-            ['trooper' => [new ExpiredVisitorMembership()]],
+            ['trooper' => [new ExpiredVisitorMembership]],
         );
 
         $this->assertTrue($validator->passes());
@@ -37,7 +37,7 @@ final class ExpiredVisitorMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper->id],
-            ['trooper' => [new ExpiredVisitorMembership()]],
+            ['trooper' => [new ExpiredVisitorMembership]],
         );
 
         $this->assertTrue($validator->passes());
@@ -52,7 +52,7 @@ final class ExpiredVisitorMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper],
-            ['trooper' => [new ExpiredVisitorMembership()]],
+            ['trooper' => [new ExpiredVisitorMembership]],
         );
 
         $this->assertSame(
@@ -69,7 +69,7 @@ final class ExpiredVisitorMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper],
-            ['trooper' => [new ExpiredVisitorMembership()]],
+            ['trooper' => [new ExpiredVisitorMembership]],
         );
 
         $this->assertSame(
@@ -86,7 +86,7 @@ final class ExpiredVisitorMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper],
-            ['trooper' => [new ExpiredVisitorMembership()]],
+            ['trooper' => [new ExpiredVisitorMembership]],
         );
 
         $this->assertSame(
@@ -99,7 +99,7 @@ final class ExpiredVisitorMembershipTest extends TestCase
     {
         $validator = Validator::make(
             ['trooper' => PHP_INT_MAX],
-            ['trooper' => [new ExpiredVisitorMembership()]],
+            ['trooper' => [new ExpiredVisitorMembership]],
         );
 
         $this->assertSame(

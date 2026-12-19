@@ -41,7 +41,7 @@ class StoreEventRequestTest extends TestCase
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $this->assertTrue($subject->authorize());
     }
@@ -50,7 +50,7 @@ class StoreEventRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
 
         $this->assertFalse($subject->authorize());
     }
@@ -58,7 +58,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_requires_organization_id(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Event::ORGANIZATION_ID, $rules);
@@ -68,7 +68,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_validates_organization_exists(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -86,7 +86,7 @@ class StoreEventRequestTest extends TestCase
     {
         $other_organization = Organization::factory()->create();
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -103,7 +103,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_accepts_valid_organization_for_moderator(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -120,7 +120,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_includes_source_field(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey('source', $rules);
@@ -130,7 +130,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_validates_source_is_string(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertContains('string', $rules['source']);
@@ -139,7 +139,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_includes_common_event_fields(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         // Verify common rules are included (from CommonRules trait)
@@ -150,7 +150,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_rejects_event_end_before_event_start(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [
@@ -178,7 +178,7 @@ class StoreEventRequestTest extends TestCase
     public function test_rules_accepts_event_end_after_event_start(): void
     {
         $subject = new StoreEventRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [

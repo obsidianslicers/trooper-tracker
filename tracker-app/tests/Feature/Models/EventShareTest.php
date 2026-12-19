@@ -25,7 +25,7 @@ class EventShareTest extends TestCase
 
     public function test_get_route_key_name_returns_share_token(): void
     {
-        $subject = new EventShare();
+        $subject = new EventShare;
 
         $result = $subject->getRouteKeyName();
 

@@ -20,7 +20,7 @@ class PendingTrooperRequestTest extends TestCase
 
         $validator = Validator::make(
             ['trooper_request' => $trooper_request],
-            ['trooper_request' => [new PendingTrooperRequest()]]
+            ['trooper_request' => [new PendingTrooperRequest]]
         );
 
         $this->assertTrue($validator->passes());
@@ -32,7 +32,7 @@ class PendingTrooperRequestTest extends TestCase
 
         $validator = Validator::make(
             ['trooper_request' => $trooper_request->id],
-            ['trooper_request' => [new PendingTrooperRequest()]]
+            ['trooper_request' => [new PendingTrooperRequest]]
         );
 
         $this->assertTrue($validator->passes());
@@ -44,7 +44,7 @@ class PendingTrooperRequestTest extends TestCase
 
         $validator = Validator::make(
             ['trooper_request' => $trooper_request],
-            ['trooper_request' => [new PendingTrooperRequest()]]
+            ['trooper_request' => [new PendingTrooperRequest]]
         );
 
         $this->assertTrue($validator->fails());
@@ -60,7 +60,7 @@ class PendingTrooperRequestTest extends TestCase
 
         $validator = Validator::make(
             ['trooper_request' => $trooper_request->id],
-            ['trooper_request' => [new PendingTrooperRequest()]]
+            ['trooper_request' => [new PendingTrooperRequest]]
         );
 
         $this->assertTrue($validator->fails());
@@ -74,7 +74,7 @@ class PendingTrooperRequestTest extends TestCase
     {
         $validator = Validator::make(
             ['trooper_request' => 999999],
-            ['trooper_request' => [new PendingTrooperRequest()]]
+            ['trooper_request' => [new PendingTrooperRequest]]
         );
 
         $this->assertTrue($validator->fails());
