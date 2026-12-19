@@ -18,13 +18,13 @@ class OrganizationObserverTest extends TestCase
         $parent = Organization::factory()->asOrganization()->create();
         $child = Organization::factory()->asRegion()->withParent($parent)->create();
 
-        $subject = new OrganizationObserver();
+        $subject = new OrganizationObserver;
 
         $subject->saved($child);
 
         $child->refresh();
 
-        $this->assertSame($parent->id . ':' . $child->id . ':', $child->{Organization::NODE_PATH});
+        $this->assertSame($parent->id.':'.$child->id.':', $child->{Organization::NODE_PATH});
         $this->assertSame(2, $child->{Organization::DEPTH});
     }
 }

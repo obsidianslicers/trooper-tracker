@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TIMELINE } from '../../resources/svelte/models/ShareCard';
 import {
-    cardStart,
     drawReelFrame,
     loadReelPhotos,
     reelFor,
@@ -63,8 +62,8 @@ describe('reelFor', () => {
 
         const starts = sceneStarts(reel);
         expect(starts[0]).toBe(0);
-        expect(cardStart(reel)).toBe(starts[11]);
-        expect(reelLength(reel)).toBeCloseTo(cardStart(reel) + TIMELINE.tagline + 1.3 + 4.5);
+        expect(reel.scenes[11].kind).toBe('card');
+        expect(reelLength(reel)).toBeCloseTo(starts[11] + TIMELINE.tagline + 1.3 + 4.5);
     });
 
     it('leaves out scenes with nothing to show', () => {

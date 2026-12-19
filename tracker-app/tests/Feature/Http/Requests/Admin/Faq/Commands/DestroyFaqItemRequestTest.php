@@ -29,18 +29,15 @@ class DestroyFaqItemRequestTest extends TestCase
     {
         $faq = Faq::factory()->create();
         $subject = new DestroyFaqItemRequest;
-        $subject->setUserResolver(fn() => $this->admin);
-        $subject->setRouteResolver(fn() => new class ($faq)
-        {
-            public function __construct(private readonly Faq $faq)
-                {
-                }
+        $subject->setUserResolver(fn () => $this->admin);
+        $subject->setRouteResolver(fn () => new class($faq) {
+            public function __construct(private readonly Faq $faq) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'item' ? $this->faq : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'item' ? $this->faq : $default;
+            }
+        });
 
         $this->assertTrue($subject->authorize());
     }
@@ -50,18 +47,15 @@ class DestroyFaqItemRequestTest extends TestCase
         $faq = Faq::factory()->create();
         $member = Trooper::factory()->asMember()->create();
         $subject = new DestroyFaqItemRequest;
-        $subject->setUserResolver(fn() => $member);
-        $subject->setRouteResolver(fn() => new class ($faq)
-        {
-            public function __construct(private readonly Faq $faq)
-                {
-                }
+        $subject->setUserResolver(fn () => $member);
+        $subject->setRouteResolver(fn () => new class($faq) {
+            public function __construct(private readonly Faq $faq) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'item' ? $this->faq : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'item' ? $this->faq : $default;
+            }
+        });
 
         $this->assertFalse($subject->authorize());
     }
@@ -69,14 +63,13 @@ class DestroyFaqItemRequestTest extends TestCase
     public function test_authorize_throws_when_item_missing(): void
     {
         $subject = new DestroyFaqItemRequest;
-        $subject->setUserResolver(fn() => $this->admin);
-        $subject->setRouteResolver(fn() => new class
-        {
+        $subject->setUserResolver(fn () => $this->admin);
+        $subject->setRouteResolver(fn () => new class {
             public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $default;
-                }
-            });
+            {
+                return $default;
+            }
+        });
 
         $this->expectException(AuthorizationException::class);
         $this->expectExceptionMessage('FAQ not found or unauthorized.');

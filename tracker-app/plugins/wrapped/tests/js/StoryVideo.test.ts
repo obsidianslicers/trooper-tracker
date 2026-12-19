@@ -6,6 +6,7 @@ import { WrappedStoryViewModel } from '../../resources/svelte/models/WrappedStor
 import { props } from './story';
 
 const reel = reelFor(new WrappedStoryViewModel(props()));
+let stream: { getTracks: () => unknown[]; addTrack: ReturnType<typeof vi.fn> };
 
 class FakeRecorder {
     ondataavailable: ((event: { data: Blob }) => void) | null = null;
@@ -23,10 +24,8 @@ beforeEach(() => {
         set: () => true,
     });
     HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as never;
-    (HTMLCanvasElement.prototype as unknown as { captureStream: () => unknown }).captureStream = () => ({
-        getTracks: () => [],
-        addTrack: vi.fn(),
-    });
+    stream = { getTracks: () => [], addTrack: vi.fn() };
+    (HTMLCanvasElement.prototype as unknown as { captureStream: () => unknown }).captureStream = () => stream;
 });
 
 function maker(supported: string[]) {
@@ -40,7 +39,6 @@ function maker(supported: string[]) {
         },
         isTypeSupported: (type) => supported.includes(type),
         createRecorder: () => recorder as unknown as MediaRecorder,
-        createAudio: () => null,
         loadPhoto: async () => ({}) as CanvasImageSource,
     });
 
@@ -61,6 +59,14 @@ describe('StoryVideoMaker', () => {
         expect(recorder.stop).toHaveBeenCalledOnce();
         expect(progress.at(-1)).toBe(1);
         expect(progress.length).toBe(Math.ceil(reelLength(reel) / 0.5) + 1);
+    });
+
+    it('records the picture only, with no sound track', async () => {
+        const { subject } = maker(['video/mp4']);
+
+        await subject.make(reel);
+
+        expect(stream.addTrack).not.toHaveBeenCalled();
     });
 
     it('falls back to WebM where MP4 cannot be recorded', async () => {

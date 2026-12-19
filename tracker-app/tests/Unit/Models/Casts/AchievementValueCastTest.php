@@ -13,10 +13,10 @@ class AchievementValueCastTest extends TestCase
 {
     public function test_number_type_is_cast_to_numeric_value(): void
     {
-        $subject = new AchievementValueCast();
+        $subject = new AchievementValueCast;
 
         $result = $subject->get(
-            new TrooperAchievement(),
+            new TrooperAchievement,
             TrooperAchievement::VALUE,
             '42',
             ['type' => AchievementType::TROOPER_SHIFTS->value]
@@ -27,10 +27,10 @@ class AchievementValueCastTest extends TestCase
 
     public function test_bool_type_is_cast_to_boolean_value(): void
     {
-        $subject = new AchievementValueCast();
+        $subject = new AchievementValueCast;
 
         $result = $subject->get(
-            new TrooperAchievement(),
+            new TrooperAchievement,
             TrooperAchievement::VALUE,
             '1',
             ['type' => AchievementType::FIRST_TROOP->value]
@@ -41,10 +41,10 @@ class AchievementValueCastTest extends TestCase
 
     public function test_set_converts_bool_type_to_string_flag(): void
     {
-        $subject = new AchievementValueCast();
+        $subject = new AchievementValueCast;
 
         $result = $subject->set(
-            new TrooperAchievement(),
+            new TrooperAchievement,
             TrooperAchievement::VALUE,
             true,
             ['type' => AchievementType::FIRST_TROOP->value]

@@ -24,16 +24,16 @@ class UpdateLastActiveMiddlewareTest extends TestCase
 
     private function run_middleware(Request $request): void
     {
-        (new UpdateLastActiveMiddleware())->handle($request, fn($req) => response('ok'));
+        (new UpdateLastActiveMiddleware)->handle($request, fn ($req) => response('ok'));
     }
 
     public function test_passes_through_unauthenticated_request_without_error(): void
     {
         $request = Request::create('/');
 
-        $response = (new UpdateLastActiveMiddleware())->handle(
+        $response = (new UpdateLastActiveMiddleware)->handle(
             $request,
-            fn($req) => response('ok')
+            fn ($req) => response('ok')
         );
 
         $this->assertSame('ok', $response->getContent());

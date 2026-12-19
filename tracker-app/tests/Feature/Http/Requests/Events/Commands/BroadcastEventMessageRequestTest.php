@@ -12,6 +12,7 @@ use App\Models\TrooperAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class BroadcastEventMessageRequestTest extends TestCase
@@ -44,21 +45,21 @@ class BroadcastEventMessageRequestTest extends TestCase
         BroadcastEventMessageRequest $request,
         ?Event $event
     ): void {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('event')
             ->andReturn($event);
         $mock_route->shouldReceive('parameter')
-            ->with('event', \Mockery::any())
+            ->with('event', Mockery::any())
             ->andReturn($event);
 
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_allows_moderator_to_update_event(): void
     {
         $subject = new BroadcastEventMessageRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->event);
 
         $this->assertTrue($subject->authorize());
@@ -70,7 +71,7 @@ class BroadcastEventMessageRequestTest extends TestCase
         $this->expectExceptionMessage('Event not found or unauthorized.');
 
         $subject = new BroadcastEventMessageRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();

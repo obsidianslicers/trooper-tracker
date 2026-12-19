@@ -13,6 +13,7 @@ use App\Models\TrooperAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class UpdateNoticeRequestTest extends TestCase
@@ -50,20 +51,20 @@ class UpdateNoticeRequestTest extends TestCase
      */
     private function setupMockedRoute(UpdateNoticeRequest $request, ?Notice $notice): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('notice')
             ->andReturn($notice);
         $mock_route->shouldReceive('parameter')
-            ->with('notice', \Mockery::any())
+            ->with('notice', Mockery::any())
             ->andReturn($notice);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new UpdateNoticeRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->notice);
 
         $this->assertTrue($subject->authorize());
@@ -75,7 +76,7 @@ class UpdateNoticeRequestTest extends TestCase
         $this->expectExceptionMessage('Notice not found or unauthorized.');
 
         $subject = new UpdateNoticeRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();

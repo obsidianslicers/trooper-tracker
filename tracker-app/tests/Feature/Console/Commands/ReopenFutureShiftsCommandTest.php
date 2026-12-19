@@ -27,7 +27,7 @@ class ReopenFutureShiftsCommandTest extends TestCase
      * Create a CLOSED shift whose end time is in the future, bypassing the
      * EventShiftObserver (which normally prevents this invalid state).
      *
-     * @param array<string, mixed> $attributes
+     * @param  array<string, mixed>  $attributes
      */
     private function createFutureClosedShift(array $attributes = []): EventShift
     {

@@ -19,6 +19,7 @@ use App\Models\TrooperCostume;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class UpdateTrooperSignUpRequestTest extends TestCase
@@ -85,20 +86,20 @@ class UpdateTrooperSignUpRequestTest extends TestCase
      */
     private function setupMockedRoute(UpdateTrooperSignUpRequest $request, ?EventTrooper $event_trooper): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('event_trooper')
             ->andReturn($event_trooper);
         $mock_route->shouldReceive('parameter')
-            ->with('event_trooper', \Mockery::any())
+            ->with('event_trooper', Mockery::any())
             ->andReturn($event_trooper);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_own_signup(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
 
         // Note: actual authorization depends on canUpdateCostume/canUpdateStatus methods
@@ -111,7 +112,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
         $this->expectExceptionMessage('EventTrooper not found or unauthorized.');
 
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();
@@ -120,7 +121,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_status_is_nullable(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
         $rules = $subject->rules();
 
@@ -131,7 +132,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_validates_status_is_valid_enum(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
 
         $validator = Validator::make(
@@ -148,7 +149,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_accepts_approved_status(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
 
         $validator = Validator::make(
@@ -164,7 +165,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_costume_id_is_nullable(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
         $rules = $subject->rules();
 
@@ -175,7 +176,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_backup_costume_id_is_nullable(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
         $rules = $subject->rules();
 
@@ -186,10 +187,10 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_accepts_none_sentinel_for_attending_without_costume(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
 
-        $validator = \Illuminate\Support\Facades\Validator::make(
+        $validator = Validator::make(
             [EventTrooper::COSTUME_ID => 'none'],
             $subject->rules()
         );
@@ -201,7 +202,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     {
         $other_costume = Costume::factory()->create(); // Different organization
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
 
         $validator = Validator::make(
@@ -218,7 +219,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
     public function test_rules_accepts_valid_costume_from_allowed_organization(): void
     {
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $this->setupMockedRoute($subject, $this->event_trooper);
 
         $validator = Validator::make(
@@ -279,7 +280,7 @@ class UpdateTrooperSignUpRequestTest extends TestCase
             ->create();
 
         $subject = new UpdateTrooperSignUpRequest;
-        $subject->setUserResolver(fn() => $authenticated_trooper);
+        $subject->setUserResolver(fn () => $authenticated_trooper);
         $this->setupMockedRoute($subject, $event_trooper);
 
         $assigned_costume_validator = Validator::make(

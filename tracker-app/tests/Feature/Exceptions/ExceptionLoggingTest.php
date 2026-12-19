@@ -28,7 +28,8 @@ class ExceptionLoggingTest extends TestCase
 
         Log::shouldHaveReceived('error')
             ->once()
-            ->withArgs(function (string $message, array $context): bool {
+            ->withArgs(function (string $message, array $context): bool
+            {
                 return $message === 'boom failure'
                     && $context['status_code'] === 500
                     && array_key_exists('url', $context)

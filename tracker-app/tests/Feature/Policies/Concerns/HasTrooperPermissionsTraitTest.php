@@ -15,8 +15,7 @@ class HasTrooperPermissionsTraitTest extends TestCase
 
     public function test_is_administrator_returns_true_only_for_administrator_role(): void
     {
-        $policy = new class
-        {
+        $policy = new class {
             use HasTrooperPermissionsTrait;
 
             public function checkAdministrator(Trooper $trooper): bool
@@ -34,8 +33,7 @@ class HasTrooperPermissionsTraitTest extends TestCase
 
     public function test_is_moderator_returns_true_only_for_moderator_role(): void
     {
-        $policy = new class
-        {
+        $policy = new class {
             use HasTrooperPermissionsTrait;
 
             public function checkModerator(Trooper $trooper): bool
@@ -53,8 +51,7 @@ class HasTrooperPermissionsTraitTest extends TestCase
 
     public function test_is_administrator_returns_false_when_administrator_is_retired(): void
     {
-        $policy = new class
-        {
+        $policy = new class {
             use HasTrooperPermissionsTrait;
 
             public function checkAdministrator(Trooper $trooper): bool
@@ -70,8 +67,7 @@ class HasTrooperPermissionsTraitTest extends TestCase
 
     public function test_is_moderator_returns_false_when_moderator_is_retired(): void
     {
-        $policy = new class
-        {
+        $policy = new class {
             use HasTrooperPermissionsTrait;
 
             public function checkModerator(Trooper $trooper): bool

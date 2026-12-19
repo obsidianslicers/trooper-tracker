@@ -6,9 +6,9 @@ namespace Tests\Unit\Messages\Reports\Queries;
 
 use App\Messages\Reports\Queries\GetEventTypeCount;
 use App\Models\Event;
-use App\Models\EventType;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
+use App\Models\EventType;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;

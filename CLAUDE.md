@@ -458,7 +458,7 @@ npm run test:e2e:parallel                 # Same, split over several app servers
 php artisan tracker:report-translations --strict  # Missing English lines / untranslated per language
 
 # Code quality
-composer pint:format                      # Format code (the folders CI checks; not tests/)
+composer pint:format                      # Format code (the folders CI checks)
 composer pint:test                        # What CI runs: fails on unformatted code
 
 # Schema changes (after running migrations)

@@ -50,7 +50,7 @@ class TrooperAchievementSeederTest extends TestCase
             EventShift::CHARITY_HOURS => 5,
         ]);
 
-        (new TrooperAchievementSeeder())->run();
+        (new TrooperAchievementSeeder)->run();
 
         $this->assertAchievementValue($trooper, AchievementType::DIRECT_FUNDS, 125);
         $this->assertAchievementValue($trooper, AchievementType::INDIRECT_FUNDS, 75);
@@ -66,7 +66,7 @@ class TrooperAchievementSeederTest extends TestCase
         $this->createAttendedTroop($most, Carbon::parse('2026-01-10 10:00:00'));
         $this->createAttendedTroop($most, Carbon::parse('2026-01-24 10:00:00'));
 
-        (new TrooperAchievementSeeder())->run();
+        (new TrooperAchievementSeeder)->run();
 
         $this->assertAchievementValue($most, AchievementType::TROOPER_RANK, 1);
         $this->assertAchievementValue($most, AchievementType::TROOPER_SHIFTS, 2);
@@ -83,7 +83,7 @@ class TrooperAchievementSeederTest extends TestCase
         //  ending on the 17th; range ends are midnight
         $this->createAttendedTroop($trooper, Carbon::parse('2026-01-10 10:00:00'));
 
-        (new TrooperAchievementSeeder())->run();
+        (new TrooperAchievementSeeder)->run();
 
         $milestone = TrooperAchievement::where(TrooperAchievement::TROOPER_ID, $trooper->id)
             ->where(TrooperAchievement::TYPE, AchievementType::FIRST_TROOP)
@@ -109,7 +109,7 @@ class TrooperAchievementSeederTest extends TestCase
             TrooperAchievement::ACHIEVEMENT_DATE => '2020-05-05',
         ]);
 
-        (new TrooperAchievementSeeder())->run();
+        (new TrooperAchievementSeeder)->run();
 
         $milestone = TrooperAchievement::where(TrooperAchievement::TROOPER_ID, $trooper->id)
             ->where(TrooperAchievement::TYPE, AchievementType::FIRST_TROOP)
@@ -163,7 +163,7 @@ class TrooperAchievementSeederTest extends TestCase
         $this->createAttendedTroop($trooper, Carbon::parse('2026-01-11 10:00:00'), [EventShift::CHARITY_HOURS => 3], $uncounted->id);
         $this->createAttendedTroop($other, Carbon::parse('2026-01-11 10:00:00'), [], $uncounted->id);
 
-        (new TrooperAchievementSeeder())->run();
+        (new TrooperAchievementSeeder)->run();
 
         $this->assertAchievementValue($trooper, AchievementType::TROOPER_SHIFTS, 1);
         $this->assertAchievementValue($trooper, AchievementType::VOLUNTEER_HOURS, 6);

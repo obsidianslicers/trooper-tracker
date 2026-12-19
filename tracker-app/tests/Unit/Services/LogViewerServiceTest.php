@@ -117,7 +117,7 @@ class LogViewerServiceTest extends TestCase
     }
 
     /**
-     * @param array<int, string> $lines
+     * @param  array<int, string>  $lines
      */
     private function writeLog(string $name, array $lines): void
     {

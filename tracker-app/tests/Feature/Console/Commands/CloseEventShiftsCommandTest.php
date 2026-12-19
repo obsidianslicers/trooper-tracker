@@ -333,7 +333,7 @@ class CloseEventShiftsCommandTest extends TestCase
         $this->artisan('tracker:close-event-shifts')->assertExitCode(0);
 
         $this->assertNotNull($shift->refresh()->last_notified_at);
-        $this->assertFalse((new GetEventShiftsToRemind())->handle()->contains($shift));
+        $this->assertFalse((new GetEventShiftsToRemind)->handle()->contains($shift));
     }
 
     /**

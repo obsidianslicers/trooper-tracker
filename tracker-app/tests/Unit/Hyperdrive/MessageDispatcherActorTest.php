@@ -31,9 +31,7 @@ final class MessageDispatcherActorTest extends TestCase
 
 final class TestActorMessage extends Message
 {
-    public function __construct(public Actor $actor)
-    {
-    }
+    public function __construct(public Actor $actor) {}
 
     public function handle(): Actor
     {

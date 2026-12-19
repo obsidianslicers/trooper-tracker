@@ -29,18 +29,15 @@ class UpdateFaqSectionRequestTest extends TestCase
     {
         $section = FaqSection::factory()->create();
         $subject = new UpdateFaqSectionRequest;
-        $subject->setUserResolver(fn() => $this->admin);
-        $subject->setRouteResolver(fn() => new class ($section)
-        {
-            public function __construct(private readonly FaqSection $section)
-                {
-                }
+        $subject->setUserResolver(fn () => $this->admin);
+        $subject->setRouteResolver(fn () => new class($section) {
+            public function __construct(private readonly FaqSection $section) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'section' ? $this->section : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'section' ? $this->section : $default;
+            }
+        });
 
         $this->assertTrue($subject->authorize());
     }
@@ -50,18 +47,15 @@ class UpdateFaqSectionRequestTest extends TestCase
         $section = FaqSection::factory()->create();
         $member = Trooper::factory()->asMember()->create();
         $subject = new UpdateFaqSectionRequest;
-        $subject->setUserResolver(fn() => $member);
-        $subject->setRouteResolver(fn() => new class ($section)
-        {
-            public function __construct(private readonly FaqSection $section)
-                {
-                }
+        $subject->setUserResolver(fn () => $member);
+        $subject->setRouteResolver(fn () => new class($section) {
+            public function __construct(private readonly FaqSection $section) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'section' ? $this->section : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'section' ? $this->section : $default;
+            }
+        });
 
         $this->assertFalse($subject->authorize());
     }

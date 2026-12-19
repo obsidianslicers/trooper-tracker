@@ -45,8 +45,8 @@ export type GalleryPhoto = {
 /** AchievementsPageData. */
 export type AchievementsPageData = { days: number; achievements: RecentAchievement[] };
 
-/** AwardsPageData. */
-export type AwardsPageData = { days: number; awards: RecentAward[] };
+/** AwardsPageData. `days` is null for all time. */
+export type AwardsPageData = { days: number | null; awards: PaginatedResource<RecentAward> };
 
 /** CommandStaffPageData. */
 export type CommandStaffPageData = { troopers: CommandStaffMember[] };

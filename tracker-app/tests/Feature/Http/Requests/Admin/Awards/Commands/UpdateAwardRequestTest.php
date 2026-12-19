@@ -12,6 +12,7 @@ use App\Models\TrooperAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class UpdateAwardRequestTest extends TestCase
@@ -49,20 +50,20 @@ class UpdateAwardRequestTest extends TestCase
      */
     private function setupMockedRoute(UpdateAwardRequest $request, ?Award $award): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('award')
             ->andReturn($award);
         $mock_route->shouldReceive('parameter')
-            ->with('award', \Mockery::any())
+            ->with('award', Mockery::any())
             ->andReturn($award);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new UpdateAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->award);
 
         $this->assertTrue($subject->authorize());
@@ -74,7 +75,7 @@ class UpdateAwardRequestTest extends TestCase
         $this->expectExceptionMessage('Award not found or unauthorized.');
 
         $subject = new UpdateAwardRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();

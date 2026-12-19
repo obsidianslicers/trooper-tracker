@@ -9,6 +9,7 @@ use App\Models\Organization;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class StoreOrganizationRequestTest extends TestCase
@@ -33,20 +34,20 @@ class StoreOrganizationRequestTest extends TestCase
      */
     private function setupMockedRoute(StoreOrganizationRequest $request, ?Organization $parent): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('parent')
             ->andReturn($parent);
         $mock_route->shouldReceive('parameter')
-            ->with('parent', \Mockery::any())
+            ->with('parent', Mockery::any())
             ->andReturn($parent);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_admin(): void
     {
         $subject = new StoreOrganizationRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $this->assertTrue($subject->authorize());
     }
@@ -55,7 +56,7 @@ class StoreOrganizationRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new StoreOrganizationRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
 
         $this->assertFalse($subject->authorize());
     }
