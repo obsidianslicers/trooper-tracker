@@ -47,26 +47,38 @@ class GetTrooperAchievementsTest extends TestCase
         $this->assertSame(AchievementType::FIRST_TROOP, $result->first()->type);
     }
 
-    public function test_handle_loads_organization_for_club_scoped_milestones(): void
+    public function test_handle_leaves_out_club_milestones_of_a_trooper_with_one_club(): void
     {
         $trooper = Trooper::factory()->asMember()->create();
-        $organization = Organization::factory()->asOrganization()->withName('501st Legion')->create();
-
-        TrooperAchievement::factory()
-            ->forTrooper($trooper)
-            ->forOrganization($organization)
-            ->withType(AchievementType::FIRST_TROOP)
-            ->earnedOn(Carbon::now()->subDays(2))
-            ->create([TrooperAchievement::VALUE => true]);
+        $legion = Organization::factory()->asOrganization()->withName('501st Legion')->create();
+        $this->firstTroop($trooper);
+        $this->firstTroop($trooper, $legion);
 
         $result = (new GetTrooperAchievements(30))->handle();
 
-        $this->assertCount(1, $result);
-        $this->assertTrue($result->first()->relationLoaded('organization'));
         $this->assertSame(
-            '501st Legion: First Troop - Combat Readiness Citation',
-            $result->first()->display_description,
+            ['First Troop - Combat Readiness Citation'],
+            $result->pluck('display_description')->all(),
         );
+    }
+
+    public function test_handle_names_the_club_for_a_trooper_with_several_clubs(): void
+    {
+        $trooper = Trooper::factory()->asMember()->create();
+        $legion = Organization::factory()->asOrganization()->withName('501st Legion')->create();
+        $rebel = Organization::factory()->asOrganization()->withName('Rebel Legion')->create();
+        $this->firstTroop($trooper);
+        $this->firstTroop($trooper, $legion);
+        // Earned before the lookback: still a second club.
+        $this->firstTroop($trooper, $rebel, days_ago: 90);
+
+        $result = (new GetTrooperAchievements(30))->handle();
+
+        $this->assertTrue($result->first()->relationLoaded('organization'));
+        $this->assertEqualsCanonicalizing([
+            'All clubs: First Troop - Combat Readiness Citation',
+            '501st Legion: First Troop - Combat Readiness Citation',
+        ], $result->pluck('display_description')->all());
     }
 
     public function test_handle_orders_milestones_by_achievement_date_descending(): void
@@ -91,5 +103,17 @@ class GetTrooperAchievementsTest extends TestCase
             $result->last()->achievement_date->timestamp,
             $result->first()->achievement_date->timestamp,
         );
+    }
+
+    private function firstTroop(Trooper $trooper, ?Organization $organization = null, int $days_ago = 2): void
+    {
+        TrooperAchievement::factory()
+            ->forTrooper($trooper)
+            ->withType(AchievementType::FIRST_TROOP)
+            ->earnedOn(Carbon::now()->subDays($days_ago))
+            ->create([
+                TrooperAchievement::VALUE => true,
+                TrooperAchievement::ORGANIZATION_ID => $organization?->id,
+            ]);
     }
 }

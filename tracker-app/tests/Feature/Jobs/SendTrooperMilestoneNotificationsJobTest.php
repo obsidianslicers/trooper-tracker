@@ -317,4 +317,32 @@ class SendTrooperMilestoneNotificationsJobTest extends TestCase
 
         Notification::assertSentToTimes($admin, TrooperMilestoneNotification::class, 1);
     }
+
+    public function test_handle_leaves_out_repeated_club_milestones_but_marks_them_as_sent(): void
+    {
+        Notification::fake();
+
+        $org = Organization::factory()->create();
+        $trooper = Trooper::factory()->asMember()->create();
+        TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($org)->asMember()->create();
+
+        $overall = TrooperAchievement::factory()->forTrooper($trooper)->create();
+        $repeat = TrooperAchievement::factory()->forTrooper($trooper)->forOrganization($org)->create();
+
+        $admin = Trooper::factory()->asSystemOwner()->withEmail('in@example.com')->create();
+        TrooperAssignment::factory()
+            ->forTrooper($admin)
+            ->forOrganization($org)
+            ->withShouldNotify(true)
+            ->create();
+
+        (new SendTrooperMilestoneNotificationsJob)->handle();
+
+        Notification::assertSentTo(
+            $admin,
+            TrooperMilestoneNotification::class,
+            fn (TrooperMilestoneNotification $notification): bool => $notification->toArray($admin)['achievement_ids'] === [$overall->id],
+        );
+        $this->assertNotNull($repeat->fresh()->notification_sent_at);
+    }
 }

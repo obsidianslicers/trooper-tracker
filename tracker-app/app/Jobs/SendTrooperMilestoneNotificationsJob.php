@@ -37,6 +37,7 @@ class SendTrooperMilestoneNotificationsJob implements ShouldQueue
             ->pluck('value');
 
         $achievements = TrooperAchievement::query()
+            ->withClubCount()
             ->whereNull(TrooperAchievement::NOTIFICATION_SENT_AT)
             ->whereIn(TrooperAchievement::TYPE, $milestone_types)
             ->with([
@@ -64,7 +65,10 @@ class SendTrooperMilestoneNotificationsJob implements ShouldQueue
                 ->whereKey($achievements->modelKeys())
                 ->update([TrooperAchievement::NOTIFICATION_SENT_AT => now()]);
 
-            $this->notifyRecipients($achievements);
+            // Repeats are marked above too, or they would stay pending forever.
+            $this->notifyRecipients(
+                $achievements->reject(fn (TrooperAchievement $achievement): bool => $achievement->repeatsOverallMilestone()),
+            );
         });
     }
 
