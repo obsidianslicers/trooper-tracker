@@ -61,6 +61,7 @@ return [
     'No Attached Costumes ... Yet!' => 'No Attached Costumes ... Yet!',
     'No Awards ... Yet!' => 'No Awards ... Yet!',
     'No awards found in the last :days days.' => 'No awards found in the last :days days.',
+    'No awards have been given yet.' => 'No awards have been given yet.',
     'No command staff found.' => 'No command staff found.',
     'No costume deployments found.' => 'No costume deployments found.',
     'No Donations ... Yet!' => 'No Donations ... Yet!',

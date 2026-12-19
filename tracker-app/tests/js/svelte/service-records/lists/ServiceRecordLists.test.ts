@@ -16,6 +16,7 @@ import Achievements from '../../../../../resources/svelte/pages/service-records/
 import Awards from '../../../../../resources/svelte/pages/service-records/Awards.svelte';
 import CommandStaff from '../../../../../resources/svelte/pages/service-records/CommandStaff.svelte';
 import PhotoGallery from '../../../../../resources/svelte/pages/service-records/PhotoGallery.svelte';
+import type { PageLink } from '../../../../../resources/svelte/lib/domains/types.svelte';
 import type {
     AchievementsPageData,
     AwardsPageData,
@@ -45,21 +46,48 @@ describe('Achievements', () => {
 });
 
 describe('Awards', () => {
+    const award = {
+        id: 1, award: 'Trooper of the Year', organization: '501st Legion', logo_url: '/logo.png',
+        trooper_name: 'TK-421', trooper_url: '/sr/1', date: 'Jan 5, 2026',
+    };
+    const props = (days: number | null, data = [award], links: PageLink[] = []): AwardsPageData => ({
+        days,
+        awards: { data, meta: { links } },
+    });
+
     it('lists the award, club and trooper', () => {
-        const props: AwardsPageData = {
-            days: 30,
-            awards: [{ id: 1, award: 'Trooper of the Year', organization: '501st Legion', logo_url: '/logo.png', trooper_name: 'TK-421', trooper_url: '/sr/1', date: 'Jan 5, 2026' }],
-        };
-        render(Awards, props);
+        render(Awards, props(30));
 
         expect(screen.getAllByText('Trooper of the Year').length).toBeGreaterThan(0);
         expect(screen.getAllByText('501st Legion').length).toBeGreaterThan(0);
     });
 
+    it('links to older pages, and goes back to the first page when the period changes', () => {
+        window.history.replaceState({}, '', '/service-records/awards?days=all&page=2');
+        render(Awards, props(null, [award], [
+            { url: '/a?days=all&page=1', label: 'Previous', active: false },
+            { url: '/a?days=all&page=1', label: '1', active: false },
+            { url: null, label: '2', active: true },
+            { url: '/a?days=all&page=3', label: '3', active: false },
+            { url: '/a?days=all&page=3', label: 'Next', active: false },
+        ]));
+
+        expect(screen.getByRole('link', { name: 'Next' }).getAttribute('href')).toBe('/a?days=all&page=3');
+        expect(screen.getByText('All Time').classList.contains('active')).toBe(true);
+        expect(screen.getByText('90D').getAttribute('href')).toBe('/service-records/awards?days=90');
+        window.history.replaceState({}, '', '/');
+    });
+
     it('says when nothing was awarded in the period', () => {
-        render(Awards, { days: 90, awards: [] });
+        render(Awards, props(90, []));
 
         expect(screen.getByText('No awards found in the last 90 days.')).toBeTruthy();
+    });
+
+    it('says when nothing was ever awarded', () => {
+        render(Awards, props(null, []));
+
+        expect(screen.getByText('No awards have been given yet.')).toBeTruthy();
     });
 });
 

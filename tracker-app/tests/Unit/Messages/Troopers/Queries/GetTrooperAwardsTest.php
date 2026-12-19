@@ -11,6 +11,7 @@ use App\Models\Organization;
 use App\Models\Trooper;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\Paginator;
 use Tests\TestCase;
 
 class GetTrooperAwardsTest extends TestCase
@@ -68,5 +69,32 @@ class GetTrooperAwardsTest extends TestCase
             $result->last()->award_date->timestamp,
             $result->first()->award_date->timestamp,
         );
+    }
+
+    public function test_handle_pages_through_every_award_when_there_is_no_lookback(): void
+    {
+        $award = Award::factory()->withOrganization(Organization::factory()->asOrganization()->create())->create();
+        $recipients = Trooper::factory()->asMember()->count(3)->create();
+
+        //  given on the same day, long ago: each shows up once across the pages
+        foreach ($recipients as $recipient)
+        {
+            AwardTrooper::factory()->forAward($award)->forTrooper($recipient)->onDate('2010-05-01')->create();
+        }
+
+        $seen = collect();
+
+        foreach ([1 => 2, 2 => 1] as $page => $expected_count)
+        {
+            Paginator::currentPageResolver(fn (): int => $page);
+
+            $result = (new GetTrooperAwards(null, page_size: 2))->handle();
+
+            $this->assertCount($expected_count, $result);
+            $this->assertSame(3, $result->total());
+            $seen->push(...$result->pluck(AwardTrooper::TROOPER_ID));
+        }
+
+        $this->assertEqualsCanonicalizing($recipients->modelKeys(), $seen->all());
     }
 }

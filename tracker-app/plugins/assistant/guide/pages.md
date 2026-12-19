@@ -155,8 +155,9 @@ Achievements troopers earned recently, with the date each was earned. A member's
 are on their service record.
 
 ## awards
-Awards given to troopers recently, with the date and the recipient. A member's own awards are on
-their service record, Awards tab.
+Awards given to troopers in the last 360 days, with the date and the recipient, newest first. Pick a
+shorter period, or "All Time" and the page numbers below the list for older awards. A member's own
+awards are on their service record, Awards tab.
 
 ## command_staff
 Who is on command staff, with each person's role and the clubs they look after. Use it to find
