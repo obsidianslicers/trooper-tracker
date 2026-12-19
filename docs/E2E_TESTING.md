@@ -203,7 +203,7 @@ The `account` persona (`E2E Account Trooper`) owns these changes.
 |------|--------|
 | A trooper's record: troops per club, History, Awards and Costumes tabs; Edit link only for Command Staff | ✅ |
 | Leaderboard; a top costume's rankings | ✅ |
-| Awards and achievements from the last 30 days; Command Staff page | ✅ |
+| Awards from the last 360 days, achievements from the last 30; Command Staff page | ✅ |
 | Missing Credit: assign a club, the troop then counts on the record | ✅ |
 | Reports dashboard (day ranges), Event Summary, Event Types Counts, Troopers Without Activity, Status Change Log | ✅ |
 | Leaderboard narrowed to a club; Trooper Event Summary by club and its CSV; Donation Event Summary with "charity data only"; Costume Used Most (MySQL only, see above) | ✅ |

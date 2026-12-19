@@ -9,13 +9,13 @@ use App\Messages\Troopers\Queries\GetTrooperAwards;
 use Hyperdrive\Message;
 
 /**
- * Awards given to troopers in the last few days.
+ * Awards given to troopers lately. The default is the longest range, since clubs give few awards.
  *
- * @method static array<string, mixed> call(?int $days = 30)
+ * @method static array<string, mixed> call(?int $days = 360)
  */
 final class AwardsPageData extends Message
 {
-    public function __construct(private readonly ?int $days = 30) {}
+    public function __construct(private readonly ?int $days = 360) {}
 
     /**
      * @return array<string, mixed>

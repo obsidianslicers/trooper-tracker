@@ -38,13 +38,13 @@ class ShowAwardsControllerTest extends TestCase
 
         $messages->assertCalled(
             GetTrooperAwards::class,
-            fn (array $params): bool => $params['lookback'] === 30
+            fn (array $params): bool => $params['lookback'] === 360
         );
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page): Assert => $page
             ->component('service-records/Awards')
-            ->where('days', 30)
+            ->where('days', 360)
             ->has('awards', 1)
             ->where('awards.0.award', $award_troopers->first()->award->name)
             ->where('awards.0.trooper_name', $award_troopers->first()->trooper->display_name));
