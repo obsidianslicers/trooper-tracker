@@ -17,21 +17,21 @@ class TheLegionMemberLookupServiceTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        $this->subject = new TheLegionMemberLookupService();
+        $this->subject = new TheLegionMemberLookupService;
     }
 
     public function test_lookup_returns_member_data_when_api_succeeds(): void
     {
         Http::fake([
             'api.501st.com/*' => Http::response([
-                'legionId'         => 1234,
+                'legionId' => 1234,
                 'formattedLegionId' => 'TK 1234',
-                'fullName'         => 'John Trooper',
-                'memberStatus'     => 'Active',
-                'memberStanding'   => 'Good',
-                'memberApproved'   => 'YES',
-                'garrisonName'     => 'Dune Sea Garrison',
-                'profileUrl'       => 'https://www.501st.com/members/1234',
+                'fullName' => 'John Trooper',
+                'memberStatus' => 'Active',
+                'memberStanding' => 'Good',
+                'memberApproved' => 'YES',
+                'garrisonName' => 'Dune Sea Garrison',
+                'profileUrl' => 'https://www.501st.com/members/1234',
                 'primaryThumbnail' => 'https://www.501st.com/thumbs/1234.jpg',
             ], 200),
         ]);
@@ -98,9 +98,9 @@ class TheLegionMemberLookupServiceTest extends TestCase
     {
         Http::fake([
             'api.501st.com/*' => Http::response([
-                'legionId'        => 5678,
+                'legionId' => 5678,
                 'formattedLegionId' => 'TK 5678',
-                'memberApproved'  => 'NO',
+                'memberApproved' => 'NO',
             ], 200),
         ]);
 
@@ -114,9 +114,9 @@ class TheLegionMemberLookupServiceTest extends TestCase
     {
         Http::fake([
             'api.501st.com/*' => Http::response([
-                'legionId'        => 1234,
+                'legionId' => 1234,
                 'formattedLegionId' => 'TK 1234',
-                'memberApproved'  => 'YES',
+                'memberApproved' => 'YES',
             ], 200),
         ]);
 
@@ -145,7 +145,7 @@ class TheLegionMemberLookupServiceTest extends TestCase
         Http::fake([
             'api.501st.com/*' => Http::response([
                 'formattedLegionId' => 'TK 7777',
-                'memberApproved'    => 'YES',
+                'memberApproved' => 'YES',
             ], 200),
         ]);
 

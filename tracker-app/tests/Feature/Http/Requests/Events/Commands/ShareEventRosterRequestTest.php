@@ -12,6 +12,7 @@ use App\Models\TrooperAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class ShareEventRosterRequestTest extends TestCase
@@ -49,20 +50,20 @@ class ShareEventRosterRequestTest extends TestCase
      */
     private function setupMockedRoute(ShareEventRosterRequest $request, ?Event $event): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('event')
             ->andReturn($event);
         $mock_route->shouldReceive('parameter')
-            ->with('event', \Mockery::any())
+            ->with('event', Mockery::any())
             ->andReturn($event);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new ShareEventRosterRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->event);
 
         $this->assertTrue($subject->authorize());
@@ -72,7 +73,7 @@ class ShareEventRosterRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new ShareEventRosterRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
         $this->setupMockedRoute($subject, $this->event);
 
         $this->assertFalse($subject->authorize());
@@ -84,7 +85,7 @@ class ShareEventRosterRequestTest extends TestCase
         $this->expectExceptionMessage('Event not found or unauthorized.');
 
         $subject = new ShareEventRosterRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();

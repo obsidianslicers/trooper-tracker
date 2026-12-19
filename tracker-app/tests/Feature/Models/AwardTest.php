@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Models;
 
 use App\Models\Award;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AwardTest extends TestCase

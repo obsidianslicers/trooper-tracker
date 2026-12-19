@@ -31,18 +31,15 @@ class DestroyFaqSectionRequestTest extends TestCase
     {
         $section = FaqSection::factory()->create();
         $subject = new DestroyFaqSectionRequest;
-        $subject->setUserResolver(fn() => $this->admin);
-        $subject->setRouteResolver(fn() => new class ($section)
-        {
-            public function __construct(private readonly FaqSection $section)
-                {
-                }
+        $subject->setUserResolver(fn () => $this->admin);
+        $subject->setRouteResolver(fn () => new class($section) {
+            public function __construct(private readonly FaqSection $section) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'section' ? $this->section : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'section' ? $this->section : $default;
+            }
+        });
 
         $this->assertTrue($subject->authorize());
     }
@@ -52,18 +49,15 @@ class DestroyFaqSectionRequestTest extends TestCase
         $section = FaqSection::factory()->create();
         $member = Trooper::factory()->asMember()->create();
         $subject = new DestroyFaqSectionRequest;
-        $subject->setUserResolver(fn() => $member);
-        $subject->setRouteResolver(fn() => new class ($section)
-        {
-            public function __construct(private readonly FaqSection $section)
-                {
-                }
+        $subject->setUserResolver(fn () => $member);
+        $subject->setRouteResolver(fn () => new class($section) {
+            public function __construct(private readonly FaqSection $section) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'section' ? $this->section : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'section' ? $this->section : $default;
+            }
+        });
 
         $this->assertFalse($subject->authorize());
     }
@@ -71,14 +65,13 @@ class DestroyFaqSectionRequestTest extends TestCase
     public function test_authorize_throws_when_section_missing(): void
     {
         $subject = new DestroyFaqSectionRequest;
-        $subject->setUserResolver(fn() => $this->admin);
-        $subject->setRouteResolver(fn() => new class
-        {
+        $subject->setUserResolver(fn () => $this->admin);
+        $subject->setRouteResolver(fn () => new class {
             public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $default;
-                }
-            });
+            {
+                return $default;
+            }
+        });
 
         $this->expectException(AuthorizationException::class);
         $this->expectExceptionMessage('FAQ section not found or unauthorized.');
@@ -92,17 +85,14 @@ class DestroyFaqSectionRequestTest extends TestCase
         Faq::factory()->withSection($section)->count(2)->create();
 
         $subject = new DestroyFaqSectionRequest;
-        $subject->setRouteResolver(fn() => new class ($section)
-        {
-            public function __construct(private readonly FaqSection $section)
-                {
-                }
+        $subject->setRouteResolver(fn () => new class($section) {
+            public function __construct(private readonly FaqSection $section) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'section' ? $this->section : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'section' ? $this->section : $default;
+            }
+        });
 
         $rules = $subject->rules();
         $validator = Validator::make([], []);
@@ -121,17 +111,14 @@ class DestroyFaqSectionRequestTest extends TestCase
         $section = FaqSection::factory()->create();
 
         $subject = new DestroyFaqSectionRequest;
-        $subject->setRouteResolver(fn() => new class ($section)
-        {
-            public function __construct(private readonly FaqSection $section)
-                {
-                }
+        $subject->setRouteResolver(fn () => new class($section) {
+            public function __construct(private readonly FaqSection $section) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'section' ? $this->section : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'section' ? $this->section : $default;
+            }
+        });
 
         $rules = $subject->rules();
         $validator = Validator::make([], []);
@@ -141,4 +128,3 @@ class DestroyFaqSectionRequestTest extends TestCase
         $this->assertFalse($validator->errors()->has('section'));
     }
 }
-

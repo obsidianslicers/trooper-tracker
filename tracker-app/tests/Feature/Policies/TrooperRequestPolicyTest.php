@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Policies;
 
-use App\Models\TrooperRequest;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
+use App\Models\TrooperRequest;
 use App\Policies\TrooperRequestPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

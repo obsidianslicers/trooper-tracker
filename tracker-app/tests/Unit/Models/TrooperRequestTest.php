@@ -13,7 +13,7 @@ class TrooperRequestTest extends TestCase
 {
     public function test_organization_relationship_uses_organization_foreign_key(): void
     {
-        $subject = new TrooperRequest();
+        $subject = new TrooperRequest;
 
         $result = $subject->organization();
 
@@ -24,7 +24,7 @@ class TrooperRequestTest extends TestCase
 
     public function test_primary_organization_relationship_uses_primary_organization_foreign_key(): void
     {
-        $subject = new TrooperRequest();
+        $subject = new TrooperRequest;
 
         $result = $subject->primary_organization();
 

@@ -17,8 +17,8 @@ use App\Models\OrganizationCostume;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
 use App\Models\TrooperCostume;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Tests\TestCase;
@@ -723,7 +723,7 @@ class EventTrooperTest extends TestCase
             ->forTrooper($trooper)
             ->state([
                 EventTrooper::COSTUME_ID => $handler_costume->id,
-                    // Simulate observer having filtered to only org1 via can_attend
+                // Simulate observer having filtered to only org1 via can_attend
                 EventTrooper::COSTUME_ORGANIZATION_IDS => [$org1->id],
             ])
             ->create();
@@ -764,7 +764,7 @@ class EventTrooperTest extends TestCase
     {
         $trooper = Trooper::factory()->create();
         $approved_org = Organization::factory()->create();
-        $other_org    = Organization::factory()->create();
+        $other_org = Organization::factory()->create();
 
         TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($approved_org)->asMember()->create();
         TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($other_org)->asMember()->create();

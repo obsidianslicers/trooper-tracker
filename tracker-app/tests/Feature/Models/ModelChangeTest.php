@@ -6,8 +6,8 @@ namespace Tests\Feature\Models;
 
 use App\Models\ModelChange;
 use App\Models\Trooper;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ModelChangeTest extends TestCase

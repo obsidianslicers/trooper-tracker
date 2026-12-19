@@ -12,7 +12,7 @@ class InputErrorTest extends TestCase
 {
     public function test_it_renders_nothing_when_no_error_exists(): void
     {
-        $errors = new ViewErrorBag();
+        $errors = new ViewErrorBag;
         view()->share('errors', $errors);
 
         $subject = Blade::render('<x-input-error property="event_name" />');
@@ -22,8 +22,8 @@ class InputErrorTest extends TestCase
 
     public function test_it_renders_error_message_when_error_exists(): void
     {
-        $errors = new ViewErrorBag();
-        $messageBag = new \Illuminate\Support\MessageBag();
+        $errors = new ViewErrorBag;
+        $messageBag = new \Illuminate\Support\MessageBag;
         $messageBag->add('event_name', 'The event name is required.');
         $errors->put('default', $messageBag);
         view()->share('errors', $errors);

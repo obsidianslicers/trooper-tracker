@@ -185,7 +185,7 @@ class CreateTrooperRequestRequestTest extends TestCase
     private function makeRequest(Trooper $trooper, array $payload = []): CreateTrooperRequestRequest
     {
         $subject = new CreateTrooperRequestRequest;
-        $subject->setUserResolver(fn() => $trooper);
+        $subject->setUserResolver(fn () => $trooper);
         $subject->merge($payload);
 
         return $subject;

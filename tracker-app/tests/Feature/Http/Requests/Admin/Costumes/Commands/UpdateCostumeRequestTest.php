@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Requests\Admin\Costumes\Commands;
 
-use App\Enums\OrganizationType;
 use App\Http\Requests\Admin\Costumes\Commands\UpdateCostumeRequest;
 use App\Models\Costume;
 use App\Models\Organization;
@@ -12,6 +11,7 @@ use App\Models\Trooper;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class UpdateCostumeRequestTest extends TestCase
@@ -36,20 +36,20 @@ class UpdateCostumeRequestTest extends TestCase
      */
     private function setupMockedRoute(UpdateCostumeRequest $request, ?Costume $costume): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('costume')
             ->andReturn($costume);
         $mock_route->shouldReceive('parameter')
-            ->with('costume', \Mockery::any())
+            ->with('costume', Mockery::any())
             ->andReturn($costume);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_admin(): void
     {
         $subject = new UpdateCostumeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $this->setupMockedRoute($subject, $this->costume);
 
         $this->assertTrue($subject->authorize());
@@ -59,7 +59,7 @@ class UpdateCostumeRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new UpdateCostumeRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
         $this->setupMockedRoute($subject, $this->costume);
 
         $this->assertFalse($subject->authorize());
@@ -71,7 +71,7 @@ class UpdateCostumeRequestTest extends TestCase
         $this->expectExceptionMessage('Costume not found or unauthorized.');
 
         $subject = new UpdateCostumeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();

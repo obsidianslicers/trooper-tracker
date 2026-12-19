@@ -41,7 +41,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_requires_legal_name(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Trooper::LEGAL_NAME, $rules);
@@ -51,7 +51,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_requires_email(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Trooper::EMAIL, $rules);
@@ -61,7 +61,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_validates_email_format(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::EMAIL => 'not-an-email',
@@ -74,7 +74,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_allows_same_email_for_current_user(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::EMAIL => $this->trooper->email,
@@ -87,7 +87,7 @@ class SetUpTrooperRequestTest extends TestCase
     {
         $other_trooper = Trooper::factory()->asMember()->create();
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::EMAIL => $other_trooper->email,
@@ -100,7 +100,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_requires_notification_frequency(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Trooper::NOTIFICATION_FREQUENCY, $rules);
@@ -110,7 +110,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_validates_notification_frequency_is_valid_enum(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::NOTIFICATION_FREQUENCY => 'invalid-frequency',
@@ -123,7 +123,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_accepts_instant_notification_frequency(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::NOTIFICATION_FREQUENCY => NotificationFrequency::INSTANT->value,
@@ -135,7 +135,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_accepts_daily_notification_frequency(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::NOTIFICATION_FREQUENCY => NotificationFrequency::DAILY->value,
@@ -147,7 +147,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_accepts_never_notification_frequency(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::NOTIFICATION_FREQUENCY => NotificationFrequency::NEVER->value,
@@ -159,7 +159,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_requires_theme(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Trooper::THEME, $rules);
@@ -169,7 +169,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_validates_theme_is_valid_enum(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::THEME => 'invalid-theme',
@@ -182,7 +182,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_accepts_sith_theme(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::THEME => TrooperTheme::SITH->value,
@@ -194,7 +194,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_validates_theme_max_length(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::THEME => str_repeat('a', 17),
@@ -209,7 +209,7 @@ class SetUpTrooperRequestTest extends TestCase
         [$organization, , $leaf_unit] = $this->create_organization_tree($this->base_organization_path);
 
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             'organizations' => [
@@ -227,7 +227,7 @@ class SetUpTrooperRequestTest extends TestCase
         [$organization] = $this->create_organization_tree($this->base_organization_path);
 
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             'organizations' => [
@@ -242,9 +242,9 @@ class SetUpTrooperRequestTest extends TestCase
 
     public function test_rules_validates_email_max_length(): void
     {
-        $long_email = str_repeat('a', 250) . '@example.com';
+        $long_email = str_repeat('a', 250).'@example.com';
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::EMAIL => $long_email,
@@ -257,7 +257,7 @@ class SetUpTrooperRequestTest extends TestCase
     public function test_rules_validates_legal_name_max_length(): void
     {
         $subject = new SetUpTrooperRequest;
-        $subject->setUserResolver(fn() => $this->trooper);
+        $subject->setUserResolver(fn () => $this->trooper);
 
         $validator = Validator::make($this->valid_payload([
             Trooper::LEGAL_NAME => str_repeat('a', 257),
@@ -274,29 +274,29 @@ class SetUpTrooperRequestTest extends TestCase
     {
         $organization = Organization::factory()
             ->asOrganization()
-            ->withName($path_prefix . '-organization')
+            ->withName($path_prefix.'-organization')
             ->withNodePath($path_prefix)
             ->create();
 
         $region = Organization::factory()
             ->asRegion()
             ->withParent($organization)
-            ->withName($path_prefix . '-region')
-            ->withNodePath($path_prefix . '001.')
+            ->withName($path_prefix.'-region')
+            ->withNodePath($path_prefix.'001.')
             ->create();
 
         $leaf_unit = Organization::factory()
             ->asUnit()
             ->withParent($region)
-            ->withName($path_prefix . '-unit')
-            ->withNodePath($path_prefix . '001.001.')
+            ->withName($path_prefix.'-unit')
+            ->withNodePath($path_prefix.'001.001.')
             ->create();
 
         return [$organization, $region, $leaf_unit];
     }
 
     /**
-     * @param array<string, mixed> $overrides
+     * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
     private function valid_payload(array $overrides = []): array

@@ -39,7 +39,7 @@ class AddCostumeControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('layouts.inertia');
-        $response->assertInertia(fn(Assert $page) => $page
+        $response->assertInertia(fn (Assert $page) => $page
             ->component('account/Index')
             ->has('results.trooper_costumes', 1)
             ->where('results.trooper_costumes.0.costume_id', $costume->{Costume::ID})
