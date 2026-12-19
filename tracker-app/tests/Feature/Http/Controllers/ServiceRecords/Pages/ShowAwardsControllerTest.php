@@ -8,6 +8,7 @@ use App\Messages\Troopers\Queries\GetTrooperAwards;
 use App\Models\AwardTrooper;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\FakesMessages;
 use Tests\TestCase;
@@ -28,10 +29,10 @@ class ShowAwardsControllerTest extends TestCase
     {
         $trooper = Trooper::factory()->asMember()->withVerifiedEmail()->create();
 
-        $award_troopers = collect([AwardTrooper::factory()->create()]);
+        $award_trooper = AwardTrooper::factory()->create();
 
         $messages = $this->fakeMessages([
-            GetTrooperAwards::class => $award_troopers,
+            GetTrooperAwards::class => new LengthAwarePaginator([$award_trooper], 1, 25),
         ]);
 
         $response = $this->actingAs($trooper)->get(route('service-records.awards'));
@@ -45,9 +46,10 @@ class ShowAwardsControllerTest extends TestCase
         $response->assertInertia(fn (Assert $page): Assert => $page
             ->component('service-records/Awards')
             ->where('days', 360)
-            ->has('awards', 1)
-            ->where('awards.0.award', $award_troopers->first()->award->name)
-            ->where('awards.0.trooper_name', $award_troopers->first()->trooper->display_name));
+            ->has('awards.data', 1)
+            ->has('awards.meta.links')
+            ->where('awards.data.0.award', $award_trooper->award->name)
+            ->where('awards.data.0.trooper_name', $award_trooper->trooper->display_name));
     }
 
     public function test_invoke_renders_awards_with_requested_days(): void
@@ -55,7 +57,7 @@ class ShowAwardsControllerTest extends TestCase
         $trooper = Trooper::factory()->asMember()->withVerifiedEmail()->create();
 
         $messages = $this->fakeMessages([
-            GetTrooperAwards::class => collect(),
+            GetTrooperAwards::class => new LengthAwarePaginator([], 0, 25),
         ]);
 
         $response = $this->actingAs($trooper)

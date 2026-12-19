@@ -1,5 +1,6 @@
-<!-- Awards given lately: a table on wider screens, cards on phones. -->
+<!-- Awards given, newest first: a table on wider screens, cards on phones. -->
 <script lang="ts">
+    import Pagination from "$lib/components/ui/Pagination.svelte";
     import { t } from "$lib/i18n";
     import pageState from "$lib/states/page-state.svelte";
     import EmptyList from "./components/lists/EmptyList.svelte";
@@ -14,10 +15,10 @@
 
 <div class="container-fluid py-4">
     <ListHeader title={t("Awards")} icon="fa-brands fa-empire">
-        <Lookback {days} />
+        <Lookback {days} all_time />
     </ListHeader>
 
-    {#if awards.length > 0}
+    {#if awards.data.length > 0}
         <div class="d-none d-md-block table-responsive">
             <table class="table">
                 <thead>
@@ -29,7 +30,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {#each awards as award (award.id)}
+                    {#each awards.data as award (award.id)}
                         <tr>
                             <td class="logo-col"><img src={award.logo_url} alt="" width="32" height="32" /></td>
                             <td>{award.organization}</td>
@@ -44,7 +45,7 @@
 
         <div class="d-block d-md-none">
             <div class="row g-3">
-                {#each awards as award (award.id)}
+                {#each awards.data as award (award.id)}
                     <div class="col-12">
                         <div class="card bg-dark border-secondary shadow-sm">
                             <div class="card-body p-3">
@@ -76,6 +77,12 @@
                 {/each}
             </div>
         </div>
+
+        <div class="mt-4">
+            <Pagination links={awards.meta.links} />
+        </div>
+    {:else if days === null}
+        <EmptyList message={t("No awards have been given yet.")} />
     {:else}
         <EmptyList message={t("No awards found in the last :days days.", { days })} />
     {/if}

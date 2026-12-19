@@ -18,11 +18,22 @@ class AwardsPageDataTest extends TestCase
         $awards = collect(['award']);
         $fake = $this->fakeMessages([GetTrooperAwards::class => $awards]);
 
-        $subject = new AwardsPageData(days: 90);
+        $subject = new AwardsPageData(days: '90');
         $result = $subject->handle();
 
         $this->assertSame(90, $result['days']);
         $this->assertSame($awards->all(), $result['awards']->collection->map->resource->all());
         $fake->assertCalled(GetTrooperAwards::class, fn (array $params): bool => $params['lookback'] === 90);
+    }
+
+    public function test_handle_looks_back_over_all_time(): void
+    {
+        $fake = $this->fakeMessages([GetTrooperAwards::class => collect()]);
+
+        $subject = new AwardsPageData(days: 'all');
+        $result = $subject->handle();
+
+        $this->assertNull($result['days']);
+        $fake->assertCalled(GetTrooperAwards::class, fn (array $params): bool => $params['lookback'] === null);
     }
 }
