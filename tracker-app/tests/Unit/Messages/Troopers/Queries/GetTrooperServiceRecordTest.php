@@ -363,7 +363,7 @@ class GetTrooperServiceRecordTest extends TestCase
             ]);
     }
 
-    public function test_handle_service_summary_leaves_out_club_milestones_of_a_trooper_with_one_club(): void
+    public function test_handle_service_summary_lists_each_milestone_once_for_a_trooper_with_one_club(): void
     {
         $trooper = Trooper::factory()->asMember()->create();
         $organization = Organization::factory()->asOrganization()->withName('501st Legion')->create();
@@ -381,7 +381,7 @@ class GetTrooperServiceRecordTest extends TestCase
         $result = (new GetTrooperServiceRecord($trooper->id))->handle();
 
         $this->assertSame(
-            ['First Troop - Combat Readiness Citation'],
+            ['501st Legion: First Troop - Combat Readiness Citation'],
             collect($result['service_summary']['milestones'])->pluck('description')->all(),
         );
     }

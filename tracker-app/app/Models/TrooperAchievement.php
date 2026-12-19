@@ -9,6 +9,7 @@ use App\Models\Base\TrooperAchievement as BaseTrooperAchievement;
 use App\Models\Casts\AchievementValueCast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -67,32 +68,24 @@ class TrooperAchievement extends BaseTrooperAchievement
 
     public const DISPLAY_GROUP_OTHER = 4;
 
-    private const CLUB_COUNT = 'club_count';
-
     /**
-     * Adds how many clubs the trooper has milestones with, which repeatsOverallMilestone() and
-     * the "All clubs" label need. A trooper's first troop with a club is a milestone, so this is
-     * every club they have trooped with.
+     * Leaves out overall milestones that only repeat a club's: the trooper has trooped with one
+     * club, and reached the same milestone there. A trooper's first troop with a club is a
+     * milestone, so counting the clubs they have milestones with counts every club.
      *
      * @param  Builder<TrooperAchievement>  $query
      */
-    public function scopeWithClubCount(Builder $query): void
+    public function scopeWithoutRepeats(Builder $query): void
     {
-        $query->addSelect([
-            self::CLUB_COUNT => DB::table($this->getTable(), 'club_achievements')
-                ->selectRaw('count(distinct club_achievements.organization_id)')
-                ->whereColumn('club_achievements.trooper_id', $this->qualifyColumn(self::TROOPER_ID))
-                ->whereNull('club_achievements.deleted_at'),
-        ]);
-    }
+        $club_milestones = fn (): QueryBuilder => DB::table($this->getTable(), 'club_milestones')
+            ->whereColumn('club_milestones.trooper_id', $this->qualifyColumn(self::TROOPER_ID))
+            ->whereNotNull('club_milestones.organization_id')
+            ->whereNull('club_milestones.deleted_at');
 
-    /**
-     * Whether this club milestone only repeats the overall one, because the trooper troops with
-     * no other club. Needs withClubCount(); without it nothing counts as a repeat.
-     */
-    public function repeatsOverallMilestone(): bool
-    {
-        return $this->isClubScoped() && $this->clubCount() === 1;
+        $query->whereNot(fn (Builder $query) => $query
+            ->whereNull($this->qualifyColumn(self::ORGANIZATION_ID))
+            ->whereExists($club_milestones()->whereColumn('club_milestones.type', $this->qualifyColumn(self::TYPE)))
+            ->where($club_milestones()->selectRaw('count(distinct club_milestones.organization_id)'), 1));
     }
 
     /**
@@ -104,8 +97,8 @@ class TrooperAchievement extends BaseTrooperAchievement
     }
 
     /**
-     * Achievement description with club context when scoped to an organization, and "All clubs"
-     * on the overall troop counts of a trooper with several clubs (needs withClubCount()).
+     * Achievement description that says what a troop count covers: the club's name, or
+     * "All clubs" for the overall ones.
      */
     public function getDisplayDescriptionAttribute(): string
     {
@@ -113,15 +106,12 @@ class TrooperAchievement extends BaseTrooperAchievement
 
         if ($this->isClubScoped())
         {
-            return "{$this->organization?->name}: {$description}";
+            return $this->organization === null ? $description : "{$this->organization->name}: {$description}";
         }
 
-        if ($this->isTroopCountMilestone() && $this->clubCount() > 1)
-        {
-            return __('achievements.All clubs: :milestone', ['milestone' => $description]);
-        }
-
-        return $description;
+        return $this->isTroopCountMilestone()
+            ? __('achievements.All clubs: :milestone', ['milestone' => $description])
+            : $description;
     }
 
     /**
@@ -219,10 +209,5 @@ class TrooperAchievement extends BaseTrooperAchievement
         //  and are not part of the achievement enumerable list
         //  but displayed as one-offs
         return self::DISPLAY_ORDER[$this->type->value] ?? PHP_INT_MAX;
-    }
-
-    private function clubCount(): int
-    {
-        return (int) ($this->getAttributes()[self::CLUB_COUNT] ?? 0);
     }
 }

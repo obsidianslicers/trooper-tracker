@@ -283,20 +283,19 @@ final class GetTrooperWrappedStats extends Message
 
     /**
      * Milestones first earned this year, as their type and club so they can be named in any
-     * language. A club milestone that only repeats the overall one is left out.
+     * language. An overall milestone that only repeats a club's is left out.
      *
      * @return list<array{type: string, organization_id: int|null}>
      */
     private function milestones(): array
     {
         return TrooperAchievement::query()
-            ->withClubCount()
+            ->withoutRepeats()
             ->where(TrooperAchievement::TROOPER_ID, $this->trooper->id)
             ->whereBetween(TrooperAchievement::ACHIEVEMENT_DATE, $this->range())
             ->get()
             ->filter(fn (TrooperAchievement $achievement): bool => $achievement->type->isMilestone()
-                && (bool) $achievement->value
-                && !$achievement->repeatsOverallMilestone())
+                && (bool) $achievement->value)
             ->map(fn (TrooperAchievement $achievement): array => [
                 'type' => $achievement->type->value,
                 'organization_id' => $achievement->organization_id,

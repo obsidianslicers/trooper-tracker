@@ -125,7 +125,7 @@ class WrappedStatsTest extends TestCase
         $this->assertSame(3, $stats['biggest_troop']['troopers']);
     }
 
-    public function test_club_milestones_show_only_with_a_second_club(): void
+    public function test_overall_milestones_show_only_with_a_second_club(): void
     {
         $legion = Organization::factory()->asOrganization()->create();
         $rebel = Organization::factory()->asOrganization()->create();
@@ -139,7 +139,7 @@ class WrappedStatsTest extends TestCase
 
         $two_clubs = GetTrooperWrappedStats::call(trooper: $this->trooper, year: 2026);
 
-        $this->assertSame([null], array_column($one_club['milestones'], 'organization_id'));
+        $this->assertSame([$legion->id], array_column($one_club['milestones'], 'organization_id'));
         $this->assertEqualsCanonicalizing(
             [null, $legion->id, $rebel->id],
             array_column($two_clubs['milestones'], 'organization_id'),

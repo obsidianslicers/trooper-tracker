@@ -167,10 +167,11 @@ tracker:send-daily-milestone-notifications
 
 at 8:00 AM. The command dispatches `SendTrooperMilestoneNotificationsJob`, which groups all pending milestones into one recipient-specific notification across each enabled mail, database, and FCM channel. Administrators and in-scope moderators receive only troopers belonging to organizations they selected for notifications. Processed milestones are then stamped with `notification_sent_at`.
 
-Club-scoped milestones use the same notification path as global milestones. Ones that only repeat the overall milestone (see [Display](#display)) are stamped without being listed. Notification bodies and milestone emails use `TrooperAchievement::display_description`, so scoped milestones include club context, for example:
+Club-scoped milestones use the same notification path as global milestones. Overall milestones that only repeat a club's (see [Display](#display)) are stamped without being listed. Notification bodies and milestone emails use `TrooperAchievement::display_description`, so every troop milestone says what it counts, for example:
 
 ```text
 501st Legion: 10 Troops - Frontier Service Ribbon
+All clubs: 25 Troops - Garrison Duty Excellence Medal
 ```
 
 ---
@@ -196,9 +197,9 @@ Service-record milestones are grouped in this order:
 3. Donation milestones
 4. Other milestone types
 
-`TrooperAchievement::display_description` adds club context when `organization_id` is set.
+`TrooperAchievement::display_description` starts every troop milestone with what it counts: the club's name, or "All clubs" for a global one.
 
-A trooper who troops with one club reaches each club milestone along with the overall one, so showing both only repeats it. Lists load achievements with the `withClubCount()` scope and leave out the rows where `repeatsOverallMilestone()` is true: the service record, the Achievements page, the daily roundup and Wrapped. The rows are still stored, so the club milestones appear once the trooper troops with a second club. On the service record and the Achievements page, that trooper's overall troop milestones are then labeled "All clubs".
+A trooper who troops with one club reaches each overall milestone along with the club's, so showing both only repeats it. Lists use the `withoutRepeats()` scope, which keeps the club's: the service record, the Achievements page, the daily roundup and Wrapped. An overall milestone still shows when the trooper has milestones with a second club, or when their club hasn't reached the same one (some of their troops had no club credited). The rows left out are still stored, so they appear once the trooper troops with a second club.
 
 ---
 

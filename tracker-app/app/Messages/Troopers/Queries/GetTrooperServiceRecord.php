@@ -53,7 +53,7 @@ final class GetTrooperServiceRecord extends Message
         $this->bootHasEventDisplayAssembler();
 
         $trooper = Trooper::with([
-            'trooper_achievements' => fn ($query) => $query->withClubCount()->with('organization'),
+            'trooper_achievements' => fn ($query) => $query->withoutRepeats()->with('organization'),
         ])->findOrFail($this->trooper_id);
 
         $recent_shifts = $this->getRecentEventShifts($trooper);
@@ -150,7 +150,6 @@ final class GetTrooperServiceRecord extends Message
     {
         return $trooper->trooper_achievements
             ->filter(fn ($achievement) => $achievement->type->isMilestone() && (bool) $achievement->value)
-            ->reject(fn ($achievement) => $achievement->repeatsOverallMilestone())
             ->sortBy(fn ($achievement) => sprintf(
                 '%02d|%s|%06d',
                 $achievement->display_group_order,

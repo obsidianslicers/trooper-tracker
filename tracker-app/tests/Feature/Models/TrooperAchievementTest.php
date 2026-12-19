@@ -112,6 +112,15 @@ class TrooperAchievementTest extends TestCase
         $this->assertTrue($subject->isClubScoped());
     }
 
+    public function test_display_description_labels_overall_troop_counts_but_not_donations(): void
+    {
+        $troops = TrooperAchievement::factory()->withType(AchievementType::TROOPED_10)->create();
+        $donation = TrooperAchievement::factory()->withType(AchievementType::DONATED_100)->create();
+
+        $this->assertSame('All clubs: 10 Troops - Frontier Service Ribbon', $troops->display_description);
+        $this->assertSame('$100 Donated - Quartermaster\'s Commendation', $donation->display_description);
+    }
+
     public function test_display_group_order_classifies_milestone_families(): void
     {
         $organization = Organization::factory()->asOrganization()->create();

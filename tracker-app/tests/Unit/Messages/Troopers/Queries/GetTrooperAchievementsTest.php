@@ -47,17 +47,33 @@ class GetTrooperAchievementsTest extends TestCase
         $this->assertSame(AchievementType::FIRST_TROOP, $result->first()->type);
     }
 
-    public function test_handle_leaves_out_club_milestones_of_a_trooper_with_one_club(): void
+    public function test_handle_lists_each_milestone_once_under_its_club_for_a_trooper_with_one_club(): void
     {
         $trooper = Trooper::factory()->asMember()->create();
         $legion = Organization::factory()->asOrganization()->withName('501st Legion')->create();
-        $this->firstTroop($trooper);
-        $this->firstTroop($trooper, $legion);
+        $this->milestone($trooper);
+        $this->milestone($trooper, organization: $legion);
 
         $result = (new GetTrooperAchievements(30))->handle();
 
         $this->assertSame(
-            ['First Troop - Combat Readiness Citation'],
+            ['501st Legion: First Troop - Combat Readiness Citation'],
+            $result->pluck('display_description')->all(),
+        );
+    }
+
+    public function test_handle_keeps_an_overall_milestone_the_club_has_not_reached(): void
+    {
+        $trooper = Trooper::factory()->asMember()->create();
+        $legion = Organization::factory()->asOrganization()->withName('501st Legion')->create();
+        $this->milestone($trooper, organization: $legion, days_ago: 90);
+        // Some of their troops had no club credited, so the overall count is ahead.
+        $this->milestone($trooper, AchievementType::TROOPED_10);
+
+        $result = (new GetTrooperAchievements(30))->handle();
+
+        $this->assertSame(
+            ['All clubs: 10 Troops - Frontier Service Ribbon'],
             $result->pluck('display_description')->all(),
         );
     }
@@ -67,10 +83,10 @@ class GetTrooperAchievementsTest extends TestCase
         $trooper = Trooper::factory()->asMember()->create();
         $legion = Organization::factory()->asOrganization()->withName('501st Legion')->create();
         $rebel = Organization::factory()->asOrganization()->withName('Rebel Legion')->create();
-        $this->firstTroop($trooper);
-        $this->firstTroop($trooper, $legion);
+        $this->milestone($trooper);
+        $this->milestone($trooper, organization: $legion);
         // Earned before the lookback: still a second club.
-        $this->firstTroop($trooper, $rebel, days_ago: 90);
+        $this->milestone($trooper, organization: $rebel, days_ago: 90);
 
         $result = (new GetTrooperAchievements(30))->handle();
 
@@ -105,11 +121,15 @@ class GetTrooperAchievementsTest extends TestCase
         );
     }
 
-    private function firstTroop(Trooper $trooper, ?Organization $organization = null, int $days_ago = 2): void
-    {
+    private function milestone(
+        Trooper $trooper,
+        AchievementType $type = AchievementType::FIRST_TROOP,
+        ?Organization $organization = null,
+        int $days_ago = 2,
+    ): void {
         TrooperAchievement::factory()
             ->forTrooper($trooper)
-            ->withType(AchievementType::FIRST_TROOP)
+            ->withType($type)
             ->earnedOn(Carbon::now()->subDays($days_ago))
             ->create([
                 TrooperAchievement::VALUE => true,
