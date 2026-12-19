@@ -128,7 +128,8 @@ class FcmChannelTest extends TestCase
         $messaging = $this->createMock(Messaging::class);
         $messaging->expects($this->exactly(2))
             ->method('sendMulticast')
-            ->willReturnCallback(function () use (&$calls) {
+            ->willReturnCallback(function () use (&$calls)
+            {
                 if (++$calls === 1)
                 {
                     throw new ServerUnavailable('temporarily unavailable');

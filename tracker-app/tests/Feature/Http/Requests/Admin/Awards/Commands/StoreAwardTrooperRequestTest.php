@@ -13,6 +13,7 @@ use App\Models\Trooper;
 use App\Models\TrooperAssignment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class StoreAwardTrooperRequestTest extends TestCase
@@ -55,20 +56,20 @@ class StoreAwardTrooperRequestTest extends TestCase
      */
     private function setupMockedRoute(StoreAwardTrooperRequest $request, Award $award): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('award')
             ->andReturn($award);
         $mock_route->shouldReceive('parameter')
-            ->with('award', \Mockery::any())
+            ->with('award', Mockery::any())
             ->andReturn($award);
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new StoreAwardTrooperRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->award);
 
         $this->assertTrue($subject->authorize());
@@ -78,7 +79,7 @@ class StoreAwardTrooperRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new StoreAwardTrooperRequest;
-        $subject->setUserResolver(fn() => $member);
+        $subject->setUserResolver(fn () => $member);
         $this->setupMockedRoute($subject, $this->award);
 
         $this->assertFalse($subject->authorize());
@@ -97,7 +98,7 @@ class StoreAwardTrooperRequestTest extends TestCase
     public function test_rules_validates_trooper_exists(): void
     {
         $subject = new StoreAwardTrooperRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->award);
 
         $validator = Validator::make(
@@ -125,7 +126,7 @@ class StoreAwardTrooperRequestTest extends TestCase
     public function test_rules_validates_award_date_is_date(): void
     {
         $subject = new StoreAwardTrooperRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->award);
 
         $validator = Validator::make(
@@ -143,7 +144,7 @@ class StoreAwardTrooperRequestTest extends TestCase
     public function test_rules_accepts_valid_trooper_assignment(): void
     {
         $subject = new StoreAwardTrooperRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->award);
 
         $validator = Validator::make(
@@ -170,7 +171,7 @@ class StoreAwardTrooperRequestTest extends TestCase
     public function test_rules_includes_custom_validation_rules(): void
     {
         $subject = new StoreAwardTrooperRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $this->setupMockedRoute($subject, $this->award);
         $subject->merge([
             AwardTrooper::AWARD_DATE => '2024-01-15',

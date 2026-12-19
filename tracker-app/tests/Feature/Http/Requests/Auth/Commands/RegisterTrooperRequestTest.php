@@ -211,7 +211,7 @@ class RegisterTrooperRequestTest extends TestCase
     {
         $subject = new RegisterTrooperRequest;
 
-        $long_email = str_repeat('a', 250) . '@example.com';
+        $long_email = str_repeat('a', 250).'@example.com';
 
         $validator = Validator::make(
             [

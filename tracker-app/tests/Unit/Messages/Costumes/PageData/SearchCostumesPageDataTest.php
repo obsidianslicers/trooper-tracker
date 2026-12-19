@@ -54,7 +54,7 @@ class SearchCostumesPageDataTest extends TestCase
             ],
         ]));
 
-        Mockery::mock('alias:' . SearchCostumes::class)
+        Mockery::mock('alias:'.SearchCostumes::class)
             ->shouldReceive('call')
             ->once()
             ->withArgs(function (string $search_term, Trooper $trooper) use ($requesting_trooper): bool
@@ -106,7 +106,7 @@ class SearchCostumesPageDataTest extends TestCase
             Trooper::ID => 10,
         ]);
 
-        Mockery::mock('alias:' . SearchCostumes::class)
+        Mockery::mock('alias:'.SearchCostumes::class)
             ->shouldReceive('call')
             ->once()
             ->andReturn(collect());

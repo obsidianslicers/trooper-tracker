@@ -17,7 +17,7 @@ class RequestDeletionRequestTest extends TestCase
     {
         $trooper = Trooper::factory()->asActive()->create();
         $subject = new RequestDeletionRequest;
-        $subject->setUserResolver(fn() => $trooper);
+        $subject->setUserResolver(fn () => $trooper);
 
         $this->assertTrue($subject->authorize());
     }
@@ -28,7 +28,7 @@ class RequestDeletionRequestTest extends TestCase
             Trooper::DELETION_REQUESTED_AT => now(),
         ]);
         $subject = new RequestDeletionRequest;
-        $subject->setUserResolver(fn() => $trooper);
+        $subject->setUserResolver(fn () => $trooper);
 
         $this->assertFalse($subject->authorize());
     }

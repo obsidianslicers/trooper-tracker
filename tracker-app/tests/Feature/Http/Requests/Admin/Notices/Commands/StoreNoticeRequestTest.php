@@ -44,7 +44,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_authorize_returns_true_for_admin(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $this->assertTrue($subject->authorize());
     }
@@ -52,7 +52,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_authorize_returns_true_for_moderator(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $this->assertTrue($subject->authorize());
     }
@@ -60,7 +60,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_requires_title(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::TITLE, $rules);
@@ -70,7 +70,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_validates_title_max_length(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $validator = Validator::make(
             [
@@ -90,7 +90,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_requires_message(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::MESSAGE, $rules);
@@ -100,7 +100,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_requires_type(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::TYPE, $rules);
@@ -110,7 +110,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_validates_type_is_valid_enum(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $validator = Validator::make(
             [
@@ -130,7 +130,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_accepts_info_type(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $validator = Validator::make(
             [
@@ -149,7 +149,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_requires_starts_at(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::STARTS_AT, $rules);
@@ -159,7 +159,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_requires_ends_at(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::ENDS_AT, $rules);
@@ -169,7 +169,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_validates_ends_at_is_after_starts_at(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $validator = Validator::make(
             [
@@ -189,7 +189,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_organization_id_is_nullable_for_admin(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::ORGANIZATION_ID, $rules);
@@ -199,7 +199,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_organization_id_is_required_for_moderator(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
         $rules = $subject->rules();
 
         $this->assertArrayHasKey(Notice::ORGANIZATION_ID, $rules);
@@ -209,7 +209,7 @@ class StoreNoticeRequestTest extends TestCase
     public function test_rules_validates_organization_exists(): void
     {
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->admin);
+        $subject->setUserResolver(fn () => $this->admin);
 
         $validator = Validator::make(
             [
@@ -231,7 +231,7 @@ class StoreNoticeRequestTest extends TestCase
     {
         $other_organization = Organization::factory()->create();
         $subject = new StoreNoticeRequest;
-        $subject->setUserResolver(fn() => $this->moderator);
+        $subject->setUserResolver(fn () => $this->moderator);
 
         $validator = Validator::make(
             [

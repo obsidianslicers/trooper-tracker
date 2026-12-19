@@ -15,7 +15,9 @@ class ServeLinkPreviewToCrawlersMiddlewareTest extends TestCase
     use RefreshDatabase;
 
     private const DISCORD = 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)';
+
     private const IMESSAGE = 'Mozilla/5.0 (Macintosh) facebookexternalhit/1.1 Facebot Twitterbot/1.0';
+
     private const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36';
 
     public function test_crawler_gets_the_event_preview_instead_of_the_login_redirect(): void

@@ -16,7 +16,7 @@ final class RenewVisitorMembershipRequestTest extends TestCase
 
     public function test_authorize_allows_the_request(): void
     {
-        $subject = new RenewVisitorMembershipRequest();
+        $subject = new RenewVisitorMembershipRequest;
 
         $this->assertTrue($subject->authorize());
     }
@@ -29,7 +29,7 @@ final class RenewVisitorMembershipRequestTest extends TestCase
         $submitted_trooper = Trooper::factory()->asVisitor()->create([
             Trooper::VISITOR_EXPIRES_AT => now()->addDay(),
         ]);
-        $subject = new RenewVisitorMembershipRequest();
+        $subject = new RenewVisitorMembershipRequest;
         $subject->merge(['trooper' => $submitted_trooper->id]);
         $this->setAuthenticatedTrooper($subject, $route_trooper);
 
@@ -41,7 +41,7 @@ final class RenewVisitorMembershipRequestTest extends TestCase
         $trooper = Trooper::factory()->asVisitor()->create([
             Trooper::VISITOR_EXPIRES_AT => now()->subDay(),
         ]);
-        $subject = new RenewVisitorMembershipRequest();
+        $subject = new RenewVisitorMembershipRequest;
         $this->setAuthenticatedTrooper($subject, $trooper);
 
         $validator = Validator::make($subject->validationData(), $subject->rules());
@@ -54,7 +54,7 @@ final class RenewVisitorMembershipRequestTest extends TestCase
         $trooper = Trooper::factory()->asVisitor()->create([
             Trooper::VISITOR_EXPIRES_AT => now()->addDay(),
         ]);
-        $subject = new RenewVisitorMembershipRequest();
+        $subject = new RenewVisitorMembershipRequest;
         $this->setAuthenticatedTrooper($subject, $trooper);
 
         $validator = Validator::make($subject->validationData(), $subject->rules());
@@ -69,6 +69,6 @@ final class RenewVisitorMembershipRequestTest extends TestCase
         RenewVisitorMembershipRequest $request,
         Trooper $trooper,
     ): void {
-        $request->setUserResolver(fn(): Trooper => $trooper);
+        $request->setUserResolver(fn (): Trooper => $trooper);
     }
 }

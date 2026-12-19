@@ -29,7 +29,7 @@ class UpdateNotificationFrequencyControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('layouts.inertia');
-        $response->assertInertia(fn(Assert $page) => $page
+        $response->assertInertia(fn (Assert $page) => $page
             ->component('account/Index')
         );
 

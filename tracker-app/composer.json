@@ -82,7 +82,8 @@
             "pint packages/fabricator/src",
             "pint packages/chaincode/src",
             "pint plugins",
-            "pint routes"
+            "pint routes",
+            "pint tests"
         ],
         "pint:test": "@pint:format --test",
         "db:migrate-all": [

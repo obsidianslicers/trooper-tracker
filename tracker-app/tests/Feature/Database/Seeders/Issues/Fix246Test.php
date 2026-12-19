@@ -140,7 +140,8 @@ class Fix246Test extends TestCase
      */
     private function createLegacyEventsTable(string $funds_column = 'integer'): void
     {
-        Schema::create('events', function (Blueprint $table) use ($funds_column): void {
+        Schema::create('events', function (Blueprint $table) use ($funds_column): void
+        {
             $table->unsignedBigInteger('id')->primary();
             if ($funds_column === 'decimal')
             {

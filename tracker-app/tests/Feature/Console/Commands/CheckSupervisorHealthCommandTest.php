@@ -73,7 +73,8 @@ class CheckSupervisorHealthCommandTest extends TestCase
 
         $this->artisan('tracker:check-supervisor-health')->assertExitCode(0);
 
-        Mail::assertSent(SupervisorDown::class, function (SupervisorDown $mail) use ($admin): bool {
+        Mail::assertSent(SupervisorDown::class, function (SupervisorDown $mail) use ($admin): bool
+        {
             return $mail->hasTo($admin->email);
         });
     }
@@ -105,7 +106,8 @@ class CheckSupervisorHealthCommandTest extends TestCase
 
         $this->artisan('tracker:check-supervisor-health')->assertExitCode(0);
 
-        Mail::assertSent(SupervisorRecovered::class, function (SupervisorRecovered $mail) use ($admin): bool {
+        Mail::assertSent(SupervisorRecovered::class, function (SupervisorRecovered $mail) use ($admin): bool
+        {
             return $mail->hasTo($admin->email);
         });
         $this->assertNull($heartbeat->downNotifiedAt());

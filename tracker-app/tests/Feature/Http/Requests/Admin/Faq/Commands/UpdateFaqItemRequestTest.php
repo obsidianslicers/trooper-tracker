@@ -30,18 +30,15 @@ class UpdateFaqItemRequestTest extends TestCase
     {
         $faq = Faq::factory()->create();
         $subject = new UpdateFaqItemRequest;
-        $subject->setUserResolver(fn() => $this->admin);
-        $subject->setRouteResolver(fn() => new class ($faq)
-        {
-            public function __construct(private readonly Faq $faq)
-                {
-                }
+        $subject->setUserResolver(fn () => $this->admin);
+        $subject->setRouteResolver(fn () => new class($faq) {
+            public function __construct(private readonly Faq $faq) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'item' ? $this->faq : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'item' ? $this->faq : $default;
+            }
+        });
 
         $this->assertTrue($subject->authorize());
     }
@@ -51,18 +48,15 @@ class UpdateFaqItemRequestTest extends TestCase
         $faq = Faq::factory()->create();
         $member = Trooper::factory()->asMember()->create();
         $subject = new UpdateFaqItemRequest;
-        $subject->setUserResolver(fn() => $member);
-        $subject->setRouteResolver(fn() => new class ($faq)
-        {
-            public function __construct(private readonly Faq $faq)
-                {
-                }
+        $subject->setUserResolver(fn () => $member);
+        $subject->setRouteResolver(fn () => new class($faq) {
+            public function __construct(private readonly Faq $faq) {}
 
-                public function parameter(string $key, mixed $default = null): mixed
-                {
-                    return $key === 'item' ? $this->faq : $default;
-                }
-            });
+            public function parameter(string $key, mixed $default = null): mixed
+            {
+                return $key === 'item' ? $this->faq : $default;
+            }
+        });
 
         $this->assertFalse($subject->authorize());
     }

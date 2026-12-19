@@ -10,6 +10,7 @@ use App\Models\TrooperRequest;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 final class ApproveTrooperRequestRequestTest extends TestCase
@@ -31,7 +32,7 @@ final class ApproveTrooperRequestRequestTest extends TestCase
     public function test_authorize_returns_true_for_administrator(): void
     {
         $subject = new ApproveTrooperRequestRequest;
-        $subject->setUserResolver(fn(): Trooper => $this->admin);
+        $subject->setUserResolver(fn (): Trooper => $this->admin);
         $this->setupMockedRoute($subject, $this->pending_request);
 
         $this->assertTrue($subject->authorize());
@@ -41,7 +42,7 @@ final class ApproveTrooperRequestRequestTest extends TestCase
     {
         $member = Trooper::factory()->asMember()->create();
         $subject = new ApproveTrooperRequestRequest;
-        $subject->setUserResolver(fn(): Trooper => $member);
+        $subject->setUserResolver(fn (): Trooper => $member);
         $this->setupMockedRoute($subject, $this->pending_request);
 
         $this->assertFalse($subject->authorize());
@@ -53,7 +54,7 @@ final class ApproveTrooperRequestRequestTest extends TestCase
         $this->expectExceptionMessage('Trooper request not found or unauthorized.');
 
         $subject = new ApproveTrooperRequestRequest;
-        $subject->setUserResolver(fn(): Trooper => $this->admin);
+        $subject->setUserResolver(fn (): Trooper => $this->admin);
         $this->setupMockedRoute($subject, null);
 
         $subject->authorize();
@@ -94,14 +95,14 @@ final class ApproveTrooperRequestRequestTest extends TestCase
         ApproveTrooperRequestRequest $request,
         ?TrooperRequest $trooper_request,
     ): void {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('trooper_request')
             ->andReturn($trooper_request);
         $mock_route->shouldReceive('parameter')
-            ->with('trooper_request', \Mockery::any())
+            ->with('trooper_request', Mockery::any())
             ->andReturn($trooper_request);
 
-        $request->setRouteResolver(fn() => $mock_route);
+        $request->setRouteResolver(fn () => $mock_route);
     }
 }

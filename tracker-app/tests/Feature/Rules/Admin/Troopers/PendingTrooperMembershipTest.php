@@ -20,7 +20,7 @@ class PendingTrooperMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper],
-            ['trooper' => [new PendingTrooperMembership()]]
+            ['trooper' => [new PendingTrooperMembership]]
         );
 
         $this->assertTrue($validator->passes());
@@ -32,7 +32,7 @@ class PendingTrooperMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper->id],
-            ['trooper' => [new PendingTrooperMembership()]]
+            ['trooper' => [new PendingTrooperMembership]]
         );
 
         $this->assertTrue($validator->passes());
@@ -44,7 +44,7 @@ class PendingTrooperMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper],
-            ['trooper' => [new PendingTrooperMembership()]]
+            ['trooper' => [new PendingTrooperMembership]]
         );
 
         $this->assertTrue($validator->fails());
@@ -60,7 +60,7 @@ class PendingTrooperMembershipTest extends TestCase
 
         $validator = Validator::make(
             ['trooper' => $trooper->id],
-            ['trooper' => [new PendingTrooperMembership()]]
+            ['trooper' => [new PendingTrooperMembership]]
         );
 
         $this->assertTrue($validator->fails());
@@ -74,7 +74,7 @@ class PendingTrooperMembershipTest extends TestCase
     {
         $validator = Validator::make(
             ['trooper' => 999999],
-            ['trooper' => [new PendingTrooperMembership()]]
+            ['trooper' => [new PendingTrooperMembership]]
         );
 
         $this->assertTrue($validator->fails());

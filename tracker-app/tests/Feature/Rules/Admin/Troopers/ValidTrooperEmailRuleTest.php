@@ -52,7 +52,7 @@ class ValidTrooperEmailRuleTest extends TestCase
 
     public function test_passes_when_submitted_email_matches_troopers_current_placeholder_email(): void
     {
-        $trooper = Trooper::factory()->withEmail('^' . uniqid())->create();
+        $trooper = Trooper::factory()->withEmail('^'.uniqid())->create();
 
         $validator = Validator::make(
             ['email' => $trooper->email],
@@ -64,7 +64,7 @@ class ValidTrooperEmailRuleTest extends TestCase
 
     public function test_fails_when_placeholder_email_is_changed_to_something_still_invalid(): void
     {
-        $trooper = Trooper::factory()->withEmail('^' . uniqid())->create();
+        $trooper = Trooper::factory()->withEmail('^'.uniqid())->create();
 
         $validator = Validator::make(
             ['email' => 'still-not-an-email'],
@@ -76,7 +76,7 @@ class ValidTrooperEmailRuleTest extends TestCase
 
     public function test_passes_when_placeholder_email_is_changed_to_a_valid_email(): void
     {
-        $trooper = Trooper::factory()->withEmail('^' . uniqid())->create();
+        $trooper = Trooper::factory()->withEmail('^'.uniqid())->create();
 
         $validator = Validator::make(
             ['email' => 'valid@example.com'],

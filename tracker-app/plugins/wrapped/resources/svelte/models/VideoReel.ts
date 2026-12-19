@@ -353,11 +353,6 @@ export function reelLength(reel: Reel): number {
     return lastOf(sceneStarts(reel));
 }
 
-/** When the share card starts. */
-export function cardStart(reel: Reel): number {
-    return sceneStarts(reel)[reel.scenes.findIndex((scene) => scene.kind === 'card')];
-}
-
 /** When each scene starts, then when the video ends. */
 export function sceneStarts(reel: Reel): number[] {
     const starts: number[] = [];

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Database\Seeders\Issues;
 
-use App\Enums\TrooperRequestStatus;
 use App\Enums\MembershipStatus;
-use App\Models\TrooperRequest;
+use App\Enums\TrooperRequestStatus;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
 use App\Models\TrooperOrganization;
+use App\Models\TrooperRequest;
 use Database\Seeders\Issues\Fix242;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

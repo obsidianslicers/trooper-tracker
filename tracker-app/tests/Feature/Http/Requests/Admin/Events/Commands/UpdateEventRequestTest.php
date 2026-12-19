@@ -13,6 +13,7 @@ use App\Models\TrooperAssignment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
+use Mockery;
 use Tests\TestCase;
 
 class UpdateEventRequestTest extends TestCase
@@ -50,12 +51,12 @@ class UpdateEventRequestTest extends TestCase
      */
     private function setupMockedRoute(UpdateEventRequest $request, ?Event $event): void
     {
-        $mock_route = \Mockery::mock();
+        $mock_route = Mockery::mock();
         $mock_route->shouldReceive('parameter')
             ->with('event')
             ->andReturn($event);
         $mock_route->shouldReceive('parameter')
-            ->with('event', \Mockery::any())
+            ->with('event', Mockery::any())
             ->andReturn($event);
         $request->setRouteResolver(fn () => $mock_route);
     }

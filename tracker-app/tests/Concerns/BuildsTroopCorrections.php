@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Concerns;
 
+use App\Messages\Events\Commands\Corrections\RequestTroopCorrection;
 use App\Models\Event;
 use App\Models\EventShift;
 use App\Models\TroopCorrection;
 use App\Models\Trooper;
-use App\Messages\Events\Commands\Corrections\RequestTroopCorrection;
 use Carbon\Carbon;
 
 /**

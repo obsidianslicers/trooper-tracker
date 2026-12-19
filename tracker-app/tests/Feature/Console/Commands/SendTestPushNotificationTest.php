@@ -40,7 +40,7 @@ class SendTestPushNotificationTest extends TestCase
 
         $this->artisan('tracker:send-test-push', [
             'trooper_id' => $trooper->id,
-            '--url'      => '/events/details/42',
+            '--url' => '/events/details/42',
         ])->assertExitCode(0);
 
         Notification::assertSentTo($trooper, TestPushNotification::class);
