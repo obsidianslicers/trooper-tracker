@@ -111,7 +111,6 @@ class TrooperFactory extends BaseTrooperFactory
     {
         return $this->state(fn (array $attributes): array => [
             Trooper::MEMBERSHIP_STATUS => MembershipStatus::PENDING,
-            Trooper::SETUP_COMPLETED_AT => null,
         ]);
     }
 

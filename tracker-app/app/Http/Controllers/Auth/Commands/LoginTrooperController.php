@@ -55,7 +55,9 @@ class LoginTrooperController extends Controller
 
         if ($trooper)
         {
-            $intended_url = redirect()->intended(route('events.list'))->getTargetUrl();
+            $intended_url = redirect()
+                ->intended(route($trooper->needs_details_check ? 'account.index' : 'events.list'))
+                ->getTargetUrl();
 
             return Inertia::location($intended_url);
         }

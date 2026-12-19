@@ -255,9 +255,7 @@ class E2eSeeder extends Seeder
      */
     private function approvals(Organization $legion): void
     {
-        $recruit = $this->persona('deny-recruit@e2e.test', 'E2E Recruit To Deny', MembershipRole::MEMBER, MembershipStatus::PENDING, [
-            Trooper::SETUP_COMPLETED_AT => now(),
-        ]);
+        $recruit = $this->persona('deny-recruit@e2e.test', 'E2E Recruit To Deny', MembershipRole::MEMBER, MembershipStatus::PENDING);
         $this->assign($recruit, $legion, is_moderator: false);
 
         $squad = Organization::where(Organization::NAME, 'E2E Squad')->firstOrFail();
@@ -458,13 +456,11 @@ class E2eSeeder extends Seeder
             Trooper::EMAIL_VERIFIED_AT => null,
         ]);
 
-        $this->persona('setup@e2e.test', 'E2E Setup Trooper', MembershipRole::MEMBER, attributes: [
+        $this->persona('imported@e2e.test', 'E2E Imported Trooper', MembershipRole::MEMBER, attributes: [
             Trooper::SETUP_COMPLETED_AT => null,
         ]);
 
-        $this->persona('denied@e2e.test', 'E2E Denied Recruit', MembershipRole::MEMBER, MembershipStatus::DENIED, [
-            Trooper::SETUP_COMPLETED_AT => now(),
-        ]);
+        $this->persona('denied@e2e.test', 'E2E Denied Recruit', MembershipRole::MEMBER, MembershipStatus::DENIED);
 
         $visitor = $this->persona('expired-visitor@e2e.test', 'E2E Expired Visitor', MembershipRole::VISITOR, attributes: [
             Trooper::VISITOR_EXPIRES_AT => now()->subDay(),
@@ -505,7 +501,7 @@ class E2eSeeder extends Seeder
             Trooper::MEMBERSHIP_ROLE => $role,
             Trooper::MEMBERSHIP_STATUS => $status,
             Trooper::EMAIL_VERIFIED_AT => now(),
-            Trooper::SETUP_COMPLETED_AT => $status === MembershipStatus::ACTIVE ? now() : null,
+            Trooper::SETUP_COMPLETED_AT => now(),
         ]);
     }
 

@@ -10,6 +10,7 @@
     import pageState from "$lib/states/page-state.svelte";
     import { usePage } from "@inertiajs/svelte";
     import CancelDeletion from "./components/CancelDeletion.svelte";
+    import CheckDetails from "./components/CheckDetails.svelte";
     import Costumes from "./components/Costumes.svelte";
     import CreditRequests from "./components/CreditRequests.svelte";
     import Details from "./components/Details.svelte";
@@ -18,7 +19,6 @@
     import Minors from "./components/Minors.svelte";
     import Notifications from "./components/Notifications.svelte";
     import Delete from "./components/RequestDeletion.svelte";
-    import SetupWelcome from "./components/SetupWelcome.svelte";
     import { IndexViewModel, type IndexPageData } from "./models";
 
     const page = usePage<IndexPageData>();
@@ -27,12 +27,12 @@
 
     let vm = new IndexViewModel(page.props);
 
-    //  account setup redirects here with ?welcome
-    const just_set_up = new URLSearchParams(page.url.split("?")[1] ?? "").has("welcome");
+    let needs_details_check = $state(vm.pageData.needs_details_check);
+    const detailsChecked = () => (needs_details_check = false);
 </script>
 
-{#if just_set_up}
-    <SetupWelcome />
+{#if needs_details_check}
+    <CheckDetails onconfirmed={detailsChecked} />
 {/if}
 
 {#if vm.has_deletion_request}
@@ -65,7 +65,7 @@
                     {t("Your visitor status expires :date", { date: vm.visitation_expiration_datetime })}
                 </Alert>
             {/if}
-            <Details details={vm.pageData?.details} />
+            <Details details={vm.pageData?.details} onsaved={detailsChecked} />
             <PluginSlot name="account.profile.sections" />
         </TabPanel>
         <TabPanel id="notifications">

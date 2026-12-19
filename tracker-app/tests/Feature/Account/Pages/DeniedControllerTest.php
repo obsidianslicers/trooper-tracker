@@ -38,6 +38,6 @@ class DeniedControllerTest extends TestCase
 
         $response = $this->actingAs($trooper)->get(route('account.denied'));
 
-        $response->assertRedirect(route('account.setup'));
+        $response->assertRedirect(route('account.pending'));
     }
 }

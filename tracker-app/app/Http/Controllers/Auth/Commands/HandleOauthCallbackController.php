@@ -91,7 +91,9 @@ class HandleOauthCallbackController extends PageController
 
         return match ($outcome)
         {
-            OauthLoginOutcome::LOGGED_IN => redirect()->intended('/'),
+            OauthLoginOutcome::LOGGED_IN => redirect()->intended(
+                $request->user()->needs_details_check ? route('account.index') : '/'
+            ),
             OauthLoginOutcome::DENIED => redirect()->route('account.denied'),
             OauthLoginOutcome::INACTIVE => redirect()->route('auth.inactive'),
             OauthLoginOutcome::REGISTER => redirect()->route('auth.register'),

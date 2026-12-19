@@ -65,6 +65,32 @@ class LoginTrooperControllerTest extends TestCase
         $this->assertSame([], $login_calls[0][2]);
     }
 
+    public function test_an_imported_troopers_first_login_lands_on_the_account_page(): void
+    {
+        $trooper = Trooper::factory()
+            ->asActive()
+            ->withSetupIncomplete()
+            ->withPassword('password123')
+            ->create();
+
+        $this->post(route('auth.login'), ['email' => $trooper->email, 'password' => 'password123'])
+            ->assertRedirect(route('account.index'));
+    }
+
+    public function test_a_link_followed_before_logging_in_wins_over_the_account_page(): void
+    {
+        $trooper = Trooper::factory()
+            ->asActive()
+            ->withSetupIncomplete()
+            ->withPassword('password123')
+            ->create();
+
+        $this->get(route('events.list'));
+
+        $this->post(route('auth.login'), ['email' => $trooper->email, 'password' => 'password123'])
+            ->assertRedirect(route('events.list'));
+    }
+
     public function test_invoke_returns_back_with_danger_when_a_login_provider_is_required(): void
     {
         $trooper = Trooper::factory()

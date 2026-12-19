@@ -267,7 +267,7 @@ Purpose: Authenticated Trooper accounts and profile state.
 | phone | varchar(32) | yes |  |
 | email | varchar(256) | no | unique |
 | email_verified_at | timestamp | yes |  |
-| setup_completed_at | datetime | yes |  |
+| setup_completed_at | datetime | yes | When an imported trooper checked their details on the account page. Set at creation for accounts made here; null means not yet. |
 | password | varchar(256) | no |  |
 | theme | varchar(16) | no | default 'stormtrooper' |
 | membership_status | varchar(16) | no | default MembershipStatus::PENDING->value |

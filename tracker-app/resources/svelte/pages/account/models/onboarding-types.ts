@@ -1,21 +1,4 @@
-import type { Option } from "$lib/domains/types.svelte";
 import type { SelectableOrganization } from "$lib/components/models/OrganizationSelectionViewModel.svelte";
-
-/** SetupTrooperResource. */
-export type SetupTrooper = {
-    email: string | null;
-    legal_name: string | null;
-    theme: string;
-    notification_frequency: string;
-    theme_options: Option[];
-    frequency_options: Option[];
-};
-
-/** SetupMembershipResource. */
-export type SetupMembership = { id: number; name: string; assignment: string };
-
-/** SetupPageData. */
-export type SetupPageData = { trooper: SetupTrooper; memberships: SetupMembership[] };
 
 /** DeniedRequestResource. */
 export type DeniedRequest = {

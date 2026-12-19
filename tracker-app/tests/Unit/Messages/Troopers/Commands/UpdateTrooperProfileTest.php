@@ -89,4 +89,21 @@ class UpdateTrooperProfileTest extends TestCase
             Trooper::DISPLAY_COSTUME_ID => null,
         ]);
     }
+
+    public function test_saving_the_profile_counts_as_checking_imported_details(): void
+    {
+        $trooper = Trooper::factory()->asMember()->withSetupIncomplete()->create();
+
+        UpdateTrooperProfile::call(
+            trooper: $trooper,
+            legal_name: 'Legal Name',
+            display_name: 'Display Name',
+            theme: TrooperTheme::CLONE,
+            locale: null,
+            phone: null,
+            display_costume_id: null,
+        );
+
+        $this->assertFalse($trooper->refresh()->needs_details_check);
+    }
 }

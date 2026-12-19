@@ -13,10 +13,11 @@
 
     interface Props {
         details: DetailsPageData;
+        onsaved?: () => void;
     }
-    let { details }: Props = $props();
+    let { details, onsaved }: Props = $props();
 
-    let vm = new DetailsViewModel(untrack(() => details));
+    let vm = new DetailsViewModel(untrack(() => details), () => onsaved?.());
 
     let currentThemeClass = vm.form.theme
         ? `theme-${vm.form.theme}`

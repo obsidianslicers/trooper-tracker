@@ -7,7 +7,6 @@ namespace TroopTracker\Plugins\Xenforo;
 use App\Events\EventClosed;
 use App\Events\EventPosted;
 use App\Events\EventWatchChanging;
-use App\Http\Middleware\TrooperSetupRequiredMiddleware;
 use App\Models\Event;
 use App\Models\EventGuest;
 use App\Models\EventTrooper;
@@ -292,7 +291,6 @@ class XenforoServiceProvider extends PluginServiceProvider
 
     /**
      * Kept at their old /account/xenforo addresses and account.xenforo.* names.
-     * Troopers who haven't finished setup can still reach them.
      */
     private function registerAccountRoutes(): void
     {
@@ -302,10 +300,8 @@ class XenforoServiceProvider extends PluginServiceProvider
             ->group(function (): void
             {
                 Route::get('/', AccountLinkController::class)
-                    ->defaults(TrooperSetupRequiredMiddleware::ALLOWED, true)
                     ->name('index');
                 Route::get('/required', AccountLinkRequiredController::class)
-                    ->defaults(TrooperSetupRequiredMiddleware::ALLOWED, true)
                     ->name('required');
             });
     }

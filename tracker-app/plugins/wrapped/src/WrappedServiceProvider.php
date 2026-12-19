@@ -88,15 +88,13 @@ class WrappedServiceProvider extends PluginServiceProvider
     }
 
     /**
-     * The pages are for signed-in, active troopers only, the same ones its routes accept. Until
-     * a trooper finishes account setup, every page sends them back to it, so no link shows yet.
+     * The pages are for signed-in, active troopers only, the same ones its routes accept.
      */
     private function isMember(): bool
     {
         $trooper = Auth::user();
 
         return $trooper instanceof Trooper
-            && $trooper->is_active
-            && $trooper->setup_completed_at !== null;
+            && $trooper->is_active;
     }
 }

@@ -298,9 +298,7 @@ class HowToVideoSeeder extends Seeder
      */
     private function waitingForCommandStaff(Organization $legion, Organization $garrison, Organization $squad): void
     {
-        $recruit = $this->persona('Chris Walker', 'Christopher Walker', MembershipRole::MEMBER, MembershipStatus::PENDING, [
-            Trooper::SETUP_COMPLETED_AT => now(),
-        ]);
+        $recruit = $this->persona('Chris Walker', 'Christopher Walker', MembershipRole::MEMBER, MembershipStatus::PENDING);
         CreateTrooperRequest::call(trooper: $recruit, organization: $squad, identifier: '91234');
 
         $joiner = $this->troopers[9];
@@ -394,7 +392,7 @@ class HowToVideoSeeder extends Seeder
             Trooper::MEMBERSHIP_ROLE => $role,
             Trooper::MEMBERSHIP_STATUS => $status,
             Trooper::EMAIL_VERIFIED_AT => now(),
-            Trooper::SETUP_COMPLETED_AT => $status === MembershipStatus::ACTIVE ? now() : null,
+            Trooper::SETUP_COMPLETED_AT => now(),
             Trooper::DATE_OF_BIRTH => null,
             Trooper::GUARDIAN_ID => null,
             Trooper::IS_UNTRUSTED => false,

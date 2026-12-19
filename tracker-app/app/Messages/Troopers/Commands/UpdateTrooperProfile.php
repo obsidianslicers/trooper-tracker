@@ -9,7 +9,8 @@ use App\Models\Trooper;
 use Hyperdrive\Message;
 
 /**
- * Command message for updating a trooper's profile information.
+ * Command message for a trooper updating their own profile, which also counts as checking it
+ * (see ConfirmTrooperDetails).
  *
  * @method static void call(Trooper $trooper, string $legal_name, string $display_name, TrooperTheme $theme, string|null $locale, string|null $phone, int|null $display_costume_id)
  */
@@ -38,6 +39,7 @@ final class UpdateTrooperProfile extends Message
         $this->trooper->locale = $this->locale;
         $this->trooper->phone = $this->phone;
         $this->trooper->display_costume_id = $this->display_costume_id;
+        $this->trooper->setup_completed_at ??= now();
 
         $this->trooper->save();
     }

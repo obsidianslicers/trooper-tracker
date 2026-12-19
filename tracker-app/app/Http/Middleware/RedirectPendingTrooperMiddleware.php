@@ -15,7 +15,7 @@ class RedirectPendingTrooperMiddleware
     {
         $user = Auth::user();
 
-        if ($user && $user->is_pending && $user->setup_completed_at !== null)
+        if ($user && $user->is_pending)
         {
             return redirect()->route('account.pending');
         }
