@@ -85,16 +85,6 @@ php artisan tracker:expire-visitor-access
 
 ---
 
-### `tracker:fix-trooper-assignment-hierarchy`
-
-One-time maintenance command. Sets `is_member = false` on parent-level assignments where a more-specific child assignment already exists for the same trooper, preventing duplicate membership counting.
-
-```bash
-php artisan tracker:fix-trooper-assignment-hierarchy
-```
-
----
-
 ### Merging troopers (no command)
 
 There is no Artisan command for merging troopers. A system owner merges two accounts on the admin **Merge Troopers** page (`/admin/troopers/merge`, `ShowMergeTroopersFormController` → `MergeTroopersController`), which queues `MergeTroopersJob`. The job calls the `MergeTroopers` message: it moves the source trooper's organizations, assignments, costumes, donations, friends, awards, event sign-ups, uploads, watches, mission acknowledgements, notifications, shares and achievements onto the target, reconciles account-level fields, sets the source's `membership_status` to `MERGED`, and notifies the administrators when done.
