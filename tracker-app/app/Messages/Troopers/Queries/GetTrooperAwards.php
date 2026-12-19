@@ -11,14 +11,15 @@ use App\Models\Organization;
 use App\Models\Trooper;
 use Carbon\Carbon;
 use Hyperdrive\Message;
-use Illuminate\Support\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Defines criteria for retrieving awarded trooper records.
+ * A page of the awards given to troopers, newest first.
  *
- * Supports lookback filtering by days (int), date string, or Carbon instance.
+ * Supports lookback filtering by days (int), date string, or Carbon instance; null is all time.
  *
- * @method static Collection<int, AwardTrooper> call(int|string|Carbon $lookback)
+ * @method static LengthAwarePaginator<int, AwardTrooper> call(int|string|Carbon|null $lookback, int $page_size = 25)
  */
 final class GetTrooperAwards extends Message
 {
@@ -27,18 +28,19 @@ final class GetTrooperAwards extends Message
     /**
      * Initializes the awards query.
      *
-     * @param  int|string|Carbon  $lookback  Days to look back (int), date string, or Carbon date.
+     * @param  int|string|Carbon|null  $lookback  Days to look back (int), date string, or Carbon date; null for all time.
      */
     public function __construct(
-        private readonly int|string|Carbon $lookback,
+        private readonly int|string|Carbon|null $lookback,
+        private readonly int $page_size = 25,
     ) {}
 
     /**
      * Loads award records with related award, organization, and trooper data.
      *
-     * @return Collection<int, AwardTrooper>
+     * @return LengthAwarePaginator<int, AwardTrooper>
      */
-    public function handle(): Collection
+    public function handle(): LengthAwarePaginator
     {
         $lookback = $this->parseLookback();
 
@@ -53,8 +55,10 @@ final class GetTrooperAwards extends Message
         ];
 
         return AwardTrooper::with($relations)
-            ->where(AwardTrooper::AWARD_DATE, '>=', $lookback)
+            ->when($lookback !== null, fn (Builder $q) => $q->where(AwardTrooper::AWARD_DATE, '>=', $lookback))
             ->orderByDesc(AwardTrooper::AWARD_DATE)
-            ->get();
+            ->orderByDesc(AwardTrooper::ID)
+            ->paginate($this->page_size)
+            ->withQueryString();
     }
 }

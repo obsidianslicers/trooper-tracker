@@ -44,7 +44,7 @@ test.describe('as a member', () => {
         await expect(page.locator('#costume-stats-panel')).toContainText(seeded.veteran);
     });
 
-    test('awards and achievements from the last 30 days', async ({ page }) => {
+    test('awards from the last 360 days and achievements from the last 30', async ({ page }) => {
         await page.goto('/service-records/awards');
         await expect(page.getByRole('row').filter({ hasText: seeded.veteranAward })).toContainText(seeded.veteran);
 
