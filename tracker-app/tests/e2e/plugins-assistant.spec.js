@@ -6,9 +6,10 @@ import { personas } from './support/personas.js';
 
 async function enableAsk(page) {
     await page.goto('/admin/plugins');
-    const enable = askCard(page).getByRole('button', { name: 'Enable' });
+    await expect(askCard(page)).toBeVisible();
+    // Without the package, Enable only queues Ask for the next deploy.
     test.skip(
-        (await enable.count()) === 0 || !(await enable.isEnabled()),
+        await askCard(page).getByText('are installed by the next deploy').isVisible(),
         'anthropic-ai/sdk is not installed, so Ask cannot be enabled',
     );
 

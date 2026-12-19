@@ -18,6 +18,10 @@ async function openCreate(page) {
 }
 
 test.describe('with a mouse', () => {
+    // Bootstrap animates scrolling, so a field Playwright has just scrolled to is still moving when
+    // the drag test measures the slider, and the press lands outside the calendar.
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
     test('a date-time field opens a calendar, and picking a day fills it in', async ({ page }) => {
         await openCreate(page);
         await page.getByText('Input Manually').click();
