@@ -9,7 +9,9 @@ use App\Models\Costume;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\EventType;
+use App\Models\Organization;
 use App\Models\Trooper;
+use App\Models\TrooperAchievement;
 use App\Models\TrooperCostume;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -121,6 +123,27 @@ class WrappedStatsTest extends TestCase
         );
         $this->assertSame('Big Parade', $stats['biggest_troop']['event']);
         $this->assertSame(3, $stats['biggest_troop']['troopers']);
+    }
+
+    public function test_overall_milestones_show_only_with_a_second_club(): void
+    {
+        $legion = Organization::factory()->asOrganization()->create();
+        $rebel = Organization::factory()->asOrganization()->create();
+        $earned = [TrooperAchievement::ACHIEVEMENT_DATE => '2026-03-14', TrooperAchievement::VALUE => true];
+        TrooperAchievement::factory()->forTrooper($this->trooper)->create($earned);
+        TrooperAchievement::factory()->forTrooper($this->trooper)->forOrganization($legion)->create($earned);
+
+        $one_club = GetTrooperWrappedStats::call(trooper: $this->trooper, year: 2026);
+
+        TrooperAchievement::factory()->forTrooper($this->trooper)->forOrganization($rebel)->create($earned);
+
+        $two_clubs = GetTrooperWrappedStats::call(trooper: $this->trooper, year: 2026);
+
+        $this->assertSame([$legion->id], array_column($one_club['milestones'], 'organization_id'));
+        $this->assertEqualsCanonicalizing(
+            [null, $legion->id, $rebel->id],
+            array_column($two_clubs['milestones'], 'organization_id'),
+        );
     }
 
     public function test_garrison_totals_count_everyone_once(): void

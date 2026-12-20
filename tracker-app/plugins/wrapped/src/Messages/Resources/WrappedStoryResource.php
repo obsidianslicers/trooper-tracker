@@ -6,6 +6,7 @@ namespace TroopTracker\Plugins\Wrapped\Messages\Resources;
 
 use App\Enums\AchievementType;
 use App\Models\Organization;
+use App\Models\TrooperAchievement;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -163,7 +164,8 @@ class WrappedStoryResource extends JsonResource
     {
         $clubs = Organization::query()
             ->whereIn(Organization::ID, array_filter(array_column($milestones, 'organization_id')))
-            ->pluck(Organization::NAME, Organization::ID);
+            ->get([Organization::ID, Organization::NAME])
+            ->keyBy(Organization::ID);
 
         return collect($milestones)
             ->map(fn (array $milestone): ?array => $this->milestone($milestone, $clubs->all()))
@@ -173,10 +175,10 @@ class WrappedStoryResource extends JsonResource
     }
 
     /**
-     * Named like the service record names a club milestone.
+     * Named the way the service record names it.
      *
      * @param  array{type: string, organization_id: int|null}  $milestone
-     * @param  array<int, string>  $clubs
+     * @param  array<int, Organization>  $clubs
      * @return array{description: string, icon: string}|null
      */
     private function milestone(array $milestone, array $clubs): ?array
@@ -188,12 +190,15 @@ class WrappedStoryResource extends JsonResource
             return null;
         }
 
-        $club = $clubs[$milestone['organization_id']] ?? null;
+        $achievement = (new TrooperAchievement)
+            ->forceFill([
+                TrooperAchievement::TYPE => $type,
+                TrooperAchievement::ORGANIZATION_ID => $milestone['organization_id'],
+            ])
+            ->setRelation('organization', $clubs[$milestone['organization_id']] ?? null);
 
         return [
-            'description' => $club === null
-                ? $type->toDescription()
-                : "{$club}: {$type->toDescription()}",
+            'description' => $achievement->display_description,
             'icon' => $type->toIcon(),
         ];
     }

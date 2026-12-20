@@ -7,7 +7,10 @@ namespace App\Models;
 use App\Enums\AchievementType;
 use App\Models\Base\TrooperAchievement as BaseTrooperAchievement;
 use App\Models\Casts\AchievementValueCast;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Represents an achievement or milestone earned by a trooper.
@@ -66,6 +69,26 @@ class TrooperAchievement extends BaseTrooperAchievement
     public const DISPLAY_GROUP_OTHER = 4;
 
     /**
+     * Leaves out overall milestones that only repeat a club's: the trooper has trooped with one
+     * club, and reached the same milestone there. A trooper's first troop with a club is a
+     * milestone, so counting the clubs they have milestones with counts every club.
+     *
+     * @param  Builder<TrooperAchievement>  $query
+     */
+    public function scopeWithoutRepeats(Builder $query): void
+    {
+        $club_milestones = fn (): QueryBuilder => DB::table($this->getTable(), 'club_milestones')
+            ->whereColumn('club_milestones.trooper_id', $this->qualifyColumn(self::TROOPER_ID))
+            ->whereNotNull('club_milestones.organization_id')
+            ->whereNull('club_milestones.deleted_at');
+
+        $query->whereNot(fn (Builder $query) => $query
+            ->whereNull($this->qualifyColumn(self::ORGANIZATION_ID))
+            ->whereExists($club_milestones()->whereColumn('club_milestones.type', $this->qualifyColumn(self::TYPE)))
+            ->where($club_milestones()->selectRaw('count(distinct club_milestones.organization_id)'), 1));
+    }
+
+    /**
      * Whether this achievement belongs to a specific top-level club.
      */
     public function isClubScoped(): bool
@@ -74,18 +97,21 @@ class TrooperAchievement extends BaseTrooperAchievement
     }
 
     /**
-     * Achievement description with club context when scoped to an organization.
+     * Achievement description that says what a troop count covers: the club's name, or
+     * "All clubs" for the overall ones.
      */
     public function getDisplayDescriptionAttribute(): string
     {
         $description = $this->type->toDescription();
 
-        if ($this->organization_id === null)
+        if ($this->isClubScoped())
         {
-            return $description;
+            return $this->organization === null ? $description : "{$this->organization->name}: {$description}";
         }
 
-        return "{$this->organization?->name}: {$description}";
+        return $this->isTroopCountMilestone()
+            ? __('achievements.All clubs: :milestone', ['milestone' => $description])
+            : $description;
     }
 
     /**

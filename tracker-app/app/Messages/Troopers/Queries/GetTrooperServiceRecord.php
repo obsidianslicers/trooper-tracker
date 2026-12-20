@@ -52,7 +52,9 @@ final class GetTrooperServiceRecord extends Message
     {
         $this->bootHasEventDisplayAssembler();
 
-        $trooper = Trooper::with('trooper_achievements.organization')->findOrFail($this->trooper_id);
+        $trooper = Trooper::with([
+            'trooper_achievements' => fn ($query) => $query->withoutRepeats()->with('organization'),
+        ])->findOrFail($this->trooper_id);
 
         $recent_shifts = $this->getRecentEventShifts($trooper);
 

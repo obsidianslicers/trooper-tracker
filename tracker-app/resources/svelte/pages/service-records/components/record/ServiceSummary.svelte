@@ -86,7 +86,7 @@
     <ul class="list-group list-group-flush">
         {#each summary.milestones as milestone (milestone.description)}
             <li class="list-group-item d-flex align-items-center">
-                <span class={["badge d-inline-flex align-items-center gap-2", milestone.is_501st && "text-success"]}>
+                <span class={["badge d-inline-flex align-items-center gap-2 text-wrap text-start lh-sm", milestone.is_501st && "text-success"]}>
                     <i class="fa-solid fa-fw {milestone.icon}"></i>
                     {milestone.description}
                 </span>

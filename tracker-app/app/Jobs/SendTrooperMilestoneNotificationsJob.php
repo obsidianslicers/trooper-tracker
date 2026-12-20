@@ -36,9 +36,19 @@ class SendTrooperMilestoneNotificationsJob implements ShouldQueue
             ->filter(fn (AchievementType $type): bool => $type->isMilestone())
             ->pluck('value');
 
-        $achievements = TrooperAchievement::query()
+        $pending_ids = TrooperAchievement::query()
             ->whereNull(TrooperAchievement::NOTIFICATION_SENT_AT)
             ->whereIn(TrooperAchievement::TYPE, $milestone_types)
+            ->pluck(TrooperAchievement::ID);
+
+        if ($pending_ids->isEmpty())
+        {
+            return;
+        }
+
+        $achievements = TrooperAchievement::query()
+            ->whereKey($pending_ids)
+            ->withoutRepeats()
             ->with([
                 'organization',
                 'trooper.trooper_assignments' => function ($query)
@@ -50,18 +60,14 @@ class SendTrooperMilestoneNotificationsJob implements ShouldQueue
             ->orderBy(TrooperAchievement::ACHIEVEMENT_DATE)
             ->get();
 
-        if ($achievements->isEmpty())
-        {
-            return;
-        }
-
         // Notifications queue after commit, so the marker and the fan-out are
         // atomic: a failure rolls back the marker with nobody notified, and a
         // retry re-runs cleanly instead of excluding these achievements forever.
-        DB::transaction(function () use ($achievements): void
+        DB::transaction(function () use ($pending_ids, $achievements): void
         {
+            // Includes the repeats left out above, or they would stay pending forever.
             TrooperAchievement::query()
-                ->whereKey($achievements->modelKeys())
+                ->whereKey($pending_ids)
                 ->update([TrooperAchievement::NOTIFICATION_SENT_AT => now()]);
 
             $this->notifyRecipients($achievements);

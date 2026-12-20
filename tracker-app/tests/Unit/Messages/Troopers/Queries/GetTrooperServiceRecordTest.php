@@ -363,7 +363,7 @@ class GetTrooperServiceRecordTest extends TestCase
             ]);
     }
 
-    public function test_handle_service_summary_includes_club_scoped_milestones(): void
+    public function test_handle_service_summary_lists_each_milestone_once_for_a_trooper_with_one_club(): void
     {
         $trooper = Trooper::factory()->asMember()->create();
         $organization = Organization::factory()->asOrganization()->withName('501st Legion')->create();
@@ -380,10 +380,10 @@ class GetTrooperServiceRecordTest extends TestCase
 
         $result = (new GetTrooperServiceRecord($trooper->id))->handle();
 
-        $descriptions = collect($result['service_summary']['milestones'])->pluck('description');
-
-        $this->assertTrue($descriptions->contains('First Troop - Combat Readiness Citation'));
-        $this->assertTrue($descriptions->contains('501st Legion: First Troop - Combat Readiness Citation'));
+        $this->assertSame(
+            ['501st Legion: First Troop - Combat Readiness Citation'],
+            collect($result['service_summary']['milestones'])->pluck('description')->all(),
+        );
     }
 
     public function test_handle_service_summary_groups_milestones_by_family(): void
@@ -423,8 +423,8 @@ class GetTrooperServiceRecordTest extends TestCase
         $result = (new GetTrooperServiceRecord($trooper->id))->handle();
 
         $this->assertSame([
-            '10 Troops - Frontier Service Ribbon',
-            'First Troop - Combat Readiness Citation',
+            'All clubs: 10 Troops - Frontier Service Ribbon',
+            'All clubs: First Troop - Combat Readiness Citation',
             '501st Legion: 10 Troops - Frontier Service Ribbon',
             '501st Legion: First Troop - Combat Readiness Citation',
             'Rebel Legion: 10 Troops - Frontier Service Ribbon',

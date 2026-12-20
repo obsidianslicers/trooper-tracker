@@ -33,7 +33,8 @@ final class GetTrooperAchievements extends Message
     ) {}
 
     /**
-     * Loads milestone achievements with related trooper data.
+     * Loads milestone achievements with related trooper data, leaving out overall milestones
+     * that only repeat a club's.
      *
      * @return Collection<int, TrooperAchievement>
      */
@@ -52,6 +53,7 @@ final class GetTrooperAchievements extends Message
             ->toArray();
 
         return TrooperAchievement::with($relations)
+            ->withoutRepeats()
             ->where(TrooperAchievement::ACHIEVEMENT_DATE, '>=', $lookback)
             ->whereIn(TrooperAchievement::TYPE, $types)
             ->orderByDesc(TrooperAchievement::ACHIEVEMENT_DATE)
