@@ -48,7 +48,7 @@ describe('RenewVisitor', () => {
         render(RenewVisitor);
 
         expect(screen.getByText('Your visitor access has expired')).toBeTruthy();
-        expect(screen.getByText(/Mar 5, 2026/)).toBeTruthy();
+        expect(screen.getByText(/Mar 5, 2026/).closest('.alert-warning')).toBeTruthy();
     });
 
     it('names the application in the renewal prompt', () => {

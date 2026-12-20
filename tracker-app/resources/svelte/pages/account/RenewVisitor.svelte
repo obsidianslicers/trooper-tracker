@@ -1,5 +1,6 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
+    import Alert from "$lib/components/ui/Alert.svelte";
     import SlimView from "$lib/components/ui/SlimView.svelte";
     import pageState from "$lib/states/page-state.svelte";
     import { usePage } from "@inertiajs/svelte";
@@ -20,10 +21,10 @@
 <SlimView>
     <h2 class="h4 mb-3">{t("Your visitor access has expired")}</h2>
 
-    <x-message type="warning" icon="fa-solid fa-clock">
+    <Alert type="warning" icon="fa-solid fa-clock">
         {t("Your 6-month visitor access window ended on")}
         <strong>{vm.visitor_expires_at}</strong>.
-    </x-message>
+    </Alert>
 
     <p class="mt-3">
         {t("To continue using :app, submit a renewal request below. Command Staff will review your request and restore your access if approved.", { app: app_name })}

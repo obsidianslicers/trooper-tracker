@@ -125,7 +125,8 @@ describe('RequestCredit', () => {
     it('says when the trooper already has credit or a request', () => {
         show({ event: hoth({ can_request: false }), credit_options });
 
-        expect(screen.getByText('You already have credit or a request waiting for this event.')).toBeTruthy();
+        const notice = screen.getByText('You already have credit or a request waiting for this event.');
+        expect(notice.classList.contains('alert-info')).toBe(true);
         expect(screen.queryByRole('button', { name: 'Request credit' })).toBeNull();
     });
 
