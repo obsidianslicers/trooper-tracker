@@ -41,7 +41,7 @@ export class DetailsViewModel extends SubmitableViewModel<DetailsViewModel, Deta
     theme_enums: Option[] = $state([]);
     locale_options: Option[] = $state([]);
 
-    constructor(pageData: DetailsPageData) {
+    constructor(pageData: DetailsPageData, private readonly onsaved?: () => void) {
         super();
         // Initialize Inertia's useForm hook directly inside the instance
         this.form = generatorForm(pageData);
@@ -62,6 +62,7 @@ export class DetailsViewModel extends SubmitableViewModel<DetailsViewModel, Deta
                 const results = page.props.results;
 
                 this.form.defaults();
+                this.onsaved?.();
 
                 if (results) {
                 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\Controllers\Account\Pages;
 
-use App\Enums\MembershipStatus;
 use App\Models\Trooper;
 use App\Models\TrooperRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -57,10 +56,7 @@ class ShowDeniedMembershipControllerTest extends TestCase
 
     public function test_invoke_redirects_pending_trooper_to_pending(): void
     {
-        $trooper = Trooper::factory()->create([
-            Trooper::MEMBERSHIP_STATUS => MembershipStatus::PENDING,
-            Trooper::SETUP_COMPLETED_AT => now(),
-        ]);
+        $trooper = Trooper::factory()->asPending()->create();
 
         $response = $this->actingAs($trooper)->get(route('account.denied'));
 

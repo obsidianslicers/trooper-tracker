@@ -446,8 +446,6 @@ Troopers can sign in through another site, such as a forum. Core has Google buil
 
 `$this->addNotificationCategory('forum_reply', 'Forum Reply')` adds a row to the account page's notification preferences, which troopers can turn on or off per channel like core's own. Use the same value as the notification's `$notification_category` (notifications extend `App\Notifications\BaseNotification`). Pass `for_command_staff: true` to show it to administrators and moderators only, or `administrator_only: true` for administrators only.
 
-Plugin pages a trooper must reach before finishing account setup, such as a page to link their account, opt in with `->defaults(TrooperSetupRequiredMiddleware::ALLOWED, true)` on the route.
-
 ### Club synchronizers
 
 A club synchronizer keeps one club's roster and costumes in step with the club's own records, and can also check a member ID at sign-up. Administrators pick one per club in the **Roster sync** field on the organization page, and `tracker:synchronize-organizations` runs them weekly. The built-in clubs (501st Legion, Rebel Legion, Mandalorian Mercs, Dark Empire, Droid Builders, Saber Guild) are registered the same way a plugin's are, in `App\Services\Synchronizers\BuiltInClubSynchronizers`.

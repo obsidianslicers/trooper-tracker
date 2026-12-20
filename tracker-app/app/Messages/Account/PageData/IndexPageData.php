@@ -62,6 +62,7 @@ final class IndexPageData extends Message
         $data = [
             'is_visitor' => $this->actor->is_visitor,
             'is_handler' => $this->actor->is_handler,
+            'needs_details_check' => $this->actor->needs_details_check,
             'visitor_expires_at' => $this->actor->visitor_expires_at,
             'deletion_requested_at' => $this->actor->deletion_requested_at,
             'details' => $this->getDetails(),

@@ -8,12 +8,9 @@ use App\Models\Trooper;
 use Hyperdrive\Message;
 
 /**
- * Command to update trooper profile information.
+ * Command to update trooper profile information with validated data.
  *
- * Updates the trooper model with validated data and optionally marks
- * the trooper's initial setup as completed by setting setup_completed_at.
- *
- * @method static void call(Trooper $trooper, array $valid_data, bool $complete_setup = false)
+ * @method static void call(Trooper $trooper, array $valid_data)
  */
 final class UpdateTrooper extends Message
 {
@@ -22,12 +19,10 @@ final class UpdateTrooper extends Message
      *
      * @param  Trooper  $trooper  The trooper to update
      * @param  array<string, mixed>  $valid_data  Validated attributes to update on the trooper
-     * @param  bool  $complete_setup  Whether to mark setup as completed (default: false)
      */
     public function __construct(
         private readonly Trooper $trooper,
-        private readonly array $valid_data,
-        private readonly bool $complete_setup = false) {}
+        private readonly array $valid_data) {}
 
     /**
      * Execute the command to update trooper profile.
@@ -37,12 +32,6 @@ final class UpdateTrooper extends Message
     public function handle(): void
     {
         $this->trooper->fill($this->valid_data);
-
-        if ($this->complete_setup)
-        {
-            $this->trooper->setup_completed_at = now();
-        }
-
         $this->trooper->save();
     }
 }

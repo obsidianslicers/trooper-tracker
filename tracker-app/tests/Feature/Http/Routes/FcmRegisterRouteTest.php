@@ -26,9 +26,8 @@ class FcmRegisterRouteTest extends TestCase
         ]);
     }
 
-    public function test_registers_device_before_setup_is_completed(): void
+    public function test_registers_device_for_a_pending_trooper(): void
     {
-        // A new trooper's first page in the app is the setup page, which registers the device.
         $trooper = Trooper::factory()->asPending()->create();
 
         $response = $this->actingAs($trooper)->postJson(route('fcm.register'), ['token' => 'token-a']);

@@ -102,6 +102,8 @@ moderator, who makes the final call.
 
 ## account
 The member's account, with tabs. Name the tab in the answer.
+- Members whose account came from an old tracker see "Check your details" at the top until they press
+  "Looks right" or save their profile. It doesn't block anything.
 - Profile: Legal Name (for official records; not shown publicly), Display Name (shown publicly),
   Phone (optional; command staff only), Preferred 501st Display Format (which prefix and ID the
   forum shows, like TK52233; blank uses their first costume), Theme (look of the tracker; it also

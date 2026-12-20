@@ -151,19 +151,6 @@ class WrappedPagesTest extends TestCase
             ], false);
     }
 
-    public function test_no_link_shows_until_the_trooper_finishes_account_setup(): void
-    {
-        $this->travelTo('2026-12-08 12:00');
-        $this->troop($this->trooper, '2026-05-01 10:00');
-        GenerateTrooperWrapped::call(trooper: $this->trooper, year: 2026);
-        $this->trooper->update([Trooper::SETUP_COMPLETED_AT => null]);
-
-        $this->actingAs($this->trooper)->get(route('account.setup'))
-            ->assertOk()
-            ->assertDontSee('wrapped-nav', false);
-        $this->assertStringNotContainsString('wrapped-replay', $this->pageBottom());
-    }
-
     public function test_the_story_json_waits_for_the_year_and_needs_troops(): void
     {
         $this->travelTo('2026-11-20 12:00');

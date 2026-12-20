@@ -11,6 +11,7 @@ import type { NotificationsPageData } from "./NotificationsViewModel.svelte";
 export type IndexPageData = {
     is_visitor: boolean;
     is_handler: boolean;
+    needs_details_check: boolean;
     deletion_requested_at: string | null;
     visitor_expires_at: string | null;
     details: DetailsPageData;

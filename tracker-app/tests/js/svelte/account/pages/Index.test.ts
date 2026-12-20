@@ -2,7 +2,10 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { page } = vi.hoisted(() => ({ page: { props: {} as Record<string, any>, url: '/account' } }));
+const { page, post } = vi.hoisted(() => ({
+    page: { props: {} as Record<string, any> },
+    post: vi.fn(),
+}));
 
 vi.mock('@inertiajs/svelte', () => ({
     usePage: () => page,
@@ -15,7 +18,7 @@ vi.mock('@inertiajs/svelte', () => ({
         isDirty: false,
         errors: {},
     }),
-    router: { post: vi.fn(), delete: vi.fn() },
+    router: { post, delete: vi.fn() },
 }));
 vi.mock('ziggy-js', () => ({ route: (name: string) => `/${name}` }));
 
@@ -27,6 +30,7 @@ const props = (overrides: Record<string, unknown> = {}) => ({
     trooper_id: 1,
     is_visitor: false,
     is_handler: false,
+    needs_details_check: false,
     deletion_requested_at: null,
     visitor_expires_at: null,
     email: 'trooper@example.com',
@@ -65,7 +69,6 @@ const props = (overrides: Record<string, unknown> = {}) => ({
 describe('Account Index', () => {
     beforeEach(() => {
         page.props = props();
-        page.url = '/account';
         //  a picked tab scrolls into view in the tab bar; jsdom has no scrollTo
         Element.prototype.scrollTo = vi.fn() as typeof Element.prototype.scrollTo;
     });
@@ -164,19 +167,21 @@ describe('Account Index', () => {
         expect(screen.queryByText('Delete Account')).toBeNull();
     });
 
-    it('welcomes a trooper who just finished setup, with a way to the events', () => {
-        page.url = '/account?welcome=1';
+    it('asks an imported trooper to check their details until they confirm', async () => {
+        page.props = props({ needs_details_check: true });
+        post.mockImplementation((_url, _data, options) => options.onSuccess());
 
         render(Index);
+        await fireEvent.click(screen.getByRole('button', { name: 'Looks right' }));
 
-        expect(screen.getByRole('heading', { name: 'Your account is set up' })).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'See Upcoming Events' }).getAttribute('href')).toBe('/events.list');
+        expect(post).toHaveBeenCalledWith('/account.confirm-details', {}, expect.any(Object));
+        expect(screen.queryByRole('heading', { name: 'Check your details' })).toBeNull();
     });
 
-    it('does not welcome a trooper on later visits', () => {
+    it('does not ask anyone else to check their details', () => {
         render(Index);
 
-        expect(screen.queryByText('Your account is set up')).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Check your details' })).toBeNull();
     });
 
     it('tells expiring visitors when their access ends', () => {

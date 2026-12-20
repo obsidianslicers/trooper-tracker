@@ -15,7 +15,6 @@ return [
     'Smilies' => 'Smilies',
     'soft deleted' => 'soft deleted',
     'Support the Garrison' => 'Support the Garrison',
-    'This may be because of the conversion to the new Troop Tracker. If you are searching for someone and they cannot be found since conversion, have they completed their setup yet?' => 'This may be because of the conversion to the new Troop Tracker. If you are searching for someone and they cannot be found since conversion, have they completed their setup yet?',
     'This Month\'s Support Goal' => 'This Month\'s Support Goal',
     'updated' => 'updated',
     'You have :count unread notices.' => 'You have :count unread notices.',

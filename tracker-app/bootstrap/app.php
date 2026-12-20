@@ -51,7 +51,6 @@ return Application::configure(basePath: dirname(__DIR__))
             App\Http\Middleware\ServeLinkPreviewToCrawlersMiddleware::class,
             App\Http\Middleware\HandleInertiaRequests::class,
             App\Http\Middleware\UpdateLastActiveMiddleware::class,
-            App\Http\Middleware\TrooperSetupRequiredMiddleware::class,
             App\Http\Middleware\CheckVisitorAccessMiddleware::class,
         ]);
 

@@ -37,10 +37,9 @@ class EnsureXenforoLinked
             return $next($request);
         }
 
-        // Allow access to setup, denied/pending holding, linking, OAuth, and logout
+        // Allow access to denied/pending holding, linking, OAuth, and logout
         // routes so we don't create redirect loops or block signing out.
         if (
-            $request->routeIs('account.setup', 'account.setup-submit') ||
             $request->routeIs('account.denied', 'account.denied.resubmit', 'account.pending') ||
             $request->routeIs('account.xenforo.*') ||
             $request->routeIs('auth.oauth-*') ||

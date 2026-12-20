@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Enums\EventTrooperStatus;
 use App\Enums\ShiftAttendanceOutcome;
-use App\Http\Middleware\TrooperSetupRequiredMiddleware;
 use App\Messages\Events\Commands\ConfirmShiftAttendance;
 use App\Messages\Events\Queries\GetTroopsToConfirm;
 use App\Models\EventTrooper;
@@ -29,9 +28,6 @@ Route::post('/fcm/register', function (Request $request)
     return response()->json(['ok' => true]);
 })
     ->middleware('auth')
-    // The app registers its device on the first page it loads, which for a new
-    // trooper is the setup page. Without this, the setup redirect swallows it.
-    ->defaults(TrooperSetupRequiredMiddleware::ALLOWED, true)
     ->name('fcm.register');
 
 // FCM-token-authenticated endpoints for the Flutter notifications screen.

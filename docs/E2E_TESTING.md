@@ -111,7 +111,7 @@ role is refused what it can't reach, and every key flow is driven end to end. St
 | Register as a member (club, ID, garrison, squad); a club is required | ✅ |
 | New recruit confirms their email, lands on the pending screen, shows in the moderator's queue | ✅ |
 | Verification notice, resend, signed link, tampered link | ✅ |
-| Account setup for a trooper who has not finished it (required field, then gets in) | ✅ |
+| First login of an imported trooper: lands on the account page, is asked to check their details, nothing is blocked | ✅ |
 | Denied application: club fields appear when ticked, resubmit goes to pending | ✅ |
 | Expired visitor is sent to renew; the request goes back for review | ✅ |
 | Inactive account page | ✅ |

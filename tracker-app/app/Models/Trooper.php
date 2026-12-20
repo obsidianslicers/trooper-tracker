@@ -226,6 +226,15 @@ class Trooper extends BaseTrooper implements
         return $this->membership_status == MembershipStatus::PENDING;
     }
 
+    /**
+     * Imported from a legacy tracker, and they have not checked the details it brought over yet.
+     * Accounts made in this tracker have it set from the start.
+     */
+    public function getNeedsDetailsCheckAttribute(): bool
+    {
+        return $this->setup_completed_at === null;
+    }
+
     public function getIsVisitorAttribute(): bool
     {
         return $this->membership_role === MembershipRole::VISITOR;
