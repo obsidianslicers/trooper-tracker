@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
     import { t } from "$lib/i18n";
+    import Alert from "$lib/components/ui/Alert.svelte";
     import SlimView from "$lib/components/ui/SlimView.svelte";
     import PluginSlot from "$lib/components/PluginSlot.svelte";
     import InputDate from "$lib/components/form/InputDate.svelte";
@@ -97,9 +98,9 @@
         </div>
 
         {#if !event.can_request}
-            <x-message type="info" icon="fa-solid fa-circle-info">
+            <Alert type="info" icon="fa-solid fa-circle-info">
                 {t("You already have credit or a request waiting for this event.")}
-            </x-message>
+            </Alert>
         {:else}
             <form onsubmit={vm.submit}>
                 {#if shift_options.length > 1}

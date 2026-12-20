@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
     import { t } from "$lib/i18n";
+    import Alert from "$lib/components/ui/Alert.svelte";
     import SlimView from "$lib/components/ui/SlimView.svelte";
     import LinkedText from "$lib/components/LinkedText.svelte";
     import pageState from "$lib/states/page-state.svelte";
@@ -65,7 +66,7 @@
         </div>
         <p class="small text-muted mt-2">{t("Deny sends it to a moderator, who makes the final call.")}</p>
     {:else}
-        <x-message type="info" icon="fa-solid fa-circle-info">{status_text[correction.status]}</x-message>
+        <Alert type="info" icon="fa-solid fa-circle-info">{status_text[correction.status]}</Alert>
     {/if}
 </SlimView>
 
