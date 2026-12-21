@@ -35,6 +35,28 @@ class SearchResourcesTest extends TestCase
         $this->assertSame(route('service-records.trooper', ['trooper' => $trooper]), $subject['url']);
     }
 
+    public function test_trooper_shows_an_id_shared_by_two_clubs_once(): void
+    {
+        $legion = Organization::factory()->create([
+            Organization::NAME => '501st Legion',
+            Organization::IDENTIFIER_DISPLAY => 'TKID',
+        ]);
+        $garrison = Organization::factory()->create([
+            Organization::NAME => 'Florida Garrison',
+            Organization::IDENTIFIER_DISPLAY => 'TKID',
+        ]);
+        $trooper = Trooper::factory()->create();
+        $trooper->organizations()->attach($legion->id, ['identifier' => '421']);
+        $trooper->organizations()->attach($garrison->id, ['identifier' => '421']);
+
+        $subject = (new SearchTrooperResource($trooper->load('organizations')))->resolve();
+
+        $this->assertSame(
+            [['club' => '501st Legion, Florida Garrison', 'label' => 'TKID: 421']],
+            $subject['identifiers'],
+        );
+    }
+
     public function test_event_shows_its_club_date_and_status(): void
     {
         $event = Event::factory()->create([
