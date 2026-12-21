@@ -21,6 +21,23 @@
     let result: ShareResult | null = $state(null);
     let copied: boolean | null = $state(null);
     const filename = $derived(shareCardFor(vm).filename);
+    // A blob: URL, not a data: URL: pressing and holding an image with a data: URL this long
+    // freezes DuckDuckGo on Android until the phone closes it.
+    let image_url: string | null = $state(null);
+
+    $effect(() => {
+        if (!result?.image) {
+            return;
+        }
+
+        const url = URL.createObjectURL(result.image);
+        image_url = url;
+
+        return () => {
+            image_url = null;
+            URL.revokeObjectURL(url);
+        };
+    });
 
     async function share(): Promise<void> {
         is_busy = true;
@@ -209,17 +226,17 @@
         </div>
     {/if}
 
-    {#if result?.outcome === 'preview' && result.image}
+    {#if result?.outcome === 'preview' && image_url}
         <div class="preview"
              {@attach onBody}
              role="dialog"
              aria-label={vm.t('Share to your story')}>
-            <img src={result.image}
+            <img src={image_url}
                  alt={vm.t(':year Wrapped', { year: vm.story.year })} />
-            <p class="line">{vm.t('Press and hold the image to save it, or take a screenshot. Then add it to your story.')}</p>
+            <p class="line">{vm.t('Tap Download to save the image, or take a screenshot. Then add it to your story.')}</p>
             <div class="d-flex justify-content-center gap-2">
                 <a class="btn btn-outline-light"
-                   href={result.image}
+                   href={image_url}
                    download={filename}>
                     <i class="fa fa-fw fa-download"
                        aria-hidden="true"></i>

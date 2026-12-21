@@ -118,7 +118,9 @@ describe('WrappedStory squad and sharing', () => {
     });
 
     it('shows the card to save where it cannot be shared, as in the app', async () => {
-        const image = 'data:image/png;base64,card';
+        const image = new Blob(['png'], { type: 'image/png' });
+        URL.createObjectURL = vi.fn(() => 'blob:card');
+        URL.revokeObjectURL = vi.fn();
         const sharer = { share: vi.fn(async () => ({ outcome: 'preview' as const, image })) };
         render(WrappedStory, { ...props(), onclose: vi.fn(), sharer: sharer as never });
 
@@ -128,11 +130,13 @@ describe('WrappedStory squad and sharing', () => {
         await tick();
         await tick();
 
-        expect(screen.getByRole('img', { name: '2026 Wrapped' }).getAttribute('src')).toBe(image);
+        expect(screen.getByRole('img', { name: '2026 Wrapped' }).getAttribute('src')).toBe('blob:card');
+        expect(screen.getByRole('link', { name: /Download/ }).getAttribute('href')).toBe('blob:card');
         expect(screen.getByRole('link', { name: /Download/ }).getAttribute('download')).toBe('wrapped-2026.png');
 
         await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
         expect(screen.queryByRole('img', { name: '2026 Wrapped' })).toBeNull();
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:card');
     });
 });
 

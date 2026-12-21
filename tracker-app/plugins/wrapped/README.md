@@ -71,7 +71,7 @@ An invalid date falls back to the default.
   and opens the phone's share sheet (Instagram, Facebook and others offer "Add to story" there);
   inside the Troop Tracker app it posts the image to the app's `TroopTrackerShare` channel, which
   opens the app's share sheet (mobile app PR #16). Where neither works (older app versions,
-  desktop browsers) the card opens full screen to press and hold, screenshot or download.
+  desktop browsers) the card opens full screen to download or screenshot.
 - **Replay button.** In season, a glowing star in the bottom corner of every page reopens the
   trooper's Wrapped (for those who have one); it lights up like a saber on hover.
 - **Squad photos.** The squad slide shows each wingmate's club costume photo (the first costume
