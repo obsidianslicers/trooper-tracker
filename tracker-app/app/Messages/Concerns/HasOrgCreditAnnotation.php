@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Concerns;
 
 use App\Enums\EventTrooperStatus;
+use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Organization;
 use App\Support\OneTroopPerDay;
@@ -87,9 +88,13 @@ trait HasOrgCreditAnnotation
      */
     private function markSameDayRepeats(Collection $recent_shifts): array
     {
+        //  the service record passes shifts; the missing-credits list passes plain rows whose
+        //  sign-ups carry their own event_shift
         $event_troopers = $recent_shifts
             ->filter(fn ($shift) => $shift->event_trooper !== null)
-            ->map(fn ($shift) => $shift->event_trooper->setRelation('event_shift', $shift));
+            ->map(fn ($shift) => $shift instanceof EventShift
+                ? $shift->event_trooper->setRelation('event_shift', $shift)
+                : $shift->event_trooper);
 
         $repeat_ids = OneTroopPerDay::repeatIds($event_troopers);
 
