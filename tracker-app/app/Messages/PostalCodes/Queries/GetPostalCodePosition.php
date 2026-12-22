@@ -9,7 +9,8 @@ use Hyperdrive\Message;
 
 /**
  * Where a postal code is. Some countries' lists hold only the first part of a code (the UK's
- * "SW1A" of "SW1A 1AA", Canada's "M5V" of "M5V 3L9"), so a full code falls back to that part.
+ * "SW1A" of "SW1A 1AA", Canada's "M5V" of "M5V 3L9"), so a full code falls back to that part,
+ * as does a US ZIP+4 ("60601-1234") to its ZIP.
  *
  * @method static PostalCode|null call(string $country_code, string $postal_code)
  */
@@ -48,13 +49,18 @@ final class GetPostalCodePosition extends Message
 
         $candidates = [$code];
 
-        if (str_contains($code, ' '))
+        foreach ([' ', '-'] as $separator)
         {
-            $candidates[] = strstr($code, ' ', true);
+            if (str_contains($code, $separator))
+            {
+                $candidates[] = strstr($code, $separator, true);
+            }
         }
-        elseif (strlen($code) > 3)
+
+        //  UK and Canadian codes typed without their space: the second part is always 3 long.
+        if (!str_contains($code, ' ') && !str_contains($code, '-') && strlen($code) > 4)
         {
-            $candidates[] = substr($code, 0, 3);
+            $candidates[] = substr($code, 0, -3);
         }
 
         return array_values(array_unique($candidates));

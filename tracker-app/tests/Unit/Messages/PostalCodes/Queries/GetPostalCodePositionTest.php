@@ -31,6 +31,14 @@ class GetPostalCodePositionTest extends TestCase
         $this->assertTrue((new GetPostalCodePosition('GB', 'sw1a  1aa'))->handle()->is($outward));
         $this->assertTrue((new GetPostalCodePosition('CA', 'M5V 3L9'))->handle()->is($fsa));
         $this->assertTrue((new GetPostalCodePosition('CA', 'm5v3l9'))->handle()->is($fsa));
+        $this->assertTrue((new GetPostalCodePosition('GB', 'SW1A1AA'))->handle()->is($outward));
+    }
+
+    public function test_handle_falls_back_from_a_zip_plus_4_to_its_zip(): void
+    {
+        $chicago = PostalCode::factory()->at('US', '60601', 41.88, -87.62)->create();
+
+        $this->assertTrue((new GetPostalCodePosition('US', '60601-1234'))->handle()->is($chicago));
     }
 
     public function test_handle_prefers_the_full_code_when_both_are_listed(): void

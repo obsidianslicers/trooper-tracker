@@ -245,9 +245,12 @@ describe('ListEventsViewModel near me', () => {
     let answer: (ok: (p: unknown) => void, fail: (e: unknown) => void) => void;
     let language: string;
 
+    let permission: string;
+
     const stubNavigator = () => vi.stubGlobal('navigator', {
         language,
         geolocation: { getCurrentPosition: (ok: never, fail: never) => answer(ok, fail) },
+        permissions: { query: async () => ({ state: permission }) },
     });
 
     //  In date order, as the page sends them
@@ -265,6 +268,7 @@ describe('ListEventsViewModel near me', () => {
     beforeEach(() => {
         cookies.clear();
         language = 'en-US';
+        permission = 'granted';
         answer = (ok) => ok({ coords: TAMPA });
         stubNavigator();
     });
@@ -357,6 +361,18 @@ describe('ListEventsViewModel near me', () => {
 
         expect(vm.near_radius).toBe(50);
         expect(vm.filtered.map((e) => e.name)).toEqual(['Somewhere', 'Clearwater Troop', 'Tampa Troop']);
+    });
+
+    it('waits for the button on the next visit when the browser would ask again', async () => {
+        permission = 'prompt';
+        answer = vi.fn();
+        cookies.set('events_near_me', '1');
+
+        const vm = new ListEventsViewModel(florida());
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(answer).not.toHaveBeenCalled();
+        expect(vm.near_me).toBe(false);
     });
 
     it('ignores a saved distance that is not one of the choices', () => {

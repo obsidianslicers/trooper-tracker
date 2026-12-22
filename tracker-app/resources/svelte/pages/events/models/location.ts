@@ -48,6 +48,17 @@ export function locateUser(): Promise<LatLng> {
     });
 }
 
+//  True only when the browser will answer without asking, so a page can find someone on load.
+export async function locationAllowed(): Promise<boolean> {
+    try {
+        const status = await navigator.permissions?.query({ name: "geolocation" });
+
+        return status?.state === "granted";
+    } catch {
+        return false;
+    }
+}
+
 //  As the crow flies (haversine), which is close enough to choose a troop by.
 export function distanceKm(from: LatLng, to: LatLng): number {
     const radians = (degrees: number) => (degrees * Math.PI) / 180;

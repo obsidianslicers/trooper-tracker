@@ -74,6 +74,16 @@ class ListEventsPageDataTest extends TestCase
         $this->assertTrue($result['can_set_home']);
     }
 
+    public function test_handle_offers_no_home_until_the_countrys_codes_are_imported(): void
+    {
+        config(['tracker.postal_code_country' => 'GB']);
+        $trooper = Trooper::factory()->asActive()->create();
+
+        $result = $this->resolve((new ListEventsPageData($trooper))->handle());
+
+        $this->assertFalse($result['can_set_home']);
+    }
+
     public function test_handle_has_no_home_without_a_known_postal_code(): void
     {
         config(['tracker.postal_code_country' => null]);

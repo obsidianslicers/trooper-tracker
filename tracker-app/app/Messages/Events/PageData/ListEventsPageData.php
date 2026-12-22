@@ -15,6 +15,7 @@ use App\Messages\Notices\Queries\GetUnreadNoticeCount;
 use App\Messages\Organizations\Queries\GetOrganizationsForPicker;
 use App\Messages\Organizations\Resources\HostingOrganizationOptions;
 use App\Messages\PostalCodes\Queries\GetPostalCodePosition;
+use App\Messages\PostalCodes\Queries\HasPostalCodes;
 use App\Messages\Support\Queries\GetSupportGoal;
 use App\Messages\Support\Resources\SupportGoalResource;
 use App\Models\Event;
@@ -48,8 +49,15 @@ final class ListEventsPageData extends Message
             'show_allowed_orgs' => (bool) config('tracker.show_allowed_orgs'),
             'support' => $this->getSupport(),
             'home' => $this->getHome(),
-            'can_set_home' => config('tracker.postal_code_country') !== null,
+            'can_set_home' => $this->canSetHome(),
         ];
+    }
+
+    private function canSetHome(): bool
+    {
+        $country = config('tracker.postal_code_country');
+
+        return $country !== null && HasPostalCodes::call(country_code: $country);
     }
 
     /**

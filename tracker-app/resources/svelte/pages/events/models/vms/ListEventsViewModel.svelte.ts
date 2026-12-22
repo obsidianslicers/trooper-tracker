@@ -17,6 +17,7 @@ import {
     distanceKm,
     distanceUnitFor,
     locateUser,
+    locationAllowed,
     RADIUS_OPTIONS,
     toUnit,
     type DistanceUnit,
@@ -78,9 +79,8 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         this.can_set_home = page_data.can_set_home ?? false;
         this.near_from = this.home && getCookie(COOKIES.near_from) !== "here" ? "home" : "here";
 
-        //  Turned on last time, so the browser already said yes: find them again.
         if (getCookie(COOKIES.near_me) === "1") {
-            void this.findNearMe();
+            void this.restoreNearMe();
         }
     }
 
@@ -300,6 +300,14 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         this.near_radius = radius;
         setCookie(COOKIES.near_radius, String(radius));
     };
+
+    //  Turned on last time. From home needs nothing; from where they are, only when the browser
+    //  won't ask again (Safari can), otherwise it waits for the button.
+    private async restoreNearMe(): Promise<void> {
+        if ((this.near_from === "home" && this.home !== null) || (this.can_locate && await locationAllowed())) {
+            await this.findNearMe();
+        }
+    }
 
     setNearFrom = async (from: NearFrom) => {
         this.near_from = from;
