@@ -98,7 +98,15 @@ describe('StorySharer', () => {
     it('hands back the image to show where files cannot be shared, as in the app', async () => {
         const subject = new StorySharer({ navigator: {} });
 
-        expect(await subject.share(card)).toEqual({ outcome: 'preview', image: 'data:image/png;base64,card' });
+        const { outcome, image } = await subject.share(card);
+        expect(outcome).toBe('preview');
+        expect(image?.type).toBe('image/png');
+    });
+
+    it('fails when the browser makes no image', async () => {
+        HTMLCanvasElement.prototype.toBlob = (callback: BlobCallback) => callback(null);
+
+        expect((await new StorySharer({ navigator: {} }).share(card)).outcome).toBe('failed');
     });
 
     it('falls back to the image when the share sheet takes no files', async () => {

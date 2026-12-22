@@ -26,7 +26,7 @@ is notified once, through their own notification choices, when theirs is ready.
 - Sound is off until they press the speaker button.
 - Sharing, on the last slides: "Share to your story" makes an image of their year and opens the
   phone's share sheet (Instagram, Facebook and others offer "Add to story" there). Where sharing
-  isn't offered, such as on a computer, the image opens full size to press and hold, screenshot or
+  isn't offered, such as on a computer, the image opens full size to screenshot or
   Download. "Save as video" makes a video of the story to save or share.
 
 ### moderator

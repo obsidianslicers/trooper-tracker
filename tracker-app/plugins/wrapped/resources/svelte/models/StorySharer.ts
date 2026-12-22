@@ -4,8 +4,8 @@ export type ShareOutcome = 'shared' | 'preview' | 'cancelled' | 'failed';
 
 export interface ShareResult {
     outcome: ShareOutcome;
-    /** The card as a data URL, for showing it when it can't go to a share sheet. */
-    image?: string;
+    /** The card's PNG, for showing it when it can't go to a share sheet. */
+    image?: Blob;
 }
 
 /** The Troop Tracker app's JavaScript channel to its share sheet, in app versions that have it. */
@@ -23,8 +23,8 @@ export interface SharerDeps {
 /**
  * Turns a card into a PNG and hands it to the phone's share sheet (Instagram, Facebook and the
  * rest offer "Add to story" there). Inside the Troop Tracker app the app opens its own share
- * sheet. Where files can't be shared, as in older versions of the app, the card comes back as an image to show full screen: pressing and holding it saves
- * it, a screenshot works too, and a browser can download it.
+ * sheet. Where files can't be shared, as in older versions of the app and in DuckDuckGo on
+ * Android, the card comes back as an image to show full screen, to download or screenshot.
  */
 export class StorySharer {
     private readonly deps: SharerDeps;
@@ -53,12 +53,16 @@ export class StorySharer {
         }
 
         const nav = this.deps.navigator;
+        const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+
+        if (!image) {
+            return { outcome: 'failed' };
+        }
 
         if (nav.share && nav.canShare) {
-            const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-            const file = blob ? new File([blob], card.filename, { type: 'image/png' }) : null;
+            const file = new File([image], card.filename, { type: 'image/png' });
 
-            if (file && nav.canShare({ files: [file] })) {
+            if (nav.canShare({ files: [file] })) {
                 try {
                     // Files only: with a title too, iOS's Copy copies the title instead of the image.
                     await nav.share({ files: [file] });
@@ -72,7 +76,7 @@ export class StorySharer {
             }
         }
 
-        return { outcome: 'preview', image: canvas.toDataURL('image/png') };
+        return { outcome: 'preview', image };
     }
 
     /** Whether the image can go straight to the clipboard here. */
