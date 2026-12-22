@@ -101,6 +101,8 @@ if (inertia_root) {
                     appProps: props
                 }
             });
+
+            document.getElementById('app-footer')?.removeAttribute('hidden');
         },
     });
 

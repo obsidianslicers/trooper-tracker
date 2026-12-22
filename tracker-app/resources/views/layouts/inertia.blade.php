@@ -26,7 +26,11 @@
         @inertia
     </main>
 
-    @include('partials.footer')
+    {{-- shown once Svelte has drawn the page (app.ts), so the footer never jumps down the screen --}}
+    <div id="app-footer"
+         hidden>
+        @include('partials.footer')
+    </div>
     @yield('page-script')
     @stack('scripts')
     @pluginPageSlot('page.scripts')
