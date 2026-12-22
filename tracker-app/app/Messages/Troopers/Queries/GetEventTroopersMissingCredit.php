@@ -6,10 +6,12 @@ namespace App\Messages\Troopers\Queries;
 
 use App\Enums\EventTrooperStatus;
 use App\Messages\Concerns\HasOrgCreditAnnotation;
+use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Models\TrooperOrganization;
+use App\Support\OneTroopPerDay;
 use Hyperdrive\Message;
 use Illuminate\Support\Collection;
 
@@ -104,6 +106,9 @@ final class GetEventTroopersMissingCredit extends Message
         $event_troopers = EventTrooper::query()
             ->where(EventTrooper::TROOPER_ID, $trooper->id)
             ->where(EventTrooper::STATUS, EventTrooperStatus::ATTENDED->value)
+            ->when(OneTroopPerDay::isOn(), fn ($query) => $query->with(
+                'event_shift:'.implode(',', [EventShift::ID, EventShift::EVENT_ID, EventShift::SHIFT_STARTS_AT])
+            ))
             ->get();
 
         if ($event_troopers->isEmpty())

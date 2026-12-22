@@ -281,6 +281,18 @@ class GetEventTroopersMissingCreditTest extends TestCase
         $this->assertCount(GetEventTroopersMissingCredit::PAGE_SIZE, $result['rows']);
     }
 
+    public function test_handle_works_with_one_troop_per_day_on(): void
+    {
+        config(['tracker.count_as_one_troop_per_day' => true]);
+        $admin = Trooper::factory()->asSystemOwner()->create();
+        $trooper = Trooper::factory()->asActive()->create();
+        $event_trooper = $this->makeAttendedEventTrooper($trooper);
+
+        ['rows' => $result] = (new GetEventTroopersMissingCredit(actor: $admin))->handle();
+
+        $this->assertSame([$event_trooper->id], $result->pluck('event_trooper_id')->all());
+    }
+
     private function makeRootOrganization(): Organization
     {
         $organization = Organization::factory()->create();
