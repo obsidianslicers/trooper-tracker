@@ -364,4 +364,57 @@ describe('ListEventsViewModel near me', () => {
 
         expect(new ListEventsViewModel(florida()).near_radius).toBe(0);
     });
+
+    describe('from a home postal code', () => {
+        //  Orlando's 32801, so Orlando is near and Tampa about 77 miles off
+        const fromOrlando = () => ({
+            ...florida(),
+            home: { postal_code: '32801', lat: 28.5384, lng: -81.3789 },
+            can_set_home: true,
+        });
+
+        it('measures from home without asking the browser', async () => {
+            answer = vi.fn();
+            const vm = new ListEventsViewModel(fromOrlando());
+
+            await vm.toggleNearMe();
+
+            expect(answer).not.toHaveBeenCalled();
+            expect(vm.near_from).toBe('home');
+            expect(vm.sections[0].events.map((e) => e.name)).toEqual(['Orlando Troop']);
+        });
+
+        it('switches to where they are, and remembers it', async () => {
+            const vm = new ListEventsViewModel(fromOrlando());
+            await vm.toggleNearMe();
+
+            await vm.setNearFrom('here');
+
+            expect(cookies.get('events_near_from')).toBe('here');
+            expect(vm.sections[0].events.map((e) => e.name)).toEqual(['Clearwater Troop', 'Tampa Troop']);
+            expect(new ListEventsViewModel(fromOrlando()).near_from).toBe('here');
+        });
+
+        it('works where the browser has no location at all', async () => {
+            vi.stubGlobal('navigator', { language: 'en-US' });
+            const vm = new ListEventsViewModel(fromOrlando());
+
+            expect(vm.can_locate).toBe(false);
+            expect(vm.can_near_me).toBe(true);
+
+            await vm.toggleNearMe();
+
+            expect(vm.near_me).toBe(true);
+        });
+
+        it('points to the account page when location is blocked and no home is saved', async () => {
+            answer = (_ok, fail) => fail({ code: PERMISSION_DENIED, PERMISSION_DENIED });
+            const vm = new ListEventsViewModel({ ...florida(), can_set_home: true });
+
+            await vm.toggleNearMe();
+
+            expect(vm.suggests_home).toBe(true);
+            expect(new ListEventsViewModel({ ...florida(), can_set_home: false }).suggests_home).toBe(false);
+        });
+    });
 });

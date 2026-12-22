@@ -1,6 +1,6 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
-    import type { ListEventsViewModel } from "../models";
+    import type { ListEventsViewModel, NearFrom } from "../models";
     import FilterBar from "./FilterBar.svelte";
 
     let { vm }: { vm: ListEventsViewModel } = $props();
@@ -27,7 +27,7 @@
             <i class="fa fa-fw fa-bullhorn me-1"></i>
             {t("Needs troopers")}
         </button>
-        {#if vm.can_locate}
+        {#if vm.can_near_me}
             <button
                 type="button"
                 class={["btn btn-sm", vm.near_me ? "btn-info" : "btn-outline-info"]}
@@ -43,6 +43,17 @@
                     {t("Near me")}
                 {/if}
             </button>
+            {#if vm.near_me && vm.home && vm.can_locate}
+                <select
+                    class="form-select form-select-sm w-auto"
+                    aria-label={t("Measure from")}
+                    value={vm.near_from}
+                    onchange={(e) => vm.setNearFrom(e.currentTarget.value as NearFrom)}
+                >
+                    <option value="home">{t("From home (:code)", { code: vm.home.postal_code })}</option>
+                    <option value="here">{t("From where I am")}</option>
+                </select>
+            {/if}
             {#if vm.near_me}
                 <select
                     class="form-select form-select-sm w-auto"
@@ -57,7 +68,12 @@
                 <span class="small text-muted">{t("Straight-line distance, not driving distance")}</span>
             {/if}
             {#if vm.location_error}
-                <span class="small text-danger" role="alert">{vm.location_error}</span>
+                <span class="small text-danger" role="alert">
+                    {vm.location_error}
+                    {#if vm.suggests_home}
+                        <a href={vm.home_url}>{t("Or save a home postal code in your account.")}</a>
+                    {/if}
+                </span>
             {/if}
         {/if}
     {/snippet}

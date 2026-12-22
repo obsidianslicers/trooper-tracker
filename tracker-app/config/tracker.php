@@ -109,6 +109,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Postal Codes for Near Me
+    |--------------------------------------------------------------------------
+    |
+    | The countries whose postal codes troopers can save as their home, so Near
+    | me on the events list can measure from home. Two-letter codes, comma
+    | separated (US, or GB,IE). Each deploy imports any country not imported yet
+    | from GeoNames (free, CC BY 4.0); tracker:import-postal-codes does it now.
+    | Leave empty to turn home postal codes off.
+    |
+    */
+
+    'postal_code_countries' => array_values(array_filter(array_map(
+        fn (string $code): string => strtoupper(trim($code)),
+        explode(',', (string) env('TRACKER_POSTAL_CODE_COUNTRIES', 'US')),
+    ))),
+
+    'postal_code_source' => env('TRACKER_POSTAL_CODE_SOURCE', 'https://download.geonames.org/export/zip/'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Navbar Icon
     |--------------------------------------------------------------------------
     |

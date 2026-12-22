@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Base\Plugin as BasePlugin;
 use App\Models\Concerns\HasTrooperStamps;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class Plugin extends BasePlugin
 {
+    use HasFactory;
+
     use HasTrooperStamps;
 
     protected function casts(): array

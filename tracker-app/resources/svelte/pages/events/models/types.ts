@@ -73,6 +73,12 @@ export type EventMonth = {
     events: EventSummary[];
 };
 
+export type HomePosition = {
+    postal_code: string;
+    lat: number;
+    lng: number;
+};
+
 export type ListEventsPageData = {
     events: EventSummary[];
     hosting_organizations: HostingOrganization[];
@@ -80,6 +86,8 @@ export type ListEventsPageData = {
     has_map: boolean;
     show_allowed_orgs?: boolean;
     support?: SupportGoal | null;
+    home?: HomePosition | null;
+    can_set_home?: boolean;
 };
 
 export type PastEvent = {

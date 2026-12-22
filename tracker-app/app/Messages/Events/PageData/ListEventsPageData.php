@@ -7,12 +7,14 @@ namespace App\Messages\Events\PageData;
 use App\Facades\TroopTrackerFacade as TroopTracker;
 use App\Messages\Events\Queries\GetEventsForDisplay;
 use App\Messages\Events\Queries\GetTrooperSignUpStatuses;
+use App\Messages\Events\Resources\HomePositionResource;
 use App\Messages\Events\Resources\UnreadNoticesResource;
 use App\Messages\Events\Resources\UpcomingEventResource;
 use App\Messages\Notices\Queries\GetFirstUnreadNotice;
 use App\Messages\Notices\Queries\GetUnreadNoticeCount;
 use App\Messages\Organizations\Queries\GetOrganizationsForPicker;
 use App\Messages\Organizations\Resources\HostingOrganizationOptions;
+use App\Messages\PostalCodes\Queries\GetPostalCodePosition;
 use App\Messages\Support\Queries\GetSupportGoal;
 use App\Messages\Support\Resources\SupportGoalResource;
 use App\Models\Event;
@@ -25,7 +27,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Everything the upcoming events list shows: the events with their shifts and who is going,
- * the trooper's own sign-ups, the filter choices, and any unread notice.
+ * the trooper's own sign-ups, the filter choices, any unread notice, and where home is for Near me.
  *
  * @method static array call(Actor $actor)
  */
@@ -45,7 +47,27 @@ final class ListEventsPageData extends Message
             'has_map' => (bool) config('services.google.maps_api_key'),
             'show_allowed_orgs' => (bool) config('tracker.show_allowed_orgs'),
             'support' => $this->getSupport(),
+            'home' => $this->getHome(),
+            'can_set_home' => config('tracker.postal_code_countries') !== [],
         ];
+    }
+
+    /**
+     * Near me's starting point when the trooper saved a home postal code.
+     */
+    private function getHome(): ?HomePositionResource
+    {
+        $country = $this->actor->home_country_code;
+        $code = $this->actor->home_postal_code;
+
+        if ($country === null || $code === null)
+        {
+            return null;
+        }
+
+        $position = GetPostalCodePosition::call(country_code: $country, postal_code: $code);
+
+        return $position ? new HomePositionResource($position, $code) : null;
     }
 
     /**

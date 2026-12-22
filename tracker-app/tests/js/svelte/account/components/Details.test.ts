@@ -9,6 +9,8 @@ const { form } = vi.hoisted(() => ({
         phone: '',
         display_costume_id: null as number | null,
         theme: 'stormtrooper',
+        home_country_code: null as string | null,
+        home_postal_code: '',
         post: vi.fn(),
         defaults: vi.fn(),
         processing: false,
@@ -22,13 +24,19 @@ vi.mock('ziggy-js', () => ({ route: (name: string) => `/${name}` }));
 
 import Details from '../../../../../resources/svelte/pages/account/components/Details.svelte';
 
-const details = (display_costumes: { value: number; label: string }[] = []) => ({
+const details = (
+    display_costumes: { value: number; label: string }[] = [],
+    postal_code_countries: { value: string; label: string }[] = [],
+) => ({
     legal_name: 'Anakin Skywalker',
     display_name: 'Vader',
     phone: '',
     display_costume_id: null,
     theme: 'stormtrooper',
     display_costumes,
+    postal_code_countries,
+    home_country_code: null,
+    home_postal_code: null,
     theme_enums: [
         { value: 'stormtrooper', label: 'Stormtrooper' },
         { value: 'mandalorian', label: 'Mandalorian' },
@@ -59,6 +67,27 @@ describe('Details', () => {
 
         render(Details, { details: details([{ value: 5, label: 'TK 1' }]) });
         expect(screen.getByLabelText('Preferred 501st Display Format')).toBeTruthy();
+    });
+
+    it('offers a home postal code only when the garrison has postal code countries', () => {
+        const { unmount } = render(Details, { details: details() });
+        expect(screen.queryByLabelText('Home Postal Code (optional)')).toBeNull();
+        unmount();
+
+        render(Details, { details: details([], [{ value: 'US', label: 'United States' }]) });
+        expect(screen.getByLabelText('Home Postal Code (optional)')).toBeTruthy();
+        expect(screen.queryByLabelText('Home Country (optional)')).toBeNull();
+    });
+
+    it('asks for the country when the garrison has more than one', () => {
+        render(Details, {
+            details: details([], [
+                { value: 'GB', label: 'United Kingdom' },
+                { value: 'IE', label: 'Ireland' },
+            ]),
+        });
+
+        expect(screen.getByLabelText('Home Country (optional)')).toBeTruthy();
     });
 
     it('cannot be saved until something changes', () => {

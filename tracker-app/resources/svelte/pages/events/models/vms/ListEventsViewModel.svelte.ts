@@ -4,6 +4,7 @@ import { getRoute } from "$lib/utils";
 import { router } from "@inertiajs/svelte";
 import type {
     EventMonth,
+    HomePosition,
     EventShift,
     EventSummary,
     ListEventsPageData,
@@ -30,7 +31,10 @@ export const COOKIES = {
     needs_troopers: "events_needs_troopers",
     near_me: "events_near_me",
     near_radius: "events_near_radius",
+    near_from: "events_near_from",
 };
+
+export type NearFrom = "home" | "here";
 
 export type ShiftState = "full" | "empty" | "going";
 
@@ -43,6 +47,9 @@ export class ListEventsViewModel extends EventFiltersViewModel {
     needs_troopers: boolean = $state(false);
 
     can_locate: boolean = canLocate();
+    home: HomePosition | null = null;
+    can_set_home: boolean = false;
+    near_from: NearFrom = $state("here");
     distance_unit: DistanceUnit;
     radius_options: number[];
     near_me: boolean = $state(false);
@@ -67,10 +74,27 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         const radius = Number(getCookie(COOKIES.near_radius));
         this.near_radius = this.radius_options.includes(radius) ? radius : ANY_DISTANCE;
 
+        this.home = page_data.home ?? null;
+        this.can_set_home = page_data.can_set_home ?? false;
+        this.near_from = this.home && getCookie(COOKIES.near_from) !== "here" ? "home" : "here";
+
         //  Turned on last time, so the browser already said yes: find them again.
-        if (this.can_locate && getCookie(COOKIES.near_me) === "1") {
+        if (getCookie(COOKIES.near_me) === "1") {
             void this.findNearMe();
         }
+    }
+
+    //  Near me works from a saved home postal code even where the browser can't locate.
+    get can_near_me(): boolean {
+        return this.can_locate || this.home !== null;
+    }
+
+    get suggests_home(): boolean {
+        return this.location_error !== "" && this.home === null && this.can_set_home;
+    }
+
+    get home_url(): string {
+        return getRoute("account.index");
     }
 
     filtered: EventSummary[] = $derived.by(() => this.events.filter((event) => this.matches(event)));
@@ -277,8 +301,30 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         setCookie(COOKIES.near_radius, String(radius));
     };
 
+    setNearFrom = async (from: NearFrom) => {
+        this.near_from = from;
+        setCookie(COOKIES.near_from, from);
+
+        if (this.near_me) {
+            await this.findNearMe();
+        }
+    };
+
     //  Filters only once the browser answers, so a "no" leaves the list as it was.
     private async findNearMe(): Promise<void> {
+        if (this.near_from === "home" && this.home !== null) {
+            this.user_position = { lat: this.home.lat, lng: this.home.lng };
+            this.location_error = "";
+            this.near_me = true;
+            setCookie(COOKIES.near_me, "1");
+
+            return;
+        }
+
+        if (!this.can_locate) {
+            return;
+        }
+
         this.locating = true;
         this.location_error = "";
 

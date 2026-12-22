@@ -160,6 +160,25 @@ php artisan tracker:merge-costumes 87 12
 
 ---
 
+### `tracker:import-postal-codes`
+
+Imports postal code locations from GeoNames into `tt_postal_codes`, so troopers can save a home postal code for Near me on the events list. Each country's codes are replaced as a whole; a code GeoNames lists at several places is saved once, at their average.
+
+Each deploy runs it with `--missing` after the site is back up, so adding a country to `TRACKER_POSTAL_CODE_COUNTRIES` is enough. A failed download only skips that country.
+
+**Usage:**
+
+```bash
+php artisan tracker:import-postal-codes [countries...] [--missing]
+```
+
+| Option | Description |
+|---|---|
+| `countries` | Two-letter country codes (default: `TRACKER_POSTAL_CODE_COUNTRIES`) |
+| `--missing` | Only countries not imported yet |
+
+---
+
 ### `tracker:prune-missing-uploads`
 
 Finds event photo records (`tt_event_uploads`) whose full-size image file is no longer on disk, and optionally deletes them. These records show as broken images in the gallery and in the public API's `photos` feed.

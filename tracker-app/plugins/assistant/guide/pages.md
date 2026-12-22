@@ -12,12 +12,14 @@ which clubs can troop, and each shift with how many are going, marked "Full" or 
 A card shows the member's own status ("You: Going") and can say "Risk of cancellation" or
 "Sign-ups locked". Above the list: a search box (event name or venue) and Filters: "My troops"
 (only events they signed up for), "Needs troopers", "Near me", and Squads (pick the squads they
-troop with). "Near me" asks the browser for their location (it stays on their device) and lists
-events nearest first: grouped by distance (Within 25 mi, 25–50 mi, 50–100 mi, Over 100 mi), each
+troop with). "Near me" measures from the home postal code saved in Account → Profile, or else
+asks the browser for their location (it stays on their device), and lists events nearest first: grouped by distance (Within 25 mi, 25–50 mi, 50–100 mi, Over 100 mi), each
 group by date, with events that have no map location last under "Distance unknown". Each card shows
 roughly how far it is ("~12 mi"), as the crow flies, not driving distance. The menu beside it
 limits how far to look (25, 50, 100, 200 mi or Any distance, the default); km in countries that use
-them. If location is blocked, the button says to turn it on for this site in the browser.
+them. With a home postal code saved, a menu switches between "From home" and "From where I am".
+If location is blocked, the button says to turn it on for this site in the browser, or to save a
+home postal code.
 "Clear Filters" resets them. The tabs switch between List, Calendar, Map, Completed (past) and
 Cancelled events.
 
@@ -111,7 +113,9 @@ The member's account, with tabs. Name the tab in the answer.
 - Members whose account came from an old tracker see "Check your details" at the top until they press
   "Looks right" or save their profile. It doesn't block anything.
 - Profile: Legal Name (for official records; not shown publicly), Display Name (shown publicly),
-  Phone (optional; command staff only), Preferred 501st Display Format (which prefix and ID the
+  Phone (optional; command staff only), Home Postal Code (optional; Near me on the events list
+  measures from it; only the code is saved, and Home Country shows when the garrison has several
+  countries), Preferred 501st Display Format (which prefix and ID the
   forum shows, like TK52233; blank uses their first costume), Theme (look of the tracker; it also
   sets the rank names on their service record), Language (of the tracker and their emails). Press
   Save.

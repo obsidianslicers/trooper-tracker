@@ -36,6 +36,8 @@ class UpdateTrooperProfileTest extends TestCase
             locale: 'de',
             phone: '404-555-2222',
             display_costume_id: $updated_display_costume->id,
+            home_country_code: 'GB',
+            home_postal_code: 'SW1A 1AA',
         );
 
         $subject->handle();
@@ -48,6 +50,8 @@ class UpdateTrooperProfileTest extends TestCase
         $this->assertSame('404-555-2222', $trooper->phone);
         $this->assertSame('de', $trooper->locale);
         $this->assertSame($updated_display_costume->id, $trooper->display_costume_id);
+        $this->assertSame('GB', $trooper->home_country_code);
+        $this->assertSame('SW1A 1AA', $trooper->home_postal_code);
 
         $this->assertDatabaseHas('tt_troopers', [
             Trooper::ID => $trooper->id,

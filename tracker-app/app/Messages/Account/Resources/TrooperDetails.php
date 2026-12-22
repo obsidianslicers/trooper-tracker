@@ -9,6 +9,7 @@ use App\Models\TrooperCostume;
 use App\Services\TranslationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Locale;
 
 class TrooperDetails extends JsonResource
 {
@@ -26,6 +27,9 @@ class TrooperDetails extends JsonResource
             Trooper::THEME => $this->theme,
             Trooper::LOCALE => $this->locale,
             Trooper::DISPLAY_COSTUME_ID => $this->display_costume_id,
+            Trooper::HOME_COUNTRY_CODE => $this->home_country_code,
+            Trooper::HOME_POSTAL_CODE => $this->home_postal_code,
+            'postal_code_countries' => $this->getPostalCodeCountries(),
             'display_costumes' => $this->getDisplayCostumes(),
             'theme_enums' => TrooperTheme::toValueLabels(),
             'locale_options' => $this->getLocaleOptions(),
@@ -60,6 +64,29 @@ class TrooperDetails extends JsonResource
         }
 
         return $options;
+    }
+
+    /**
+     * The countries a home postal code can be in, by name; empty when the garrison has none,
+     * so the page can hide the field. With one country the page needs no picker.
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    private function getPostalCodeCountries(): array
+    {
+        return collect(config('tracker.postal_code_countries'))
+            ->map(fn (string $code): array => ['value' => $code, 'label' => $this->countryName($code)])
+            ->values()
+            ->all();
+    }
+
+    private function countryName(string $code): string
+    {
+        $name = class_exists(Locale::class)
+            ? Locale::getDisplayRegion('-'.$code, app()->getLocale())
+            : '';
+
+        return $name !== '' && $name !== $code ? $name : $code;
     }
 
     private function getDisplayCostumes(): array
