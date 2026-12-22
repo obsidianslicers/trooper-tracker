@@ -91,16 +91,6 @@
             </InputHelp>
         </InputContainer>
         {#if vm.can_set_home}
-            {#if vm.picks_country}
-                <InputContainer>
-                    <InputSelect
-                        label={t("Home Country (optional)")}
-                        bind:value={vm.form.home_country_code}
-                        options={vm.postal_code_countries}
-                        errors={vm.errors.home_country_code}
-                    />
-                </InputContainer>
-            {/if}
             <InputContainer>
                 <InputText
                     label={t("Home Postal Code (optional)")}

@@ -231,8 +231,8 @@ echo "✅ Restarting queues..."
 # What /status reports
 "$PHP" artisan tracker:stamp-deployment "$RELEASE"
 
-# Home postal codes for Near me: imports any country in TRACKER_POSTAL_CODE_COUNTRIES
-# not imported yet, after the site is back up. A failed download only skips them.
+# Home postal codes for Near me: imports TRACKER_POSTAL_CODE_COUNTRY's postal codes if
+# they aren't in yet, after the site is back up. A failed download only skips them.
 echo "📮 Importing postal codes..."
 "$PHP" artisan tracker:import-postal-codes --missing \
     || echo "⚠️ Postal codes could not be imported. Run: php artisan tracker:import-postal-codes"

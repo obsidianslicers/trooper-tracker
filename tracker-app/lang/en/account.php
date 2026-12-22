@@ -49,7 +49,6 @@ return [
     'Friend Accounts Linked to You' => 'Friend Accounts Linked to You',
     'Friends' => 'Friends',
     'Going for the \'I can\'t decide\' theme. I respect the indecision. It\'s like you\'re trying to keep me on my toes.' => 'Going for the \'I can\'t decide\' theme. I respect the indecision. It\'s like you\'re trying to keep me on my toes.',
-    'Home Country (optional)' => 'Home Country (optional)',
     'Home Postal Code (optional)' => 'Home Postal Code (optional)',
     'How often you want to receive notifications about events added to the Trooper Tracker system.' => 'How often you want to receive notifications about events added to the Trooper Tracker system.',
     'If you have installed the tracker app on your mobile device, do you wish to receive push alerts? This does not affect emails.' => 'If you have installed the tracker app on your mobile device, do you wish to receive push alerts? This does not affect emails.',

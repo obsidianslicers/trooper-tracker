@@ -114,7 +114,7 @@ test.describe('finding a troop', () => {
             await expect(card.locator('.event-distance')).toHaveText('~0 mi');
         } finally {
             tinker(`App\\Models\\Trooper::where('email', '${personas.trooper.email}')
-                ->update(['home_country_code' => null, 'home_postal_code' => null]);`);
+                ->update(['home_postal_code' => null]);`);
         }
     });
 

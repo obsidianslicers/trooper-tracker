@@ -11,7 +11,6 @@ function generatorForm(options: Partial<DetailsForm> = {}): InertiaForm<DetailsF
         phone: '',
         theme: '',
         locale: '',
-        home_country_code: null,
         home_postal_code: '',
         ...options
     };
@@ -19,7 +18,7 @@ function generatorForm(options: Partial<DetailsForm> = {}): InertiaForm<DetailsF
     data.locale = data.locale ?? '';
     data.home_postal_code = data.home_postal_code ?? '';
 
-    propertyRemover(data, ['display_costumes', 'theme_enums', 'locale_options', 'postal_code_countries']);
+    propertyRemover(data, ['display_costumes', 'theme_enums', 'locale_options', 'can_set_home']);
 
     return useForm<DetailsForm>(data);
 }
@@ -31,7 +30,6 @@ export type DetailsForm = {
     display_costume_id: number | null;
     theme: string;
     locale: string | null;
-    home_country_code: string | null;
     home_postal_code: string | null;
 };
 
@@ -39,14 +37,15 @@ export type DetailsPageData = DetailsForm & {
     display_costumes: Option[];
     theme_enums: Option[];
     locale_options: Option[];
-    postal_code_countries: Option[];
+    can_set_home: boolean;
 }
 
 export class DetailsViewModel extends SubmitableViewModel<DetailsViewModel, DetailsForm> {
     display_costumes: Option[] = $state([]);
     theme_enums: Option[] = $state([]);
     locale_options: Option[] = $state([]);
-    postal_code_countries: Option[] = $state([]);
+    //  False when the garrison turned home postal codes off.
+    can_set_home: boolean = false;
 
     constructor(pageData: DetailsPageData, private readonly onsaved?: () => void) {
         super();
@@ -55,16 +54,7 @@ export class DetailsViewModel extends SubmitableViewModel<DetailsViewModel, Deta
         this.display_costumes = pageData.display_costumes || [];
         this.theme_enums = pageData.theme_enums || [];
         this.locale_options = pageData.locale_options || [];
-        this.postal_code_countries = pageData.postal_code_countries || [];
-    }
-
-    //  Empty when the garrison hasn't picked any postal code countries.
-    get can_set_home(): boolean {
-        return this.postal_code_countries.length > 0;
-    }
-
-    get picks_country(): boolean {
-        return this.postal_code_countries.length > 1;
+        this.can_set_home = pageData.can_set_home ?? false;
     }
 
     submit = async (e: Event) => {

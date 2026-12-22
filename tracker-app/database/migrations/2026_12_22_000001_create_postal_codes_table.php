@@ -7,9 +7,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Where each postal code is, imported from GeoNames for the countries a garrison picks, so a
- * trooper's home postal code becomes a Near me starting point without calling Google. Troopers
- * store only the code and its country, never a street address.
+ * Where each postal code is, imported from GeoNames for the garrison's country, so a trooper's
+ * home postal code becomes a Near me starting point without calling Google. Troopers store only
+ * the code, never a street address.
  */
 return new class extends Migration {
     public function up(): void
@@ -28,8 +28,7 @@ return new class extends Migration {
 
         Schema::table('tt_troopers', function (Blueprint $table)
         {
-            $table->char('home_country_code', 2)->nullable()->after('phone');
-            $table->string('home_postal_code', length: 16)->nullable()->after('home_country_code');
+            $table->string('home_postal_code', length: 16)->nullable()->after('phone');
         });
     }
 
@@ -37,7 +36,7 @@ return new class extends Migration {
     {
         Schema::table('tt_troopers', function (Blueprint $table)
         {
-            $table->dropColumn(['home_country_code', 'home_postal_code']);
+            $table->dropColumn('home_postal_code');
         });
 
         Schema::dropIfExists('tt_postal_codes');

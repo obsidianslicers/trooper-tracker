@@ -96,12 +96,12 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Values**: `true`, `false`
 - **When to change**: Set to `false` if most of your events are open to the same organizations
 
-### TRACKER_POSTAL_CODE_COUNTRIES
-- **Purpose**: The countries whose postal codes troopers can save as their home in Account → Profile. Near me on the events list then measures from home instead of asking the browser where they are. Each deploy imports any listed country not imported yet from [GeoNames](https://download.geonames.org/export/zip/) (free, CC BY 4.0, about 100 countries); run `php artisan tracker:import-postal-codes` to import now
+### TRACKER_POSTAL_CODE_COUNTRY
+- **Purpose**: The garrison's country. Troopers can save a postal code there as their home in Account → Profile, and Near me on the events list then measures from home instead of asking the browser where they are. Each deploy imports the country's postal codes from [GeoNames](https://download.geonames.org/export/zip/) (free, CC BY 4.0, about 100 countries) if they aren't in yet; run `php artisan tracker:import-postal-codes` to import now
 - **Required**: No
 - **Default**: `US`
-- **Values**: Two-letter country codes, comma separated: `US`, `GB,IE`, `DE,AT,CH`. Empty turns home postal codes off (Near me still works from the browser's location)
-- **When to change**: Outside the US, set it to your garrison's countries. With more than one, troopers also pick their country
+- **Values**: A two-letter country code: `US`, `GB`, `DE`, `AU`. Empty turns home postal codes off (Near me still works from the browser's location)
+- **When to change**: Outside the US, set it to your garrison's country
 - **Note**: For the UK, Canada and a few others GeoNames lists only the first part of a code (`SW1A`, `M5V`), so a full code is placed at that area's centre
 
 ### TRACKER_POSTAL_CODE_SOURCE

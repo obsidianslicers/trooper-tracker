@@ -45,7 +45,6 @@ class UpdateProfileController extends Controller
             locale: $request->validated('locale'),
             phone: $request->validated('phone'),
             display_costume_id: $request->validated('display_costume_id'),
-            home_country_code: $request->validated('home_country_code'),
             home_postal_code: $request->validated('home_postal_code'),
         );
 

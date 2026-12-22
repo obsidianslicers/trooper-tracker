@@ -114,8 +114,7 @@ The member's account, with tabs. Name the tab in the answer.
   "Looks right" or save their profile. It doesn't block anything.
 - Profile: Legal Name (for official records; not shown publicly), Display Name (shown publicly),
   Phone (optional; command staff only), Home Postal Code (optional; Near me on the events list
-  measures from it; only the code is saved, and Home Country shows when the garrison has several
-  countries), Preferred 501st Display Format (which prefix and ID the
+  measures from it; only the code is saved), Preferred 501st Display Format (which prefix and ID the
   forum shows, like TK52233; blank uses their first costume), Theme (look of the tracker; it also
   sets the rank names on their service record), Language (of the tracker and their emails). Press
   Save.

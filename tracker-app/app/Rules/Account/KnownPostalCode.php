@@ -10,7 +10,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Translation\PotentiallyTranslatedString;
 
 /**
- * A home postal code Near me can place: one in the imported list for its country.
+ * A home postal code Near me can place: one in the imported list for the garrison's country.
  */
 class KnownPostalCode implements ValidationRule
 {

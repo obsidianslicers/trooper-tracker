@@ -51,9 +51,9 @@ class UpdateProfileControllerTest extends TestCase
         $this->assertNull($trooper->display_costume_id);
     }
 
-    public function test_invoke_saves_a_home_postal_code_in_the_garrisons_only_country(): void
+    public function test_invoke_saves_a_known_home_postal_code(): void
     {
-        config(['tracker.postal_code_countries' => ['GB']]);
+        config(['tracker.postal_code_country' => 'GB']);
         PostalCode::factory()->at('GB', 'SW1A', 51.50, -0.14)->create();
         $trooper = Trooper::factory()->asActive()->create();
 
@@ -61,55 +61,31 @@ class UpdateProfileControllerTest extends TestCase
             ->post(route('account.update-profile'), $this->profile($trooper, ['home_postal_code' => ' sw1a  1aa ']))
             ->assertSessionHasNoErrors();
 
-        $trooper->refresh();
-        $this->assertSame('GB', $trooper->home_country_code);
-        $this->assertSame('SW1A 1AA', $trooper->home_postal_code);
+        $this->assertSame('SW1A 1AA', $trooper->refresh()->home_postal_code);
     }
 
-    public function test_invoke_asks_for_the_country_when_the_garrison_has_several(): void
+    public function test_invoke_rejects_a_postal_code_not_in_the_garrisons_country(): void
     {
-        config(['tracker.postal_code_countries' => ['GB', 'IE']]);
+        config(['tracker.postal_code_country' => 'GB']);
         PostalCode::factory()->at('IE', 'D02', 53.34, -6.26)->create();
         $trooper = Trooper::factory()->asActive()->create();
 
         $this->actingAs($trooper)
             ->post(route('account.update-profile'), $this->profile($trooper, ['home_postal_code' => 'D02 X285']))
-            ->assertSessionHasErrors('home_country_code');
-
-        $this->actingAs($trooper)
-            ->post(route('account.update-profile'), $this->profile($trooper, [
-                'home_country_code' => 'GB',
-                'home_postal_code' => 'D02 X285',
-            ]))
             ->assertSessionHasErrors('home_postal_code');
 
-        $this->actingAs($trooper)
-            ->post(route('account.update-profile'), $this->profile($trooper, [
-                'home_country_code' => 'IE',
-                'home_postal_code' => 'D02 X285',
-            ]))
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame('IE', $trooper->refresh()->home_country_code);
+        $this->assertNull($trooper->refresh()->home_postal_code);
     }
 
     public function test_invoke_clears_the_home_postal_code_when_left_blank(): void
     {
-        $trooper = Trooper::factory()->asActive()->create([
-            Trooper::HOME_COUNTRY_CODE => 'US',
-            Trooper::HOME_POSTAL_CODE => '33602',
-        ]);
+        $trooper = Trooper::factory()->asActive()->create([Trooper::HOME_POSTAL_CODE => '33602']);
 
         $this->actingAs($trooper)
-            ->post(route('account.update-profile'), $this->profile($trooper, [
-                'home_country_code' => 'US',
-                'home_postal_code' => '',
-            ]))
+            ->post(route('account.update-profile'), $this->profile($trooper, ['home_postal_code' => '']))
             ->assertSessionHasNoErrors();
 
-        $trooper->refresh();
-        $this->assertNull($trooper->home_country_code);
-        $this->assertNull($trooper->home_postal_code);
+        $this->assertNull($trooper->refresh()->home_postal_code);
     }
 
     public function test_invoke_includes_warning_flash_when_theme_changes(): void

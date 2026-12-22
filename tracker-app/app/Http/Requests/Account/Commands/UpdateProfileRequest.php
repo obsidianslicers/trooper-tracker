@@ -51,16 +51,11 @@ class UpdateProfileRequest extends FormRequest
                 'string',
                 Rule::in(array_keys(app(TranslationService::class)->locales())),
             ],
-            Trooper::HOME_COUNTRY_CODE => [
-                'nullable',
-                'required_with:'.Trooper::HOME_POSTAL_CODE,
-                Rule::in(config('tracker.postal_code_countries')),
-            ],
             Trooper::HOME_POSTAL_CODE => [
                 'nullable',
                 'string',
                 'max:16',
-                new KnownPostalCode($this->input(Trooper::HOME_COUNTRY_CODE)),
+                new KnownPostalCode(config('tracker.postal_code_country')),
             ],
             Trooper::DISPLAY_COSTUME_ID => [
                 'nullable',
@@ -93,22 +88,13 @@ class UpdateProfileRequest extends FormRequest
     }
 
     /**
-     * A blank code clears the country too; with one country there is nothing to pick.
+     * Stored as capitals with single spaces; blank, or with home postal codes off, it's cleared.
      */
     private function prepareHomePostalCode(): void
     {
         $code = PostalCode::normalize((string) $this->input(Trooper::HOME_POSTAL_CODE, ''));
-        $countries = config('tracker.postal_code_countries');
+        $enabled = config('tracker.postal_code_country') !== null;
 
-        if ($code === '' || $countries === [])
-        {
-            $this->merge([Trooper::HOME_POSTAL_CODE => null, Trooper::HOME_COUNTRY_CODE => null]);
-
-            return;
-        }
-
-        $country = count($countries) === 1 ? $countries[0] : $this->input(Trooper::HOME_COUNTRY_CODE);
-
-        $this->merge([Trooper::HOME_POSTAL_CODE => $code, Trooper::HOME_COUNTRY_CODE => $country]);
+        $this->merge([Trooper::HOME_POSTAL_CODE => $code !== '' && $enabled ? $code : null]);
     }
 }

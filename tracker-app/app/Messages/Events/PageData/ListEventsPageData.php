@@ -48,7 +48,7 @@ final class ListEventsPageData extends Message
             'show_allowed_orgs' => (bool) config('tracker.show_allowed_orgs'),
             'support' => $this->getSupport(),
             'home' => $this->getHome(),
-            'can_set_home' => config('tracker.postal_code_countries') !== [],
+            'can_set_home' => config('tracker.postal_code_country') !== null,
         ];
     }
 
@@ -57,7 +57,7 @@ final class ListEventsPageData extends Message
      */
     private function getHome(): ?HomePositionResource
     {
-        $country = $this->actor->home_country_code;
+        $country = config('tracker.postal_code_country');
         $code = $this->actor->home_postal_code;
 
         if ($country === null || $code === null)

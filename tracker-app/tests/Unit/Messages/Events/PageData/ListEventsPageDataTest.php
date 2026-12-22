@@ -64,11 +64,9 @@ class ListEventsPageDataTest extends TestCase
 
     public function test_handle_sends_where_the_troopers_home_postal_code_is(): void
     {
+        config(['tracker.postal_code_country' => 'GB']);
         PostalCode::factory()->at('GB', 'SW1A', 51.50, -0.14)->create();
-        $trooper = Trooper::factory()->asActive()->create([
-            Trooper::HOME_COUNTRY_CODE => 'GB',
-            Trooper::HOME_POSTAL_CODE => 'SW1A 1AA',
-        ]);
+        $trooper = Trooper::factory()->asActive()->create([Trooper::HOME_POSTAL_CODE => 'SW1A 1AA']);
 
         $result = $this->resolve((new ListEventsPageData($trooper))->handle());
 
@@ -78,11 +76,9 @@ class ListEventsPageDataTest extends TestCase
 
     public function test_handle_has_no_home_without_a_known_postal_code(): void
     {
-        config(['tracker.postal_code_countries' => []]);
-        $trooper = Trooper::factory()->asActive()->create([
-            Trooper::HOME_COUNTRY_CODE => 'US',
-            Trooper::HOME_POSTAL_CODE => '00000',
-        ]);
+        config(['tracker.postal_code_country' => null]);
+        PostalCode::factory()->at('US', '33602', 27.95, -82.46)->create();
+        $trooper = Trooper::factory()->asActive()->create([Trooper::HOME_POSTAL_CODE => '33602']);
 
         $result = $this->resolve((new ListEventsPageData($trooper))->handle());
 
