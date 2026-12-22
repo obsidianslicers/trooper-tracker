@@ -10,12 +10,20 @@ const KM_PER_MILE = 1.609344;
 //  Countries whose road signs are in miles
 const MILE_REGIONS = ["US", "GB", "LR", "MM"];
 
+//  0 is "Any": off by default, so nobody silently misses an event.
+export const ANY_DISTANCE = 0;
+
 export const RADIUS_OPTIONS: Record<DistanceUnit, number[]> = {
-    mi: [10, 25, 50, 100],
-    km: [15, 40, 80, 160],
+    mi: [25, 50, 100, 200, ANY_DISTANCE],
+    km: [40, 80, 160, 320, ANY_DISTANCE],
 };
 
-export const DEFAULT_RADIUS: Record<DistanceUnit, number> = { mi: 25, km: 40 };
+//  "Nearest first" sorts by band, then date: a troop months away 3 miles off shouldn't jump
+//  above next week's troop 6 miles off.
+export const DISTANCE_BANDS: Record<DistanceUnit, number[]> = {
+    mi: [25, 50, 100],
+    km: [40, 80, 160],
+};
 
 export function canLocate(): boolean {
     return typeof navigator !== "undefined" && "geolocation" in navigator;

@@ -54,6 +54,7 @@
                         <option value={radius}>{vm.radiusLabel(radius)}</option>
                     {/each}
                 </select>
+                <span class="small text-muted">{t("Straight-line distance, not driving distance")}</span>
             {/if}
             {#if vm.location_error}
                 <span class="small text-danger" role="alert">{vm.location_error}</span>

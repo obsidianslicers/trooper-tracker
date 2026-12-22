@@ -12,10 +12,12 @@ which clubs can troop, and each shift with how many are going, marked "Full" or 
 A card shows the member's own status ("You: Going") and can say "Risk of cancellation" or
 "Sign-ups locked". Above the list: a search box (event name or venue) and Filters: "My troops"
 (only events they signed up for), "Needs troopers", "Near me", and Squads (pick the squads they
-troop with). "Near me" asks the browser for their location (it stays on their device), shows how
-far each venue is on its card ("12 mi away"), and keeps only events within the distance picked
-beside it (miles or km by browser language). Events with no map location are hidden while it is
-on. If location is blocked, the button says to turn it on for this site in the browser.
+troop with). "Near me" asks the browser for their location (it stays on their device) and lists
+events nearest first: grouped by distance (Within 25 mi, 25–50 mi, 50–100 mi, Over 100 mi), each
+group by date, with events that have no map location last under "Distance unknown". Each card shows
+roughly how far it is ("~12 mi"), as the crow flies, not driving distance. The menu beside it
+limits how far to look (25, 50, 100, 200 mi or Any distance, the default); km in countries that use
+them. If location is blocked, the button says to turn it on for this site in the browser.
 "Clear Filters" resets them. The tabs switch between List, Calendar, Map, Completed (past) and
 Cancelled events.
 

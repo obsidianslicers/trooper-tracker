@@ -56,7 +56,7 @@
                         </a>
                     {/if}
                     {#if distance}
-                        <div class="small text-muted mt-1 event-distance">
+                        <div class="small text-muted mt-1 event-distance" title={t("Straight-line distance, not driving distance")}>
                             <i class="fa fa-fw fa-route me-1"></i>{distance}
                         </div>
                     {/if}

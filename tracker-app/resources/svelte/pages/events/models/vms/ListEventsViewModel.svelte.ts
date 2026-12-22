@@ -10,8 +10,9 @@ import type {
     Notices,
 } from "../types";
 import {
+    ANY_DISTANCE,
     canLocate,
-    DEFAULT_RADIUS,
+    DISTANCE_BANDS,
     distanceKm,
     distanceUnitFor,
     locateUser,
@@ -64,7 +65,7 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         this.radius_options = RADIUS_OPTIONS[this.distance_unit];
 
         const radius = Number(getCookie(COOKIES.near_radius));
-        this.near_radius = this.radius_options.includes(radius) ? radius : DEFAULT_RADIUS[this.distance_unit];
+        this.near_radius = this.radius_options.includes(radius) ? radius : ANY_DISTANCE;
 
         //  Turned on last time, so the browser already said yes: find them again.
         if (this.can_locate && getCookie(COOKIES.near_me) === "1") {
@@ -90,6 +91,54 @@ export class ListEventsViewModel extends EventFiltersViewModel {
 
         return months;
     });
+
+    get is_nearest_first(): boolean {
+        return this.near_me && this.user_position !== null;
+    }
+
+    //  The list's headings: months by date, or distance bands (each by date) for Near me.
+    sections: EventMonth[] = $derived.by(() => (this.is_nearest_first ? this.bands() : this.months));
+
+    private bands(): EventMonth[] {
+        const limits = DISTANCE_BANDS[this.distance_unit];
+        const sections: EventMonth[] = [
+            ...limits.map((limit, i) => ({ key: `band-${i}`, label: this.bandLabel(i), events: [] as EventSummary[] })),
+            { key: `band-${limits.length}`, label: this.bandLabel(limits.length), events: [] },
+            { key: "band-unknown", label: t("Distance unknown"), events: [] },
+        ];
+
+        for (const event of this.filtered) {
+            const distance = this.distanceTo(event);
+            const band = distance === null
+                ? sections.length - 1
+                : limits.findIndex((limit) => distance <= limit);
+
+            sections[band === -1 ? limits.length : band].events.push(event);
+        }
+
+        return sections.filter((section) => section.events.length > 0);
+    }
+
+    private bandLabel(index: number): string {
+        const limits = DISTANCE_BANDS[this.distance_unit];
+        const unit = this.distance_unit;
+
+        if (index === 0) {
+            return unit === "mi"
+                ? t("Within :distance mi", { distance: limits[0] })
+                : t("Within :distance km", { distance: limits[0] });
+        }
+
+        if (index === limits.length) {
+            return unit === "mi"
+                ? t("Over :distance mi", { distance: limits[index - 1] })
+                : t("Over :distance km", { distance: limits[index - 1] });
+        }
+
+        const range = { from: limits[index - 1], to: limits[index] };
+
+        return unit === "mi" ? t(":from–:to mi", range) : t(":from–:to km", range);
+    }
 
     get my_event_count(): number {
         return this.events.filter((event) => this.isMine(event)).length;
@@ -119,10 +168,11 @@ export class ListEventsViewModel extends EventFiltersViewModel {
             return false;
         }
 
-        if (this.near_me && this.user_position !== null) {
+        //  An event with no map pin is listed last as "distance unknown", never hidden.
+        if (this.is_nearest_first && this.near_radius !== ANY_DISTANCE) {
             const distance = this.distanceTo(event);
 
-            return distance !== null && distance <= this.near_radius;
+            return distance === null || distance <= this.near_radius;
         }
 
         return true;
@@ -149,11 +199,15 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         }).format(distance);
 
         return this.distance_unit === "mi"
-            ? t(":distance mi away", { distance: formatted })
-            : t(":distance km away", { distance: formatted });
+            ? t("~:distance mi", { distance: formatted })
+            : t("~:distance km", { distance: formatted });
     }
 
     radiusLabel(radius: number): string {
+        if (radius === ANY_DISTANCE) {
+            return t("Any distance");
+        }
+
         return this.distance_unit === "mi"
             ? t("Within :distance mi", { distance: radius })
             : t("Within :distance km", { distance: radius });

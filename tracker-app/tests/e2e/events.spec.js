@@ -62,7 +62,7 @@ test.describe('finding a troop', () => {
         await expect(page.getByText('0 events').filter({ visible: true })).toBeVisible();
     });
 
-    test('near me shows how far each troop is and keeps to the distance picked', async ({ page }) => {
+    test('near me lists the nearest troops first and shows roughly how far each is', async ({ page }) => {
         const [latitude, longitude] = tinker(`
             $event = App\\Models\\Event::where('name', '${seeded.signupEvent}')->firstOrFail();
             echo $event->latitude.','.$event->longitude;
@@ -77,12 +77,14 @@ test.describe('finding a troop', () => {
         await page.getByRole('button', { name: 'Near me' }).click();
 
         await expect(page.getByRole('button', { name: 'Near me' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(card.locator('.event-distance')).toHaveText('0 mi away');
-        await expect(page.getByRole('combobox', { name: 'How far to look' })).toHaveValue('25');
+        await expect(card.locator('.event-distance')).toHaveText('~0 mi');
+        await expect(page.getByRole('combobox', { name: 'How far to look' })).toHaveValue('0');
+        await expect(page.locator('section h2').first()).toContainText('Within 25 mi');
+        await expect(page.locator('section').first().locator('.event-card').filter({ hasText: seeded.signupEvent })).toBeVisible();
 
         // Still on when they come back
         await page.reload();
-        await expect(card.locator('.event-distance')).toHaveText('0 mi away');
+        await expect(card.locator('.event-distance')).toHaveText('~0 mi');
 
         await page.getByRole('button', { name: 'Clear Filters' }).click();
         await expect(page.getByRole('button', { name: 'Near me' })).toHaveAttribute('aria-pressed', 'false');
