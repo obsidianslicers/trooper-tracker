@@ -37,22 +37,22 @@ class SearchResourcesTest extends TestCase
 
     public function test_trooper_shows_an_id_shared_by_two_clubs_once(): void
     {
-        $legion = Organization::factory()->create([
-            Organization::NAME => '501st Legion',
-            Organization::IDENTIFIER_DISPLAY => 'TKID',
+        $rebels = Organization::factory()->create([
+            Organization::NAME => 'Rebel Legion',
+            Organization::IDENTIFIER_DISPLAY => 'Forum Username',
         ]);
-        $garrison = Organization::factory()->create([
-            Organization::NAME => 'Florida Garrison',
-            Organization::IDENTIFIER_DISPLAY => 'TKID',
+        $droids = Organization::factory()->create([
+            Organization::NAME => 'Droid Builders',
+            Organization::IDENTIFIER_DISPLAY => 'Forum Username',
         ]);
         $trooper = Trooper::factory()->create();
-        $trooper->organizations()->attach($legion->id, ['identifier' => '421']);
-        $trooper->organizations()->attach($garrison->id, ['identifier' => '421']);
+        $trooper->organizations()->attach($rebels->id, ['identifier' => 'r2fan']);
+        $trooper->organizations()->attach($droids->id, ['identifier' => 'r2fan']);
 
         $subject = (new SearchTrooperResource($trooper->load('organizations')))->resolve();
 
         $this->assertSame(
-            [['club' => '501st Legion, Florida Garrison', 'label' => 'TKID: 421']],
+            [['club' => 'Rebel Legion, Droid Builders', 'label' => 'Forum Username: r2fan']],
             $subject['identifiers'],
         );
     }
