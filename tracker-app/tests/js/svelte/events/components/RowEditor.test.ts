@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@inertiajs/svelte', () => ({ router: { post: vi.fn() } }));
@@ -21,8 +21,8 @@ const editor = (overrides: Partial<Editor> = {}): Editor => ({
 
 const row = { id: 7, is_mine: true, actions: { update_url: '/events/update/7/trooper' } } as unknown as TrooperRow;
 
-const show = (overrides: Partial<Editor>) => render(RowEditor, {
-    vm: new EventDisplayViewModel([]),
+const show = (overrides: Partial<Editor>, vm = new EventDisplayViewModel([])) => render(RowEditor, {
+    vm,
     row,
     editor: editor(overrides),
     shift_id: 1,
@@ -63,5 +63,34 @@ describe('RowEditor', () => {
 
         expect(screen.getByRole('option', { name: 'Darth Vader: ESB (taken on this shift)' })).toBeTruthy();
         expect(screen.getByRole('note').textContent).toContain('Jane is already signed up as Darth Vader on this shift.');
+    });
+
+    it('announces a change of plans, but not of costume', async () => {
+        const vm = new EventDisplayViewModel([]);
+        const send = vi.spyOn(vm, 'send').mockImplementation(() => {});
+        show({ costumes: { value: '5', backup_value: '', options: [{ value: '5', label: 'Clone Trooper' }, { value: '6', label: 'Sandtrooper' }] } }, vm);
+
+        await fireEvent.change(screen.getByLabelText('Your plans'), { target: { value: 'tentative' } });
+        await fireEvent.change(screen.getByLabelText('Costume'), { target: { value: '6' } });
+
+        expect(send.mock.calls[0][2]?.announce).toEqual({
+            name: 'shift_signup_changed',
+            properties: { status: 'tentative' },
+        });
+        expect(send.mock.calls[1][2]?.announce).toBeUndefined();
+    });
+
+    it('announces a confirmed cancel', async () => {
+        const vm = new EventDisplayViewModel([]);
+        const send = vi.spyOn(vm, 'send').mockImplementation(() => {});
+        show({}, vm);
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Cancel my sign-up' }));
+        vm.runConfirmation();
+
+        expect(send.mock.calls[0][2]?.announce).toEqual({
+            name: 'shift_signup_changed',
+            properties: { status: 'cancelled' },
+        });
     });
 });

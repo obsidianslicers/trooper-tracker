@@ -51,6 +51,16 @@ class AnalyticsPluginTest extends TestCase
             ->assertDontSee('clarity.ms', false);
     }
 
+    public function test_actions_core_announces_go_to_the_services(): void
+    {
+        $this->enableAnalytics(['posthog_key' => self::POSTHOG_KEY]);
+
+        $this->get(route('auth.login'))
+            ->assertOk()
+            ->assertSee("window.addEventListener('tracker:action'", false)
+            ->assertSee('analytics.track(event.detail.name, event.detail.properties)', false);
+    }
+
     public function test_clarity_loads_with_its_project_id(): void
     {
         $this->enableAnalytics(['clarity_project_id' => self::CLARITY_ID]);

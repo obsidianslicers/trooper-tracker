@@ -55,6 +55,16 @@ Both ids are visible in every page, as each service intends.
 - **Do Not Track:** PostHog respects it. Clarity honours Global Privacy Control.
 - Each event carries an `environment` tag (`APP_ENV`), so staging and production can share a
   project.
+- **Named events:** core announces these as `tracker:action` events on the page once the server
+  has done the action (a refused sign-up announces nothing), and the plugin sends each to the
+  services. Properties are set values only.
+
+  | Event | When | Properties |
+  | --- | --- | --- |
+  | `shift_signed_up` | A trooper signs up, adds a friend or adds a guest | `kind`: `trooper`, `friend` or `guest` |
+  | `shift_signup_changed` | A sign-up's plans change, or it's cancelled | `status` |
+  | `attendance_confirmed` | "Did you make it?" is answered on the event page or from the email link | `status`, `source`: `event_page` or `email` |
+  | `photo_uploaded` | Event photos are uploaded | `count`, `type`: `troop` or `instructional` |
 
 When nobody is signed in any more, the next page tells each service to forget the last trooper,
 so the next person on a shared computer isn't counted as them. Svelte pages change without a page
@@ -91,6 +101,12 @@ Core and other plugins can send an event to whichever services are on, without k
 ```js
 window.TrackerAnalytics?.track('signed_up', { shift_id: 12 });
 ```
+
+Core doesn't call the plugin. It announces what members do with `announce()` from `$lib/actions`,
+a `tracker:action` event on `window` whose `detail` is `{ name, properties }`, and this plugin
+listens for it (`head.blade.php`). On the event page, pass `announce` to
+`EventDisplayViewModel.send()` and it goes once the server accepts the change. A new action goes
+in the `TrackerAction` type there and in the table above.
 
 `TrackerAnalytics` also has `identify(id, traits)`, `reset()` and `tag(key, value)`. Clarity's
 events carry a name only; PostHog keeps the properties too. Never send a name, email or anything

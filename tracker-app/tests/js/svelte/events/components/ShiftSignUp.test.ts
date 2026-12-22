@@ -41,6 +41,7 @@ describe('ShiftSignUp', () => {
         expect(send).toHaveBeenCalledWith('/events/1/sign-up', expect.any(Object), {
             shift_id: 3,
             busy: 'sign-up-3',
+            announce: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
         });
     });
 

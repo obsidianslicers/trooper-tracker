@@ -1,4 +1,5 @@
 import { router } from "@inertiajs/svelte";
+import { announce, type TrackerAction } from "$lib/actions";
 import { t } from "$lib/i18n";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
@@ -21,6 +22,8 @@ export type SendOptions = {
     onError?: (errors: Record<string, string>) => void;
     /** Names the button that sent it, so that button can show it's working ({@link isBusy}). */
     busy?: string;
+    /** Announced once the server has done it (not when it answers with an error). */
+    announce?: TrackerAction;
 };
 
 /** What a change on a shift reloads: the shifts, the summary at the top, and the tour's example. */
@@ -28,6 +31,13 @@ export const SHIFT_PROPS = ["shifts", "my_sign_ups", "tour", "flash", "errors"];
 
 /** More troopers than this on a shift and Sign Up shows above the roster as well. */
 export const LONG_ROSTER = 6;
+
+/** A command the server turned down still succeeds as a request, with a danger toast. */
+function refused(props: Record<string, unknown>): boolean {
+    const flash = props.flash as { danger?: unknown } | undefined;
+
+    return Array.isArray(flash?.danger) ? flash.danger.length > 0 : Boolean(flash?.danger);
+}
 
 export function trooperRowKey(id: number): string {
     return `trooper-${id}`;
@@ -192,7 +202,13 @@ export class EventDisplayViewModel {
                 this.busy_shift = null;
                 this.busy = null;
             },
-            onSuccess: () => options.onSuccess?.(),
+            onSuccess: (page) => {
+                if (options.announce && !refused(page?.props ?? {})) {
+                    announce(options.announce);
+                }
+
+                options.onSuccess?.();
+            },
             onError: (errors) => options.onError?.(errors as Record<string, string>),
         });
     }

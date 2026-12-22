@@ -149,6 +149,46 @@ describe('EventDisplayViewModel', () => {
         expect(onError).toHaveBeenCalledWith({ recipient_email: 'Bad address' });
     });
 
+    it('announces the action once the server has done it', () => {
+        const listener = vi.fn();
+        window.addEventListener('tracker:action', listener);
+        const vm = new EventDisplayViewModel([]);
+        const onSuccess = vi.fn();
+
+        vm.send('/events/signup/1/trooper', {}, {
+            shift_id: 1,
+            onSuccess,
+            announce: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
+        });
+        expect(listener).not.toHaveBeenCalled();
+
+        router.post.mock.calls[0][2].onSuccess({ props: { flash: { success: ['Signed up'] } } });
+
+        expect(listener).toHaveBeenCalledOnce();
+        expect(listener.mock.calls[0][0].detail).toEqual({
+            name: 'shift_signed_up',
+            properties: { kind: 'trooper' },
+        });
+        expect(onSuccess).toHaveBeenCalled();
+        window.removeEventListener('tracker:action', listener);
+    });
+
+    it('announces nothing when the server turns it down', () => {
+        const listener = vi.fn();
+        window.addEventListener('tracker:action', listener);
+        const vm = new EventDisplayViewModel([]);
+
+        vm.send('/events/signup/1/trooper', {}, {
+            announce: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
+        });
+        const options = router.post.mock.calls[0][2];
+        options.onSuccess({ props: { flash: { danger: ['This shift is full.'] } } });
+        options.onError({ costume_id: 'Pick a costume' });
+
+        expect(listener).not.toHaveBeenCalled();
+        window.removeEventListener('tracker:action', listener);
+    });
+
     it('knows which button sent the request on its way', () => {
         const vm = new EventDisplayViewModel([]);
 
