@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 const cookies = vi.hoisted(() => new Map<string, string>());
@@ -38,6 +38,8 @@ const event = (overrides: Partial<EventSummary> = {}): EventSummary => ({
     name: 'Hospital Visit',
     url: '/events/details/1',
     venue_address: '1 Main St, Tampa',
+    lat: 27.9506,
+    lng: -82.4572,
     organization_id: 3,
     organization_name: 'Tampa Squad',
     logo_url: '/logo.png',
@@ -229,5 +231,115 @@ describe('ListEventsViewModel', () => {
         expect(post).toHaveBeenCalledWith('/account.update-notice-as-read/7', {}, expect.objectContaining({
             only: ['flash', 'notices'],
         }));
+    });
+});
+
+//  Tampa to Orlando is about 77 miles (124 km) as the crow flies.
+const TAMPA = { latitude: 27.9506, longitude: -82.4572 };
+const ORLANDO = { lat: 28.5384, lng: -81.3789 };
+const PERMISSION_DENIED = 1;
+
+describe('ListEventsViewModel near me', () => {
+    let answer: (ok: (p: unknown) => void, fail: (e: unknown) => void) => void;
+    let language: string;
+
+    const stubNavigator = () => vi.stubGlobal('navigator', {
+        language,
+        geolocation: { getCurrentPosition: (ok: never, fail: never) => answer(ok, fail) },
+    });
+
+    const tampaAndOrlando = () => pageData([
+        event({ id: 1, name: 'Tampa Troop' }),
+        event({ id: 2, name: 'Orlando Troop', ...ORLANDO }),
+        event({ id: 3, name: 'Somewhere', lat: null, lng: null }),
+    ]);
+
+    beforeEach(() => {
+        cookies.clear();
+        language = 'en-US';
+        answer = (ok) => ok({ coords: TAMPA });
+        stubNavigator();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('shows only events within the distance once the browser says where they are', async () => {
+        const vm = new ListEventsViewModel(tampaAndOrlando());
+
+        await vm.toggleNearMe();
+
+        expect(vm.near_me).toBe(true);
+        expect(vm.near_radius).toBe(25);
+        expect(vm.filtered.map((e) => e.name)).toEqual(['Tampa Troop']);
+        expect(cookies.get('events_near_me')).toBe('1');
+
+        vm.setNearRadius(100);
+
+        expect(vm.filtered.map((e) => e.name)).toEqual(['Tampa Troop', 'Orlando Troop']);
+        expect(cookies.get('events_near_radius')).toBe('100');
+    });
+
+    it('says how far each venue is, in miles or kilometres by where the browser is set', async () => {
+        const miles = new ListEventsViewModel(tampaAndOrlando());
+        expect(miles.distanceLabel(miles.events[1])).toBeNull();
+
+        await miles.toggleNearMe();
+
+        expect(miles.distanceLabel(miles.events[0])).toBe('0 mi away');
+        expect(miles.distanceLabel(miles.events[1])).toBe('77 mi away');
+        expect(miles.distanceLabel(miles.events[2])).toBeNull();
+
+        language = 'en-CA';
+        stubNavigator();
+        const km = new ListEventsViewModel(tampaAndOrlando());
+        await km.toggleNearMe();
+
+        expect(km.radius_options).toEqual([15, 40, 80, 160]);
+        expect(km.distanceLabel(km.events[1])).toBe('124 km away');
+        expect(km.radiusLabel(40)).toBe('Within 40 km');
+    });
+
+    it('leaves the list alone and says why when the browser blocks it', async () => {
+        answer = (_ok, fail) => fail({ code: PERMISSION_DENIED, PERMISSION_DENIED });
+        const vm = new ListEventsViewModel(tampaAndOrlando());
+
+        await vm.toggleNearMe();
+
+        expect(vm.near_me).toBe(false);
+        expect(vm.location_error).toContain('turned off');
+        expect(vm.filtered).toHaveLength(3);
+        expect(vm.has_filters).toBe(false);
+    });
+
+    it('turns off, counts as a filter and clears with the others', async () => {
+        const vm = new ListEventsViewModel(tampaAndOrlando());
+        await vm.toggleNearMe();
+
+        expect(vm.filter_count).toBe(1);
+
+        vm.clearFilters();
+
+        expect(vm.near_me).toBe(false);
+        expect(vm.filtered).toHaveLength(3);
+        expect(cookies.get('events_near_me')).toBe('0');
+    });
+
+    it('finds them again on the next visit if it was left on', async () => {
+        cookies.set('events_near_me', '1');
+        cookies.set('events_near_radius', '50');
+
+        const vm = new ListEventsViewModel(tampaAndOrlando());
+        await vi.waitFor(() => expect(vm.near_me).toBe(true));
+
+        expect(vm.near_radius).toBe(50);
+        expect(vm.filtered.map((e) => e.name)).toEqual(['Tampa Troop']);
+    });
+
+    it('ignores a saved distance that is not one of the choices', () => {
+        cookies.set('events_near_radius', '7');
+
+        expect(new ListEventsViewModel(tampaAndOrlando()).near_radius).toBe(25);
     });
 });

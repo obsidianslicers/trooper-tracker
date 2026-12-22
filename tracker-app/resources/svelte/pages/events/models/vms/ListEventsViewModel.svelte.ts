@@ -1,4 +1,5 @@
 import { getCookie, setCookie } from "$lib/cookies";
+import { locale, t } from "$lib/i18n";
 import { getRoute } from "$lib/utils";
 import { router } from "@inertiajs/svelte";
 import type {
@@ -8,6 +9,17 @@ import type {
     ListEventsPageData,
     Notices,
 } from "../types";
+import {
+    canLocate,
+    DEFAULT_RADIUS,
+    distanceKm,
+    distanceUnitFor,
+    locateUser,
+    RADIUS_OPTIONS,
+    toUnit,
+    type DistanceUnit,
+    type LatLng,
+} from "../location";
 import { EventFiltersViewModel, HOSTING_COOKIE } from "./EventFiltersViewModel.svelte";
 
 export const COOKIES = {
@@ -15,6 +27,8 @@ export const COOKIES = {
     allowed_orgs: "display_allowed_orgs",
     only_mine: "events_only_mine",
     needs_troopers: "events_needs_troopers",
+    near_me: "events_near_me",
+    near_radius: "events_near_radius",
 };
 
 export type ShiftState = "full" | "empty" | "going";
@@ -27,6 +41,15 @@ export class ListEventsViewModel extends EventFiltersViewModel {
     only_mine: boolean = $state(false);
     needs_troopers: boolean = $state(false);
 
+    can_locate: boolean = canLocate();
+    distance_unit: DistanceUnit;
+    radius_options: number[];
+    near_me: boolean = $state(false);
+    near_radius: number = $state(0);
+    locating: boolean = $state(false);
+    location_error: string = $state("");
+    user_position: LatLng | null = $state(null);
+
     constructor(page_data: Partial<ListEventsPageData>) {
         super(page_data);
 
@@ -36,6 +59,17 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         this.show_allowed_orgs = (getCookie(COOKIES.allowed_orgs) ?? (page_data.show_allowed_orgs === false ? "0" : "1")) === "1";
         this.only_mine = getCookie(COOKIES.only_mine) === "1";
         this.needs_troopers = getCookie(COOKIES.needs_troopers) === "1";
+
+        this.distance_unit = distanceUnitFor(typeof navigator !== "undefined" ? navigator.language : locale());
+        this.radius_options = RADIUS_OPTIONS[this.distance_unit];
+
+        const radius = Number(getCookie(COOKIES.near_radius));
+        this.near_radius = this.radius_options.includes(radius) ? radius : DEFAULT_RADIUS[this.distance_unit];
+
+        //  Turned on last time, so the browser already said yes: find them again.
+        if (this.can_locate && getCookie(COOKIES.near_me) === "1") {
+            void this.findNearMe();
+        }
     }
 
     filtered: EventSummary[] = $derived.by(() => this.events.filter((event) => this.matches(event)));
@@ -64,11 +98,12 @@ export class ListEventsViewModel extends EventFiltersViewModel {
     get has_filters(): boolean {
         return super.has_filters
             || this.only_mine
-            || this.needs_troopers;
+            || this.needs_troopers
+            || this.near_me;
     }
 
     get filter_count(): number {
-        return super.filter_count + Number(this.only_mine) + Number(this.needs_troopers);
+        return super.filter_count + Number(this.only_mine) + Number(this.needs_troopers) + Number(this.near_me);
     }
 
     override matches(event: EventSummary): boolean {
@@ -84,7 +119,44 @@ export class ListEventsViewModel extends EventFiltersViewModel {
             return false;
         }
 
+        if (this.near_me && this.user_position !== null) {
+            const distance = this.distanceTo(event);
+
+            return distance !== null && distance <= this.near_radius;
+        }
+
         return true;
+    }
+
+    //  How far the venue is from the person, in their unit; null until we know both places.
+    distanceTo(event: EventSummary): number | null {
+        if (this.user_position === null || event.lat === null || event.lng === null) {
+            return null;
+        }
+
+        return toUnit(distanceKm(this.user_position, { lat: event.lat, lng: event.lng }), this.distance_unit);
+    }
+
+    distanceLabel(event: EventSummary): string | null {
+        const distance = this.distanceTo(event);
+
+        if (distance === null) {
+            return null;
+        }
+
+        const formatted = new Intl.NumberFormat(locale(), {
+            maximumFractionDigits: distance < 10 ? 1 : 0,
+        }).format(distance);
+
+        return this.distance_unit === "mi"
+            ? t(":distance mi away", { distance: formatted })
+            : t(":distance km away", { distance: formatted });
+    }
+
+    radiusLabel(radius: number): string {
+        return this.distance_unit === "mi"
+            ? t("Within :distance mi", { distance: radius })
+            : t("Within :distance km", { distance: radius });
     }
 
     isMine(event: EventSummary): boolean {
@@ -134,6 +206,41 @@ export class ListEventsViewModel extends EventFiltersViewModel {
         setCookie(COOKIES.needs_troopers, this.needs_troopers ? "1" : "0");
     };
 
+    toggleNearMe = async () => {
+        if (this.near_me) {
+            this.near_me = false;
+            this.location_error = "";
+            setCookie(COOKIES.near_me, "0");
+
+            return;
+        }
+
+        await this.findNearMe();
+    };
+
+    setNearRadius = (radius: number) => {
+        this.near_radius = radius;
+        setCookie(COOKIES.near_radius, String(radius));
+    };
+
+    //  Filters only once the browser answers, so a "no" leaves the list as it was.
+    private async findNearMe(): Promise<void> {
+        this.locating = true;
+        this.location_error = "";
+
+        try {
+            this.user_position = await locateUser();
+            this.near_me = true;
+            setCookie(COOKIES.near_me, "1");
+        } catch (message) {
+            this.near_me = false;
+            this.location_error = String(message);
+            setCookie(COOKIES.near_me, "0");
+        } finally {
+            this.locating = false;
+        }
+    }
+
     protected override clearOwnFilters(): void {
         if (this.only_mine) {
             this.toggleOnlyMine();
@@ -141,6 +248,10 @@ export class ListEventsViewModel extends EventFiltersViewModel {
 
         if (this.needs_troopers) {
             this.toggleNeedsTroopers();
+        }
+
+        if (this.near_me) {
+            void this.toggleNearMe();
         }
     }
 

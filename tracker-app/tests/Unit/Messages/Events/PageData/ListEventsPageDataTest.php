@@ -44,6 +44,23 @@ class ListEventsPageDataTest extends TestCase
         $this->assertStringEndsWith('#shift-'.$other->id, $shifts[$other->id]['url']);
     }
 
+    public function test_handle_sends_each_venue_position_for_near_me(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+        $pinned = $this->upcomingEvent();
+        $pinned->update([Event::LATITUDE => 27.9506, Event::LONGITUDE => -82.4572]);
+        $unknown = $this->upcomingEvent();
+        $unknown->updateQuietly([Event::LATITUDE => null, Event::LONGITUDE => null]);
+
+        $result = $this->resolve((new ListEventsPageData($trooper))->handle());
+
+        $events = collect($result['events'])->keyBy('id');
+        $this->assertEqualsWithDelta(27.9506, $events[$pinned->id]['lat'], 0.0001);
+        $this->assertEqualsWithDelta(-82.4572, $events[$pinned->id]['lng'], 0.0001);
+        $this->assertNull($events[$unknown->id]['lat']);
+        $this->assertNull($events[$unknown->id]['lng']);
+    }
+
     public function test_handle_sends_the_garrison_default_for_allowed_orgs(): void
     {
         $trooper = Trooper::factory()->asActive()->create();

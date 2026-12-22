@@ -27,6 +27,38 @@
             <i class="fa fa-fw fa-bullhorn me-1"></i>
             {t("Needs troopers")}
         </button>
+        {#if vm.can_locate}
+            <button
+                type="button"
+                class={["btn btn-sm", vm.near_me ? "btn-info" : "btn-outline-info"]}
+                aria-pressed={vm.near_me}
+                disabled={vm.locating}
+                onclick={vm.toggleNearMe}
+            >
+                {#if vm.locating}
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    {t("Finding you...")}
+                {:else}
+                    <i class="fa fa-fw fa-location-crosshairs me-1"></i>
+                    {t("Near me")}
+                {/if}
+            </button>
+            {#if vm.near_me}
+                <select
+                    class="form-select form-select-sm w-auto"
+                    aria-label={t("How far to look")}
+                    value={vm.near_radius}
+                    onchange={(e) => vm.setNearRadius(Number(e.currentTarget.value))}
+                >
+                    {#each vm.radius_options as radius (radius)}
+                        <option value={radius}>{vm.radiusLabel(radius)}</option>
+                    {/each}
+                </select>
+            {/if}
+            {#if vm.location_error}
+                <span class="small text-danger" role="alert">{vm.location_error}</span>
+            {/if}
+        {/if}
     {/snippet}
     {#snippet end()}
         <div class="form-check form-switch mb-0">

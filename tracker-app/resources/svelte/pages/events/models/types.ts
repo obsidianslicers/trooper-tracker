@@ -26,6 +26,8 @@ export type EventSummary = {
     name: string;
     url: string;
     venue_address: string | null;
+    lat: number | null;
+    lng: number | null;
     organization_id: number | null;
     organization_name: string | null;
     logo_url: string;
