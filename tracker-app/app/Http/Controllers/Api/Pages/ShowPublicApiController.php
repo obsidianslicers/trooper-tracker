@@ -62,9 +62,17 @@ class ShowPublicApiController
         return response()->json([$upload_array]);
     }
 
-    private function roster(Request $request): Response
+    private function roster(Request $request): JsonResponse|Response
     {
         $data = PublicRosterPageData::call(organization_id: $request->integer('org', 0));
+
+        if ($request->input('format') === 'json')
+        {
+            return response()->json([
+                'command_staff' => array_map($this->rosterEntry(...), $data['command_staff']),
+                'members' => array_map($this->rosterEntry(...), $data['members']),
+            ]);
+        }
 
         return $this->rosterResponse($data['command_staff'], $data['members']);
     }
@@ -117,11 +125,30 @@ h2{font-size:1em;border-bottom:1px solid #ccc;padding-bottom:6px;margin-top:20px
         $name = e($member['name']);
         $label = $member['identifier'] ? $name.' - '.e($member['identifier']) : $name;
 
-        $img = $member['photo']
-            ? '<img src="'.e($member['photo']).'" alt="">'
-            : '<img src="'.e(url('images/tk_head.jpg')).'" alt="">';
+        $img = '<img src="'.e($this->rosterPhoto($member)).'" alt="">';
 
         return '<div class="member">'.$img.$label.'</div>';
+    }
+
+    /**
+     * @param  array{name: string, identifier: string, photo: string|null}  $member
+     * @return array{name: string, identifier: string, photo: string}
+     */
+    private function rosterEntry(array $member): array
+    {
+        return [
+            'name' => $member['name'],
+            'identifier' => $member['identifier'] ?? '',
+            'photo' => $this->rosterPhoto($member),
+        ];
+    }
+
+    /**
+     * @param  array{name: string, identifier: string, photo: string|null}  $member
+     */
+    private function rosterPhoto(array $member): string
+    {
+        return $member['photo'] ?: url('images/tk_head.jpg');
     }
 
     private function slideshowResponse(array $uploads): Response
