@@ -40,10 +40,12 @@
 @if($event_trooper->event_shift->event->can_update_trooper_status)
     @push('scripts')
         <script>
-            window.TrackerAnalytics?.track('attendance_confirmed', {
-                status: @js($event_trooper->status->value),
-                source: 'email',
-            });
+            window.dispatchEvent(new CustomEvent('tracker:action', {
+                detail: {
+                    name: 'attendance_confirmed',
+                    properties: { status: @js($event_trooper->status->value), source: 'email' },
+                },
+            }));
         </script>
     @endpush
 @endif

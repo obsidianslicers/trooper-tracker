@@ -23,7 +23,7 @@
     const send = () => vm.send(sign_up.url, form.payload(), {
         shift_id,
         busy: busy_key,
-        track: { name: "shift_signed_up", properties: { kind: "trooper" } },
+        announce: { name: "shift_signed_up", properties: { kind: "trooper" } },
     });
     const is_sending = $derived(vm.isBusy(busy_key));
 

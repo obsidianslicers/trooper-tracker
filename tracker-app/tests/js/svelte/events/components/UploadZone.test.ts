@@ -10,7 +10,7 @@ import { EventDisplayViewModel } from '../../../../../resources/svelte/pages/eve
 const image = (name: string) => new File(['x'], name, { type: 'image/jpeg' });
 
 describe('UploadZone', () => {
-    it('uploads the photos as the kind picked and tells analytics how many', async () => {
+    it('uploads the photos as the kind picked and announces how many', async () => {
         const vm = new EventDisplayViewModel([]);
         const send = vi.spyOn(vm, 'send').mockImplementation(() => {});
         const { container } = render(UploadZone, { vm, url: '/events/upload/4', default_instructional: false });
@@ -21,6 +21,6 @@ describe('UploadZone', () => {
         const [url, data, options] = send.mock.calls[0];
         expect(url).toBe('/events/upload/4');
         expect(data).toMatchObject({ upload_type: 'troop' });
-        expect(options?.track).toEqual({ name: 'photo_uploaded', properties: { count: 2, type: 'troop' } });
+        expect(options?.announce).toEqual({ name: 'photo_uploaded', properties: { count: 2, type: 'troop' } });
     });
 });

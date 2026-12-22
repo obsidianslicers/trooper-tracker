@@ -30,7 +30,7 @@
             vm.send(actions.attendance.url, { status }, {
                 shift_id,
                 busy: answer_key,
-                track: { name: "attendance_confirmed", properties: { status, source: "event_page" } },
+                announce: { name: "attendance_confirmed", properties: { status, source: "event_page" } },
             });
         }
     };

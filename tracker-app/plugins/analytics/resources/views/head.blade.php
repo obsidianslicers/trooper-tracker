@@ -1,7 +1,8 @@
 {{--
     The analytics services this site turned on, behind one interface: window.TrackerAnalytics.
     Each service's view registers an adapter with use(); identify, reset, tag and track then go to
-    every adapter that has that method. Core or another plugin can send an event of its own with
+    every adapter that has that method. Core announces what members do as `tracker:action` events
+    on window, which go to track(); another plugin can also call
     window.TrackerAnalytics?.track('signed_up', { shift: 12 }).
 --}}
 <script>
@@ -59,6 +60,14 @@
         };
 
         analytics.tag('environment', analytics.options.environment);
+
+        //  what members do, as core announces it once the server has accepted it
+        window.addEventListener('tracker:action', function (event) {
+            if (event.detail && event.detail.name) {
+                analytics.track(event.detail.name, event.detail.properties);
+            }
+        });
+
         sync(member ? member.id : null);
 
         //  Svelte pages change without a page load (signing out included): Inertia announces each

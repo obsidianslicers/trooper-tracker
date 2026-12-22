@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/svelte";
-import { track, type TrackedEvent } from "$lib/analytics";
+import { announce, type TrackerAction } from "$lib/actions";
 import { t } from "$lib/i18n";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
@@ -22,8 +22,8 @@ export type SendOptions = {
     onError?: (errors: Record<string, string>) => void;
     /** Names the button that sent it, so that button can show it's working ({@link isBusy}). */
     busy?: string;
-    /** Sent to analytics once the server has done it (not when it answers with an error). */
-    track?: TrackedEvent;
+    /** Announced once the server has done it (not when it answers with an error). */
+    announce?: TrackerAction;
 };
 
 /** What a change on a shift reloads: the shifts, the summary at the top, and the tour's example. */
@@ -203,8 +203,8 @@ export class EventDisplayViewModel {
                 this.busy = null;
             },
             onSuccess: (page) => {
-                if (options.track && !refused(page?.props ?? {})) {
-                    track(options.track);
+                if (options.announce && !refused(page?.props ?? {})) {
+                    announce(options.announce);
                 }
 
                 options.onSuccess?.();

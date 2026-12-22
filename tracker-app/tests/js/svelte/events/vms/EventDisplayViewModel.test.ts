@@ -149,41 +149,44 @@ describe('EventDisplayViewModel', () => {
         expect(onError).toHaveBeenCalledWith({ recipient_email: 'Bad address' });
     });
 
-    it('sends its analytics event once the server has done it', () => {
-        const spy = vi.fn();
-        window.TrackerAnalytics = { track: spy };
+    it('announces the action once the server has done it', () => {
+        const listener = vi.fn();
+        window.addEventListener('tracker:action', listener);
         const vm = new EventDisplayViewModel([]);
         const onSuccess = vi.fn();
 
         vm.send('/events/signup/1/trooper', {}, {
             shift_id: 1,
             onSuccess,
-            track: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
+            announce: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
         });
-        expect(spy).not.toHaveBeenCalled();
+        expect(listener).not.toHaveBeenCalled();
 
         router.post.mock.calls[0][2].onSuccess({ props: { flash: { success: ['Signed up'] } } });
 
-        expect(spy).toHaveBeenCalledOnce();
-        expect(spy).toHaveBeenCalledWith('shift_signed_up', { kind: 'trooper' });
+        expect(listener).toHaveBeenCalledOnce();
+        expect(listener.mock.calls[0][0].detail).toEqual({
+            name: 'shift_signed_up',
+            properties: { kind: 'trooper' },
+        });
         expect(onSuccess).toHaveBeenCalled();
-        delete window.TrackerAnalytics;
+        window.removeEventListener('tracker:action', listener);
     });
 
-    it('sends no analytics event when the server turns it down', () => {
-        const spy = vi.fn();
-        window.TrackerAnalytics = { track: spy };
+    it('announces nothing when the server turns it down', () => {
+        const listener = vi.fn();
+        window.addEventListener('tracker:action', listener);
         const vm = new EventDisplayViewModel([]);
 
         vm.send('/events/signup/1/trooper', {}, {
-            track: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
+            announce: { name: 'shift_signed_up', properties: { kind: 'trooper' } },
         });
         const options = router.post.mock.calls[0][2];
         options.onSuccess({ props: { flash: { danger: ['This shift is full.'] } } });
         options.onError({ costume_id: 'Pick a costume' });
 
-        expect(spy).not.toHaveBeenCalled();
-        delete window.TrackerAnalytics;
+        expect(listener).not.toHaveBeenCalled();
+        window.removeEventListener('tracker:action', listener);
     });
 
     it('knows which button sent the request on its way', () => {

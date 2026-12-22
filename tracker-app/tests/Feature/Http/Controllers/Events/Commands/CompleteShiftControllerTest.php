@@ -61,7 +61,7 @@ class CompleteShiftControllerTest extends TestCase
         $response->assertViewIs('pages.events.shift-complete');
     }
 
-    public function test_invoke_tells_analytics_the_answer_came_from_the_email(): void
+    public function test_invoke_announces_the_answer_came_from_the_email(): void
     {
         $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
         $organization = Organization::factory()->create();
@@ -79,8 +79,9 @@ class CompleteShiftControllerTest extends TestCase
             'status' => Crypt::encryptString(EventTrooperStatus::ATTENDED->value),
         ]));
 
-        $response->assertSee("window.TrackerAnalytics?.track('attendance_confirmed'", false);
-        $response->assertSee("status: 'attended'", false);
+        $response->assertSee("new CustomEvent('tracker:action'", false);
+        $response->assertSee("name: 'attendance_confirmed'", false);
+        $response->assertSee("status: 'attended', source: 'email'", false);
     }
 
     public function test_invoke_forbids_another_trooper_using_the_link(): void

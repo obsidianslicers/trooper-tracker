@@ -65,7 +65,7 @@ describe('RowEditor', () => {
         expect(screen.getByRole('note').textContent).toContain('Jane is already signed up as Darth Vader on this shift.');
     });
 
-    it('tells analytics when the plans change, but not the costume', async () => {
+    it('announces a change of plans, but not of costume', async () => {
         const vm = new EventDisplayViewModel([]);
         const send = vi.spyOn(vm, 'send').mockImplementation(() => {});
         show({ costumes: { value: '5', backup_value: '', options: [{ value: '5', label: 'Clone Trooper' }, { value: '6', label: 'Sandtrooper' }] } }, vm);
@@ -73,14 +73,14 @@ describe('RowEditor', () => {
         await fireEvent.change(screen.getByLabelText('Your plans'), { target: { value: 'tentative' } });
         await fireEvent.change(screen.getByLabelText('Costume'), { target: { value: '6' } });
 
-        expect(send.mock.calls[0][2]?.track).toEqual({
+        expect(send.mock.calls[0][2]?.announce).toEqual({
             name: 'shift_signup_changed',
             properties: { status: 'tentative' },
         });
-        expect(send.mock.calls[1][2]?.track).toBeUndefined();
+        expect(send.mock.calls[1][2]?.announce).toBeUndefined();
     });
 
-    it('tells analytics about a confirmed cancel', async () => {
+    it('announces a confirmed cancel', async () => {
         const vm = new EventDisplayViewModel([]);
         const send = vi.spyOn(vm, 'send').mockImplementation(() => {});
         show({}, vm);
@@ -88,7 +88,7 @@ describe('RowEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Cancel my sign-up' }));
         vm.runConfirmation();
 
-        expect(send.mock.calls[0][2]?.track).toEqual({
+        expect(send.mock.calls[0][2]?.announce).toEqual({
             name: 'shift_signup_changed',
             properties: { status: 'cancelled' },
         });

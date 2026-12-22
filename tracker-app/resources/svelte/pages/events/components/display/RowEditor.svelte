@@ -25,7 +25,7 @@
     const save = (field: string, value: string) =>
         vm.send(row.actions.update_url, { [field]: value }, {
             shift_id,
-            track: field === "status"
+            announce: field === "status"
                 ? { name: "shift_signup_changed", properties: { status: value } }
                 : undefined,
         });
@@ -40,7 +40,7 @@
         run: () => vm.send(row.actions.update_url, { status: "cancelled" }, {
             shift_id,
             busy: cancel_key,
-            track: { name: "shift_signup_changed", properties: { status: "cancelled" } },
+            announce: { name: "shift_signup_changed", properties: { status: "cancelled" } },
         }),
     });
 
