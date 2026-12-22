@@ -82,6 +82,10 @@ describe('RowStatus', () => {
         expect(send).toHaveBeenCalledWith('/attendance/7', { status: 'unabletoattend' }, {
             shift_id: 3,
             busy: 'attendance-7',
+            track: {
+                name: 'attendance_confirmed',
+                properties: { status: 'unabletoattend', source: 'event_page' },
+            },
         });
     });
 

@@ -27,6 +27,7 @@
 
     const addGuest = () => vm.send(links.guest_url, { guest_names: guest_name }, {
         shift_id: shift.id,
+        track: { name: "shift_signed_up", properties: { kind: "guest" } },
         onSuccess: () => {
             adding_guest = false;
             guest_name = "";
@@ -37,6 +38,7 @@
         vm.send(links.signup_url, friend.payload(), {
             shift_id: shift.id,
             onSuccess: friend.reset,
+            track: { name: "shift_signed_up", properties: { kind: "friend" } },
         }));
 </script>
 

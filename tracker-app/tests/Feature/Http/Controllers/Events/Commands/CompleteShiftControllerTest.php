@@ -61,6 +61,28 @@ class CompleteShiftControllerTest extends TestCase
         $response->assertViewIs('pages.events.shift-complete');
     }
 
+    public function test_invoke_tells_analytics_the_answer_came_from_the_email(): void
+    {
+        $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $organization = Organization::factory()->create();
+
+        TrooperAssignment::factory()->forTrooper($trooper)->forOrganization($organization)->asMember()->create();
+
+        $event = Event::factory()->withOrganization($organization)->create();
+        $event_shift = EventShift::factory()->forEvent($event)->create();
+        $event_trooper = EventTrooper::factory()->forEventShift($event_shift)->forTrooper($trooper)->asGoing()->create();
+
+        $this->assertTrue($event->can_update_trooper_status);
+
+        $response = $this->actingAs($trooper)->get(route('events.shift-complete', [
+            'event_trooper' => $event_trooper->id,
+            'status' => Crypt::encryptString(EventTrooperStatus::ATTENDED->value),
+        ]));
+
+        $response->assertSee("window.TrackerAnalytics?.track('attendance_confirmed'", false);
+        $response->assertSee("status: 'attended'", false);
+    }
+
     public function test_invoke_forbids_another_trooper_using_the_link(): void
     {
         $owner = Trooper::factory()->asActive()->withVerifiedEmail()->create();

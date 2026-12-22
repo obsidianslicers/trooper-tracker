@@ -94,6 +94,7 @@ describe('ShiftLinks', () => {
 
         const [url, data, options] = send.mock.calls[0];
         expect([url, data]).toEqual(['/events/3/guests', { guest_names: 'Leia' }]);
+        expect(options.track).toEqual({ name: 'shift_signed_up', properties: { kind: 'guest' } });
 
         options.onSuccess();
         await vi.waitFor(() => expect(screen.queryByLabelText("Guest's name")).toBeNull());
@@ -126,6 +127,7 @@ describe('ShiftLinks', () => {
         const [url, data, options] = send.mock.calls[0];
         expect(url).toBe('/events/3/friend-sign-up');
         expect(data).toMatchObject({ trooper_id: 9, costume_id: '5' });
+        expect(options.track).toEqual({ name: 'shift_signed_up', properties: { kind: 'friend' } });
 
         options.onSuccess();
         await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Add a friend' })).toBeTruthy());

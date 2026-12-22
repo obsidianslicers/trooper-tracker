@@ -27,7 +27,11 @@
     //  pressing the answer already recorded changes nothing, so it doesn't send
     const answer = (status: "attended" | "unabletoattend") => {
         if (actions.attendance && actions.attendance.answer !== status) {
-            vm.send(actions.attendance.url, { status }, { shift_id, busy: answer_key });
+            vm.send(actions.attendance.url, { status }, {
+                shift_id,
+                busy: answer_key,
+                track: { name: "attendance_confirmed", properties: { status, source: "event_page" } },
+            });
         }
     };
 

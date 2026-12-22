@@ -23,7 +23,12 @@
     let wants_backup = $state(untrack(() => (editor.costumes?.backup_value ?? "") !== ""));
 
     const save = (field: string, value: string) =>
-        vm.send(row.actions.update_url, { [field]: value }, { shift_id });
+        vm.send(row.actions.update_url, { [field]: value }, {
+            shift_id,
+            track: field === "status"
+                ? { name: "shift_signup_changed", properties: { status: value } }
+                : undefined,
+        });
 
     const changed = (field: string) => (e: Event) => save(field, (e.currentTarget as HTMLSelectElement).value);
 
@@ -32,7 +37,11 @@
         message: editor.cancel_confirm,
         label: row.is_mine ? t("Cancel my sign-up") : t("Cancel their sign-up"),
         danger: true,
-        run: () => vm.send(row.actions.update_url, { status: "cancelled" }, { shift_id, busy: cancel_key }),
+        run: () => vm.send(row.actions.update_url, { status: "cancelled" }, {
+            shift_id,
+            busy: cancel_key,
+            track: { name: "shift_signup_changed", properties: { status: "cancelled" } },
+        }),
     });
 
     const cancel_key = $derived(`cancel-${row.id}`);
