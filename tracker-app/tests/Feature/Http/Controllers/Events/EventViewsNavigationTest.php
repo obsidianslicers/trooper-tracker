@@ -33,11 +33,11 @@ class EventViewsNavigationTest extends TestCase
     {
         $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
 
-        config(['services.google.maps_api_key' => 'test-key']);
+        config(['services.google.maps_browser_key' => 'test-key']);
         $this->actingAs($trooper)->get(route($route))
             ->assertInertia(fn (Assert $page) => $page->component($component)->where('has_map', true));
 
-        config(['services.google.maps_api_key' => null]);
+        config(['services.google.maps_browser_key' => null]);
         $this->actingAs($trooper)->get(route($route))
             ->assertInertia(fn (Assert $page) => $page->where('has_map', false));
     }

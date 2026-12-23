@@ -45,7 +45,7 @@ final class ListEventsPageData extends Message
                 GetOrganizationsForPicker::call(trooper: $this->actor, data: []),
             ),
             'notices' => $this->getNotices(),
-            'has_map' => (bool) config('services.google.maps_api_key'),
+            'has_map' => (bool) config('services.google.maps_browser_key'),
             'show_allowed_orgs' => (bool) config('tracker.show_allowed_orgs'),
             'support' => $this->getSupport(),
             'home' => $this->getHome(),

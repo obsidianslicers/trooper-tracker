@@ -66,7 +66,7 @@ class MapPageDataTest extends TestCase
 
     public function test_handle_sends_the_squads_to_filter_by(): void
     {
-        config(['services.google.maps_api_key' => 'key']);
+        config(['services.google.maps_browser_key' => 'key']);
         $trooper = Trooper::factory()->asActive()->create();
 
         $result = $this->resolve((new MapPageData($trooper))->handle());

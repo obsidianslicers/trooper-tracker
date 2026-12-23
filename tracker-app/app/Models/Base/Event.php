@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $cancel_notifications_sent_at
  * @property float|null $latitude
  * @property float|null $longitude
+ * @property Carbon|null $geocode_failed_at
  * @property int|null $shifts_allowed
  * @property int|null $troopers_allowed
  * @property int|null $handlers_allowed
@@ -99,6 +100,7 @@ class Event extends Model
     const CANCEL_NOTIFICATIONS_SENT_AT = 'cancel_notifications_sent_at';
     const LATITUDE = 'latitude';
     const LONGITUDE = 'longitude';
+    const GEOCODE_FAILED_AT = 'geocode_failed_at';
     const SHIFTS_ALLOWED = 'shifts_allowed';
     const TROOPERS_ALLOWED = 'troopers_allowed';
     const HANDLERS_ALLOWED = 'handlers_allowed';
@@ -144,6 +146,7 @@ class Event extends Model
         self::CANCEL_NOTIFICATIONS_SENT_AT => 'datetime',
         self::LATITUDE => 'float',
         self::LONGITUDE => 'float',
+        self::GEOCODE_FAILED_AT => 'datetime',
         self::SHIFTS_ALLOWED => 'int',
         self::TROOPERS_ALLOWED => 'int',
         self::HANDLERS_ALLOWED => 'int',
@@ -178,6 +181,7 @@ class Event extends Model
         self::CANCEL_NOTIFICATIONS_SENT_AT,
         self::LATITUDE,
         self::LONGITUDE,
+        self::GEOCODE_FAILED_AT,
         self::SHIFTS_ALLOWED,
         self::TROOPERS_ALLOWED,
         self::HANDLERS_ALLOWED,

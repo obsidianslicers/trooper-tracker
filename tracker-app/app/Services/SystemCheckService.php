@@ -239,6 +239,10 @@ class SystemCheckService
 
         return $logins->merge([
             $this->toResult('Google Maps API key', !empty(config('services.google.maps_api_key'))),
+            $this->toResult(
+                'Google Maps browser key',
+                !empty(config('services.google.maps_browser_key')),
+            ),
             new SystemCheckResult(
                 "Mail transport ({$mail_mailer})",
                 $mail_warn ? SystemCheckStatus::WARN : SystemCheckStatus::PASS,

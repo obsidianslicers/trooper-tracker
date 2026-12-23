@@ -104,6 +104,18 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **When to change**: Outside the US, set it to your garrison's country
 - **Note**: For the UK, Canada and a few others GeoNames lists only the first part of a code (`SW1A`, `M5V`), so a full code is placed at that area's centre
 
+### TRACKER_GEOCODE_DAILY_LIMIT
+- **Purpose**: The most geocoding requests (Google, or Nominatim without a Google key) the tracker makes in a day. An address an earlier event already used reuses that event's pin and doesn't count. Past the limit, new addresses wait for a pin placed by hand
+- **Required**: No
+- **Default**: `25`
+- **Values**: A whole number; `0` means no limit
+
+### TRACKER_GEOCODE_BOUNDS
+- **Purpose**: The garrison's area. A geocoding result outside it is thrown away, and after two tries the event page asks for the pin to be placed by hand. Geocoding also only looks inside `TRACKER_POSTAL_CODE_COUNTRY` when that is set
+- **Required**: No
+- **Default**: Empty (no area check)
+- **Values**: `south,west,north,east` in decimal degrees, e.g. `24.3,-87.7,31.1,-79.9` for Florida
+
 ### TRACKER_POSTAL_CODE_SOURCE
 - **Purpose**: Where postal code lists are downloaded from (`<source>/<CC>.zip`, in GeoNames' format)
 - **Required**: No
@@ -416,9 +428,19 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Note**: Must match URL registered in Google Cloud Console
 
 #### GOOGLE_MAPS_API_KEY
-- **Purpose**: Google Maps API for geocoding event addresses
-- **Required**: For location features
-- **Setup**: Obtain from Google Cloud Console with Maps API enabled
+- **Purpose**: The server key: geocodes venue addresses into map pins when an event is saved
+- **Required**: No; without it addresses are geocoded with OpenStreetMap's Nominatim
+- **Setup**: In Google Cloud Console, restrict it to the **Geocoding API** and your server's IP,
+  and cap the Geocoding API at 25 requests a day (see
+  [FLORIDA_GARRISON_SETUP.md](FLORIDA_GARRISON_SETUP.md#3-configure-google-maps-api-key))
+- **Security**: Never put it in a page; the tracker only uses it on the server
+
+#### GOOGLE_MAPS_BROWSER_KEY
+- **Purpose**: The browser key: loads the Google map on the events map and event pages
+- **Required**: For maps
+- **Default**: `GOOGLE_MAPS_API_KEY`, so a single-key setup keeps working
+- **Setup**: Restrict it to the **Maps JavaScript API** and your site's address (websites), and
+  cap Maps JavaScript API map loads at 300 a day
 
 ---
 

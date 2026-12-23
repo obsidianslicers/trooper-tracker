@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event as EventFacade;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
+use Mockery;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -105,7 +106,7 @@ class EventObserverTest extends TestCase
         $this->outsideTesting();
         config(['services.google.maps_api_key' => 'key']);
         $this->mock(GoogleService::class)
-            ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way')
+            ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way', Mockery::any())
             ->andReturn([41.88, -87.63]);
         $this->mock(GeocodingService::class)->shouldNotReceive('getLatitudeLongitude');
         $event = $this->unlocatedEvent('1 Echo Base Way');
@@ -122,7 +123,7 @@ class EventObserverTest extends TestCase
         config(['services.google.maps_api_key' => null]);
         $this->mock(GoogleService::class)->shouldNotReceive('getLatitudeLongitude');
         $this->mock(GeocodingService::class)
-            ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way')
+            ->shouldReceive('getLatitudeLongitude')->once()->with('1 Echo Base Way', Mockery::any())
             ->andReturn([41.88, -87.63]);
         $event = $this->unlocatedEvent('1 Echo Base Way');
 
@@ -166,7 +167,7 @@ class EventObserverTest extends TestCase
         $this->outsideTesting();
         config(['services.google.maps_api_key' => null]);
         $this->mock(GeocodingService::class)
-            ->shouldReceive('getLatitudeLongitude')->once()->with('2 Hangar Row')
+            ->shouldReceive('getLatitudeLongitude')->once()->with('2 Hangar Row', Mockery::any())
             ->andReturn([41.88, -87.63]);
 
         $event->venue_address = '2 Hangar Row';
@@ -198,7 +199,7 @@ class EventObserverTest extends TestCase
         $this->outsideTesting();
         config(['services.google.maps_api_key' => null]);
         $this->mock(GeocodingService::class)
-            ->shouldReceive('getLatitudeLongitude')->once()->with('2 Hangar Row')
+            ->shouldReceive('getLatitudeLongitude')->once()->with('2 Hangar Row', Mockery::any())
             ->andReturn([39.78, -89.65]);
 
         $event->venue_address = '2 Hangar Row';
@@ -269,6 +270,37 @@ class EventObserverTest extends TestCase
 
         $event->name = 'Renamed Event';
         $event->save();
+    }
+
+    public function test_a_pin_placed_by_hand_clears_a_geocoding_failure(): void
+    {
+        Queue::fake();
+        $event = Event::factory()->create([
+            Event::LATITUDE => null,
+            Event::LONGITUDE => null,
+            Event::GEOCODE_FAILED_AT => now(),
+        ]);
+
+        $event->latitude = 41.5;
+        $event->longitude = -88.1;
+        $event->save();
+
+        $this->assertNull($event->fresh()->geocode_failed_at);
+    }
+
+    public function test_saving_without_a_pin_keeps_the_geocoding_failure(): void
+    {
+        Queue::fake();
+        $event = Event::factory()->create([
+            Event::LATITUDE => null,
+            Event::LONGITUDE => null,
+            Event::GEOCODE_FAILED_AT => now(),
+        ]);
+
+        $event->name = 'Renamed Event';
+        $event->save();
+
+        $this->assertNotNull($event->fresh()->geocode_failed_at);
     }
 
     private function unlocatedEvent(string $venue_address): Event

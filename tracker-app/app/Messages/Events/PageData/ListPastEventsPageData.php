@@ -58,7 +58,7 @@ final class ListPastEventsPageData extends Message
             'hosting_organizations' => new HostingOrganizationOptions(
                 GetOrganizationsForPicker::call(trooper: $this->actor, data: []),
             ),
-            'has_map' => (bool) config('services.google.maps_api_key'),
+            'has_map' => (bool) config('services.google.maps_browser_key'),
         ];
     }
 }

@@ -11,9 +11,11 @@ const vm = (
     longitude: string | null,
     errors: Record<string, string> = {},
     pasted: string[] = [],
+    geocode_failed = false,
 ) => ({
     form: { latitude, longitude },
     errors,
+    geocode_failed,
     wasPasted: (fields: readonly string[]) => fields.some((field) => pasted.includes(field)),
 }) as unknown as EventFormViewModel<unknown>;
 
@@ -43,5 +45,19 @@ describe('MapPin', () => {
         render(MapPin, { vm: form });
 
         expect(details().open).toBe(true);
+    });
+
+    it('opens and asks for a pin when the tracker could not find the address', () => {
+        render(MapPin, { vm: vm(null, null, {}, [], true) });
+
+        expect(details().open).toBe(true);
+        expect(screen.getByRole('alert').textContent).toContain("couldn't find the venue address");
+    });
+
+    it('stops asking once the pin is placed by hand', () => {
+        render(MapPin, { vm: vm('41.88', '-87.63', {}, [], true) });
+
+        expect(details().open).toBe(false);
+        expect(screen.queryByRole('alert')).toBeNull();
     });
 });
