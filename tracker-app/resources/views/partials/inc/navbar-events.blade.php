@@ -19,7 +19,7 @@
                 <i class="fa fa-fw fa-calendar-days fa-lg me-2"></i>
                 {{ __('layout.Calendar') }}
             </x-nav-link>
-            @if(config('services.google.maps_api_key'))
+            @if(config('services.google.maps_browser_key'))
                 <x-nav-link :url="route('events.map')"
                             :active="request()->routeIs('events.*')">
                     <i class="fa fa-fw fa-map fa-lg me-2"></i>
