@@ -12,6 +12,8 @@
         onchange?: (() => void) | null;
         /** Rich label content; used instead of `label` when provided. */
         children?: Snippet;
+        /** Names a checkbox that has no visible label, such as one in a table cell. */
+        aria_label?: string | null;
     }
 
     const id = "id-" + crypto.randomUUID();
@@ -25,6 +27,7 @@
         disabled = false,
         onchange = null,
         children,
+        aria_label = null,
     }: Props = $props();
 </script>
 
@@ -39,6 +42,7 @@
         {value}
         {disabled}
         {id}
+        aria-label={aria_label}
         {onchange}
         bind:checked
     />
