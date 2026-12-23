@@ -60,6 +60,7 @@ class AdminEventOverview extends JsonResource
             'plugin_fields' => app(PluginSlots::class)
                 ->render('admin.events.form.fields', ['event' => $event]),
             'display_url' => route('events.display', ['event' => $event]),
+            'geocode_failed' => $event->geocode_failed_at !== null,
             'trooper_stamps' => new TrooperStampsResource($event),
         ];
     }

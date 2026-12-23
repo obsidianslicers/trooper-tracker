@@ -6,11 +6,10 @@ namespace App\Models\Observers;
 
 use App\Events\EventDetailsChanged;
 use App\Jobs\SendEventUpdatedNotificationsJob;
+use App\Messages\Events\Commands\GeocodeEvent;
 use App\Models\Event;
 use App\Models\EventType;
 use App\Models\Organization;
-use App\Services\GeocodingService;
-use App\Services\GoogleService;
 use Throwable;
 
 /**
@@ -39,7 +38,8 @@ class EventObserver
     /**
      * Handle the Event "updating" event.
      *
-     * Re-derives primary_organization_id when the hosting organization changes.
+     * Re-derives primary_organization_id when the hosting organization changes, and drops the
+     * geocoding failure once the event has a pin.
      *
      * @param  Event  $event  The event instance being updated.
      */
@@ -48,6 +48,12 @@ class EventObserver
         if ($event->isDirty(Event::ORGANIZATION_ID))
         {
             $this->syncPrimaryOrganization($event);
+        }
+
+        //  a pin placed by hand settles an address the tracker couldn't find
+        if ($event->latitude !== null && $event->longitude !== null)
+        {
+            $event->geocode_failed_at = null;
         }
     }
 
@@ -119,10 +125,7 @@ class EventObserver
     }
 
     /**
-     * Fetch and store geocoding coordinates for an event.
-     *
-     * Uses the Google Maps API if configured, otherwise falls back to Nominatim geocoding.
-     * Silently handles failures by reporting exceptions without stopping execution.
+     * Place the event's map pin from its venue address.
      *
      * @param  Event  $event  The event instance to geocode.
      */
@@ -136,37 +139,7 @@ class EventObserver
 
         try
         {
-            $address = $event->venue_address ?? '';
-
-            if (empty(trim($address)))
-            {
-                return;
-            }
-
-            if (config('services.google.maps_api_key'))
-            {
-                $google = app(GoogleService::class);
-
-                [$latitude, $longitude] = $google->getLatitudeLongitude($address);
-
-                $event->latitude = $latitude;
-                $event->longitude = $longitude;
-            }
-            else
-            {
-                $geocoding = app(GeocodingService::class);
-
-                [$latitude, $longitude] = $geocoding->getLatitudeLongitude($address);
-
-                $event->latitude = $latitude;
-                $event->longitude = $longitude;
-            }
-
-            //  the row is already written by now, and nothing saves the event after this
-            if ($event->exists)
-            {
-                $event->saveQuietly();
-            }
+            GeocodeEvent::call(event: $event);
         }
         catch (Throwable $e)
         {

@@ -378,6 +378,7 @@ return [
     'Manual Selection Event: all signups begin as Stand By and require Command Staff approval to move to Going.' => 'Manual Selection Event: all signups begin as Stand By and require Command Staff approval to move to Going.',
     'Map pin: :coordinates' => 'Map pin: :coordinates',
     'Map pin: not placed yet' => 'Map pin: not placed yet',
+    "The tracker couldn't find the venue address on a map. Check the address, or type the pin's latitude and longitude below." => "The tracker couldn't find the venue address on a map. Check the address, or type the pin's latitude and longitude below.",
     'Mark R.I.P.' => 'Mark R.I.P.',
     'Mark this trooper as created in error? They will not be able to log in.' => 'Mark this trooper as created in error? They will not be able to log in.',
     'Mark this trooper as departed? Their service record will show a memorial tribute.' => 'Mark this trooper as departed? Their service record will show a memorial tribute.',

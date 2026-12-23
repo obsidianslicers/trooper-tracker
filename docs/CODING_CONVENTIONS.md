@@ -418,12 +418,13 @@ Standalone service classes provide reusable functionality across the application
   - `add(string $title, ?string $url = null): void`
   - `get(): Collection`
   
-- **GeocodingService:** Geocodes addresses to lat/long coordinates
-  - `geocode(string $address): ?array`
+- **GeocodingService:** Geocodes addresses with OpenStreetMap's Nominatim (no Google key)
+  - `getLatitudeLongitude(string $query, ?string $country_code = null): ?array`
   
-- **GoogleService:** Geocodes addresses with the Google Maps API
-  - OAuth authentication
-  - API access management
+- **GoogleService:** Geocodes addresses with the Google Geocoding API (server key)
+  - `getLatitudeLongitude(string $address, ?string $country_code = null): ?array`
+  - Called only through `GeocodeEvent`, which reuses known addresses, retries once, checks the
+    garrison's area and keeps to the daily limit
 
 ### 11.4. Console Commands
 

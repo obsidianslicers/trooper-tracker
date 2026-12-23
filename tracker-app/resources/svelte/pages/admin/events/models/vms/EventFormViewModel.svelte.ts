@@ -51,6 +51,9 @@ export abstract class EventFormViewModel<
     /** Holds the inputs plugins add to the form (their markup comes from the server). */
     plugin_fields: HTMLElement | null = $state(null);
 
+    /** The tracker couldn't place the map pin from the venue address, so it needs one by hand. */
+    geocode_failed: boolean = $state(false);
+
     /** The fields a pasted request filled in, so their sections open to be checked. */
     pasted_fields: string[] = $state([]);
 

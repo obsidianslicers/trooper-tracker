@@ -31,7 +31,7 @@ Recommended `.env` values for Florida Garrison:
 - `TRACKER_CALENDAR_TIMEZONE=America/New_York`
 - `APP_URL` set to the real deployment URL
 - `APP_DEBUG=false` in production
-- `GOOGLE_MAPS_API_KEY` set to your Google Maps API key (required for the map feature — see section 3)
+- `GOOGLE_MAPS_API_KEY` and `GOOGLE_MAPS_BROWSER_KEY` set to your Google keys (required for the map feature — see section 3)
 
 If this is a production or shared environment, make sure the database, queue, mail, and OAuth settings are configured before launch.
 
@@ -112,25 +112,50 @@ To enable each API:
 2. Search for the API name.
 3. Click **Enable**.
 
-### 3.3 Create an API key
+### 3.3 Create two API keys
+
+Use one key for the browser and one for the server, so a key copied from a page's source can't
+be used to geocode on your bill.
 
 1. Open **APIs & Services > Credentials**.
-2. Click **+ Create Credentials > API key**.
-3. Copy the generated key.
+2. Click **+ Create Credentials > API key** twice, and name them `tracker-browser` and
+   `tracker-server`.
 
-### 3.4 Restrict the API key (recommended for production)
+### 3.4 Restrict the keys
 
-In the API key settings:
+`tracker-browser` (loads the map in members' browsers):
 
-- Under **Application restrictions**, select **HTTP referrers (websites)**.
-- Add your domain, for example: `https://trooptracker.fl501st.com/*`
-- Under **API restrictions**, select **Restrict key** and choose only the APIs enabled above.
+- **Application restrictions**: **Websites**, with your domain, e.g.
+  `https://tracker.fl501st.com/*`.
+- **API restrictions**: **Restrict key** to **Maps JavaScript API** only.
 
-### 3.5 Add the key to `.env`
+`tracker-server` (geocodes venue addresses when an event is saved):
+
+- **Application restrictions**: **IP addresses**, with your server's public IP.
+- **API restrictions**: **Restrict key** to **Geocoding API** only.
+
+### 3.5 Set daily quotas
+
+In **APIs & Services > Enabled APIs & services**, open each API's **Quotas** tab and set a
+per-day cap well inside the free tier:
+
+- **Geocoding API**: 25 requests per day. The tracker reuses the pin of any earlier event at the
+  same address and stops itself at `TRACKER_GEOCODE_DAILY_LIMIT` (25 by default), so this is a
+  second guard.
+- **Maps JavaScript API**: 300 map loads per day.
+
+Also set a **budget alert** under **Billing > Budgets & alerts**.
+
+### 3.6 Add the keys to `.env`
 
 ```env
-GOOGLE_MAPS_API_KEY=your_api_key_here
+GOOGLE_MAPS_API_KEY=your_server_key_here
+GOOGLE_MAPS_BROWSER_KEY=your_browser_key_here
 ```
+
+`GOOGLE_MAPS_BROWSER_KEY` falls back to `GOOGLE_MAPS_API_KEY` when it isn't set, so an older
+single-key setup keeps working. To throw away geocoding results outside your garrison, also set
+`TRACKER_GEOCODE_BOUNDS` (see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)).
 
 After saving `.env`, clear the config cache if you are in production:
 
@@ -484,7 +509,7 @@ Use this order when standing up the Florida Garrison instance:
 1. configure `.env`
 2. run migrations
 3. seed with `FloridaGarrisonSeeder`
-4. add `GOOGLE_MAPS_API_KEY` to `.env` and run `php artisan config:clear`
+4. add `GOOGLE_MAPS_API_KEY` and `GOOGLE_MAPS_BROWSER_KEY` to `.env` and run `php artisan config:clear`
 5. run `php artisan storage:link`
 6. migrate legacy event images
 7. upload or migrate squad logos

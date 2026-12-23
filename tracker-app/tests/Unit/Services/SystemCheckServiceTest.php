@@ -79,6 +79,37 @@ class SystemCheckServiceTest extends TestCase
         $this->assertSame(SystemCheckStatus::FAIL, $result->status);
     }
 
+    public function test_geocoding_area_row_shows_only_when_the_area_is_set(): void
+    {
+        config(['tracker.geocode.bounds' => null]);
+
+        $this->assertNull($this->geocodeBoundsRow());
+    }
+
+    public function test_geocoding_area_row_passes_a_valid_area(): void
+    {
+        config(['tracker.geocode.bounds' => '24.3,-87.7,31.1,-79.9']);
+
+        $this->assertSame(SystemCheckStatus::PASS, $this->geocodeBoundsRow()?->status);
+    }
+
+    public function test_geocoding_area_row_warns_about_a_malformed_area(): void
+    {
+        config(['tracker.geocode.bounds' => 'north,south,east,west']);
+
+        $this->assertSame(SystemCheckStatus::WARN, $this->geocodeBoundsRow()?->status);
+    }
+
+    private function geocodeBoundsRow(): ?SystemCheckResult
+    {
+        $subject = app(SystemCheckService::class);
+        $method = new ReflectionMethod($subject, 'checkIntegrations');
+
+        return $method->invoke($subject)->first(
+            fn (SystemCheckResult $row): bool => str_starts_with($row->label, 'Geocoding area'),
+        );
+    }
+
     private function checkQueueWorkerHeartbeat(): SystemCheckResult
     {
         $subject = app(SystemCheckService::class);

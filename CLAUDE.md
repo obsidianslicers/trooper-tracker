@@ -439,7 +439,7 @@ Inject via constructor or `__invoke` parameter:
 |---------|---------|
 | `FlashMessageService` | `success()`, `error()`, `warning()`, `info()` |
 | `BreadCrumbService` | `add(string $title, ?string $url)`, `get(): Collection` |
-| `GeocodingService` | `geocode(string $address): ?array` |
+| `GeocodingService` | `getLatitudeLongitude(string $query, ?string $country_code = null): ?array` |
 
 ---
 

@@ -64,6 +64,8 @@ export type EventOverview = {
     smilies: Smiley[];
     plugin_fields: string;
     display_url: string;
+    /** The tracker couldn't place the map pin from the venue address. */
+    geocode_failed: boolean;
     trooper_stamps: ITrooperStamps | null;
 };
 

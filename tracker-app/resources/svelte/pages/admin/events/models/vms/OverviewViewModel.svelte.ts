@@ -20,6 +20,7 @@ export class OverviewViewModel extends EventFormViewModel<OverviewViewModel, Ove
     ) {
         super();
         this.form = useForm<OverviewForm>(toForm(overview));
+        this.geocode_failed = overview.geocode_failed;
     }
 
     submit = (e: Event) => {
@@ -38,6 +39,7 @@ export class OverviewViewModel extends EventFormViewModel<OverviewViewModel, Ove
     private sync(results: EventPageResults | undefined) {
         if (results?.overview) {
             this.form.defaults(toForm(results.overview)).reset();
+            this.geocode_failed = results.overview.geocode_failed;
         }
     }
 }

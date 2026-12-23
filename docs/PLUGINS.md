@@ -589,7 +589,7 @@ php artisan db:seed --class="TroopTracker\Plugins\GoogleSheets\Database\Seeders\
 
 The plugin declares `google/apiclient` in its own `composer.json`; the app does not require it. When a site enables it, the next deploy installs the package and turns the plugin on. Without the package, its tests are skipped. CI installs it before running the tests.
 
-Google Maps geocoding of event addresses stays in core (`GoogleService`, `GOOGLE_MAPS_API_KEY`).
+Google Maps geocoding of event addresses stays in core (`GeocodeEvent`, `GoogleService`, `GOOGLE_MAPS_API_KEY`).
 
 Sites that sync clubs from Google Sheets must enable the plugin (Admin > Plugins, or `php artisan plugins:enable google-sheets`) and deploy once, or those syncs read nothing.
 
