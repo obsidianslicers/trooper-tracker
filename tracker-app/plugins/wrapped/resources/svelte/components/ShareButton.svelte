@@ -1,6 +1,6 @@
 <script lang="ts">
     import { shareCardFor } from '../models/ShareCard';
-    import { reelFor } from '../models/VideoReel';
+    import { reelFor, reelLength } from '../models/VideoReel';
     import { StorySharer, type ShareResult } from '../models/StorySharer';
     import {
         appVideoChannel,
@@ -62,7 +62,20 @@
     }
 
     const can_video = $derived((videos ?? new StoryVideoMaker()).type !== null);
+    // How far the recording is, 0 to 1, while a video is being made; null otherwise.
     let video_progress: number | null = $state(null);
+    // False while the squad photos load, before recording starts.
+    let video_recording = $state(false);
+    let video_length = $state(0);
+    const video_wait = $derived(
+        video_recording && video_progress !== null
+            ? vm.t(
+                  ':count second left. Keep this screen open until it\'s done.|:count seconds left. Keep this screen open until it\'s done.',
+                  { count: vm.number(secondsLeft(video_length, video_progress)) },
+                  secondsLeft(video_length, video_progress),
+              )
+            : vm.t('Keep this screen open until it\'s done.'),
+    );
     type MadeVideo = StoryVideo & { url: string; file: File };
     let video = $state<MadeVideo | null>(null);
     let video_failed = $state(false);
@@ -71,6 +84,10 @@
         video !== null && typeof navigator.canShare === 'function' && navigator.canShare({ files: [video.file] }),
     );
 
+    function secondsLeft(length: number, progress: number): number {
+        return Math.max(1, Math.ceil(length * (1 - progress)));
+    }
+
     async function makeVideo(): Promise<void> {
         vm.is_paused = true;
         result = null;
@@ -78,11 +95,14 @@
         video_failed = false;
         video_sent = false;
         video_progress = 0;
+        video_recording = false;
+        const reel = reelFor(vm);
+        video_length = reelLength(reel);
         const font = getComputedStyle(document.body).fontFamily || undefined;
-        const made = await (videos ?? new StoryVideoMaker({ font })).make(
-            reelFor(vm),
-            (share) => (video_progress = share),
-        );
+        const made = await (videos ?? new StoryVideoMaker({ font })).make(reel, (share) => {
+            video_recording = true;
+            video_progress = share;
+        });
         video_progress = null;
 
         if (made === null || made.blob.size === 0) {
@@ -155,9 +175,11 @@
                 onclick={makeVideo}>
             <i class="fa fa-fw {video_progress !== null ? 'fa-spinner fa-spin' : 'fa-film'}"
                aria-hidden="true"></i>
-            {video_progress !== null
-                ? vm.t('Making your video... :percent%', { percent: Math.round(video_progress * 100) })
-                : vm.t('Save as video')}
+            {video_progress === null
+                ? vm.t('Save as video')
+                : video_recording
+                  ? vm.t('Making your video...')
+                  : vm.t('Getting your photos...')}
         </button>
     {/if}
     {#if can_copy}
@@ -170,6 +192,16 @@
         </button>
     {/if}
     </div>
+    {/if}
+    {#if video_progress !== null}
+        <div class="making">
+            <!-- Read when focused, not announced every second as a live region would be. -->
+            <progress max="1"
+                      value={video_progress}
+                      aria-label={vm.t('Making your video...')}
+                      aria-valuetext={video_wait}></progress>
+            <p class="status">{video_wait}</p>
+        </div>
     {/if}
     <p class="status"
        role="status">
@@ -270,6 +302,40 @@
 
     .share-more .btn {
         flex: 1 1 0;
+    }
+
+    .making {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    /* A thin saber-gold bar: the browser's own is a different grey box on every phone. */
+    .making progress {
+        appearance: none;
+        width: 100%;
+        height: 0.35rem;
+        border: 0;
+        border-radius: 0.2rem;
+        background: rgba(143, 179, 224, 0.25);
+        overflow: hidden;
+    }
+
+    .making progress::-webkit-progress-bar {
+        background: transparent;
+    }
+
+    .making progress::-webkit-progress-value {
+        background: #ffd23f;
+        box-shadow: 0 0 6px rgba(255, 180, 40, 0.9);
+    }
+
+    .making progress::-moz-progress-bar {
+        background: #ffd23f;
+    }
+
+    .making .status {
+        min-height: 0;
     }
 
     .status {
