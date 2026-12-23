@@ -1,4 +1,5 @@
 import '$lib/polyfills';
+import { fontsReady } from '$lib/fonts';
 import toastState from '$lib/states/toast-state.svelte';
 import { setupProgress } from '@inertiajs/core';
 import { createInertiaApp, router } from '@inertiajs/svelte';
@@ -9,6 +10,10 @@ import { mount } from 'svelte';
 import RootApp from './RootApp.svelte';
 
 const inertia_root = document.getElementById('app');
+
+// Long enough for the theme font on a slow connection; past it the page draws anyway.
+const FONT_WAIT_MS = 1500;
+
 const pages = import.meta.glob<{ default: Component }>('./pages/**/*.svelte');
 
 type FlashPropValue = string | string[] | null | undefined;
@@ -88,21 +93,20 @@ if (inertia_root) {
         },
         setup({ el, App, props }) {
             if (!el) return;
-            const splash = document.getElementById('app-loading');
 
-            if (splash) {
-                splash.remove();
-            }
+            void fontsReady(FONT_WAIT_MS).then(() => {
+                document.getElementById('app-loading')?.remove();
 
-            mount(RootApp, {
-                target: el,
-                props: {
-                    inertiaApp: App,
-                    appProps: props
-                }
+                mount(RootApp, {
+                    target: el,
+                    props: {
+                        inertiaApp: App,
+                        appProps: props
+                    }
+                });
+
+                document.getElementById('app-footer')?.removeAttribute('hidden');
             });
-
-            document.getElementById('app-footer')?.removeAttribute('hidden');
         },
     });
 

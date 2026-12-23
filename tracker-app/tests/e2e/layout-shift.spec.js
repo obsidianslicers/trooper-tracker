@@ -35,6 +35,17 @@ for (const url of ['/events', '/service-records/leaderboard', '/account']) {
     });
 }
 
+// The theme font comes from Google after the page's CSS. Drawn in the fallback font, the account
+// tabs wrapped onto two lines and jumped back up once the font arrived.
+test('/account does not jump when the theme font is slow to arrive', async ({ page }) => {
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await route.continue();
+    });
+
+    expect(await layoutShiftAfterLoading(page, '/account')).toBeLessThan(0.1);
+});
+
 test('the footer shows once the page is drawn', async ({ page }) => {
     await page.goto('/events');
 
