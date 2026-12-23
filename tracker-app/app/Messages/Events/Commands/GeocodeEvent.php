@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Events\Commands;
 
 use App\Messages\Events\Queries\GetAddressPosition;
+use App\Messages\Events\Queries\GetGeocodeBounds;
 use App\Models\Event;
 use App\Services\GeocodingService;
 use App\Services\GoogleService;
@@ -15,9 +16,10 @@ use Throwable;
 
 /**
  * Places the event's map pin from its venue address. An address an earlier event used reuses that
- * pin. Otherwise the geocoder gets two tries within the garrison's daily limit, and a result
- * outside the garrison's country or area doesn't count. When both tries fail, the event is
- * flagged so the event page asks for the pin to be placed by hand.
+ * pin. Otherwise the geocoder is asked, within Google's daily limit, and asked once more only when
+ * it failed in a way another try may fix (a timeout, a server error, Google busy). A result outside
+ * the garrison's country or area doesn't count. When no pin comes of it, the old pin is dropped
+ * and the event is flagged, so the event page asks for the pin to be placed by hand.
  *
  * @method static void call(Event $event)
  */
@@ -39,19 +41,7 @@ final class GeocodeEvent extends Message
         $position = GetAddressPosition::call(
             address: $address,
             except_event_id: $this->event->id,
-        );
-
-        for ($attempt = 1; $position === null && $attempt <= self::ATTEMPTS; $attempt++)
-        {
-            if (!$this->takeDailyRequest())
-            {
-                Log::warning('Geocoding daily limit reached; event '.$this->event->id.' has no pin');
-
-                return;
-            }
-
-            $position = $this->lookUp($address, $google, $nominatim);
-        }
+        ) ?? $this->lookUp($address, $google, $nominatim);
 
         $this->event->latitude = $position[0] ?? null;
         $this->event->longitude = $position[1] ?? null;
@@ -72,26 +62,37 @@ final class GeocodeEvent extends Message
         GoogleService $google,
         GeocodingService $nominatim,
     ): ?array {
+        $use_google = (bool) config('services.google.maps_api_key');
         $country_code = config('tracker.postal_code_country');
 
-        try
+        for ($attempt = 1; $attempt <= self::ATTEMPTS; $attempt++)
         {
-            $position = config('services.google.maps_api_key')
-                ? $google->getLatitudeLongitude($address, $country_code)
-                : $nominatim->getLatitudeLongitude($address, $country_code);
-        }
-        catch (Throwable $e)
-        {
-            report($e);
+            if ($use_google && !$this->takeDailyRequest())
+            {
+                Log::warning("Geocoding daily limit reached; event {$this->event->id} has no pin");
 
-            return null;
+                return null;
+            }
+
+            try
+            {
+                $position = $use_google
+                    ? $google->getLatitudeLongitude($address, $country_code)
+                    : $nominatim->getLatitudeLongitude($address, $country_code);
+
+                return $position !== null && $this->insideBounds($position) ? $position : null;
+            }
+            catch (Throwable $e)
+            {
+                report($e);
+            }
         }
 
-        return $position !== null && $this->insideBounds($position) ? $position : null;
+        return null;
     }
 
     /**
-     * Counts one geocoder request against today's limit.
+     * Counts one Google request against today's limit.
      *
      * @return bool Whether today's limit still allows it
      */
@@ -115,17 +116,16 @@ final class GeocodeEvent extends Message
      */
     private function insideBounds(array $position): bool
     {
-        $bounds = array_map('floatval', explode(',', (string) config('tracker.geocode.bounds')));
+        $bounds = GetGeocodeBounds::call();
 
-        if (count($bounds) !== 4)
+        if ($bounds === null)
         {
             return true;
         }
 
-        [$south, $west, $north, $east] = $bounds;
         [$latitude, $longitude] = $position;
 
-        return $latitude >= $south && $latitude <= $north
-            && $longitude >= $west && $longitude <= $east;
+        return $latitude >= $bounds['south'] && $latitude <= $bounds['north']
+            && $longitude >= $bounds['west'] && $longitude <= $bounds['east'];
     }
 }

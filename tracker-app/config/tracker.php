@@ -131,10 +131,11 @@ return [
     |
     | Saving an event places its map pin from the venue address. An address an
     | earlier event already used reuses that pin; otherwise the tracker asks
-    | Google (or OpenStreetMap without a Google key), at most daily_limit times
-    | a day (0 = no limit), and only inside postal_code_country above. Results
-    | outside bounds ("south,west,north,east", e.g. "24.3,-87.7,31.1,-79.9" for
-    | Florida) are thrown away; leave it empty to skip that check.
+    | Google (or OpenStreetMap without a Google key), only inside
+    | postal_code_country above. Google is asked at most daily_limit times a
+    | day (0 = no limit). Results outside bounds ("south,west,north,east", e.g.
+    | "24.3,-87.7,31.1,-79.9" for Florida) are thrown away; leave it empty to
+    | skip that check.
     |
     */
 

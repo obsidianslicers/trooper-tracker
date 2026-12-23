@@ -105,16 +105,16 @@ Configuration reference for all `.env` variables in Troop Tracker.
 - **Note**: For the UK, Canada and a few others GeoNames lists only the first part of a code (`SW1A`, `M5V`), so a full code is placed at that area's centre
 
 ### TRACKER_GEOCODE_DAILY_LIMIT
-- **Purpose**: The most geocoding requests (Google, or Nominatim without a Google key) the tracker makes in a day. An address an earlier event already used reuses that event's pin and doesn't count. Past the limit, new addresses wait for a pin placed by hand
+- **Purpose**: The most Google geocoding requests the tracker makes in a day (Nominatim, used without a Google key, isn't counted). An address an earlier event already used reuses that event's pin and doesn't count, and a request is only tried again after a timeout, a server error or Google being busy. Past the limit, a new or changed address is left without a pin and the event page asks for one by hand
 - **Required**: No
 - **Default**: `25`
 - **Values**: A whole number; `0` means no limit
 
 ### TRACKER_GEOCODE_BOUNDS
-- **Purpose**: The garrison's area. A geocoding result outside it is thrown away, and after two tries the event page asks for the pin to be placed by hand. Geocoding also only looks inside `TRACKER_POSTAL_CODE_COUNTRY` when that is set
+- **Purpose**: The garrison's area. A geocoding result outside it is thrown away, and the event page asks for the pin to be placed by hand. Geocoding also only looks inside `TRACKER_POSTAL_CODE_COUNTRY` when that is set
 - **Required**: No
 - **Default**: Empty (no area check)
-- **Values**: `south,west,north,east` in decimal degrees, e.g. `24.3,-87.7,31.1,-79.9` for Florida
+- **Values**: `south,west,north,east` in decimal degrees, e.g. `24.3,-87.7,31.1,-79.9` for Florida. A value that isn't four such numbers turns the check off, and System Check warns about it
 
 ### TRACKER_POSTAL_CODE_SOURCE
 - **Purpose**: Where postal code lists are downloaded from (`<source>/<CC>.zip`, in GeoNames' format)

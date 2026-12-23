@@ -7,9 +7,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * When the tracker last gave up placing the event's map pin from its venue address (two failed
- * tries, or a result outside the garrison's area), so the event page can ask for the pin to be
- * placed by hand. Null once the event has a pin.
+ * When the tracker last gave up placing the event's map pin from its venue address (not found,
+ * outside the garrison's area, or past the daily limit), so the event page can ask for the pin
+ * to be placed by hand. Null once the event has a pin.
  */
 return new class extends Migration {
     public function up(): void

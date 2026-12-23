@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Contracts\LoginProvider;
 use App\Enums\SystemCheckStatus;
+use App\Messages\Events\Queries\GetGeocodeBounds;
 use App\Plugins\PluginLoginProviders;
 use App\Plugins\PluginSystemChecks;
 use Illuminate\Support\Collection;
@@ -243,12 +244,32 @@ class SystemCheckService
                 'Google Maps browser key',
                 !empty(config('services.google.maps_browser_key')),
             ),
+            ...$this->checkGeocodeBounds(),
             new SystemCheckResult(
                 "Mail transport ({$mail_mailer})",
                 $mail_warn ? SystemCheckStatus::WARN : SystemCheckStatus::PASS,
                 $mail_warn ? 'MAIL_MAILER is "log" in production' : null,
             ),
         ]);
+    }
+
+    /**
+     * @return list<SystemCheckResult> One row when TRACKER_GEOCODE_BOUNDS is set, none otherwise
+     */
+    private function checkGeocodeBounds(): array
+    {
+        if (trim((string) config('tracker.geocode.bounds')) === '')
+        {
+            return [];
+        }
+
+        $valid = GetGeocodeBounds::call() !== null;
+
+        return [new SystemCheckResult(
+            'Geocoding area (TRACKER_GEOCODE_BOUNDS)',
+            $valid ? SystemCheckStatus::PASS : SystemCheckStatus::WARN,
+            $valid ? null : 'Not "south,west,north,east" numbers; the area check is off',
+        )];
     }
 
     private function toResult(string $label, bool $configured): SystemCheckResult

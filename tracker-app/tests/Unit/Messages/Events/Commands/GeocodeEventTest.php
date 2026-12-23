@@ -77,10 +77,15 @@ class GeocodeEventTest extends TestCase
         $this->assertEquals(-81.4, $event->fresh()->longitude);
     }
 
-    public function test_handle_tries_again_once_before_giving_up(): void
+    public function test_handle_tries_again_after_an_error_another_try_may_fix(): void
     {
+        Exceptions::fake();
         $this->mock(GoogleService::class)
-            ->shouldReceive('getLatitudeLongitude')->twice()->andReturn(null, [28.5, -81.4]);
+            ->shouldReceive('getLatitudeLongitude')->twice()
+            ->andReturnUsing(
+                fn () => throw new RuntimeException('Google geocoding returned OVER_QUERY_LIMIT'),
+                fn (): array => [28.5, -81.4],
+            );
         $event = $this->unlocatedEvent('1 Echo Base Way');
 
         GeocodeEvent::call(event: $event);
@@ -89,11 +94,11 @@ class GeocodeEventTest extends TestCase
         $this->assertNull($event->fresh()->geocode_failed_at);
     }
 
-    public function test_handle_flags_the_event_after_two_failed_tries(): void
+    public function test_handle_flags_an_address_that_isnt_found_without_trying_again(): void
     {
         Carbon::setTestNow('2026-12-23 10:00:00');
         $this->mock(GoogleService::class)
-            ->shouldReceive('getLatitudeLongitude')->twice()->andReturn(null);
+            ->shouldReceive('getLatitudeLongitude')->once()->andReturn(null);
         $event = $this->unlocatedEvent('Nowhere at all');
 
         GeocodeEvent::call(event: $event);
@@ -104,12 +109,12 @@ class GeocodeEventTest extends TestCase
         $this->assertEquals('2026-12-23 10:00:00', $event->geocode_failed_at->toDateTimeString());
     }
 
-    public function test_handle_reports_a_geocoder_error_and_counts_it_as_a_failed_try(): void
+    public function test_handle_flags_the_event_after_two_errors(): void
     {
         Exceptions::fake();
         $this->mock(GoogleService::class)
             ->shouldReceive('getLatitudeLongitude')->twice()
-            ->andThrow(new RuntimeException('rate limited'));
+            ->andThrow(new RuntimeException('timed out'));
         $event = $this->unlocatedEvent('1 Echo Base Way');
 
         GeocodeEvent::call(event: $event);
@@ -122,7 +127,7 @@ class GeocodeEventTest extends TestCase
     {
         config(['tracker.geocode.bounds' => '24.3,-87.7,31.1,-79.9']);
         $this->mock(GoogleService::class)
-            ->shouldReceive('getLatitudeLongitude')->twice()->andReturn([39.78, -89.65]);
+            ->shouldReceive('getLatitudeLongitude')->once()->andReturn([39.78, -89.65]);
         $event = $this->unlocatedEvent('1 Main St, Springfield');
 
         GeocodeEvent::call(event: $event);
@@ -143,17 +148,36 @@ class GeocodeEventTest extends TestCase
         $this->assertEquals(28.5, $event->fresh()->latitude);
     }
 
-    public function test_handle_stops_at_the_daily_limit_without_flagging_the_event(): void
+    public function test_handle_skips_the_area_check_when_the_area_is_malformed(): void
     {
-        config(['tracker.geocode.daily_limit' => 1]);
+        config(['tracker.geocode.bounds' => 'north,south,east,west']);
         $this->mock(GoogleService::class)
-            ->shouldReceive('getLatitudeLongitude')->once()->andReturn(null);
+            ->shouldReceive('getLatitudeLongitude')->once()->andReturn([28.5, -81.4]);
         $event = $this->unlocatedEvent('1 Echo Base Way');
 
         GeocodeEvent::call(event: $event);
 
-        $this->assertNull($event->fresh()->latitude);
-        $this->assertNull($event->fresh()->geocode_failed_at);
+        $this->assertEquals(28.5, $event->fresh()->latitude);
+    }
+
+    public function test_handle_past_the_daily_limit_drops_the_old_pin_and_flags_the_event(): void
+    {
+        config(['tracker.geocode.daily_limit' => 1]);
+        $this->mock(GoogleService::class)
+            ->shouldReceive('getLatitudeLongitude')->once()->andReturn([28.5, -81.4]);
+        GeocodeEvent::call(event: $this->unlocatedEvent('1 Echo Base Way'));
+        $moved = Event::factory()->create([
+            Event::VENUE_ADDRESS => '2 Hangar Row',
+            Event::LATITUDE => 39.78,
+            Event::LONGITUDE => -89.65,
+        ]);
+
+        GeocodeEvent::call(event: $moved);
+
+        $moved->refresh();
+        $this->assertNull($moved->latitude);
+        $this->assertNull($moved->longitude);
+        $this->assertNotNull($moved->geocode_failed_at);
     }
 
     public function test_handle_counts_the_daily_limit_across_events(): void
@@ -171,6 +195,18 @@ class GeocodeEventTest extends TestCase
 
         $this->assertNotNull($second->fresh()->latitude);
         $this->assertNull($third->fresh()->latitude);
+    }
+
+    public function test_handle_counts_only_google_requests_against_the_daily_limit(): void
+    {
+        config(['services.google.maps_api_key' => null, 'tracker.geocode.daily_limit' => 1]);
+        $this->mock(GeocodingService::class)
+            ->shouldReceive('getLatitudeLongitude')->times(3)->andReturn([28.5, -81.4]);
+
+        foreach (['1 Echo Base Way', '2 Hangar Row', '3 Dune Sea Road'] as $address)
+        {
+            GeocodeEvent::call(event: $this->unlocatedEvent($address));
+        }
     }
 
     public function test_handle_has_no_daily_limit_when_it_is_zero(): void
