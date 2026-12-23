@@ -71,19 +71,25 @@ export interface Reel {
     photos: Map<string, CanvasImageSource>;
 }
 
+/** When the opening crawl starts rolling, after the prelude, and how long it rolls. */
+const CRAWL_START = 3;
+const CRAWL_SECONDS = 8;
+
+// Each slide's parts are in by about 2 s; the rest is time to read them. The page holds a slide
+// for 7 s, but the video records in real time, so it settles near 5 s.
 const SECONDS: Record<Scene['kind'], number> = {
-    intro: 9.5,
-    stat: 3.2,
-    months: 3.8,
-    ranked: 3.8,
-    squad: 3.6,
-    medals: 3.8,
-    standing: 3.4,
-    garrison: 3.6,
-    card: TIMELINE.tagline + 1.3,
-    holidays: 4.5,
+    intro: CRAWL_START + CRAWL_SECONDS,
+    stat: 4.8,
+    months: 5.6,
+    ranked: 5.6,
+    squad: 5.4,
+    medals: 5.6,
+    standing: 5,
+    garrison: 5.4,
+    card: TIMELINE.tagline + 2.5,
+    holidays: 6,
 };
-const FADE = 0.3;
+const FADE = 0.4;
 
 export function reelFor(vm: WrappedStoryViewModel): Reel {
     const story = vm.story;
@@ -603,37 +609,16 @@ const PAINTERS: {
             ctx.restore();
         }
 
-        // The opening crawl: gold text rising away into the stars.
-        // Steady, like the page's 7 s linear crawl.
-        const scroll = Math.min(1, Math.max(0, (pen.t - 3) / 6.5)) * 2300;
-        ctx.save();
-        ctx.globalAlpha *= ease(pen.t, 3, 0.3);
-        ctx.fillStyle = GOLD;
-        let y = 1920 - scroll + 300;
-        const lines: [string, number][] = [
-            [scene.episode, 1.8],
-            [scene.title.toUpperCase(), 2.5],
-            ...scene.paragraphs.map((paragraph): [string, number] => [paragraph, 1.8]),
-        ];
+        // The opening crawl: the page's justified gold block, tilted back and rising away into
+        // the stars, steady like its linear crawl.
+        const block = crawlBlock(scene, pen.font);
 
-        for (const [text, size] of lines) {
-            ctx.font = `700 ${size * REM}px ${pen.font}`;
-
-            for (const line of wrapWidth(ctx, text, CARD_WIDTH * 0.88)) {
-                const depth = Math.min(1, Math.max(0.3, 0.3 + (0.7 * y) / 1920));
-                ctx.save();
-                ctx.globalAlpha *= Math.min(1, Math.max(0, (depth - 0.3) * 4));
-                ctx.translate(MIDDLE, y);
-                ctx.scale(depth, depth);
-                ctx.fillText(line, 0, 0);
-                ctx.restore();
-                y += size * REM * 1.3 * depth;
-            }
-
-            y += 0.8 * REM;
+        if (block && pen.t > CRAWL_START) {
+            ctx.save();
+            ctx.globalAlpha *= ease(pen.t, CRAWL_START, 0.3);
+            tiltBack(ctx, block, Math.min(1, (pen.t - CRAWL_START) / CRAWL_SECONDS));
+            ctx.restore();
         }
-
-        ctx.restore();
     },
     stat: (pen, scene, reel) => {
         start(pen, 9 * REM + scene.lines.length * 2.4 * REM);
@@ -909,6 +894,139 @@ function wrapWidth(ctx: CanvasRenderingContext2D, text: string, width: number): 
     }
 
     return [...lines, line];
+}
+
+type Canvas = HTMLCanvasElement | OffscreenCanvas;
+
+const blocks = new WeakMap<object, { font: string; canvas: Canvas | null }>();
+
+function makeCanvas(width: number, height: number): Canvas | null {
+    if (typeof document !== 'undefined') {
+        return Object.assign(document.createElement('canvas'), { width, height });
+    }
+
+    return typeof OffscreenCanvas === 'undefined' ? null : new OffscreenCanvas(width, height);
+}
+
+/**
+ * The crawl laid out flat as the page sets it (IntroSlide's .crawl): bold gold justified text,
+ * centered episode and title, 1rem under each paragraph. Drawn once per scene, then tilted.
+ */
+function crawlBlock(scene: Extract<Scene, { kind: 'intro' }>, font: string): Canvas | null {
+    const cached = blocks.get(scene);
+
+    if (cached?.font === font) {
+        return cached.canvas;
+    }
+
+    const width = Math.round(CARD_WIDTH * 0.88);
+    const parts: { text: string; size: number; centered: boolean }[] = [
+        { text: scene.episode, size: 1.35, centered: true },
+        { text: scene.title.toUpperCase(), size: 1.9, centered: true },
+        ...scene.paragraphs.map((text) => ({ text, size: 1.35, centered: false })),
+    ];
+    const measure = makeCanvas(1, 1)?.getContext('2d') as CanvasRenderingContext2D | null;
+    const laid = parts.map((part) => {
+        if (measure) measure.font = `700 ${part.size * REM}px ${font}`;
+
+        return { ...part, lines: measure ? wrapWidth(measure, part.text, width) : [] };
+    });
+    const height = Math.ceil(
+        laid.reduce((sum, part) => sum + part.lines.length * part.size * REM * 1.5 + REM, 0),
+    );
+    const canvas = measure ? makeCanvas(width, height) : null;
+    const ctx = canvas?.getContext('2d') as CanvasRenderingContext2D | null;
+
+    if (ctx) {
+        ctx.fillStyle = GOLD;
+        ctx.textBaseline = 'middle';
+        let y = 0;
+
+        for (const part of laid) {
+            ctx.font = `700 ${part.size * REM}px ${font}`;
+            const leading = part.size * REM * 1.5;
+
+            part.lines.forEach((line, index) => {
+                const last = index === part.lines.length - 1;
+                const align = part.centered ? 'center' : last ? 'left' : 'justify';
+                justify(ctx, line, width, y + leading / 2, align);
+                y += leading;
+            });
+            y += REM;
+        }
+    }
+
+    blocks.set(scene, { font, canvas });
+
+    return canvas;
+}
+
+function justify(
+    ctx: CanvasRenderingContext2D,
+    line: string,
+    width: number,
+    y: number,
+    align: 'center' | 'left' | 'justify',
+): void {
+    const words = line.split(' ');
+
+    if (align !== 'justify' || words.length < 2) {
+        ctx.textAlign = align === 'center' ? 'center' : 'left';
+        ctx.fillText(line, align === 'center' ? width / 2 : 0, y);
+
+        return;
+    }
+
+    ctx.textAlign = 'left';
+    const used = words.reduce((sum, word) => sum + ctx.measureText(word).width, 0);
+    const gap = (width - used) / (words.length - 1);
+    let x = 0;
+
+    for (const word of words) {
+        ctx.fillText(word, x, y);
+        x += ctx.measureText(word).width + gap;
+    }
+}
+
+/**
+ * Draws the flat crawl as the page shows it: `perspective: 320px` on the slide and
+ * `rotateX(24deg) translateY(-190% × progress)` about the block's bottom edge, which starts just
+ * below the frame. Each row of the frame is traced back to the row of the block it shows, and
+ * that row is drawn narrowed by its depth, so the letters flatten and lean as on the page.
+ */
+function tiltBack(ctx: CanvasRenderingContext2D, block: Canvas, progress: number): void {
+    const HEIGHT = 1920;
+    const angle = (24 * Math.PI) / 180;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const perspective = 20 * REM; // 320 px at the page's 16 px rem
+    const pivot = HEIGHT + block.height - HEIGHT / 2; // the block's bottom, from the vanishing point
+    const shift = 1.9 * block.height * progress;
+    // How far up the tilted block (from its bottom edge) the frame's row `y` lands.
+    const along = (y: number): number => {
+        const offset = y - HEIGHT / 2;
+
+        return (perspective * (offset - pivot)) / (cos * perspective + offset * sin);
+    };
+    const STEP = 2;
+
+    for (let y = 0; y < HEIGHT; y += STEP) {
+        const top = along(y);
+        const row = top + block.height + shift;
+        const rows = along(y + STEP) - top;
+
+        if (row + rows <= 0 || row >= block.height) {
+            continue;
+        }
+
+        const scale = perspective / (perspective - top * sin);
+        const width = block.width * scale;
+        ctx.save();
+        // The page's mask: solid over the lower 55%, fading out toward the top.
+        ctx.globalAlpha *= Math.min(1, y / (HEIGHT * 0.45));
+        ctx.drawImage(block, 0, row, block.width, rows, MIDDLE - width / 2, y, width, STEP);
+        ctx.restore();
+    }
 }
 
 /** The page's squad card: a flickering blue hologram with scan lines. */

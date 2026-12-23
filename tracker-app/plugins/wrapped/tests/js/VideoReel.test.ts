@@ -63,7 +63,7 @@ describe('reelFor', () => {
         const starts = sceneStarts(reel);
         expect(starts[0]).toBe(0);
         expect(reel.scenes[11].kind).toBe('card');
-        expect(reelLength(reel)).toBeCloseTo(starts[11] + TIMELINE.tagline + 1.3 + 4.5);
+        expect(reelLength(reel)).toBeCloseTo(starts[11] + TIMELINE.tagline + 2.5 + 6);
     });
 
     it('leaves out scenes with nothing to show', () => {
@@ -108,13 +108,32 @@ describe('reelFor', () => {
 
     it('draws every moment without failing', () => {
         const reel = reelFor(new WrappedStoryViewModel(props()));
-        const ctx = new Proxy({ measureText: () => ({ width: 10 }) } as Record<string, unknown>, {
+        const drawImage = vi.fn();
+        const methods: Record<string, unknown> = { measureText: () => ({ width: 10 }), drawImage };
+        const ctx = new Proxy(methods, {
             get: (target, key) => target[key as string] ?? (() => ({ addColorStop: vi.fn() })),
             set: () => true,
         });
+        // The crawl is laid out on a canvas of its own before it's tilted onto the frame.
+        vi.stubGlobal(
+            'OffscreenCanvas',
+            class {
+                constructor(
+                    public width: number,
+                    public height: number,
+                ) {}
+
+                getContext(): unknown {
+                    return ctx;
+                }
+            },
+        );
 
         for (let t = 0; t <= reelLength(reel); t += 0.25) {
             drawReelFrame(ctx as unknown as CanvasRenderingContext2D, reel, 'sans-serif', t);
         }
+
+        expect(drawImage).toHaveBeenCalled();
+        vi.unstubAllGlobals();
     });
 });
