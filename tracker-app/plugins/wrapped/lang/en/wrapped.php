@@ -92,7 +92,10 @@ return [
     'That image could not be copied. Try Share instead.' => 'That image could not be copied. Try Share instead.',
     'Tap for sound' => 'Tap for sound',
     'Save as video' => 'Save as video',
-    'Making your video... :percent%' => 'Making your video... :percent%',
+    'Making your video...' => 'Making your video...',
+    'Getting your photos...' => 'Getting your photos...',
+    'Keep this screen open until it\'s done.' => 'Keep this screen open until it\'s done.',
+    ':count second left. Keep this screen open until it\'s done.|:count seconds left. Keep this screen open until it\'s done.' => ':count second left. Keep this screen open until it\'s done.|:count seconds left. Keep this screen open until it\'s done.',
     'That video could not be made. Try sharing the image instead.' => 'That video could not be made. Try sharing the image instead.',
     'Save or share' => 'Save or share',
 ];
