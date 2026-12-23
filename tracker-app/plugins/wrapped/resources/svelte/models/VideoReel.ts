@@ -1,4 +1,5 @@
 import { CARD_WIDTH, drawShareCardFrame, ease, shareCardFor, TIMELINE, type ShareCard } from './ShareCard';
+import { snowfallFor, type Flake } from './Snowfall';
 import type { WrappedStoryViewModel } from './WrappedStoryViewModel.svelte';
 
 /**
@@ -843,8 +844,9 @@ const PAINTERS: {
         pen.text(scene.line, 1.05 * REM, { step: 8 });
     },
     card: () => {},
-    holidays: (pen, scene) => {
-        snow(pen.ctx, pen.t);
+    holidays: (pen, scene, reel) => {
+        const snowfall = snowfallFor(reel.card.year);
+        snow(pen.ctx, snowfall.back, pen.t);
         start(pen, 11 * REM);
         pen.text(scene.kicker.toUpperCase(), 1.05 * REM, { color: CYAN, spacing: 0.08 * 1.05 * REM });
         pen.gap(0.6);
@@ -871,6 +873,7 @@ const PAINTERS: {
         pen.text(scene.from, 1.05 * REM, { step: 3 });
         pen.gap(0.6);
         pen.text(scene.force, 1.05 * REM, { color: GOLD, step: 5 });
+        snow(pen.ctx, snowfall.front, pen.t);
     },
 };
 
@@ -1184,20 +1187,28 @@ function reticle(ctx: CanvasRenderingContext2D, x: number, y: number, t: number)
 }
 
 /** The sign-off's falling snow. */
-function snow(ctx: CanvasRenderingContext2D, t: number): void {
+/** The holiday slide's snow, falling and swaying as HolidaysSlide's CSS moves it. */
+function snow(ctx: CanvasRenderingContext2D, flakes: Flake[], t: number): void {
     ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = '#cfe8ff';
-    ctx.shadowBlur = 16;
+    const alpha = ctx.globalAlpha;
 
-    for (let flake = 0; flake < 36; flake++) {
-        const fall = ((t + (flake % 9) * 0.7) / 6) % 1;
-        const x = (((flake * 53) % 100) / 100) * CARD_WIDTH + Math.sin(fall * Math.PI * 2) * 0.8 * REM;
-        const radius = ((0.3 + (flake % 4) * 0.15) * REM) / 2;
-        ctx.globalAlpha = 0.8;
-        ctx.beginPath();
-        ctx.arc(x, -REM + fall * 2000, radius, 0, Math.PI * 2);
-        ctx.fill();
+    for (const flake of flakes) {
+        const progress = (t / flake.fall + flake.start) % 1;
+        const swaying = (t + flake.start * flake.sway_time * 2) / flake.sway_time;
+        const sway = -flake.sway * Math.cos(Math.PI * swaying);
+        const x = flake.x * CARD_WIDTH + (flake.drift * progress + sway) * REM;
+        const y = -1.5 * REM + progress * (1920 + 3 * REM);
+        // The page blurs the near flakes; a canvas blur isn't everywhere, so they get a softer edge.
+        const radius = ((flake.size * REM) / 2) * (1 + flake.blur * 0.25);
+        const core = flake.blur > 0 ? 0.05 : 0.38;
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(core, '#ffffff');
+        glow.addColorStop(flake.blur > 0 ? 0.42 : 0.55, 'rgba(225, 240, 255, 0.6)');
+        glow.addColorStop(0.72, 'rgba(225, 240, 255, 0)');
+        ctx.globalAlpha = alpha * flake.opacity;
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
 
     ctx.restore();

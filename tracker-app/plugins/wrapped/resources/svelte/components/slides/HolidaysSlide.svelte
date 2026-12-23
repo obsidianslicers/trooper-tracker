@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { snowfallFor, type Flake } from '../../models/Snowfall';
     import type { StorySharer } from '../../models/StorySharer';
     import type { WrappedStoryViewModel } from '../../models/WrappedStoryViewModel.svelte';
     import ShareButton from '../ShareButton.svelte';
@@ -10,29 +11,43 @@
     }
 
     let { vm, onreplay, sharer }: Props = $props();
-    const flakes = Array.from({ length: 36 }, (_, index) => index);
+    const snowfall = $derived(snowfallFor(vm.story.year));
 </script>
 
-<div class="snow"
-     aria-hidden="true">
-    {#each flakes as flake (flake)}
-        <span style:--x="{(flake * 53) % 100}%"
-              style:--d="{(flake % 9) * 0.7}s"
-              style:--s="{0.3 + (flake % 4) * 0.15}rem"></span>
-    {/each}
-</div>
+{#snippet snow(flakes: Flake[], layer: string)}
+    <div class="snow snow-{layer}"
+         aria-hidden="true">
+        {#each flakes as flake, index (index)}
+            <span class="fall"
+                  style:--x="{flake.x * 100}%"
+                  style:--fall="{flake.fall}s"
+                  style:--fall-delay="{-flake.start * flake.fall}s"
+                  style:--drift="{flake.drift}rem">
+                <span class="flake"
+                      style:--size="{flake.size}rem"
+                      style:--sway="{flake.sway}rem"
+                      style:--sway-time="{flake.sway_time}s"
+                      style:--sway-delay="{-flake.start * flake.sway_time * 2}s"
+                      style:--opacity={flake.opacity}
+                      style:--blur="{flake.blur}px"></span>
+            </span>
+        {/each}
+    </div>
+{/snippet}
 
-<p class="kicker rise">{vm.t('Thank you for your service, trooper')}</p>
-<p class="greeting rise d1">{vm.t('Happy holidays')}</p>
-<p class="line rise d3">{vm.t('from the Troop Tracker team at Obsidian Slicers')}</p>
-<p class="line force rise d5">{vm.t('May the Force be with you in :year.', { year: vm.story.year + 1 })}</p>
+{@render snow(snowfall.back, 'back')}
 
-<div class="mt-4 rise d7">
+<p class="kicker rise over-snow">{vm.t('Thank you for your service, trooper')}</p>
+<p class="greeting rise d1 over-snow">{vm.t('Happy holidays')}</p>
+<p class="line rise d3 over-snow">{vm.t('from the Troop Tracker team at Obsidian Slicers')}</p>
+<p class="line force rise d5 over-snow">{vm.t('May the Force be with you in :year.', { year: vm.story.year + 1 })}</p>
+
+<div class="mt-4 rise d7 over-snow">
     <ShareButton {vm}
                  {sharer} />
 </div>
 
-<div class="d-flex flex-wrap justify-content-center gap-2 mt-2 rise d8">
+<div class="d-flex flex-wrap justify-content-center gap-2 mt-2 rise d8 over-snow">
     <button type="button"
             class="btn btn-outline-light"
             onclick={onreplay}>
@@ -45,25 +60,48 @@
     </a>
 </div>
 
+{@render snow(snowfall.front, 'front')}
+
 <style>
     .snow {
+        --depth: 110vh;
         position: absolute;
         inset: 0;
         overflow: hidden;
         pointer-events: none;
+        container-type: size;
     }
 
-    .snow span {
+    @supports (height: 1cqh) {
+        .snow { --depth: calc(100cqh + 3rem); }
+    }
+
+    /* The far snow falls behind the text and buttons, the few near flakes in front of them. */
+    .over-snow {
+        position: relative;
+        z-index: 1;
+    }
+
+    .snow-front {
+        z-index: 2;
+    }
+
+    .fall {
         position: absolute;
-        top: -1rem;
+        top: -1.5rem;
         left: var(--x);
-        width: var(--s);
-        height: var(--s);
+        animation: fall var(--fall) linear var(--fall-delay) infinite;
+    }
+
+    .flake {
+        display: block;
+        width: var(--size);
+        height: var(--size);
         border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 0 6px #cfe8ff;
-        opacity: 0.8;
-        animation: snow 6s linear var(--d) infinite;
+        background: radial-gradient(circle, #fff 0 38%, rgba(225, 240, 255, 0.6) 55%, transparent 72%);
+        opacity: var(--opacity);
+        filter: blur(var(--blur));
+        animation: sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
     }
 
     .greeting {
@@ -78,10 +116,14 @@
         color: #ffd23f;
     }
 
-    @keyframes snow {
+    @keyframes fall {
         from { transform: translate(0, 0); }
-        50% { transform: translate(1.2rem, 55vh); }
-        to { transform: translate(-0.6rem, 110vh); }
+        to { transform: translate(var(--drift), var(--depth)); }
+    }
+
+    @keyframes sway {
+        from { transform: translateX(calc(var(--sway) * -1)); }
+        to { transform: translateX(var(--sway)); }
     }
 
     @media (prefers-reduced-motion: reduce) {
