@@ -109,6 +109,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Postal Codes for Near Me
+    |--------------------------------------------------------------------------
+    |
+    | The garrison's country (two-letter code: US, GB, DE). Troopers can save a
+    | postal code there as their home, so Near me on the events list can measure
+    | from home. Each deploy imports the country's postal codes from GeoNames
+    | (free, CC BY 4.0) if they aren't in yet; tracker:import-postal-codes does
+    | it now. Leave empty to turn home postal codes off.
+    |
+    */
+
+    'postal_code_country' => strtoupper(trim((string) env('TRACKER_POSTAL_CODE_COUNTRY', 'US'))) ?: null,
+
+    'postal_code_source' => env('TRACKER_POSTAL_CODE_SOURCE', 'https://download.geonames.org/export/zip/'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Navbar Icon
     |--------------------------------------------------------------------------
     |

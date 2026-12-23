@@ -8,6 +8,7 @@
 
     const header = $derived(event.is_locked ? "bg-secondary" : event.is_at_risk ? "bg-danger" : "bg-primary");
     const my_status = $derived(vm.myStatusLabel(event));
+    const distance = $derived(vm.distanceLabel(event));
     const show_dates = $derived(new Set(event.shifts.map((s) => s.date)).size > 1);
     const map_url = $derived(
         "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.venue_address ?? ""),
@@ -53,6 +54,11 @@
                             <i class="fa fa-fw fa-location-dot flex-shrink-0 me-1"></i>
                             <span>{event.venue_address}</span>
                         </a>
+                    {/if}
+                    {#if distance}
+                        <div class="small text-muted mt-1 event-distance" title={t("Straight-line distance, not driving distance")}>
+                            <i class="fa fa-fw fa-route me-1"></i>{distance}
+                        </div>
                     {/if}
                     {#if event.organization_name}
                         <div class="small text-muted mt-1">

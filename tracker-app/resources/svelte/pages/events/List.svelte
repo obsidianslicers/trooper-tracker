@@ -26,7 +26,7 @@
 
 <EventFilters {vm} />
 
-{#if vm.months.length === 0}
+{#if vm.sections.length === 0}
     <div class="text-center text-muted py-5 events-empty">
         <i class="fa fa-fw fa-calendar-xmark fa-3x mb-3"></i>
         {#if vm.events.length === 0}
@@ -40,16 +40,16 @@
     </div>
 {/if}
 
-{#each vm.months as month (month.key)}
-    <section class="mt-4" aria-labelledby="month-{month.key}">
-        <h2 id="month-{month.key}" class="h5 text-uppercase text-muted border-bottom pb-2 mb-3">
-            {month.label}
+{#each vm.sections as section (section.key)}
+    <section class="mt-4" aria-labelledby="section-{section.key}">
+        <h2 id="section-{section.key}" class="h5 text-uppercase text-muted border-bottom pb-2 mb-3">
+            {section.label}
             <span class="badge rounded-pill text-bg-secondary ms-2 align-middle">
-                {month.events.length}
+                {section.events.length}
             </span>
         </h2>
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 event-cards">
-            {#each month.events as event (event.id)}
+            {#each section.events as event (event.id)}
                 <EventCard {vm} {event} />
             {/each}
         </div>

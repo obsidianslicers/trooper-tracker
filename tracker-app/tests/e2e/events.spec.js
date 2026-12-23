@@ -62,6 +62,62 @@ test.describe('finding a troop', () => {
         await expect(page.getByText('0 events').filter({ visible: true })).toBeVisible();
     });
 
+    test('near me lists the nearest troops first and shows roughly how far each is', async ({ page }) => {
+        const [latitude, longitude] = tinker(`
+            $event = App\\Models\\Event::where('name', '${seeded.signupEvent}')->firstOrFail();
+            echo $event->latitude.','.$event->longitude;
+        `).split(',').map(Number);
+        await page.context().grantPermissions(['geolocation']);
+        await page.context().setGeolocation({ latitude, longitude });
+
+        await page.goto('/events');
+        const card = page.locator('.event-card').filter({ hasText: seeded.signupEvent });
+        await expect(card.locator('.event-distance')).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Near me' }).click();
+
+        await expect(page.getByRole('button', { name: 'Near me' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(card.locator('.event-distance')).toHaveText('~0 mi');
+        await expect(page.getByRole('combobox', { name: 'How far to look' })).toHaveValue('0');
+        await expect(page.locator('section h2').first()).toContainText('Within 25 mi');
+        await expect(page.locator('section').first().locator('.event-card').filter({ hasText: seeded.signupEvent })).toBeVisible();
+
+        // Still on when they come back
+        await page.reload();
+        await expect(card.locator('.event-distance')).toHaveText('~0 mi');
+
+        await page.getByRole('button', { name: 'Clear Filters' }).click();
+        await expect(page.getByRole('button', { name: 'Near me' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(page.getByRole('combobox', { name: 'How far to look' })).toHaveCount(0);
+    });
+
+    test('near me measures from a home postal code saved on the account', async ({ page }) => {
+        tinker(`
+            $event = App\\Models\\Event::where('name', '${seeded.signupEvent}')->firstOrFail();
+            App\\Models\\PostalCode::updateOrCreate(
+                ['country_code' => 'US', 'postal_code' => '33602'],
+                ['latitude' => $event->latitude, 'longitude' => $event->longitude],
+            );
+        `);
+
+        try {
+            await page.goto('/account');
+            await page.getByLabel('Home Postal Code (optional)').fill('33602');
+            await page.getByRole('button', { name: 'Save' }).click();
+            await expect(page.getByLabel('Home Postal Code (optional)')).toHaveValue('33602');
+
+            await page.goto('/events');
+            await page.getByRole('button', { name: 'Near me' }).click();
+
+            await expect(page.getByRole('combobox', { name: 'Measure from' })).toHaveValue('home');
+            const card = page.locator('.event-card').filter({ hasText: seeded.signupEvent });
+            await expect(card.locator('.event-distance')).toHaveText('~0 mi');
+        } finally {
+            tinker(`App\\Models\\Trooper::where('email', '${personas.trooper.email}')
+                ->update(['home_postal_code' => null]);`);
+        }
+    });
+
     test('the views menu beside the search box switches between event views', async ({ page }) => {
         await page.goto('/events');
         const menu = page.getByRole('button', { name: 'Event views' }).filter({ visible: true });

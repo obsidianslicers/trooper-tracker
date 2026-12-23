@@ -6,7 +6,9 @@ namespace App\Http\Requests\Account\Commands;
 
 use App\Enums\TrooperTheme;
 use App\Http\Requests\Concerns\HasNormalizers;
+use App\Models\PostalCode;
 use App\Models\Trooper;
+use App\Rules\Account\KnownPostalCode;
 use App\Services\TranslationService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -49,6 +51,12 @@ class UpdateProfileRequest extends FormRequest
                 'string',
                 Rule::in(array_keys(app(TranslationService::class)->locales())),
             ],
+            Trooper::HOME_POSTAL_CODE => [
+                'nullable',
+                'string',
+                'max:16',
+                new KnownPostalCode(config('tracker.postal_code_country')),
+            ],
             Trooper::DISPLAY_COSTUME_ID => [
                 'nullable',
                 'integer',
@@ -75,5 +83,18 @@ class UpdateProfileRequest extends FormRequest
 
             $this->merge(['phone' => $phone]);
         }
+
+        $this->prepareHomePostalCode();
+    }
+
+    /**
+     * Stored as capitals with single spaces; blank, or with home postal codes off, it's cleared.
+     */
+    private function prepareHomePostalCode(): void
+    {
+        $code = PostalCode::normalize((string) $this->input(Trooper::HOME_POSTAL_CODE, ''));
+        $enabled = config('tracker.postal_code_country') !== null;
+
+        $this->merge([Trooper::HOME_POSTAL_CODE => $code !== '' && $enabled ? $code : null]);
     }
 }

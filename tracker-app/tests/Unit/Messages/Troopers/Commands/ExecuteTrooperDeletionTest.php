@@ -23,6 +23,7 @@ class ExecuteTrooperDeletionTest extends TestCase
             Trooper::DISPLAY_NAME => 'Jane Trooper Display',
             Trooper::LEGAL_NAME => 'Jane Trooper',
             Trooper::PHONE => '555-1234',
+            Trooper::HOME_POSTAL_CODE => '33602',
         ]);
 
         (new ExecuteTrooperDeletion($trooper))->handle();
@@ -31,6 +32,7 @@ class ExecuteTrooperDeletionTest extends TestCase
         $this->assertNotEquals('Jane Trooper Display', $fresh->display_name);
         $this->assertEquals('Deleted Member', $fresh->legal_name);
         $this->assertNull($fresh->phone);
+        $this->assertNull($fresh->home_postal_code);
         $this->assertNotEquals('', $fresh->password);
         $this->assertStringContainsString('deleted.invalid', $fresh->email);
     }

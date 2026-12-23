@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
 const cookies = vi.hoisted(() => new Map<string, string>());
@@ -38,6 +38,8 @@ const event = (overrides: Partial<EventSummary> = {}): EventSummary => ({
     name: 'Hospital Visit',
     url: '/events/details/1',
     venue_address: '1 Main St, Tampa',
+    lat: 27.9506,
+    lng: -82.4572,
     organization_id: 3,
     organization_name: 'Tampa Squad',
     logo_url: '/logo.png',
@@ -229,5 +231,206 @@ describe('ListEventsViewModel', () => {
         expect(post).toHaveBeenCalledWith('/account.update-notice-as-read/7', {}, expect.objectContaining({
             only: ['flash', 'notices'],
         }));
+    });
+});
+
+//  From Tampa: Clearwater about 20 mi, Orlando about 77 mi, Jacksonville about 172 mi.
+const TAMPA = { latitude: 27.9506, longitude: -82.4572 };
+const CLEARWATER = { lat: 27.9659, lng: -82.8001 };
+const ORLANDO = { lat: 28.5384, lng: -81.3789 };
+const JACKSONVILLE = { lat: 30.3322, lng: -81.6557 };
+const PERMISSION_DENIED = 1;
+
+describe('ListEventsViewModel near me', () => {
+    let answer: (ok: (p: unknown) => void, fail: (e: unknown) => void) => void;
+    let language: string;
+
+    let permission: string;
+
+    const stubNavigator = () => vi.stubGlobal('navigator', {
+        language,
+        geolocation: { getCurrentPosition: (ok: never, fail: never) => answer(ok, fail) },
+        permissions: { query: async () => ({ state: permission }) },
+    });
+
+    //  In date order, as the page sends them
+    const florida = () => pageData([
+        event({ id: 1, name: 'Orlando Troop', ...ORLANDO, month_key: '2026-11', month_label: 'November 2026' }),
+        event({ id: 2, name: 'Somewhere', lat: null, lng: null, month_key: '2026-11', month_label: 'November 2026' }),
+        event({ id: 3, name: 'Jacksonville Troop', ...JACKSONVILLE, month_key: '2026-12', month_label: 'December 2026' }),
+        event({ id: 4, name: 'Clearwater Troop', ...CLEARWATER, month_key: '2026-12', month_label: 'December 2026' }),
+        event({ id: 5, name: 'Tampa Troop', month_key: '2027-01', month_label: 'January 2027' }),
+    ]);
+
+    const sections = (vm: ListEventsViewModel) =>
+        vm.sections.map((s) => [s.label, s.events.map((e) => e.name)]);
+
+    beforeEach(() => {
+        cookies.clear();
+        language = 'en-US';
+        permission = 'granted';
+        answer = (ok) => ok({ coords: TAMPA });
+        stubNavigator();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('lists nearest first by distance band, each band by date, unknown distance last', async () => {
+        const vm = new ListEventsViewModel(florida());
+        expect(vm.sections.map((s) => s.label)).toEqual(['November 2026', 'December 2026', 'January 2027']);
+
+        await vm.toggleNearMe();
+
+        expect(vm.near_me).toBe(true);
+        expect(vm.near_radius).toBe(0);
+        expect(sections(vm)).toEqual([
+            ['Within 25 mi', ['Clearwater Troop', 'Tampa Troop']],
+            ['50–100 mi', ['Orlando Troop']],
+            ['Over 100 mi', ['Jacksonville Troop']],
+            ['Distance unknown', ['Somewhere']],
+        ]);
+        expect(cookies.get('events_near_me')).toBe('1');
+    });
+
+    it('keeps to the distance picked, but never hides an event with no map pin', async () => {
+        const vm = new ListEventsViewModel(florida());
+        await vm.toggleNearMe();
+
+        vm.setNearRadius(25);
+
+        expect(vm.filtered.map((e) => e.name)).toEqual(['Somewhere', 'Clearwater Troop', 'Tampa Troop']);
+        expect(cookies.get('events_near_radius')).toBe('25');
+        expect(vm.radiusLabel(25)).toBe('Within 25 mi');
+        expect(vm.radiusLabel(0)).toBe('Any distance');
+    });
+
+    it('says roughly how far each venue is, in miles or kilometres by where the browser is set', async () => {
+        const miles = new ListEventsViewModel(florida());
+        expect(miles.distanceLabel(miles.events[0])).toBeNull();
+
+        await miles.toggleNearMe();
+
+        expect(miles.distanceLabel(miles.events[4])).toBe('~0 mi');
+        expect(miles.distanceLabel(miles.events[0])).toBe('~77 mi');
+        expect(miles.distanceLabel(miles.events[1])).toBeNull();
+
+        language = 'en-CA';
+        stubNavigator();
+        const km = new ListEventsViewModel(florida());
+        await km.toggleNearMe();
+
+        expect(km.radius_options).toEqual([40, 80, 160, 320, 0]);
+        expect(km.distanceLabel(km.events[0])).toBe('~124 km');
+        expect(km.sections.map((s) => s.label)).toEqual(['Within 40 km', '80–160 km', 'Over 160 km', 'Distance unknown']);
+    });
+
+    it('leaves the list alone and says why when the browser blocks it', async () => {
+        answer = (_ok, fail) => fail({ code: PERMISSION_DENIED, PERMISSION_DENIED });
+        const vm = new ListEventsViewModel(florida());
+
+        await vm.toggleNearMe();
+
+        expect(vm.near_me).toBe(false);
+        expect(vm.location_error).toContain('turned off');
+        expect(vm.filtered).toHaveLength(5);
+        expect(vm.sections[0].label).toBe('November 2026');
+        expect(vm.has_filters).toBe(false);
+    });
+
+    it('turns off, counts as a filter and clears with the others', async () => {
+        const vm = new ListEventsViewModel(florida());
+        await vm.toggleNearMe();
+
+        expect(vm.filter_count).toBe(1);
+
+        vm.clearFilters();
+
+        expect(vm.near_me).toBe(false);
+        expect(vm.sections[0].label).toBe('November 2026');
+        expect(cookies.get('events_near_me')).toBe('0');
+    });
+
+    it('finds them again on the next visit if it was left on', async () => {
+        cookies.set('events_near_me', '1');
+        cookies.set('events_near_radius', '50');
+
+        const vm = new ListEventsViewModel(florida());
+        await vi.waitFor(() => expect(vm.near_me).toBe(true));
+
+        expect(vm.near_radius).toBe(50);
+        expect(vm.filtered.map((e) => e.name)).toEqual(['Somewhere', 'Clearwater Troop', 'Tampa Troop']);
+    });
+
+    it('waits for the button on the next visit when the browser would ask again', async () => {
+        permission = 'prompt';
+        answer = vi.fn();
+        cookies.set('events_near_me', '1');
+
+        const vm = new ListEventsViewModel(florida());
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(answer).not.toHaveBeenCalled();
+        expect(vm.near_me).toBe(false);
+    });
+
+    it('ignores a saved distance that is not one of the choices', () => {
+        cookies.set('events_near_radius', '7');
+
+        expect(new ListEventsViewModel(florida()).near_radius).toBe(0);
+    });
+
+    describe('from a home postal code', () => {
+        //  Orlando's 32801, so Orlando is near and Tampa about 77 miles off
+        const fromOrlando = () => ({
+            ...florida(),
+            home: { postal_code: '32801', lat: 28.5384, lng: -81.3789 },
+            can_set_home: true,
+        });
+
+        it('measures from home without asking the browser', async () => {
+            answer = vi.fn();
+            const vm = new ListEventsViewModel(fromOrlando());
+
+            await vm.toggleNearMe();
+
+            expect(answer).not.toHaveBeenCalled();
+            expect(vm.near_from).toBe('home');
+            expect(vm.sections[0].events.map((e) => e.name)).toEqual(['Orlando Troop']);
+        });
+
+        it('switches to where they are, and remembers it', async () => {
+            const vm = new ListEventsViewModel(fromOrlando());
+            await vm.toggleNearMe();
+
+            await vm.setNearFrom('here');
+
+            expect(cookies.get('events_near_from')).toBe('here');
+            expect(vm.sections[0].events.map((e) => e.name)).toEqual(['Clearwater Troop', 'Tampa Troop']);
+            expect(new ListEventsViewModel(fromOrlando()).near_from).toBe('here');
+        });
+
+        it('works where the browser has no location at all', async () => {
+            vi.stubGlobal('navigator', { language: 'en-US' });
+            const vm = new ListEventsViewModel(fromOrlando());
+
+            expect(vm.can_locate).toBe(false);
+            expect(vm.can_near_me).toBe(true);
+
+            await vm.toggleNearMe();
+
+            expect(vm.near_me).toBe(true);
+        });
+
+        it('points to the account page when location is blocked and no home is saved', async () => {
+            answer = (_ok, fail) => fail({ code: PERMISSION_DENIED, PERMISSION_DENIED });
+            const vm = new ListEventsViewModel({ ...florida(), can_set_home: true });
+
+            await vm.toggleNearMe();
+
+            expect(vm.suggests_home).toBe(true);
+            expect(new ListEventsViewModel({ ...florida(), can_set_home: false }).suggests_home).toBe(false);
+        });
     });
 });

@@ -43,6 +43,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $display_name
  * @property string $legal_name
  * @property string|null $phone
+ * @property string|null $home_postal_code
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $setup_completed_at
@@ -103,6 +104,7 @@ class Trooper extends Model
     const DISPLAY_NAME = 'display_name';
     const LEGAL_NAME = 'legal_name';
     const PHONE = 'phone';
+    const HOME_POSTAL_CODE = 'home_postal_code';
     const EMAIL = 'email';
     const EMAIL_VERIFIED_AT = 'email_verified_at';
     const SETUP_COMPLETED_AT = 'setup_completed_at';
@@ -162,6 +164,7 @@ class Trooper extends Model
         self::DISPLAY_NAME,
         self::LEGAL_NAME,
         self::PHONE,
+        self::HOME_POSTAL_CODE,
         self::EMAIL,
         self::EMAIL_VERIFIED_AT,
         self::SETUP_COMPLETED_AT,

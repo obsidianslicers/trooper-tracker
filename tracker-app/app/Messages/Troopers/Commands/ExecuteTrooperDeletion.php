@@ -74,6 +74,7 @@ final class ExecuteTrooperDeletion extends Message
             'email' => "deleted+{$id}@deleted.invalid",
             'password' => Hash::make(Str::random(64)),
             'phone' => null,
+            'home_postal_code' => null,
             'date_of_birth' => null,
             'remember_token' => null,
             'display_costume_id' => null,

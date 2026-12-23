@@ -39,6 +39,8 @@ class UpcomingEventResource extends JsonResource
             'name' => $this->name,
             'url' => route('events.display', ['event' => $this->resource]),
             'venue_address' => $this->venue_address,
+            'lat' => $this->latitude === null ? null : (float) $this->latitude,
+            'lng' => $this->longitude === null ? null : (float) $this->longitude,
             'organization_id' => $this->organization_id,
             'organization_name' => $this->organization?->name,
             'logo_url' => map_image_url(

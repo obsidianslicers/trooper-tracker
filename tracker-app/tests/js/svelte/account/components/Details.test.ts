@@ -9,6 +9,7 @@ const { form } = vi.hoisted(() => ({
         phone: '',
         display_costume_id: null as number | null,
         theme: 'stormtrooper',
+        home_postal_code: '',
         post: vi.fn(),
         defaults: vi.fn(),
         processing: false,
@@ -22,13 +23,15 @@ vi.mock('ziggy-js', () => ({ route: (name: string) => `/${name}` }));
 
 import Details from '../../../../../resources/svelte/pages/account/components/Details.svelte';
 
-const details = (display_costumes: { value: number; label: string }[] = []) => ({
+const details = (display_costumes: { value: number; label: string }[] = [], can_set_home = false) => ({
     legal_name: 'Anakin Skywalker',
     display_name: 'Vader',
     phone: '',
     display_costume_id: null,
     theme: 'stormtrooper',
     display_costumes,
+    can_set_home,
+    home_postal_code: null,
     theme_enums: [
         { value: 'stormtrooper', label: 'Stormtrooper' },
         { value: 'mandalorian', label: 'Mandalorian' },
@@ -59,6 +62,15 @@ describe('Details', () => {
 
         render(Details, { details: details([{ value: 5, label: 'TK 1' }]) });
         expect(screen.getByLabelText('Preferred 501st Display Format')).toBeTruthy();
+    });
+
+    it('offers a home postal code unless the garrison turned it off', () => {
+        const { unmount } = render(Details, { details: details() });
+        expect(screen.queryByLabelText('Home Postal Code (optional)')).toBeNull();
+        unmount();
+
+        render(Details, { details: details([], true) });
+        expect(screen.getByLabelText('Home Postal Code (optional)')).toBeTruthy();
     });
 
     it('cannot be saved until something changes', () => {

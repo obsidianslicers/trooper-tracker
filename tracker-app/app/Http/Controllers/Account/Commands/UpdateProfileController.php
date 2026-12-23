@@ -44,7 +44,8 @@ class UpdateProfileController extends Controller
             theme: $request->validated('theme'),
             locale: $request->validated('locale'),
             phone: $request->validated('phone'),
-            display_costume_id: $request->validated('display_costume_id')
+            display_costume_id: $request->validated('display_costume_id'),
+            home_postal_code: $request->validated('home_postal_code'),
         );
 
         App::setLocale($trooper->preferredLocale() ?? $translations->siteLocale());

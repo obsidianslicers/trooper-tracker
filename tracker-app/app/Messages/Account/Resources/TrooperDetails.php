@@ -4,6 +4,7 @@ namespace App\Messages\Account\Resources;
 
 use App\Enums\TrooperTheme;
 use App\Messages\Account\Queries\GetCostumesWithPrefixes;
+use App\Messages\PostalCodes\Queries\HasPostalCodes;
 use App\Models\Trooper;
 use App\Models\TrooperCostume;
 use App\Services\TranslationService;
@@ -26,6 +27,8 @@ class TrooperDetails extends JsonResource
             Trooper::THEME => $this->theme,
             Trooper::LOCALE => $this->locale,
             Trooper::DISPLAY_COSTUME_ID => $this->display_costume_id,
+            Trooper::HOME_POSTAL_CODE => $this->home_postal_code,
+            'can_set_home' => $this->canSetHome(),
             'display_costumes' => $this->getDisplayCostumes(),
             'theme_enums' => TrooperTheme::toValueLabels(),
             'locale_options' => $this->getLocaleOptions(),
@@ -60,6 +63,17 @@ class TrooperDetails extends JsonResource
         }
 
         return $options;
+    }
+
+    /**
+     * Hidden until the garrison's postal codes are imported, so a failed import doesn't make
+     * every code look like the member's mistake.
+     */
+    private function canSetHome(): bool
+    {
+        $country = config('tracker.postal_code_country');
+
+        return $country !== null && HasPostalCodes::call(country_code: $country);
     }
 
     private function getDisplayCostumes(): array

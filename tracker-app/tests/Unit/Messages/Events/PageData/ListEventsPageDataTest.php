@@ -12,6 +12,7 @@ use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Notice;
 use App\Models\Organization;
+use App\Models\PostalCode;
 use App\Models\Trooper;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,6 +43,57 @@ class ListEventsPageDataTest extends TestCase
         $this->assertNull($shifts[$other->id]['my_status']);
         $this->assertSame(2, $shifts[$other->id]['troopers']);
         $this->assertStringEndsWith('#shift-'.$other->id, $shifts[$other->id]['url']);
+    }
+
+    public function test_handle_sends_each_venue_position_for_near_me(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+        $pinned = $this->upcomingEvent();
+        $pinned->update([Event::LATITUDE => 27.9506, Event::LONGITUDE => -82.4572]);
+        $unknown = $this->upcomingEvent();
+        $unknown->updateQuietly([Event::LATITUDE => null, Event::LONGITUDE => null]);
+
+        $result = $this->resolve((new ListEventsPageData($trooper))->handle());
+
+        $events = collect($result['events'])->keyBy('id');
+        $this->assertEqualsWithDelta(27.9506, $events[$pinned->id]['lat'], 0.0001);
+        $this->assertEqualsWithDelta(-82.4572, $events[$pinned->id]['lng'], 0.0001);
+        $this->assertNull($events[$unknown->id]['lat']);
+        $this->assertNull($events[$unknown->id]['lng']);
+    }
+
+    public function test_handle_sends_where_the_troopers_home_postal_code_is(): void
+    {
+        config(['tracker.postal_code_country' => 'GB']);
+        PostalCode::factory()->at('GB', 'SW1A', 51.50, -0.14)->create();
+        $trooper = Trooper::factory()->asActive()->create([Trooper::HOME_POSTAL_CODE => 'SW1A 1AA']);
+
+        $result = $this->resolve((new ListEventsPageData($trooper))->handle());
+
+        $this->assertSame(['postal_code' => 'SW1A 1AA', 'lat' => 51.5, 'lng' => -0.14], $result['home']);
+        $this->assertTrue($result['can_set_home']);
+    }
+
+    public function test_handle_offers_no_home_until_the_countrys_codes_are_imported(): void
+    {
+        config(['tracker.postal_code_country' => 'GB']);
+        $trooper = Trooper::factory()->asActive()->create();
+
+        $result = $this->resolve((new ListEventsPageData($trooper))->handle());
+
+        $this->assertFalse($result['can_set_home']);
+    }
+
+    public function test_handle_has_no_home_without_a_known_postal_code(): void
+    {
+        config(['tracker.postal_code_country' => null]);
+        PostalCode::factory()->at('US', '33602', 27.95, -82.46)->create();
+        $trooper = Trooper::factory()->asActive()->create([Trooper::HOME_POSTAL_CODE => '33602']);
+
+        $result = $this->resolve((new ListEventsPageData($trooper))->handle());
+
+        $this->assertNull($result['home']);
+        $this->assertFalse($result['can_set_home']);
     }
 
     public function test_handle_sends_the_garrison_default_for_allowed_orgs(): void

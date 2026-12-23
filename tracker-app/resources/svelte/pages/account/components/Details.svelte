@@ -90,6 +90,20 @@
                 <i>{t("(i.e. 555-555-5555)")}</i>
             </InputHelp>
         </InputContainer>
+        {#if vm.can_set_home}
+            <InputContainer>
+                <InputText
+                    label={t("Home Postal Code (optional)")}
+                    bind:value={vm.form.home_postal_code}
+                    errors={vm.errors.home_postal_code}
+                />
+                <InputHelp>
+                    {t("Near me on the events list measures from here instead of asking where you are. Only the postal code is saved, never your address.")}
+                    <br />
+                    <i>{@html t("Postal code locations from :source.", { source: '<a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>' })}</i>
+                </InputHelp>
+            </InputContainer>
+        {/if}
         {#if vm.display_costumes && vm.display_costumes.length > 0}
             <InputContainer>
                 <InputSelect

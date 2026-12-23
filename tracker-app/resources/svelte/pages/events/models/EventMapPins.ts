@@ -1,10 +1,11 @@
 import { t } from "$lib/i18n";
+import type { LatLng } from "./location";
 import type { MapEvent } from "./types";
+
+export type { LatLng };
 
 //  Google's script has no types in this project; these are the few parts the map uses.
 declare const google: any;
-
-export type LatLng = { lat: number; lng: number };
 
 //  closest the first view zooms in, so events at one venue still show their surroundings
 const MAX_FIT_ZOOM = 12;

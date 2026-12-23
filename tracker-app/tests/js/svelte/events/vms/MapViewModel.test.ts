@@ -62,37 +62,37 @@ describe('MapViewModel', () => {
         expect(vm.filtered.map((e) => e.name)).toEqual(['Library Day']);
     });
 
-    it('keeps where the user is, once they ask', () => {
+    it('keeps where the user is, once they ask', async () => {
         answer = (ok) => ok({ coords: { latitude: 41.9, longitude: -87.7 } });
         const vm = new MapViewModel({ events: [event()] });
 
-        vm.locate();
+        await vm.locate();
 
         expect(vm.user_position).toEqual({ lat: 41.9, lng: -87.7 });
         expect(vm.locating).toBe(false);
         expect(vm.location_error).toBe('');
     });
 
-    it('says when the browser blocks it', () => {
+    it('says when the browser blocks it', async () => {
         answer = (_ok, fail) => fail({ code: PERMISSION_DENIED, PERMISSION_DENIED });
         const vm = new MapViewModel({ events: [event()] });
 
-        vm.locate();
+        await vm.locate();
 
         expect(vm.location_error).toContain('turned off');
         expect(vm.locating).toBe(false);
         expect(vm.user_position).toBeNull();
     });
 
-    it('offers to try again when the location is slow, and clears it once it works', () => {
+    it('offers to try again when the location is slow, and clears it once it works', async () => {
         const vm = new MapViewModel({ events: [event()] });
 
         answer = (_ok, fail) => fail({ code: TIMEOUT, PERMISSION_DENIED });
-        vm.locate();
+        await vm.locate();
         expect(vm.location_error).toContain('Try again');
 
         answer = (ok) => ok({ coords: { latitude: 41.9, longitude: -87.7 } });
-        vm.locate();
+        await vm.locate();
         expect(vm.location_error).toBe('');
     });
 });
