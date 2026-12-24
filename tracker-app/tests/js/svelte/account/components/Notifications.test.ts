@@ -65,6 +65,19 @@ describe('NotificationPreferences', () => {
         expect(screen.getAllByRole('checkbox')).toHaveLength(3);
     });
 
+    it('names each checkbox after its type and channel', () => {
+        const vm = new TrooperNotificationsViewModel({
+            trooper_notification_enums: enums,
+            notification_preferences: {},
+        });
+
+        render(NotificationPreferences, { vm });
+
+        expect(screen.getByRole('checkbox', { name: 'Event Created by email' })).toBeTruthy();
+        expect(screen.getByRole('checkbox', { name: 'Event Created by push notification' })).toBeTruthy();
+        expect(screen.getByRole('checkbox', { name: 'Event Created on the website' })).toBeTruthy();
+    });
+
     it('saves a channel when the trooper turns it off', async () => {
         const vm = new TrooperNotificationsViewModel({
             trooper_notification_enums: enums,
