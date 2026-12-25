@@ -324,7 +324,10 @@
         position: relative;
         flex: 1;
         min-height: 0;
-        overflow: hidden;
+        /* On a short screen (a phone app's web view under its own bars) the summary's share
+           buttons fall below the slide: it scrolls instead of cutting them off. */
+        overflow: hidden auto;
+        overscroll-behavior: contain;
         user-select: none;
         touch-action: manipulation;
         cursor: pointer;
