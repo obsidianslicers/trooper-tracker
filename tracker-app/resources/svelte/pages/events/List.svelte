@@ -6,6 +6,7 @@
     import EventFilters from "./components/EventFilters.svelte";
     import NoticeAlert from "./components/NoticeAlert.svelte";
     import SupportGoal from "./components/SupportGoal.svelte";
+    import SupportGoalPlaceholder from "./components/SupportGoalPlaceholder.svelte";
     import { ListEventsViewModel, type ListEventsPageData } from "./models";
 
     const page = usePage<ListEventsPageData>();
@@ -19,7 +20,7 @@
 
 {#if page.props.support !== null}
     <Deferred data="support">
-        {#snippet fallback()}{/snippet}
+        {#snippet fallback()}<SupportGoalPlaceholder />{/snippet}
         <SupportGoal support={page.props.support!} />
     </Deferred>
 {/if}

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
 
 const { page, post } = vi.hoisted(() => ({
     page: { props: {} as Record<string, any> },
@@ -176,6 +177,25 @@ describe('Account Index', () => {
 
         expect(post).toHaveBeenCalledWith('/account.confirm-details', {}, expect.any(Object));
         expect(screen.queryByRole('heading', { name: 'Check your details' })).toBeNull();
+    });
+
+    it('hides the details check as soon as it is confirmed, and brings it back if saving fails', async () => {
+        page.props = props({ needs_details_check: true });
+        let finish = () => {};
+        post.mockImplementation((_url, _data, options) => {
+            finish = () => options.onFinish();
+        });
+
+        render(Index);
+        await fireEvent.click(screen.getByRole('button', { name: 'Looks right' }));
+
+        //  still waiting on the server, so the profile has already moved up
+        expect(screen.queryByRole('heading', { name: 'Check your details' })).toBeNull();
+
+        finish();
+        await tick();
+
+        expect(screen.getByRole('heading', { name: 'Check your details' })).toBeTruthy();
     });
 
     it('does not ask anyone else to check their details', () => {
