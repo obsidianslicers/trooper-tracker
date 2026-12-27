@@ -24,9 +24,7 @@ Used for local development and testing only:
 | `brianium/paratest` | Runs PHPUnit in several processes at once, so `php artisan test --parallel` runs the suite in about a sixth of the time. |
 | `fakerphp/faker` | A library for generating fake data. Essential for populating the database with test data (database seeding) for development and automated testing. |
 | `laravel/boost` | A Laravel package that provides performance optimizations and pre-compilation for production deployments. |
-| `laravel/pail` | A command-line tool for tailing Laravel application logs in real-time with helpful filtering and formatting capabilities. |
 | `laravel/pint` | An opinionated PHP code style fixer built on top of PHP-CS-Fixer. Maintains consistent coding style across the project following Laravel conventions. |
-| `laravel/sail` | A command-line interface for managing Laravel's default Docker development environment, simplifying local development setup. |
 | `mockery/mockery` | A mock object framework used in unit tests. Allows creation of test doubles (mocks) to isolate code during testing. |
 | `nunomaduro/collision` | Provides beautiful and detailed error reporting for command-line PHP applications, improving the debugging experience during development. |
 | `phpunit/phpunit` | The standard testing framework for PHP. Used to write and run unit, feature, and integration tests for the application. |
@@ -39,7 +37,7 @@ Used for local development and testing only:
 The `composer.json` file also contains several scripts to automate common tasks:
 
 *   **`setup`**: A convenient script to set up the project for a new developer. It installs Composer and NPM dependencies, creates the `.env` file, generates an application key, and runs database migrations.
-*   **`dev`**: Starts all the necessary services for local development concurrently: the PHP server, the queue worker, the log trailer (`pail`), and the Vite asset bundler.
+*   **`dev`**: Starts all the necessary services for local development concurrently: the PHP server, the queue worker and the Vite asset bundler.
 *   **`test`**: Runs the application's automated test suite using PHPUnit.
 
 For more details on other scripts, refer to the `scripts` section in the `composer.json` file.
