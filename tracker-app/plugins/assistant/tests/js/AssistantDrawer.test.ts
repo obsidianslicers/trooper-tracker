@@ -38,12 +38,24 @@ describe('AssistantDrawer', () => {
         const { container } = render(AssistantDrawer, { ...props, http: vi.fn() });
         const drawer = container.querySelector('#assistant-drawer') as HTMLElement;
 
-        expect(drawer.classList.contains('show')).toBe(false);
+        expect(drawer.classList.contains('open')).toBe(false);
         await fireEvent.click(openButton());
-        expect(drawer.classList.contains('show')).toBe(true);
+        expect(drawer.classList.contains('open')).toBe(true);
 
         await fireEvent.keyDown(document, { key: 'Escape' });
-        expect(drawer.classList.contains('show')).toBe(false);
+        expect(drawer.classList.contains('open')).toBe(false);
+    });
+
+    it('leaves no backdrop behind when opened before the page finished loading', async () => {
+        await import('bootstrap');
+        const { container } = render(AssistantDrawer, { ...props, http: vi.fn() });
+
+        await fireEvent.click(openButton());
+        window.dispatchEvent(new Event('load'));
+        await fireEvent.click(container.querySelector('.btn-close') as HTMLElement);
+
+        expect(document.querySelectorAll('.offcanvas-backdrop')).toHaveLength(0);
+        expect(document.body.style.overflow).toBe('');
     });
 
     it('says when Ask can look up the member\'s own records', () => {
