@@ -100,7 +100,7 @@
 <div
     id="assistant-drawer"
     class="offcanvas offcanvas-end assistant-drawer"
-    class:show={vm.is_open}
+    class:open={vm.is_open}
     role="dialog"
     aria-modal="true"
     aria-labelledby="assistant-title"
@@ -210,6 +210,14 @@
 <style>
     .assistant-drawer {
         --bs-offcanvas-width: 420px;
+    }
+
+    /* Open with our own class, not Bootstrap's .show: on window load Bootstrap takes over any
+       .offcanvas.show it finds and adds a backdrop of its own, which then stays behind after
+       the drawer closes (when Ask was opened before the page finished loading). */
+    .assistant-drawer.open {
+        transform: none;
+        visibility: visible;
     }
 
     /* Darkly's X is already white (btn-close-white would invert it to black), but at 40%
