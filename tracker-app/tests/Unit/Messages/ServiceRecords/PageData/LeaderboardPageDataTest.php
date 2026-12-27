@@ -63,6 +63,22 @@ class LeaderboardPageDataTest extends TestCase
         $fake->assertCalled(GetLeaderboardMetrics::class, times: 1);
     }
 
+    public function test_handle_counts_each_period_and_club_once_an_hour(): void
+    {
+        $fake = $this->fakeMessages([GetLeaderboardMetrics::class => $this->metrics()]);
+
+        (new LeaderboardPageData)->handle()['operatives']();
+        (new LeaderboardPageData)->handle()['operatives']();
+        $fake->assertCalled(GetLeaderboardMetrics::class, times: 1);
+
+        (new LeaderboardPageData(days: '90'))->handle()['operatives']();
+        $fake->assertCalled(GetLeaderboardMetrics::class, times: 2);
+
+        $this->travel(LeaderboardPageData::CACHE_SECONDS + 1)->seconds();
+        (new LeaderboardPageData)->handle()['operatives']();
+        $fake->assertCalled(GetLeaderboardMetrics::class, times: 3);
+    }
+
     public function test_handle_lists_costumes_but_not_the_handler(): void
     {
         $this->fakeMessages([GetLeaderboardMetrics::class => $this->metrics()]);

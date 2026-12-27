@@ -18,6 +18,7 @@ use App\Models\Organization;
 use Hyperdrive\Message;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * The leaderboard (service-records/Leaderboard): who trooped most, over a period and in a club,
@@ -31,6 +32,9 @@ final class LeaderboardPageData extends Message
     use ResolvesLeaderboardFilters;
 
     public const LIMIT = 30;
+
+    /** The counts only move when troops close, so an hour-old leaderboard is fine. */
+    public const CACHE_SECONDS = 3600;
 
     /** @var array{dominance: Collection, diversity: Collection, operatives: Collection}|null */
     private ?array $metrics = null;
@@ -80,10 +84,16 @@ final class LeaderboardPageData extends Message
      */
     private function metrics(?int $days, ?Organization $organization): array
     {
-        return $this->metrics ??= GetLeaderboardMetrics::call(
-            lookback: $days,
-            organization: $organization,
-            limit: self::LIMIT,
+        $key = 'leaderboard_metrics:'.($days ?? 'all').':'.($organization?->id ?? 'all').':'.self::LIMIT;
+
+        return $this->metrics ??= Cache::remember(
+            $key,
+            self::CACHE_SECONDS,
+            fn (): array => GetLeaderboardMetrics::call(
+                lookback: $days,
+                organization: $organization,
+                limit: self::LIMIT,
+            ),
         );
     }
 

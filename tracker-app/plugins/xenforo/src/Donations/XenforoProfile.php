@@ -6,14 +6,20 @@ namespace TroopTracker\Plugins\Xenforo\Donations;
 
 use App\Models\Trooper;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
 /**
  * One trooper's forum account details, fetched at most once per request so the
  * service record's banners, profile link, donation table and totals share them.
+ *
+ * The forum's answers are also kept for a few minutes: each one is a call to the forum's API
+ * that the service record would otherwise wait for on every view.
  */
 final class XenforoProfile
 {
+    public const CACHE_SECONDS = 600;
+
     /**
      * @var array<int, ?int>
      */
@@ -63,8 +69,10 @@ final class XenforoProfile
             return [];
         }
 
-        return $this->upgrade_history[$user_id]
-            ??= $this->xenforo->get_user_upgrade_history($user_id) ?? [];
+        return $this->upgrade_history[$user_id] ??= $this->remember(
+            "xenforo_upgrade_history:{$user_id}",
+            fn (): ?array => $this->xenforo->get_user_upgrade_history($user_id),
+        ) ?? [];
     }
 
     /**
@@ -81,7 +89,10 @@ final class XenforoProfile
             return collect();
         }
 
-        $group_data = $this->xenforo->get_user_groups($user_id);
+        $group_data = $this->remember(
+            "xenforo_user_groups:{$user_id}",
+            fn (): ?array => $this->xenforo->get_user_groups($user_id),
+        );
 
         return collect($group_data['userGroups'] ?? [])
             ->filter(fn (mixed $group): bool => is_array($group) && !empty($group['bannerText']))
@@ -98,5 +109,30 @@ final class XenforoProfile
                 strtolower($group['title'])
             ))
             ->values();
+    }
+
+    /**
+     * A failed call (null) isn't kept, so the forum coming back shows on the next view.
+     *
+     * @param  callable(): ?array<mixed>  $fetch
+     * @return array<mixed>|null
+     */
+    private function remember(string $key, callable $fetch): ?array
+    {
+        $cached = Cache::get($key);
+
+        if (is_array($cached))
+        {
+            return $cached;
+        }
+
+        $fresh = $fetch();
+
+        if ($fresh !== null)
+        {
+            Cache::put($key, $fresh, self::CACHE_SECONDS);
+        }
+
+        return $fresh;
     }
 }
