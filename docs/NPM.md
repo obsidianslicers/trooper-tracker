@@ -24,12 +24,10 @@ Used during development, testing and the build only:
 |---|---|
 | `@playwright/test` | Browser tests in `tests/e2e`. |
 | `@sveltejs/vite-plugin-svelte` | Compiles Svelte components in Vite. |
-| `@tailwindcss/vite`, `tailwindcss` | Tailwind CSS integration for the build. |
 | `@testing-library/svelte`, `jsdom`, `vitest` | Front-end unit tests in `tests/js`. |
 | `@tsconfig/svelte`, `svelte-check` | TypeScript settings and the type check (`npm run check`). |
 | `@types/bootstrap`, `@types/sortablejs` | Types for the TypeScript code. |
-| `axios` | HTTP client, set up as `window.axios` in `resources/js/bootstrap.js`. |
-| `concurrently` | Runs several scripts in parallel during development. |
+| `concurrently` | Runs the server, queue worker and Vite together for `composer dev`. |
 | `laravel-vite-plugin` | Laravel's Vite integration: entry points, HMR and the build manifest. |
 | `sass` | Compiles `resources/css/app.scss`. |
 | `vite` | Dev server and production build. |

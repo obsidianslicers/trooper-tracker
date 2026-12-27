@@ -72,7 +72,7 @@ export default defineConfig({
                             return 'vendor-editor';
                         }
                         // 3. Standalone Utilities (No Bootstrap dependencies)
-                        if (id.includes('axios') || id.includes('ziggy-js')) {
+                        if (id.includes('ziggy-js')) {
                             return 'vendor-core-utils';
                         }
                         if (id.includes('vanilla-calendar-pro') || id.includes('sortablejs')) {
