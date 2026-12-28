@@ -22,7 +22,6 @@
         "concurrently": "^9.0.1",
         "jsdom": "^29.1.1",
         "laravel-vite-plugin": "^2.0.0",
-        "sass": "^1.94.2",
         "svelte-check": "^4.7.6",
         "typescript": "^6.0.3",
         "vite": "^7.0.7",

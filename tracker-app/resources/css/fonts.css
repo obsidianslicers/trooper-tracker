@@ -1,0 +1,14 @@
+/* --- GOOGLE FONTS --- */
+
+/* Theme headings (see theme.css) */
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap'); /* Stormtrooper: Rigid Stencil */
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap'); /* Rebel: Scrappy Graffiti */
+@import url('https://fonts.googleapis.com/css2?family=Metal+Mania&display=swap'); /* Sith: Jagged Gothic */
+@import url('https://fonts.googleapis.com/css2?family=Russo+One&display=swap'); /* Bounty Hunter: Heavy Industrial */
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap'); /* Clone: Sleek Galactic Tech */
+
+/* Navbar & UI Interface Font (Narrow Technical) */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap');
+
+/* The event calendar (app.css .event-calendar) */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');

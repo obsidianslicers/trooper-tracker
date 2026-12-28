@@ -166,10 +166,14 @@ In addition to Commands and Queries (see Hyperdrive Messages above), page-facing
 
 ### Styling
 
-Style with CSS classes first: Bootstrap's own, then the shared ones in `resources/css/app.scss`
+Style with CSS classes first: Bootstrap's own, then the shared ones in `resources/css/app.css`
 (e.g. `btn-secondary-action`). Only when no class fits, customise in the Svelte component's own
-`<style>` block (or in `app.scss` for Blade). No inline `style=`, and no utility classes used to
+`<style>` block (or in `app.css` for Blade). No inline `style=`, and no utility classes used to
 undo what a class already sets.
+
+The CSS is plain CSS, no preprocessor. Each theme sets its colours in one block at the top of
+`resources/css/theme.css`, and the rules below it read them as variables. Nesting is fine: `vite build`
+flattens it for older browsers.
 
 Buttons look the same everywhere, on Blade and Svelte pages:
 

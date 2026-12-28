@@ -1,0 +1,539 @@
+/* --- 1. THEMES ---
+   Each theme sets its colours here; the rules in section 2 read them. The lighter and darker
+   shades are worked out ahead of time (noted on each), so every browser shows the same colours.
+   If you change a colour, also update the shades worked out from it (HSL lightness):
+     --bs-primary:  --tt-primary-hover (-10%), and the stroke colour in --tt-select-arrow
+     --bs-body-bg:  --bs-tertiary-bg (+5%), --tt-navbar-bg (+3%), --tt-table-striped-bg (+2%)
+     --tt-card-bg:  --tt-card-cap-bg (+5%) */
+:is(body, div).theme-stormtrooper {
+    --bs-primary: #ffffff;
+    --bs-secondary: #444444;
+    --bs-success: #28a745;
+    --bs-warning: #ffc107;
+    --bs-danger: #dc3545;
+    --bs-info: #17a2b8;
+    --bs-body-bg: #050505;
+    --bs-body-color: #ffffff;
+    --bs-border-color: #ffffff;
+    --bs-tertiary-bg: #121212; /* body background, 5% lighter */
+    --bs-headings-font-family: "Black Ops One", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    --bs-heading-color: #ffffff;
+    --bs-input-bg: #1a1a1a;
+    --tt-primary-hover: #e6e6e6; /* primary, 10% darker */
+    --tt-navbar-bg: #0d0d0d; /* body background, 3% lighter */
+    --tt-main-content-bg: #111111;
+    --tt-card-bg: #000000;
+    --tt-card-cap-bg: #0d0d0d; /* card background, 5% lighter */
+    --tt-table-striped-bg: #0a0a0a; /* body background, 2% lighter */
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:is(body, div).theme-rebel {
+    --bs-primary: #ff9900;
+    --bs-secondary: #5c6b5e;
+    --bs-success: #2ecc71;
+    --bs-warning: #f1c40f;
+    --bs-danger: #e74c3c;
+    --bs-info: #3498db;
+    --bs-body-bg: #0d0f0d;
+    --bs-body-color: #c5d6c7;
+    --bs-border-color: #3e4d42;
+    --bs-tertiary-bg: #191d19;
+    --bs-headings-font-family: "Permanent Marker", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    --bs-heading-color: #ff9900;
+    --bs-input-bg: #1f2620;
+    --tt-primary-hover: #cc7a00;
+    --tt-navbar-bg: #141714;
+    --tt-main-content-bg: #161a17;
+    --tt-card-bg: #1b211c;
+    --tt-card-cap-bg: #262f28;
+    --tt-table-striped-bg: #121412;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ff9900' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:is(body, div).theme-sith {
+    --bs-primary: #ff0000;
+    --bs-secondary: #4d0000;
+    --bs-success: #800000;
+    --bs-warning: #ff4500;
+    --bs-danger: #ff0000;
+    --bs-info: #4b0082;
+    --bs-body-bg: #0a0000;
+    --bs-body-color: #ffcccc;
+    --bs-border-color: #800000;
+    --bs-tertiary-bg: #240000;
+    --bs-headings-font-family: "Metal Mania", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    --bs-heading-color: #ff0000;
+    --bs-input-bg: #300000;
+    --tt-primary-hover: #cc0000;
+    --tt-navbar-bg: #190000;
+    --tt-main-content-bg: #1a0000;
+    --tt-card-bg: #250000;
+    --tt-card-cap-bg: #3f0000;
+    --tt-table-striped-bg: #140000;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ff0000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:is(body, div).theme-bountyhunter {
+    --bs-primary: #d1b066;
+    --bs-secondary: #6d8f6f;
+    --bs-success: #5c7e5e;
+    --bs-warning: #e67e22;
+    --bs-danger: #c0392b;
+    --bs-info: #7f8c8d;
+    --bs-body-bg: #141311;
+    --bs-body-color: #e0d7c5;
+    --bs-border-color: #5d5448;
+    --bs-tertiary-bg: #22201d;
+    --bs-headings-font-family: "Russo One", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    --bs-heading-color: #d1b066;
+    --bs-input-bg: #2e2b28;
+    --tt-primary-hover: #c59c3f;
+    --tt-navbar-bg: #1c1b18;
+    --tt-main-content-bg: #1f1d1a;
+    --tt-card-bg: #262421;
+    --tt-card-cap-bg: #34312d;
+    --tt-table-striped-bg: #1a1816;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23d1b066' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+:is(body, div).theme-clone {
+    --bs-primary: #00d1ff;
+    --bs-secondary: #0088cc;
+    --bs-success: #1abc9c;
+    --bs-warning: #f39c12;
+    --bs-danger: #c0392b;
+    --bs-info: #2980b9;
+    --bs-body-bg: #02060c;
+    --bs-body-color: #bde0ff;
+    --bs-border-color: #005580;
+    --bs-tertiary-bg: #061122;
+    --bs-headings-font-family: "Audiowide", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    --bs-heading-color: #00d1ff;
+    --bs-input-bg: #12243d;
+    --tt-primary-hover: #00a7cc;
+    --tt-navbar-bg: #040d19;
+    --tt-main-content-bg: #081220;
+    --tt-card-bg: #0c1a2e;
+    --tt-card-cap-bg: #112542;
+    --tt-table-striped-bg: #030a15;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2300d1ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* --- 2. THEMED RULES ---
+   Under body.theme-*, so they outrank Darkly's own. Every theme's primary is bright (white,
+   orange, red, gold, cyan): white text on it is 1.8 to 4:1, black 5.3:1 or more, so text on a
+   primary fill is black. */
+:is(body, div):is(.theme-stormtrooper, .theme-rebel, .theme-sith, .theme-bountyhunter, .theme-clone) {
+    --tt-on-primary: #000;
+
+    /* --- Typography --- */
+    --bs-navbar-font-family: "Rajdhani", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+
+    /* --- Forms / Inputs & Selects --- */
+    --bs-input-color: var(--bs-body-color);
+    --bs-input-border-color: var(--bs-border-color);
+    --bs-input-focus-border-color: var(--bs-primary);
+
+    /* --- Modals --- */
+    --bs-modal-bg: var(--tt-card-bg);
+    --bs-modal-color: var(--bs-body-color);
+    --bs-modal-border-color: var(--bs-border-color);
+    --bs-modal-header-border-color: var(--bs-border-color);
+    --bs-modal-footer-border-color: var(--bs-border-color);
+
+    /* --- Dropdowns --- */
+    --bs-dropdown-bg: var(--tt-card-bg);
+    --bs-dropdown-color: var(--bs-body-color);
+    --bs-dropdown-link-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-bg: var(--bs-primary);
+    --bs-dropdown-link-hover-color: var(--tt-on-primary);
+    --bs-dropdown-border-color: var(--bs-border-color);
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .display-1,
+    .site-title {
+        font-family: var(--bs-headings-font-family);
+        color: var(--bs-heading-color);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px color-mix(in srgb, var(--bs-primary) 15%, transparent);
+    }
+
+    .alert {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .alert-heading {
+            color: inherit; /* Forces the heading to use the alert's text color */
+            text-shadow: none; /* Usually looks better inside alerts */
+            opacity: 0.9; /* Optional: gives it a slightly more integrated look */
+        }
+    }
+
+    /* --- Buttons --- */
+    .btn-primary {
+        --bs-btn-bg: var(--bs-primary);
+        --bs-btn-border-color: var(--bs-primary);
+        --bs-btn-color: var(--tt-on-primary);
+        --bs-btn-hover-bg: var(--tt-primary-hover);
+        --bs-btn-hover-border-color: var(--tt-primary-hover);
+        --bs-btn-hover-color: var(--tt-on-primary);
+    }
+
+    /* Darkly's .text-primary is its own blue in every theme, 2.7:1 on these backgrounds */
+    .text-primary {
+        color: var(--bs-primary) !important;
+    }
+
+    /* Darkly's outline-primary keeps its own blue whatever the theme, too dark to read here */
+    .btn-outline-primary {
+        --bs-btn-color: var(--bs-primary);
+        --bs-btn-border-color: var(--bs-primary);
+        --bs-btn-hover-color: var(--tt-on-primary);
+        --bs-btn-hover-bg: var(--bs-primary);
+        --bs-btn-hover-border-color: var(--bs-primary);
+        --bs-btn-active-color: var(--tt-on-primary);
+        --bs-btn-active-bg: var(--bs-primary);
+        --bs-btn-active-border-color: var(--bs-primary);
+        --bs-btn-disabled-color: var(--bs-primary);
+        --bs-btn-disabled-border-color: var(--bs-primary);
+    }
+
+    /* Its outline-secondary and outline-dark are dark grey on these dark backgrounds, which
+       reads as disabled: take the theme's text colour, like .btn-secondary-action. The
+       selected one of a group (.active) is filled, so it still stands out. */
+    .btn-outline-secondary,
+    .btn-outline-dark {
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-border-color: color-mix(in srgb, var(--bs-body-color) 45%, transparent);
+        --bs-btn-hover-color: var(--bs-body-color);
+        --bs-btn-hover-bg: color-mix(in srgb, var(--bs-body-color) 10%, transparent);
+        --bs-btn-hover-border-color: var(--bs-body-color);
+        --bs-btn-active-color: var(--bs-body-bg);
+        --bs-btn-active-bg: var(--bs-body-color);
+        --bs-btn-active-border-color: var(--bs-body-color);
+        --bs-btn-disabled-color: color-mix(in srgb, var(--bs-body-color) 60%, transparent);
+        --bs-btn-disabled-border-color: color-mix(in srgb, var(--bs-body-color) 30%, transparent);
+    }
+
+    /* --- Navbar & UI --- */
+    .navbar {
+        background-color: var(--tt-navbar-bg);
+        border-bottom: 2px solid var(--bs-primary);
+    }
+
+    .nav-link,
+    .navbar-brand,
+    .btn {
+        font-family: var(--bs-navbar-font-family);
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .form-control,
+    .form-select {
+        background-color: var(--bs-input-bg) !important;
+        color: var(--bs-input-color) !important;
+        border-color: var(--bs-input-border-color);
+
+        &:focus {
+            background-color: var(--bs-input-bg) !important;
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 10px color-mix(in srgb, var(--bs-primary) 40%, transparent);
+        }
+    }
+
+    /* Buttons attached to an input share its border */
+    .input-group > .btn-outline-secondary {
+        --bs-btn-border-color: var(--bs-input-border-color);
+        --bs-btn-hover-border-color: var(--bs-input-border-color);
+        --bs-btn-active-border-color: var(--bs-input-border-color);
+    }
+
+    /* Darkly greys floating labels out to the placeholder colour, nearly invisible on these
+       inputs; the theme's text colour at Bootstrap's floated-label opacity reads clearly */
+    .form-floating > label {
+        color: var(--bs-body-color);
+        opacity: 0.65;
+    }
+
+    /* The dropdown arrow in the theme's primary colour */
+    .form-select {
+        background-image: var(--tt-select-arrow);
+    }
+
+    /* --- Alerts --- */
+    .alert-primary {
+        --bs-alert-bg: color-mix(in srgb, var(--bs-primary) 10%, transparent);
+        --bs-alert-border-color: var(--bs-primary);
+        --bs-alert-color: var(--bs-primary);
+    }
+
+    /* --- Cards & Main Content --- */
+    .main-content {
+        background-color: var(--tt-main-content-bg);
+        border: 1px solid var(--bs-border-color);
+        box-shadow: inset 0 0 30px color-mix(in srgb, var(--bs-primary) 3%, transparent);
+        border-radius: 8px;
+        padding: 2rem;
+    }
+
+    .card {
+        --bs-card-bg: var(--tt-card-bg);
+        --bs-card-border-color: var(--bs-border-color);
+        --bs-card-cap-bg: var(--tt-card-cap-bg);
+        color: var(--bs-body-color);
+    }
+
+    /* --- Tables --- */
+    .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--bs-body-color);
+        --bs-table-border-color: var(--bs-border-color);
+        --bs-table-striped-bg: var(--tt-table-striped-bg);
+    }
+
+    /* --- Pagination --- */
+    .pagination {
+        --bs-pagination-bg: var(--tt-card-bg);
+        --bs-pagination-color: var(--bs-primary);
+        --bs-pagination-border-color: var(--bs-border-color);
+        --bs-pagination-active-bg: var(--bs-primary);
+        --bs-pagination-active-color: var(--tt-on-primary);
+        --bs-pagination-hover-bg: color-mix(in srgb, var(--bs-primary) 20%, transparent);
+    }
+}
+
+/* --- Links in running text ---
+   A link inside a sentence is underlined: its colour alone is too close to the muted text around
+   it. Navigation, buttons, badges and card links keep their own look. */
+:is(p, .text-muted, .form-text)
+    a:not(.btn, .nav-link, .dropdown-item, .badge, .card-link, .page-link, .list-group-item, .alert-link) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+/* --- Status colours ---
+   Darkly's success, info and danger fills are too light for its white text (2.4 to 3.8:1), and
+   white on its warning or light fills can't be made readable at all. Deeper fills keep the white
+   text at 4.5:1 or more; warning and light fills get dark text. Text set in these colours
+   (.text-danger, outline buttons) uses a lighter tone, readable on every theme's cards. Darkly
+   reads one --bs-*-rgb for both .bg-* and .text-*, so the text colour is set on its own. */
+body {
+    /* Deeper fills; hover is 6% darker, active 9% darker */
+    --bs-success-rgb: 0, 134, 100;
+    --tt-success-fill: #008664;
+    --tt-success-hover: #00674d;
+    --tt-success-active: #005842;
+    --bs-info-rgb: 33, 124, 185;
+    --tt-info-fill: #217cb9;
+    --tt-info-hover: #1c6b9f;
+    --tt-info-active: #1a6292;
+    --bs-danger-rgb: 192, 57, 43;
+    --tt-danger-fill: #c0392b;
+    --tt-danger-hover: #a73225;
+    --tt-danger-active: #9a2e23;
+
+    /* Text in a status colour */
+    --tt-success-text: #00bc8c;
+    --tt-info-text: #4aa3df;
+    --tt-danger-text: #f27a70;
+    --tt-warning-text: #f39c12;
+
+    /* Text on the warning and light fills */
+    --tt-on-light: #000;
+    --tt-muted-on-light: rgba(0, 0, 0, 0.7);
+
+    /* Darkly's muted grey (#888) is 3.6:1 on the lighter cards, and .text-secondary is its
+       button grey (#444), 2.2:1 on black */
+    .text-muted,
+    .text-secondary,
+    .form-text {
+        color: #9a9a9a !important;
+    }
+
+    .btn-success {
+        --bs-btn-bg: var(--tt-success-fill);
+        --bs-btn-border-color: var(--tt-success-fill);
+        --bs-btn-hover-bg: var(--tt-success-hover);
+        --bs-btn-hover-border-color: var(--tt-success-hover);
+        --bs-btn-active-bg: var(--tt-success-active);
+        --bs-btn-active-border-color: var(--tt-success-active);
+        --bs-btn-disabled-bg: var(--tt-success-fill);
+        --bs-btn-disabled-border-color: var(--tt-success-fill);
+    }
+
+    .text-bg-success {
+        background-color: rgba(var(--bs-success-rgb), var(--bs-bg-opacity, 1)) !important;
+    }
+
+    .alert-success {
+        background-color: var(--tt-success-fill);
+    }
+
+    .btn-outline-success {
+        --bs-btn-hover-bg: var(--tt-success-fill);
+        --bs-btn-hover-border-color: var(--tt-success-fill);
+        --bs-btn-active-bg: var(--tt-success-fill);
+        --bs-btn-active-border-color: var(--tt-success-fill);
+    }
+
+    .btn-info {
+        --bs-btn-bg: var(--tt-info-fill);
+        --bs-btn-border-color: var(--tt-info-fill);
+        --bs-btn-hover-bg: var(--tt-info-hover);
+        --bs-btn-hover-border-color: var(--tt-info-hover);
+        --bs-btn-active-bg: var(--tt-info-active);
+        --bs-btn-active-border-color: var(--tt-info-active);
+        --bs-btn-disabled-bg: var(--tt-info-fill);
+        --bs-btn-disabled-border-color: var(--tt-info-fill);
+    }
+
+    .text-bg-info {
+        background-color: rgba(var(--bs-info-rgb), var(--bs-bg-opacity, 1)) !important;
+    }
+
+    .alert-info {
+        background-color: var(--tt-info-fill);
+    }
+
+    .btn-outline-info {
+        --bs-btn-hover-bg: var(--tt-info-fill);
+        --bs-btn-hover-border-color: var(--tt-info-fill);
+        --bs-btn-active-bg: var(--tt-info-fill);
+        --bs-btn-active-border-color: var(--tt-info-fill);
+    }
+
+    .btn-danger {
+        --bs-btn-bg: var(--tt-danger-fill);
+        --bs-btn-border-color: var(--tt-danger-fill);
+        --bs-btn-hover-bg: var(--tt-danger-hover);
+        --bs-btn-hover-border-color: var(--tt-danger-hover);
+        --bs-btn-active-bg: var(--tt-danger-active);
+        --bs-btn-active-border-color: var(--tt-danger-active);
+        --bs-btn-disabled-bg: var(--tt-danger-fill);
+        --bs-btn-disabled-border-color: var(--tt-danger-fill);
+    }
+
+    .text-bg-danger {
+        background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity, 1)) !important;
+    }
+
+    .alert-danger {
+        background-color: var(--tt-danger-fill);
+    }
+
+    .btn-outline-danger {
+        --bs-btn-hover-bg: var(--tt-danger-fill);
+        --bs-btn-hover-border-color: var(--tt-danger-fill);
+        --bs-btn-active-bg: var(--tt-danger-fill);
+        --bs-btn-active-border-color: var(--tt-danger-fill);
+    }
+
+    /* Warning and light fills: dark text */
+    .btn-warning,
+    .btn-outline-warning,
+    .btn-light,
+    .btn-outline-light {
+        --bs-btn-hover-color: var(--tt-on-light);
+        --bs-btn-active-color: var(--tt-on-light);
+    }
+
+    .btn-warning,
+    .btn-light {
+        --bs-btn-color: var(--tt-on-light);
+        --bs-btn-disabled-color: var(--tt-on-light);
+    }
+
+    .text-bg-warning,
+    .badge.bg-warning,
+    .text-bg-light,
+    .badge.bg-light {
+        color: var(--tt-on-light) !important;
+    }
+
+    .table-warning,
+    .table-light {
+        --bs-table-color: var(--tt-on-light);
+        --bs-table-striped-color: var(--tt-on-light);
+        --bs-table-active-color: var(--tt-on-light);
+        --bs-table-hover-color: var(--tt-on-light);
+    }
+
+    .bg-warning,
+    .bg-light {
+        --bs-table-color: var(--tt-on-light);
+        color: var(--tt-on-light);
+    }
+
+    :is(.bg-warning, .text-bg-warning, .table-warning, .bg-light, .text-bg-light, .table-light) .text-muted {
+        color: var(--tt-muted-on-light) !important;
+    }
+
+    /* a dark card header that asks for white text keeps it for its title too (the theme's heading
+       colour, Sith red, is 3.3:1 there) */
+    .card-header.bg-dark.text-white :is(h1, h2, h3, h4, h5, h6) {
+        color: inherit;
+    }
+
+    .alert-warning {
+        color: var(--tt-on-light);
+
+        .text-muted {
+            color: var(--tt-muted-on-light) !important;
+        }
+    }
+
+    .text-success {
+        color: var(--tt-success-text) !important;
+    }
+
+    .text-info {
+        color: var(--tt-info-text) !important;
+    }
+
+    .text-danger {
+        color: var(--tt-danger-text) !important;
+    }
+
+    .text-warning {
+        color: var(--tt-warning-text) !important;
+    }
+
+    .btn-outline-success {
+        --bs-btn-color: var(--tt-success-text);
+        --bs-btn-border-color: var(--tt-success-text);
+        --bs-btn-disabled-color: var(--tt-success-text);
+        --bs-btn-disabled-border-color: var(--tt-success-text);
+    }
+
+    .btn-outline-info {
+        --bs-btn-color: var(--tt-info-text);
+        --bs-btn-border-color: var(--tt-info-text);
+        --bs-btn-disabled-color: var(--tt-info-text);
+        --bs-btn-disabled-border-color: var(--tt-info-text);
+    }
+
+    .btn-outline-danger {
+        --bs-btn-color: var(--tt-danger-text);
+        --bs-btn-border-color: var(--tt-danger-text);
+        --bs-btn-disabled-color: var(--tt-danger-text);
+        --bs-btn-disabled-border-color: var(--tt-danger-text);
+    }
+
+    .btn-outline-warning {
+        --bs-btn-color: var(--tt-warning-text);
+        --bs-btn-border-color: var(--tt-warning-text);
+        --bs-btn-disabled-color: var(--tt-warning-text);
+        --bs-btn-disabled-border-color: var(--tt-warning-text);
+    }
+}
