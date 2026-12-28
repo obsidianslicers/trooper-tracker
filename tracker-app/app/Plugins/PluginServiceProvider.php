@@ -12,6 +12,7 @@ use Hyperdrive\Events\MessageHandled;
 use Hyperdrive\Events\MessageHandling;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -278,7 +279,10 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function addWebMiddleware(string $middleware_class): void
     {
         $this->requireCapability(PluginCapability::MIDDLEWARE);
-        $this->app['router']->pushMiddlewareToGroup(
+
+        // Through the kernel, not the router: the kernel copies its own groups onto the router
+        // when it is built, which in tests can be after the plugins boot
+        $this->app->make(HttpKernel::class)->appendMiddlewareToGroup(
             'web',
             IsolatePluginMiddleware::class.':'.$middleware_class,
         );

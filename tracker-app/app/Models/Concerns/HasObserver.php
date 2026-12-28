@@ -37,7 +37,8 @@ trait HasObserver
 
         if (class_exists($observer_class))
         {
-            static::observe($observer_class);
+            // observe() builds an instance, which Laravel 13 refuses while the model is booting
+            static::whenBooted(fn () => static::observe($observer_class));
         }
         else
         {

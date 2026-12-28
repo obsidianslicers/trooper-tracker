@@ -6,6 +6,7 @@ namespace Tests\Feature\Plugins;
 
 use App\Models\Trooper;
 use App\Plugins\PluginManager;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,7 +54,7 @@ class PluginCapabilitiesTest extends TestCase
             ->atLeast()->once();
         $this->assertNotContains(
             'App\Http\Middleware\IsolatePluginMiddleware:stdClass',
-            $this->app['router']->getMiddlewareGroups()['web'],
+            $this->app->make(HttpKernel::class)->getMiddlewareGroups()['web'],
         );
     }
 
@@ -65,7 +66,7 @@ class PluginCapabilitiesTest extends TestCase
 
         $this->assertContains(
             'App\Http\Middleware\IsolatePluginMiddleware:stdClass',
-            $this->app['router']->getMiddlewareGroups()['web'],
+            $this->app->make(HttpKernel::class)->getMiddlewareGroups()['web'],
         );
     }
 
