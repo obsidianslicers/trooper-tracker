@@ -1,6 +1,10 @@
 /* --- 1. THEMES ---
    Each theme sets its colours here; the rules in section 2 read them. The lighter and darker
-   shades are worked out ahead of time (noted on each), so every browser shows the same colours. */
+   shades are worked out ahead of time (noted on each), so every browser shows the same colours.
+   If you change a colour, also update the shades worked out from it (HSL lightness):
+     --bs-primary:  --tt-primary-hover (-10%), and the stroke colour in --tt-select-arrow
+     --bs-body-bg:  --bs-tertiary-bg (+5%), --tt-navbar-bg (+3%), --tt-table-striped-bg (+2%)
+     --tt-card-bg:  --tt-card-cap-bg (+5%) */
 :is(body, div).theme-stormtrooper {
     --bs-primary: #ffffff;
     --bs-secondary: #444444;
