@@ -29,7 +29,6 @@ Used during development, testing and the build only:
 | `@types/bootstrap`, `@types/sortablejs` | Types for the TypeScript code. |
 | `concurrently` | Runs the server, queue worker and Vite together for `composer dev`. |
 | `laravel-vite-plugin` | Laravel's Vite integration: entry points, HMR and the build manifest. |
-| `sass` | Compiles `resources/css/app.scss`. |
 | `vite` | Dev server and production build. |
 
 ## NPM Scripts
@@ -49,7 +48,8 @@ The following commands are defined in `package.json` and can be run with `npm ru
 
 - **Svelte 5 + Inertia 2 + TypeScript:** every interactive page. See the Svelte section of `CLAUDE.md`.
 - **Blade:** static, server-rendered pages (home, FAQ, email landers, shares) and emails.
-- **Bootstrap 5.2.3:** the look of both, with the shared classes in `resources/css/app.scss`.
+- **Bootstrap 5.2.3:** the look of both, with the shared classes in `resources/css/app.css` and the
+  themes in `resources/css/theme.css`. Plain CSS: `vite build` flattens its nesting for older browsers.
 - **Plain JavaScript (`resources/js`):** the small helpers Blade pages share (toasts, tooltips,
   forms), loaded by `resources/js/app.js`, plus modules the Svelte code imports (date picker,
   request parsers).

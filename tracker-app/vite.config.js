@@ -15,7 +15,7 @@ export default defineConfig({
     plugins: [
         svelte(),
         laravel({
-            input: ['resources/css/app.scss',
+            input: ['resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/fcm-register.js',
                 'resources/js/notification-bell.js',

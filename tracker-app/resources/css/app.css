@@ -1,9 +1,9 @@
-@use 'theme.scss';
-
+@import "./fonts.css";
 @import "easymde/dist/easymde.min.css";
+@import "./theme.css";
 
-// Native date and time fields (date-picker.js on touch devices, and the shift times): the
-// phone's own picker and the field's calendar or clock icon follow the tracker's dark theme.
+/* Native date and time fields (date-picker.js on touch devices, and the shift times): the
+   phone's own picker and the field's calendar or clock icon follow the tracker's dark theme. */
 input[data-picker="native"],
 input[type="time"] {
     color-scheme: dark;
@@ -17,13 +17,13 @@ input[type="time"] {
     cursor: move;
 }
 
-// Static Styles
+/* Static Styles */
 [x-cloak] {
     display: none !important;
 }
 
 .emoji {
-    // the drawn emoji (App\Enums\Emoji) sit in a line of text like a Unicode one would
+    /* the drawn emoji (App\Enums\Emoji) sit in a line of text like a Unicode one would */
     width: 1.3em;
     height: 1.3em;
     vertical-align: -0.3em;
@@ -109,8 +109,8 @@ a:hover {
 
             div.calendar-content {
                 min-height: 125px;
-                //  narrow cells can be narrower than a word ("Thanksgiving"); keep event
-                //  names and holidays inside their own day
+                /* narrow cells can be narrower than a word ("Thanksgiving"); keep event
+                   names and holidays inside their own day */
                 hyphens: auto;
                 overflow-wrap: break-word;
             }
@@ -122,8 +122,8 @@ a:hover {
         }
     }
 
-    //  Phones: seven columns leave about 45px a day, too narrow to read a name, so each
-    //  month becomes a list of the days that have events or holidays ("Thu 26")
+    /* Phones: seven columns leave about 45px a day, too narrow to read a name, so each
+       month becomes a list of the days that have events or holidays ("Thu 26") */
     @media (max-width: 767.98px) {
         thead {
             display: none;
@@ -140,8 +140,8 @@ a:hover {
                 background-color: transparent;
             }
 
-            //  the next month lists these itself; a day with nothing showing is left out
-            //  (x-show hides filtered events with an inline style)
+            /* the next month lists these itself; a day with nothing showing is left out
+               (x-show hides filtered events with an inline style) */
             &.calendar-other-month,
             &:not(:has(.calendar-holiday, .event-card:not([style*="display: none"]))) {
                 display: none;
@@ -162,7 +162,7 @@ a:hover {
     }
 }
 
-// for google maps
+/* for google maps */
 .gm-style-iw-chr button {
     background-color: rgba(0, 0, 0, 0.6) !important;
     border-radius: 25% !important;
@@ -177,7 +177,7 @@ a:hover {
     cursor: help;
 }
 
-// Dashboard Cards
+/* Dashboard Cards */
 .dashboard-cards,
 .event-cards {
     .card {
@@ -196,8 +196,8 @@ a:hover {
     }
 }
 
-//  label/value details in a card (the approval cards): the label column is as wide as its
-//  longest label, so labels never break mid-word, and a narrow box stacks them over the values
+/* label/value details in a card (the approval cards): the label column is as wide as its
+   longest label, so labels never break mid-word, and a narrow box stacks them over the values */
 .details-list-box {
     container-type: inline-size;
 }
@@ -231,7 +231,7 @@ a:hover {
     }
 }
 
-// Type Ahead Search Input
+/* Type Ahead Search Input */
 input.searching {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1em' height='1em' viewBox='0 0 24 24'%3E%3Cpath fill='%236c757d' d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8a8 8 0 0 1-8 8z' opacity='.5'/%3E%3Cpath fill='%236c757d' d='M20 12h2a10 10 0 0 0-10-10v2a8 8 0 0 1 8 8z'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='1s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
     background-repeat: no-repeat;
@@ -248,7 +248,7 @@ input.searching {
 
 
 
-// shift station editor
+/* shift station editor */
 .card-shift-header {
     min-height: 80px !important;
     display: flex !important;
@@ -333,7 +333,7 @@ input.searching {
     padding-bottom: 1px;
 }
 
-// Attendee-facing station summary (event page)
+/* Attendee-facing station summary (event page) */
 .station-summary {
     display: flex;
     flex-wrap: wrap;
@@ -387,8 +387,8 @@ input.searching {
     }
 }
 
-//  a shift (pages/events/inc/shift-container.blade.php): how full it is, then the roster in
-//  sign-up order, numbered, with Sign up after it and the quieter actions as links under that
+/* a shift (pages/events/inc/shift-container.blade.php): how full it is, then the roster in
+   sign-up order, numbered, with Sign up after it and the quieter actions as links under that */
 .shift-header {
     display: flex;
     gap: 0.75rem;
@@ -396,18 +396,18 @@ input.searching {
     margin-bottom: 0.5rem;
 }
 
-//  a shift's roster: one grid, and every row a subgrid of it, so the columns (number, who,
-//  costume, status, Edit) line up from row to row whatever a row's status or costume says
+/* a shift's roster: one grid, and every row a subgrid of it, so the columns (number, who,
+   costume, status, Edit) line up from row to row whatever a row's status or costume says */
 .roster {
     column-gap: 0.75rem;
     display: grid;
-    //  who and costume as wide as their widest entry (capped), the spare room before the status,
-    //  which never gets narrower than what it shows (Made It / Missed It), or it runs into Edit
+    /* who and costume as wide as their widest entry (capped), the spare room before the status,
+       which never gets narrower than what it shows (Made It / Missed It), or it runs into Edit */
     grid-template-columns: minmax(1.25rem, auto) fit-content(40%) fit-content(40%) minmax(min-content, 1fr) fit-content(16rem);
     margin-bottom: 0.5rem;
 }
 
-//  the Sign up area, and Sign Up above a long roster, sit inside the roster grid, across it
+/* the Sign up area, and Sign Up above a long roster, sit inside the roster grid, across it */
 .roster > .shift-signup-actions,
 .roster > .shift-signup-jump {
     grid-column: 1 / -1;
@@ -425,7 +425,7 @@ input.searching {
     text-transform: uppercase;
 }
 
-//  the Edit area opens under the row, in place
+/* the Edit area opens under the row, in place */
 .roster-row {
     border-bottom: 1px solid var(--bs-border-color-translucent);
     display: grid;
@@ -453,7 +453,7 @@ input.searching {
     text-align: end;
 }
 
-//  wider screens: as much room after who and after the costume as before the status
+/* wider screens: as much room after who and after the costume as before the status */
 @media (min-width: 576px) {
     .roster-row__who,
     .roster-row__costume {
@@ -466,14 +466,14 @@ input.searching {
     padding: 0.75rem 0 0.25rem;
 }
 
-//  the viewer's own row
+/* the viewer's own row */
 .roster-row--mine {
     background: color-mix(in srgb, var(--bs-success) 8%, transparent);
     border-radius: var(--bs-border-radius);
 }
 
-//  phones: number, who and status on the first line, Edit under the status, and the costume
-//  across the full width under them (the status column would otherwise squeeze it)
+/* phones: number, who and status on the first line, Edit under the status, and the costume
+   across the full width under them (the status column would otherwise squeeze it) */
 @media (max-width: 575.98px) {
     .roster {
         grid-template-columns: minmax(1.25rem, auto) minmax(0, 1fr) fit-content(45%);
@@ -523,13 +523,13 @@ input.searching {
     }
 }
 
-//  a secondary action: an outline button, quieter than the filled main action (Sign Up, Confirm) by
-//  its colours only, but plainly a button, since it does something rather than go somewhere. Font,
-//  case and size are every button's (the theme's `body.theme-* .btn`, and Bootstrap's btn-sm /
-//  btn-lg). Meant for use site-wide; comes after the theme to win.
+/* a secondary action: an outline button, quieter than the filled main action (Sign Up, Confirm) by
+   its colours only, but plainly a button, since it does something rather than go somewhere. Font,
+   case and size are every button's (the theme's `body.theme-* .btn`, and Bootstrap's btn-sm /
+   btn-lg). Meant for use site-wide; comes after the theme to win. */
 html body .btn.btn-secondary-action {
-    //  the theme's outline-secondary is dark grey on dark, which reads as disabled; these come from
-    //  the theme's own text colours, so they hold in every theme
+    /* the theme's outline-secondary is dark grey on dark, which reads as disabled; these come from
+       the theme's own text colours, so they hold in every theme */
     --bs-btn-color: var(--bs-body-color);
     --bs-btn-border-color: color-mix(in srgb, var(--bs-body-color) 45%, transparent);
     --bs-btn-hover-color: var(--bs-body-color);
@@ -541,8 +541,8 @@ html body .btn.btn-secondary-action {
     white-space: nowrap;
 }
 
-//  the shift's link-style actions read as links, not as the theme's uppercase buttons (:is()
-//  takes the id's weight, enough to beat the theme's button rule)
+/* the shift's link-style actions read as links, not as the theme's uppercase buttons (:is()
+   takes the id's weight, enough to beat the theme's button rule) */
 :is(#mission-roster, #mission-roster ~ *) {
     .btn-link {
         font-weight: 400;
@@ -564,7 +564,7 @@ html body .btn.btn-secondary-action {
     justify-content: flex-end;
 }
 
-//  the backup costume: a link beside Going/Tentative until they want one, then the picker
+/* the backup costume: a link beside Going/Tentative until they want one, then the picker */
 .shift-signup__backup {
     align-items: center;
     display: flex;
@@ -576,8 +576,8 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  phones stack the form, so the wrapper's 12rem basis would become a 12rem height; the link stays
-//  a plain left-aligned link rather than a full-width button
+/* phones stack the form, so the wrapper's 12rem basis would become a 12rem height; the link stays
+   a plain left-aligned link rather than a full-width button */
 @media (max-width: 575.98px) {
     .shift-signup-primary .shift-signup__backup {
         flex: none;
@@ -608,8 +608,8 @@ html body .btn.btn-secondary-action {
     gap: 0.5rem;
 }
 
-//  wider screens (where the CSV link shows): the buttons sit on the right, the shift's CSV link on
-//  the left; phones keep the buttons in order from the left
+/* wider screens (where the CSV link shows): the buttons sit on the right, the shift's CSV link on
+   the left; phones keep the buttons in order from the left */
 @media (min-width: 768px) {
     .shift-links__row {
         justify-content: flex-end;
@@ -636,8 +636,8 @@ html body .btn.btn-secondary-action {
     justify-content: flex-end;
 }
 
-//  the Sign Up form's choices (costume, plans) and Confirm, once Sign up is pressed (and the
-//  sign-up tour's example box, pages/events/inc/signup-tour.blade.php)
+/* the Sign Up form's choices (costume, plans) and Confirm, once Sign up is pressed (and the
+   sign-up tour's example box, pages/events/inc/signup-tour.blade.php) */
 .shift-signup-primary--form,
 .my-shift-signup {
     background: color-mix(in srgb, var(--bs-success) 7%, var(--bs-card-bg));
@@ -648,7 +648,7 @@ html body .btn.btn-secondary-action {
     scroll-margin-top: 5rem;
 }
 
-//  title on its own line, then costume, plans and Sign Up in one row (phones stack them)
+/* title on its own line, then costume, plans and Sign Up in one row (phones stack them) */
 .shift-signup-primary--form {
     flex-wrap: wrap;
 }
@@ -670,7 +670,7 @@ html body .btn.btn-secondary-action {
             flex: 0 0 9rem;
         }
 
-        //  Confirm on the pickers' line, the backup costume on its own line under them
+        /* Confirm on the pickers' line, the backup costume on its own line under them */
         .shift-signup__confirm {
             flex: none;
             flex-wrap: nowrap;
@@ -693,21 +693,21 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  phones: toasts sit along the bottom, so lift them over the "Your sign-up" bar
+/* phones: toasts sit along the bottom, so lift them over the "Your sign-up" bar */
 @media (max-width: 575.98px) {
     body:has(.my-signup-bar) .tt-toasts {
         margin-bottom: calc(3rem + env(safe-area-inset-bottom));
     }
 }
 
-//  "You're bringing", under "Your sign-up": the friends and guests they added, then the Add buttons
+/* "You're bringing", under "Your sign-up": the friends and guests they added, then the Add buttons */
 .my-shift-bringing {
     border-top: 1px solid color-mix(in srgb, var(--bs-success) 30%, var(--bs-border-color));
     margin-top: 0.75rem;
     padding-top: 0.75rem;
 }
 
-//  on its own (they aren't on the shift) with nobody added yet: just the Add buttons
+/* on its own (they aren't on the shift) with nobody added yet: just the Add buttons */
 .my-shift-bringing--loose {
     border-top: 0;
     flex-basis: 100%;
@@ -735,8 +735,8 @@ html body .btn.btn-secondary-action {
     scroll-margin-top: 5rem;
 }
 
-//  "Your sign-up" near the top of the event page (pages/events/inc/my-signup-summary.blade.php):
-//  one grid for every shift, each row a subgrid, so the columns line up from one shift to the next
+/* "Your sign-up" near the top of the event page (pages/events/inc/my-signup-summary.blade.php):
+   one grid for every shift, each row a subgrid, so the columns line up from one shift to the next */
 .my-signup-summary__list {
     column-gap: 1rem;
     display: grid;
@@ -756,8 +756,8 @@ html body .btn.btn-secondary-action {
     white-space: nowrap;
 }
 
-//  phones: the status and Change on one line, the costume across the whole width under them,
-//  and the shift's times (on events with more than one) above it all
+/* phones: the status and Change on one line, the costume across the whole width under them,
+   and the shift's times (on events with more than one) above it all */
 @media (max-width: 575.98px) {
     .my-signup-summary__status {
         grid-column: 1;
@@ -790,7 +790,7 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  wider screens: one line per shift, the times first on events with more than one
+/* wider screens: one line per shift, the times first on events with more than one */
 @media (min-width: 576px) {
     .my-signup-summary__list--shifts {
         grid-template-columns: auto auto minmax(0, 1fr) auto;
@@ -802,7 +802,7 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  "Your sign-up" on phones: a bar along the bottom (pages/events/inc/my-signup-summary.blade.php)
+/* "Your sign-up" on phones: a bar along the bottom (pages/events/inc/my-signup-summary.blade.php) */
 .my-signup-bar {
     align-items: center;
     background: var(--bs-body-bg);
@@ -819,20 +819,20 @@ html body .btn.btn-secondary-action {
     z-index: 1030;
 }
 
-//  room under the page for the bar, so it never covers the footer at the end of the page
+/* room under the page for the bar, so it never covers the footer at the end of the page */
 @media (max-width: 767.98px) {
     body:has(.my-signup-bar) {
         padding-bottom: calc(4rem + env(safe-area-inset-bottom));
     }
 }
 
-//  toasts (ToastMessages.svelte) float over the page: Bootstrap's see-through toast background let
-//  the text underneath show through the alert
+/* toasts (ToastMessages.svelte) float over the page: Bootstrap's see-through toast background let
+   the text underneath show through the alert */
 .toast {
     --bs-toast-bg: var(--bs-body-bg);
 }
 
-//  ToastMessages.svelte: along the bottom on phones, top right from sm up
+/* ToastMessages.svelte: along the bottom on phones, top right from sm up */
 .tt-toasts {
     bottom: 0;
     left: 50%;
@@ -875,7 +875,7 @@ html body .btn.btn-secondary-action {
     width: 100%;
 }
 
-//  Add a Friend, step 2: a full-width box like the Sign Up form, with the friend's costume and Sign Up in one row
+/* Add a Friend, step 2: a full-width box like the Sign Up form, with the friend's costume and Sign Up in one row */
 .shift-signup-secondary--confirming {
     background: color-mix(in srgb, var(--bs-info) 7%, var(--bs-card-bg));
     border: 1px solid color-mix(in srgb, var(--bs-info) 30%, var(--bs-border-color));
@@ -1054,7 +1054,7 @@ html body .btn.btn-secondary-action {
     font-size: 0.875rem;
 }
 
-//  for the comments on event display page
+/* for the comments on event display page */
 @keyframes terminal-glitch {
 
     0%,
@@ -1063,7 +1063,7 @@ html body .btn.btn-secondary-action {
         transform: translateX(0);
     }
 
-    // A sudden sharp dip and shift
+    /* A sudden sharp dip and shift */
     7% {
         opacity: 0.3;
         transform: translateX(-1px);
@@ -1083,7 +1083,7 @@ html body .btn.btn-secondary-action {
         opacity: 1;
     }
 
-    // A quick double-blink halfway through
+    /* A quick double-blink halfway through */
     48% {
         opacity: 1;
     }
@@ -1106,21 +1106,21 @@ html body .btn.btn-secondary-action {
 
 .terminal-green {
     color: #00ff41 !important;
-    text-shadow: 0 0 8px rgba(0, 255, 65, 0.6); // Slightly heavier glow
-    // 3 seconds is fast enough to see it often, slow enough to be atmospheric
+    text-shadow: 0 0 8px rgba(0, 255, 65, 0.6); /* Slightly heavier glow */
+    /* 3 seconds is fast enough to see it often, slow enough to be atmospheric */
     /*animation: terminal-glitch 3s infinite step-end;*/
 }
 
 .scanlines-overlay {
     position: relative;
-    background: #111; // Even darker background for better green contrast
+    background: #111; /* Even darker background for better green contrast */
 
     &::after {
         content: " ";
         display: block;
         position: absolute;
         inset: 0;
-        // Sharper scanlines
+        /* Sharper scanlines */
         background: linear-gradient(rgba(18, 16, 16, 0) 50%,
                 rgba(0, 0, 0, 0.25) 50%);
         background-size: 100% 4px;
@@ -1132,10 +1132,10 @@ html body .btn.btn-secondary-action {
 .mission-brief-container {
     transition: max-height 0.5s ease-in-out, background-color 0.3s ease;
     padding: 15px;
-    // a long link or other unbroken text wraps instead of running off the clipped edge on a phone
+    /* a long link or other unbroken text wraps instead of running off the clipped edge on a phone */
     overflow-wrap: anywhere;
 
-    // Markdown tables have no classes; block display lets a wide one scroll on a phone
+    /* Markdown tables have no classes; block display lets a wide one scroll on a phone */
     table {
         display: block;
         max-width: 100%;
@@ -1151,7 +1151,7 @@ html body .btn.btn-secondary-action {
     }
 }
 
-// List groups
+/* List groups */
 .list-group {
     --bs-list-group-bg: var(--bs-card-bg);
     --bs-list-group-border-color: var(--bs-border-color);
@@ -1166,14 +1166,14 @@ html body .btn.btn-secondary-action {
     box-shadow: inset 3px 0 0 var(--bs-primary);
 }
 
-//  events that don't count toward troop totals (<x-not-counted>); white on dark so the
-//  pill reads on every theme and header colour, and never looks like a status color
+/* events that don't count toward troop totals (<x-not-counted>); white on dark so the
+   pill reads on every theme and header colour, and never looks like a status color */
 .not-counted-pill {
     background-color: rgba(0, 0, 0, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.75);
     color: #fff;
     white-space: nowrap;
-    //  the same pill inside headings and card titles, whatever font the theme gives them
+    /* the same pill inside headings and card titles, whatever font the theme gives them */
     font-family: var(--bs-body-font-family);
     font-size: 0.75rem;
     font-weight: 600;
@@ -1186,9 +1186,9 @@ html body .btn.btn-secondary-action {
     color: var(--bs-info);
 }
 
-//  not Bootstrap's .alert-info: the themes paint that solid, which hides the icon
-//  (.same-day-notice: "one troop per day" on the event page and its shifts)
-//  (.face-character-notice: someone else is already the picked costume's character)
+/* not Bootstrap's .alert-info: the themes paint that solid, which hides the icon
+   (.same-day-notice: "one troop per day" on the event page and its shifts)
+   (.face-character-notice: someone else is already the picked costume's character) */
 .not-counted-notice,
 .same-day-notice,
 .face-character-notice {
@@ -1199,7 +1199,7 @@ html body .btn.btn-secondary-action {
     padding: 0.5rem 0.75rem;
 }
 
-//  beside the Sign Up button of a second shift on the same day
+/* beside the Sign Up button of a second shift on the same day */
 .same-day-notice--warning,
 .face-character-notice {
     border-left-color: var(--bs-warning);
@@ -1209,20 +1209,20 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  the navbar search box
+/* the navbar search box */
 .navbar-search .form-control {
     min-width: 180px;
 }
 
-//  links in the top menu's dropdowns are nav-links, which the collapsed (phone) menu gives no
-//  side padding, so their icons sat on the menu's left border: pad them like dropdown items
+/* links in the top menu's dropdowns are nav-links, which the collapsed (phone) menu gives no
+   side padding, so their icons sat on the menu's left border: pad them like dropdown items */
 .navbar-nav .dropdown-menu .nav-link {
     padding-inline: var(--bs-dropdown-item-padding-x);
 }
 
-//  the top menu once it's laid out in one row: the search box gives up its width first, then
-//  links that still don't fit (long translations, plugin links) wrap instead of running off
-//  the right edge
+/* the top menu once it's laid out in one row: the search box gives up its width first, then
+   links that still don't fit (long translations, plugin links) wrap instead of running off
+   the right edge */
 @media (min-width: 992px) {
     .navbar-search {
         flex-shrink: 100;
@@ -1245,7 +1245,7 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  the bell's dropdown in the navbar; scrolls once it outgrows the screen
+/* the bell's dropdown in the navbar; scrolls once it outgrows the screen */
 .notifications-menu {
     width: 24rem;
     max-width: calc(100vw - 2rem);
@@ -1253,12 +1253,12 @@ html body .btn.btn-secondary-action {
     overflow-y: auto;
 }
 
-//  "Made It" and "Missed It" under a troop in the bell: half the width each
+/* "Made It" and "Missed It" under a troop in the bell: half the width each */
 .troop-answers .btn {
     flex: 1 1 0;
 }
 
-//  on the notifications page they sit to the right of the troop once there's room
+/* on the notifications page they sit to the right of the troop once there's room */
 @media (min-width: 768px) {
     .troop-to-confirm-row {
         display: flex;
@@ -1281,13 +1281,13 @@ html body .btn.btn-secondary-action {
     }
 }
 
-//  the event page's sign-up tour (pages/events/inc/signup-tour.blade.php)
+/* the event page's sign-up tour (pages/events/inc/signup-tour.blade.php) */
 .signup-tour-example {
     border-style: dashed;
 }
 
-//  absolute in page coordinates, so the browser scrolls it with the content; the shadow dims
-//  everything around the hole however far the page scrolls
+/* absolute in page coordinates, so the browser scrolls it with the content; the shadow dims
+   everything around the hole however far the page scrolls */
 .signup-tour-spotlight {
     position: absolute;
     z-index: 1075;
@@ -1305,7 +1305,7 @@ html body .btn.btn-secondary-action {
     box-shadow: 0 0 0 100000px rgba(0, 0, 0, .6);
 }
 
-//  along the bottom on phones, bottom right from tablets up
+/* along the bottom on phones, bottom right from tablets up */
 .signup-tour-card {
     position: fixed;
     z-index: 1080;
@@ -1328,8 +1328,8 @@ img.forum-smiley {
     vertical-align: middle;
 }
 
-// an accordion card's title stretches over its whole header to open it; the copy-link button
-// sits above that
+/* an accordion card's title stretches over its whole header to open it; the copy-link button
+   sits above that */
 .faq-copy-link {
     position: relative;
     z-index: 2;

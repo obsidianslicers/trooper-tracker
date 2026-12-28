@@ -13,7 +13,7 @@
     }
 </script>
 
-<!-- One container: top right on wider screens, along the bottom on phones (app.scss .tt-toasts) -->
+<!-- One container: top right on wider screens, along the bottom on phones (app.css .tt-toasts) -->
 <div class="toast-container tt-toasts position-fixed p-3" aria-live="polite" aria-atomic="false">
     {#each toastState.all as message (message.id)}
         <div
