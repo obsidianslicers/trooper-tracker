@@ -1,3 +1,5 @@
+/* Bootstrap, Bootswatch's Darkly theme: the same 5.3 version as the bootstrap JavaScript package */
+@import "bootswatch/dist/darkly/bootstrap.min.css";
 @import "./fonts.css";
 @import "easymde/dist/easymde.min.css";
 @import "./theme.css";

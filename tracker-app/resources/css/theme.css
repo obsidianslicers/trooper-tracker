@@ -1,3 +1,9 @@
+/* Darkly 5.3 is built in Bootstrap's light colour mode, so it no longer asks the browser for dark
+   scrollbars, checkboxes and pickers. */
+:root {
+    color-scheme: dark;
+}
+
 /* --- 1. THEMES ---
    Each theme sets its colours here; the rules in section 2 read them. The lighter and darker
    shades are worked out ahead of time (noted on each), so every browser shows the same colours. */
@@ -12,6 +18,7 @@
     --bs-body-color: #ffffff;
     --bs-border-color: #ffffff;
     --bs-tertiary-bg: #121212; /* body background, 5% lighter */
+    --bs-tertiary-bg-rgb: 18, 18, 18;
     --bs-headings-font-family: "Black Ops One", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
     --bs-heading-color: #ffffff;
     --bs-input-bg: #1a1a1a;
@@ -35,6 +42,7 @@
     --bs-body-color: #c5d6c7;
     --bs-border-color: #3e4d42;
     --bs-tertiary-bg: #191d19;
+    --bs-tertiary-bg-rgb: 25, 29, 25;
     --bs-headings-font-family: "Permanent Marker", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
     --bs-heading-color: #ff9900;
     --bs-input-bg: #1f2620;
@@ -58,6 +66,7 @@
     --bs-body-color: #ffcccc;
     --bs-border-color: #800000;
     --bs-tertiary-bg: #240000;
+    --bs-tertiary-bg-rgb: 36, 0, 0;
     --bs-headings-font-family: "Metal Mania", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
     --bs-heading-color: #ff0000;
     --bs-input-bg: #300000;
@@ -81,6 +90,7 @@
     --bs-body-color: #e0d7c5;
     --bs-border-color: #5d5448;
     --bs-tertiary-bg: #22201d;
+    --bs-tertiary-bg-rgb: 34, 32, 29;
     --bs-headings-font-family: "Russo One", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
     --bs-heading-color: #d1b066;
     --bs-input-bg: #2e2b28;
@@ -104,6 +114,7 @@
     --bs-body-color: #bde0ff;
     --bs-border-color: #005580;
     --bs-tertiary-bg: #061122;
+    --bs-tertiary-bg-rgb: 6, 17, 34;
     --bs-headings-font-family: "Audiowide", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
     --bs-heading-color: #00d1ff;
     --bs-input-bg: #12243d;
@@ -145,6 +156,9 @@
     --bs-dropdown-link-hover-bg: var(--bs-primary);
     --bs-dropdown-link-hover-color: var(--tt-on-primary);
     --bs-dropdown-border-color: var(--bs-border-color);
+
+    /* --- Bootstrap 5.3 colours Darkly leaves light (each theme also sets --bs-tertiary-bg-rgb) --- */
+    --bs-secondary-bg-subtle: var(--bs-tertiary-bg);
 
     h1,
     h2,
@@ -256,10 +270,32 @@
     }
 
     /* Darkly greys floating labels out to the placeholder colour, nearly invisible on these
-       inputs; the theme's text colour at Bootstrap's floated-label opacity reads clearly */
-    .form-floating > label {
+       inputs; the theme's text colour at Bootstrap's floated-label opacity reads clearly. The
+       second selector outranks Bootstrap's own colour for a floated label. */
+    .form-floating > label,
+    .form-floating > :is(.form-control, .form-select) ~ label {
         color: var(--bs-body-color);
         opacity: 0.65;
+    }
+
+    /* The strip behind a floated textarea label, which hides text scrolled under it: Darkly's is
+       white, the colour of its own inputs */
+    .form-floating > textarea:is(:focus, :not(:placeholder-shown), :disabled) ~ label::after {
+        background-color: var(--bs-input-bg);
+    }
+
+    /* Darkly 5.2's grey, where 5.3 uses the page background (darker than the panel around it) */
+    .nav-tabs {
+        --bs-nav-tabs-link-active-bg: #222;
+    }
+
+    .accordion {
+        --bs-accordion-bg: #222;
+    }
+
+    /* Bootstrap 5.3 greys clickable list items (the pickers' results) to its secondary text colour */
+    .list-group {
+        --bs-list-group-action-color: var(--bs-body-color);
     }
 
     /* The dropdown arrow in the theme's primary colour */
@@ -349,8 +385,8 @@ body {
     --tt-on-light: #000;
     --tt-muted-on-light: rgba(0, 0, 0, 0.7);
 
-    /* Darkly's muted grey (#888) is 3.6:1 on the lighter cards, and .text-secondary is its
-       button grey (#444), 2.2:1 on black */
+    /* One readable grey for muted text: Darkly's .text-secondary is its button grey (#444), 2.2:1
+       on black, and its muted grey was 3.6:1 on the lighter cards */
     .text-muted,
     .text-secondary,
     .form-text {

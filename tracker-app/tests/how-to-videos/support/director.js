@@ -160,7 +160,7 @@ class Director {
 }
 
 // Where the CDN can't be reached (a locked-down container), VIDEO_CDN_DIR serves cdnjs files
-// from npm copies: <dir>/bootswatch-5.2.3/package and <dir>/fortawesome-fontawesome-free-6.2.0/package.
+// from an npm copy: <dir>/fortawesome-fontawesome-free-6.2.0/package. Bootstrap is in the app's own CSS.
 async function serveCdnLocally(context) {
     const dir = process.env.VIDEO_CDN_DIR;
     if (!dir) {
@@ -168,9 +168,7 @@ async function serveCdnLocally(context) {
     }
     await context.route('https://cdnjs.cloudflare.com/**', (route) => {
         const url = new URL(route.request().url()).pathname;
-        const file = url
-            .replace('/ajax/libs/bootswatch/5.2.3/', `${dir}/bootswatch-5.2.3/package/dist/`)
-            .replace('/ajax/libs/font-awesome/6.2.0/', `${dir}/fortawesome-fontawesome-free-6.2.0/package/`);
+        const file = url.replace('/ajax/libs/font-awesome/6.2.0/', `${dir}/fortawesome-fontawesome-free-6.2.0/package/`);
         return file.startsWith(dir) ? route.fulfill({ path: file }) : route.abort();
     });
 }
