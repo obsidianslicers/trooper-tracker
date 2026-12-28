@@ -23,6 +23,7 @@
         "jsdom": "^29.1.1",
         "laravel-vite-plugin": "^2.0.0",
         "svelte-check": "^4.7.6",
+        "typescript": "^6.0.3",
         "vite": "^7.0.7",
         "vitest": "^5.0.5"
     },
