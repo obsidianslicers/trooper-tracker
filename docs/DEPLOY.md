@@ -84,8 +84,8 @@ sudo mv composer.phar /usr/local/bin/composer
 
 # Install Node.js (via nvm recommended)
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 18
-nvm use 18
+nvm install 24
+nvm alias default 24   # deploy.sh loads nvm and uses its default
 ```
 
 ### 2. Database Setup

@@ -6,10 +6,10 @@
 #         Reading code through a bind mount is what makes tests slow on Docker Desktop.
 #   e2e   test + Playwright's Chromium and a built front end.
 #
-# Same versions as CI (.github/workflows/tests.yml): PHP 8.5, Node 22. Debian trixie, because
+# Same versions as CI (.github/workflows/tests.yml): PHP 8.5, Node 24. Debian trixie, because
 # the app uses SQLite functions such as CONCAT() that need SQLite 3.44+ (bookworm has 3.40).
 
-FROM node:22-trixie-slim AS node
+FROM node:24-trixie-slim AS node
 
 FROM php:8.5-cli-trixie AS base
 
