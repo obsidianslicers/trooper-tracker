@@ -31,4 +31,5 @@ google-credentials.json
 /tests/e2e/.auth
 /playwright-report
 /test-results
+/test-output.txt
 /storage/how-to-videos
