@@ -24,5 +24,5 @@ Staff > FAQ), or ship them in a migration like
 - `support/director.js`: the cursor, typing pace, captions and the MP4 conversion.
 - `support/server.js`: seeds and serves the two trackers.
 - `support/photos.js`: stand-in photos for the upload video.
-- `VIDEO_CDN_DIR`: only for machines that can't reach cdnjs; serves Bootstrap and Font Awesome
-  from npm copies instead (see `support/director.js`).
+- `VIDEO_CDN_DIR`: only for machines that can't reach cdnjs; serves Font Awesome
+  from an npm copy instead (see `support/director.js`).

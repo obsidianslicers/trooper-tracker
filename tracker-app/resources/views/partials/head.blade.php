@@ -15,8 +15,6 @@
       type="image/x-icon">
 <link rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" />
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/bootswatch/5.2.3/darkly/bootstrap.min.css" />
 @vite(['resources/css/app.css'])
 @pluginPageSlot('page.head')
 @if(config('services.google.maps_browser_key'))
