@@ -238,7 +238,8 @@ to make a new event from it (pick the host, name and new start). The edit page h
 - Shifts: add shifts (date, start and end) and stations with their capacity; drag stations to
   order them. Changes save as they are made. Shifts change only while the event is active. Two
   shifts can't start at the same time; change one start time.
-- Charity: per shift, hours, direct and indirect dollars, and notes.
+- Charity: per shift, hours, direct and indirect dollars, and notes. A note at the top of the tab
+  explains what goes in Direct $ and what goes in Indirect $.
 - Roster: add a trooper to a shift (Find a Trooper, costume, club, station), remove someone, or
   change the club credited. Only command staff of the hosting club can change the roster.
 - Administrative Uploads and Mission Review: upload or delete the event's instructional photos
