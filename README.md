@@ -18,8 +18,8 @@ Currently Used By:
 
 ## TL;DR for Collaborators
 
-- Troop Tracker is a Laravel 12 application platform for Star Wars costuming clubs, focused on trooper profiles, event/troop coordination, organization hierarchy, notices, and approvals.
-- Backend is a Laravel 12 application built around organized domain features, role-based access control, and structured event/member workflows.
+- Troop Tracker is a Laravel 13 application platform for Star Wars costuming clubs, focused on trooper profiles, event/troop coordination, organization hierarchy, notices, and approvals.
+- Backend is a Laravel 13 application built around organized domain features, role-based access control, and structured event/member workflows.
 - Frontend migration has moved every interactive screen from Blade/HTMX/Alpine to Inertia + Svelte 5; new interactive work should follow the Svelte architecture.
 - Backend domain operations use single-file Hyperdrive Messages in `app/Messages/` (Commands, Queries, PageData). See [Hyperdrive Message Architecture](tracker-app/packages/hyperdrive/README.md) for details.
 - Authentication supports email/password and Google, plus login providers added by plugins (XenForo); all new accounts go through pending/admin approval.
@@ -137,7 +137,7 @@ Enable, disable or uninstall them under **Command Staff > Plugins** or with `php
 ## Tech Stack
 
 - **PHP 8.x+** with strict types and scalar type hints
-- **Laravel 12.x**, with the app's own email/password login and Socialite for Google and plugin login providers
+- **Laravel 13.x**, with the app's own email/password login and Socialite for Google and plugin login providers
 - **Database**: MySQL (production), SQLite (testing)
 - **Frontend target**: Inertia 2 + Svelte 5 + TypeScript + Bootstrap 5.2x
 - **Static pages**: Blade templates
