@@ -150,7 +150,9 @@ are turned on or off on My account, Notifications tab.
 
 ## service_record
 The member's own service record. The summary shows troops, mission hours, rank (rank names follow
-their Theme), position, charity raised (direct and indirect funds) and achievements. If shifts
+their Theme), position, charity raised (direct and indirect funds; direct is money donated
+because we appeared or raised by our own fundraising, indirect is money an event would most
+likely have raised without us) and achievements. If shifts
 need confirming it says so, with "Made It" and "Missed It" buttons. Tabs: Upcoming (shifts they
 are signed up for), History (past shifts with the costume worn and the club credited; switch
 between table and card view), Awards, Costumes, Photos (photos they are tagged in; tag themselves
@@ -238,8 +240,11 @@ to make a new event from it (pick the host, name and new start). The edit page h
 - Shifts: add shifts (date, start and end) and stations with their capacity; drag stations to
   order them. Changes save as they are made. Shifts change only while the event is active. Two
   shifts can't start at the same time; change one start time.
-- Charity: per shift, hours, direct and indirect dollars, and notes. A note at the top of the tab
-  explains what goes in Direct $ and what goes in Indirect $.
+- Charity: per shift, hours, direct and indirect dollars, and notes. The note at the top of the
+  tab says what goes where. Direct $: money donated because we appeared, or raised by our own
+  fundraising (a donation for our appearance at a birthday party, a Blast-a-Trooper booth, our own
+  team at a charity walk). Indirect $: money the event raised that it would most likely have
+  raised without us, such as a charity walk where we only did photo ops.
 - Roster: add a trooper to a shift (Find a Trooper, costume, club, station), remove someone, or
   change the club credited. Only command staff of the hosting club can change the roster.
 - Administrative Uploads and Mission Review: upload or delete the event's instructional photos
