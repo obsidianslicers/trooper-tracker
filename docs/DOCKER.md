@@ -3,7 +3,7 @@
 An optional way to run Troop Tracker without installing PHP, Composer, Node or MySQL. The files
 are `tracker-app/Dockerfile`, `tracker-app/compose.yaml` and `tracker-app/docker/`. Run the commands
 below from `tracker-app/`. They need Docker with Compose v2 (Docker Desktop, or Docker Engine on
-Linux). The versions match CI: PHP 8.5, Node 22, MySQL 8.0.
+Linux). The versions match CI: PHP 8.5, Node 24, MySQL 8.0.
 
 ## Develop
 
