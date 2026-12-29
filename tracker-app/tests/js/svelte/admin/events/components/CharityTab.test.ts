@@ -28,8 +28,8 @@ const shift = (id: number): EventShiftCharity => ({
     charity_notes: '',
 });
 
-const DIRECT = 'Money we raised ourselves as a fundraiser, such as our own donation collection.';
-const INDIRECT = 'Money someone else donated in our name, such as a library\'s donation for our appearance.';
+const DIRECT = 'Money donated because we appeared, or raised by our own fundraising: a donation for our appearance at a birthday party, a Blast-a-Trooper booth, or our own team at a charity walk.';
+const INDIRECT = 'Money the event raised that it would most likely have raised without us, such as a charity walk where we only did photo ops.';
 
 describe('CharityTab', () => {
     it('explains direct and indirect funds once, for every shift\'s inputs', () => {
@@ -43,7 +43,7 @@ describe('CharityTab', () => {
         for (const input of inputs) {
             const help = document.getElementById(input.getAttribute('aria-describedby') ?? '');
             expect(help?.textContent).toContain(DIRECT);
-            expect(help?.textContent).toContain('Don\'t enter money the event itself raised');
+            expect(help?.textContent).toContain(INDIRECT);
         }
     });
 
