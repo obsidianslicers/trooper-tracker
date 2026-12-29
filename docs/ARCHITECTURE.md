@@ -301,7 +301,7 @@ php artisan view:cache
 
 ### Production Requirements
 
-- PHP 8.2 or higher
+- PHP 8.4 or higher
 - MySQL 8.0 or higher
 - Composer 2.x
 - Node.js 18.x or higher (for asset compilation)

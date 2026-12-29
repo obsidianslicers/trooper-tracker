@@ -65,7 +65,7 @@ All domain language, models, factories, and tests must reflect this Star Wars co
 
 ## Tech Stack
 
-- **Laravel:** 12.x (latest features enabled)
+- **Laravel:** 13.x (latest features enabled)
 - **PHP:** 8+ (strict types, scalar type hints required)
 - **Database:** MySQL with auto-generated base models
 - **Frontend:** Inertia 2 + Svelte 5 + TypeScript, Blade for static pages, Bootstrap 5.2x

@@ -29,7 +29,7 @@ the user asks otherwise.
 
 | Layer | Technology |
 |-------|------------|
-| Backend | PHP 8.2+, Laravel |
+| Backend | PHP 8.4+, Laravel |
 | Database | MySQL 8.0+; SQLite in-memory for tests |
 | Frontend | Blade templates, Alpine 3.x, HTMX 2.x, Bootstrap 5.2x |
 | Build | Vite, npm |

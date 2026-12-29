@@ -8,7 +8,7 @@ Production deployment instructions for Troop Tracker.
 
 ### Minimum Specs
 
-- **PHP:** 8.2 or higher
+- **PHP:** 8.4 or higher
 - **Database:** MySQL 8.0 or higher
 - **Web Server:** Apache 2.4+ or Nginx 1.18+
 - **Node.js:** 18.x or higher (for asset compilation)
@@ -38,7 +38,7 @@ Event photo uploads are validated by the app up to `TRACKER_IMAGE_MAX_UPLOAD_KB`
 (50MB per image by default, enough for full-resolution 48-200MP phone photos), but PHP's own
 defaults (`upload_max_filesize=2M`, `post_max_size=8M`) are smaller than that and
 will silently reject files before the app ever sees them, regardless of the
-`client_max_body_size` set in nginx below. Set these in `/etc/php/8.2/fpm/php.ini`
+`client_max_body_size` set in nginx below. Set these in `/etc/php/8.4/fpm/php.ini`
 to match or exceed the app's limit, then restart PHP-FPM:
 
 ```ini
@@ -55,7 +55,7 @@ GD holds the whole decoded photo in PHP memory and needs several GB for a
 200MP photo.
 
 ```bash
-sudo systemctl restart php8.2-fpm
+sudo systemctl restart php8.4-fpm
 ```
 
 The admin **System Check** page has an *Image Uploads* section that reports the
@@ -72,8 +72,8 @@ and whether `memory_limit` is enough for large photos when using the GD driver.
 sudo apt update && sudo apt upgrade -y
 
 # Install PHP and required extensions
-sudo apt install php8.2 php8.2-fpm php8.2-cli php8.2-mysql php8.2-mbstring \
-  php8.2-xml php8.2-bcmath php8.2-curl php8.2-gd php8.2-zip php8.2-imagick -y
+sudo apt install php8.4 php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring \
+  php8.4-xml php8.4-bcmath php8.4-curl php8.4-gd php8.4-zip php8.4-imagick -y
 
 # Install MySQL
 sudo apt install mysql-server -y
@@ -351,7 +351,7 @@ server {
 
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
-        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+        fastcgi_pass unix:/var/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -777,7 +777,7 @@ Add to crontab:
 - **Nginx logs:** `/var/log/nginx/troop-tracker-*.log`
 - **Apache logs:** `/var/log/apache2/troop-tracker-*.log`
 - **Queue logs:** `/var/log/troop-tracker-queue.log`
-- **PHP-FPM logs:** `/var/log/php8.2-fpm.log`
+- **PHP-FPM logs:** `/var/log/php8.4-fpm.log`
 
 ### Log Rotation
 
@@ -814,7 +814,7 @@ Create `/etc/logrotate.d/troop-tracker`:
 
 ### OPcache Configuration
 
-Edit `/etc/php/8.2/fpm/php.ini`:
+Edit `/etc/php/8.4/fpm/php.ini`:
 
 ```ini
 opcache.enable=1
@@ -827,7 +827,7 @@ opcache.fast_shutdown=1
 
 ### PHP-FPM Tuning
 
-Edit `/etc/php/8.2/fpm/pool.d/www.conf`:
+Edit `/etc/php/8.4/fpm/pool.d/www.conf`:
 
 ```ini
 pm = dynamic
@@ -840,7 +840,7 @@ pm.max_requests = 500
 
 Restart PHP-FPM:
 ```bash
-sudo systemctl restart php8.2-fpm
+sudo systemctl restart php8.4-fpm
 ```
 
 ## Troubleshooting
@@ -950,7 +950,7 @@ curl https://your-domain.com/up
 ```bash
 # Check all services
 sudo systemctl status nginx
-sudo systemctl status php8.2-fpm
+sudo systemctl status php8.4-fpm
 sudo systemctl status mysql
 sudo systemctl status troop-tracker-queue
 
@@ -966,7 +966,7 @@ sudo mysqladmin -p status
 
 ## Additional Resources
 
-- [Laravel Deployment Documentation](https://laravel.com/docs/12.x/deployment)
+- [Laravel Deployment Documentation](https://laravel.com/docs/13.x/deployment)
 - [Laravel Forge](https://forge.laravel.com) - Automated deployment service
 - [Laravel Envoyer](https://envoyer.io) - Zero-downtime deployment
 - [Coding Conventions](CODING_CONVENTIONS.md) - Project coding standards
