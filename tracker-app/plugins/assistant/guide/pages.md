@@ -150,9 +150,12 @@ are turned on or off on My account, Notifications tab.
 
 ## service_record
 The member's own service record. The summary shows troops, mission hours, rank (rank names follow
-their Theme), position, charity raised (direct and indirect funds) and achievements. Troop
-milestones show as a rack of ribbons per club: the colors say which club, the stripes and stars how
-many troops. Point at or tap a ribbon to see its award name and troop count. If shifts need confirming it says so, with "Made It" and "Missed It" buttons. Tabs: Upcoming (shifts they
+their Theme), position, charity raised (direct and indirect funds; direct is raised through our
+own fundraising or donated in recognition of our appearance, indirect is raised by a charitable
+event we attended or supported, such as a charity walk) and achievements. Troop milestones show as
+a rack of ribbons per club: the colors say which club, the stripes and stars how many troops. Point
+at or tap a ribbon to see its award name and troop count. If shifts need confirming it says so,
+with "Made It" and "Missed It" buttons. Tabs: Upcoming (shifts they
 are signed up for), History (past shifts with the costume worn and the club credited; switch
 between table and card view), Awards, Costumes, Photos (photos they are tagged in; tag themselves
 by opening a photo's event and pressing "Tag me") and Support (their donations to the garrison).
@@ -241,7 +244,12 @@ to make a new event from it (pick the host, name and new start). The edit page h
 - Shifts: add shifts (date, start and end) and stations with their capacity; drag stations to
   order them. Changes save as they are made. Shifts change only while the event is active. Two
   shifts can't start at the same time; change one start time.
-- Charity: per shift, hours, direct and indirect dollars, and notes.
+- Charity: per shift, hours, direct and indirect dollars, and notes. The note at the top of the
+  tab says what goes where. Direct $: funds raised through our own fundraising efforts or donated
+  specifically in recognition of our appearance. Indirect $: funds raised by a charitable event
+  that our organization attended or supported, such as a charity walk or benefit. Only confirmed
+  amounts are reported, never repeated across shifts, and direct funds are not entered again as
+  indirect.
 - Roster: add a trooper to a shift (Find a Trooper, costume, club, station), remove someone, or
   change the club credited. Only command staff of the hosting club can change the roster.
 - Administrative Uploads and Mission Review: upload or delete the event's instructional photos
