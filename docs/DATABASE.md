@@ -205,9 +205,9 @@ Events, Awards, and Notices. It uses:
 
 ## Inventory
 
-Discovered migration files: 46
+Discovered migration files: 68
 
-Discovered tables: 41
+Discovered tables: 46
 
 - tt_troopers
 - tt_password_reset_tokens
@@ -252,6 +252,11 @@ Discovered tables: 41
 - tt_notifications
 - tt_faq_sections
 - tt_faq
+- tt_plugins
+- tt_plugin_changes
+- tt_postal_codes
+
+Plugins add their own tables (see [PLUGINS.md](PLUGINS.md#database-tables)); they are not listed here.
 
 ## Table Dictionary
 
@@ -265,11 +270,13 @@ Purpose: Authenticated Trooper accounts and profile state.
 | display_name | varchar(128) | no |  |
 | legal_name | varchar(128) | no |  |
 | phone | varchar(32) | yes |  |
+| home_postal_code | varchar(16) | yes | Starting point for Near me on the events list |
 | email | varchar(256) | no | unique |
 | email_verified_at | timestamp | yes |  |
 | setup_completed_at | datetime | yes | When an imported trooper checked their details on the account page. Set at creation for accounts made here; null means not yet. |
 | password | varchar(256) | no |  |
 | theme | varchar(16) | no | default 'stormtrooper' |
+| locale | varchar(16) | yes | The trooper's language; null uses the site default |
 | membership_status | varchar(16) | no | default MembershipStatus::PENDING->value |
 | membership_role | varchar(16) | no | default MembershipRole::MEMBER->value |
 | notification_frequency | varchar(16) | no | default NotificationFrequency::NEVER->value |
@@ -287,6 +294,10 @@ Purpose: Authenticated Trooper accounts and profile state.
 | updated_at | timestamp | yes | timestamps helper |
 | deleted_at | timestamp | yes | softDeletes helper |
 | deletion_requested_at | timestamp | yes | account deletion request marker |
+| is_untrusted | boolean | no | default false; "do not trust" flag: claimed troop credit waits for moderators |
+| untrusted_reason | varchar(512) | yes |  |
+| untrusted_at | timestamp | yes |  |
+| untrusted_id | bigint unsigned | yes | the trooper who set the flag |
 
 Relationships:
 
@@ -422,6 +433,7 @@ Purpose: Costume catalog.
 | --- | --- | --- | --- |
 | id | bigint unsigned | no | PK, auto increment |
 | name | varchar(128) | no | unique |
+| face_character | varchar(128) | yes | indexed |
 | created_at | timestamp | yes | timestamps helper |
 | updated_at | timestamp | yes | timestamps helper |
 | deleted_at | timestamp | yes | softDeletes helper |
@@ -646,6 +658,10 @@ Purpose: Trooper-owned organization-approved costumes.
 | image_url_lg | varchar(128) | yes |  |
 | image_url_bucket_off | varchar(128) | yes |  |
 | synchronized_at | datetime | yes |  |
+| approved_at | timestamp | yes | indexed; null until an officer approves it (costumes added before the gate were approved) |
+| approved_id | bigint unsigned | yes |  |
+| revoked_at | timestamp | yes | set when an officer revokes it; sticks against club syncs |
+| revoked_id | bigint unsigned | yes |  |
 | created_at | timestamp | yes | timestamps helper |
 | updated_at | timestamp | yes | timestamps helper |
 | deleted_at | timestamp | yes | softDeletes helper |
@@ -723,6 +739,7 @@ Purpose: Event master records.
 | cancel_notifications_sent_at | datetime | yes |  |
 | latitude | decimal(9,6) | yes |  |
 | longitude | decimal(9,6) | yes |  |
+| geocode_failed_at | timestamp | yes | When geocoding the address last failed |
 | shifts_allowed | integer | yes |  |
 | troopers_allowed | integer | yes |  |
 | handlers_allowed | integer | yes |  |
@@ -905,10 +922,12 @@ Purpose: Trooper signups per event shift.
 | trooper_id | bigint unsigned | no | FK -> tt_troopers.id, cascadeOnDelete |
 | organization_id | bigint unsigned | yes | FK -> tt_organizations.id, nullOnDelete |
 | costume_id | bigint unsigned | yes | FK -> tt_costumes.id, cascadeOnDelete |
-| attending_without_costume | boolean | no | default false |
+| is_attending_without_costume | boolean | no | default false |
 | costume_organization_ids | json | yes |  |
 | backup_costume_id | bigint unsigned | yes | FK -> tt_costumes.id, cascadeOnDelete |
 | backup_costume_organization_ids | json | yes |  |
+| requested_organization_ids | json | yes | Clubs a flagged trooper asked credit for |
+| verification_requested_at | timestamp | yes | When that credit went to moderators |
 | added_by_trooper_id | bigint unsigned | yes | FK -> tt_troopers.id, cascadeOnDelete |
 | is_handler | boolean | no | default false |
 | status | varchar(16) | no | default EventTrooperStatus::NONE->value |
@@ -1313,6 +1332,62 @@ Purpose: FAQ items (Q&A and video embeds) grouped under a section.
 Relationships:
 
 - Belongs To: tt_faq_sections
+
+### tt_plugins
+
+Purpose: Each plugin's state: whether it is enabled, its version and its saved settings.
+
+| Column | Type | Nullable | Key / Constraints |
+| --- | --- | --- | --- |
+| id | bigint unsigned | no | PK, auto increment |
+| slug | varchar(64) | no | unique |
+| source | varchar(16) | yes | PluginSource |
+| is_enabled | boolean | no | default false |
+| is_enable_pending | boolean | no | default false; waiting for its packages at the next deploy |
+| status | varchar(16) | yes | PluginStatus |
+| last_error | text | yes |  |
+| checked_at | timestamp | yes |  |
+| installed_version | varchar(32) | yes |  |
+| settings | text | yes | encrypted JSON of the plugin's settings |
+| enabled_at | timestamp | yes |  |
+| created_at | timestamp | yes | timestamps helper |
+| updated_at | timestamp | yes | timestamps helper |
+| created_id | bigint unsigned | yes | trooperstamps helper |
+| updated_id | bigint unsigned | yes | trooperstamps helper |
+| deleted_id | bigint unsigned | yes | trooperstamps helper |
+
+### tt_plugin_changes
+
+Purpose: History of plugin installs, updates, enables, disables and uninstalls.
+
+| Column | Type | Nullable | Key / Constraints |
+| --- | --- | --- | --- |
+| id | bigint unsigned | no | PK, auto increment |
+| slug | varchar(64) | no | indexed |
+| action | varchar(32) | no | PluginChangeAction |
+| from_version | varchar(32) | yes |  |
+| to_version | varchar(32) | yes |  |
+| migrations | json | yes | migrations the change ran |
+| message | text | yes |  |
+| created_at | timestamp | yes | timestamps helper |
+| updated_at | timestamp | yes | timestamps helper |
+| created_id | bigint unsigned | yes | trooperstamps helper |
+| updated_id | bigint unsigned | yes | trooperstamps helper |
+| deleted_id | bigint unsigned | yes | trooperstamps helper |
+
+### tt_postal_codes
+
+Purpose: Postal code coordinates for Near me, imported by `tracker:import-postal-codes`.
+
+| Column | Type | Nullable | Key / Constraints |
+| --- | --- | --- | --- |
+| id | bigint unsigned | no | PK, auto increment |
+| country_code | char(2) | no |  |
+| postal_code | varchar(16) | no | unique with country_code |
+| latitude | decimal(10,7) | no |  |
+| longitude | decimal(10,7) | no |  |
+| created_at | timestamp | yes | timestamps helper |
+| updated_at | timestamp | yes | timestamps helper |
 
 ## Notes on Laravel Helper Expansions
 

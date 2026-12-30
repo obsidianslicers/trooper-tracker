@@ -82,7 +82,7 @@ report and traces when a test fails.
 role is refused what it can't reach, and every key flow is driven end to end. Status: ✅ done,
 🟡 page opens only (flow not driven yet), ⬜ not started.
 
-### Foundation (this PR)
+### Foundation (`auth.spec.js`, `pages.spec.js`, `approvals.spec.js`, `command-staff.spec.js`)
 
 | Area | Status |
 |------|--------|
@@ -233,6 +233,20 @@ The `account` persona (`E2E Account Trooper`) owns these changes.
 | Guest pages (login, sign up, FAQ) at desktop and phone width | ✅ |
 | Member pages and an event page at desktop and phone width | ✅ |
 | Command Staff pages, and every tab of the Command Staff event page | ✅ |
+
+### Other flows
+
+| Area | Spec | Status |
+|------|------|--------|
+| Creating an event: a failed create keeps the form, a pasted request fills it in, Create button on phones | `event-create.spec.js` | ✅ |
+| Troop corrections: a trooper asks for a missing troop, the coordinator or moderators decide | `troop-corrections.spec.js` | ✅ |
+| Notification bell and inbox | `notifications.spec.js` | ✅ |
+| Date pickers with a mouse and on a touch screen | `date-pickers.spec.js` | ✅ |
+| The sign-up tour on the event page | `signup-tour.spec.js` | ✅ |
+| Navbar fits at its narrowest one-row width | `navbar.spec.js` | ✅ |
+| No layout shift while fonts and the footer load | `layout-shift.spec.js` | ✅ |
+| Analytics plugin identifies and forgets the trooper | `plugins-analytics.spec.js` | ✅ |
+| Ask plugin answers and opens the page; FAQ offers Ask | `plugins-assistant.spec.js` | ✅ |
 
 Every area in the original plan is covered. New pages and flows add a row to their area's
 table, or a new section, in the PR that adds them.

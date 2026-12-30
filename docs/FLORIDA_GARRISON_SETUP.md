@@ -523,7 +523,7 @@ Use this order when standing up the Florida Garrison instance:
 
 ## 15. Laravel Queue Worker and SES SMTP on AWS
 
-### 14.1 Set up Laravel queue worker with Supervisor
+### 15.1 Set up Laravel queue worker with Supervisor
 
 1. **Find the PHP binary**
 
@@ -630,7 +630,7 @@ Use this order when standing up the Florida Garrison instance:
     php artisan queue:flush
     ```
 
-### 14.2 Set up the Laravel scheduler cron
+### 15.2 Set up the Laravel scheduler cron
 
 Add this to the `admin` user's crontab (`crontab -e`):
 
@@ -638,7 +638,7 @@ Add this to the `admin` user's crontab (`crontab -e`):
 * * * * * cd /home/admin/trooper-tracker/tracker-app && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
-### 14.3 Common mail setup note for SES SMTP
+### 15.3 Common mail setup note for SES SMTP
 
 Use this in `.env`:
 
@@ -662,7 +662,7 @@ php artisan cache:clear
 php artisan queue:restart
 ```
 
-### 14.4 If Supervisor says "can't find command 'php'"
+### 15.4 If Supervisor says "can't find command 'php'"
 
 That means you must use the full PHP path (from `command -v php`) in the `command` line of the
 Supervisor program:

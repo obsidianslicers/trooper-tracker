@@ -1,8 +1,10 @@
 # XenForo Integration
 
-Troop Tracker supports a full XenForo-backed workflow, not just login.
+Troop Tracker supports a full XenForo-backed workflow, not just login. All of it comes from the
+XenForo plugin (`tracker-app/plugins/xenforo`, see its [README](../tracker-app/plugins/xenforo/README.md)):
+with the plugin off, the tracker runs without a forum.
 
-When XenForo integration is fully configured, Troop Tracker can:
+When the XenForo plugin is enabled and configured, Troop Tracker can:
 
 - authenticate users with XenForo OAuth
 - require XenForo-linked accounts for access
@@ -331,9 +333,14 @@ The key must be able to access:
 
 If your XenForo setup limits API scopes aggressively, confirm the API key can read users and create/update threads and posts in addition to the two custom scopes.
 
-### 4. Configure Troop Tracker environment variables
+### 4. Enable the plugin and enter its settings
 
-Set these in `.env`:
+Enable the plugin under **Command Staff → Plugins** (or `php artisan plugins:enable xenforo`),
+then fill in its **Settings**: forum URL and name, API key and API user, OAuth client ID, secret
+and redirect URL, webhook secret, and **Require a linked forum account**.
+
+Each setting falls back to a `.env` value until it is saved, and enabling the plugin copies the
+`.env` values onto the settings page, so an existing install can keep (or later remove) these:
 
 ```env
 XENFORO_CLIENT_ID=your-xenforo-oauth-client-id
@@ -366,7 +373,7 @@ If your XenForo install differs, override those values in `.env`.
 
 ### 6. Clear Laravel config cache
 
-After changing `.env` values:
+After changing `.env` values (settings saved on the plugin's page need no cache clear):
 
 ```bash
 php artisan config:clear

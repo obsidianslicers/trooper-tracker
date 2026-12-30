@@ -29,7 +29,7 @@ factories and tests:
 |-------|-----------|
 | Backend | PHP 8.4+, Laravel |
 | Database | MySQL 8.0+ (SQLite in-memory for tests) |
-| Frontend | Inertia 2 + Svelte 5 + TypeScript; Blade for static pages; Bootstrap 5.2x |
+| Frontend | Inertia (inertia-laravel 2, @inertiajs/svelte 3) + Svelte 5 + TypeScript; Blade for static pages; Bootstrap 5.3 (Bootswatch Darkly) |
 | Build | Vite, npm |
 | Testing | PHPUnit, Vitest, Playwright |
 | Code quality | Pint (formatting) |
@@ -324,7 +324,7 @@ Controller names follow the same `[Verb][Object][Optional Detail]` rule as Comma
 share the message's name where there is one (`LoginTrooperController` → `LoginTrooper`). Pages
 start with `Show` (one page or thing), `List` (a list), `Download`, or `Search`; a page that is
 the form for a command is `Show[Thing]FormController` (`ShowLoginFormController`,
-`ShowSetupFormController`). Drop `Submit`: the form's POST is named after what it does.
+`ShowRegistrationFormController`). Drop `Submit`: the form's POST is named after what it does.
 
 A controller's form request mirrors its path and name: `Controllers/Events/Commands/UpdateTrooperSignUpController`
 uses `Requests/Events/Commands/UpdateTrooperSignUpRequest`, and its test is
@@ -428,8 +428,8 @@ that extends them (`Trooper extends Base\Trooper`).
 | Jobs | Feature | Queue concerns + orchestration |
 | Console Commands | Feature | Argument parsing + console output |
 | Messages (Commands/Queries/PageData) | Unit | Isolated business logic |
-| Policies | Unit | Authorization logic in isolation |
-| Rules | Unit | Validation logic in isolation |
+| Policies | Feature (`tests/Feature/Policies`) | Authorization logic against real records |
+| Rules | Feature (`tests/Feature/Rules`) | Validation logic against real records |
 | Services | Unit | Isolated, no framework infrastructure |
 | Plugin code (`plugins/<slug>/src`) | `plugins/<slug>/tests` | Runs in the `Plugins` suite; core tests must not depend on a real plugin |
 | Front-end modules (`resources/js`) | Vitest | Plain JS logic such as the request parsers; `tests/js` mirrors `resources/js` |
@@ -474,9 +474,11 @@ Inject via constructor or `__invoke` parameter:
 
 | Service | Methods |
 |---------|---------|
-| `FlashMessageService` | `success()`, `error()`, `warning()`, `info()` |
-| `BreadCrumbService` | `add(string $title, ?string $url)`, `get(): Collection` |
+| `BreadCrumbService` | `add(string $title)`, `addRoute(string $title, string $route, array $parms = [])`, `getCrumbs(): array` |
 | `GeocodingService` | `getLatitudeLongitude(string $query, ?string $country_code = null): ?array` |
+
+Flash messages (toasts) go through the `App\Enums\FlashType` enum, not a service:
+`FlashType::success($text)`, `FlashType::danger($text)`, `FlashType::created($model)`.
 
 ---
 
@@ -593,7 +595,9 @@ Policies live in `app/Policies/` and use `HasTrooperPermissionsTrait`:
 $this->authorize('update', $event);  // Calls EventPolicy::update()
 ```
 
-Available policies: `AwardPolicy`, `EventPolicy`, `NoticePolicy`, `OrganizationPolicy`, `TrooperPolicy`.
+Available policies: `AwardPolicy`, `CostumePolicy`, `EventPolicy`, `EventTypePolicy`,
+`EventUploadPolicy`, `FaqPolicy`, `FaqSectionPolicy`, `NoticePolicy`, `OrganizationPolicy`,
+`TrooperPolicy`, `TrooperRequestPolicy`.
 
 ---
 

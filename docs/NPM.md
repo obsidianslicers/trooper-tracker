@@ -9,6 +9,7 @@ Bundled into the frontend application:
 | Package | Purpose |
 |---|---|
 | `@inertiajs/core`, `@inertiajs/svelte` | Inertia: server-side routing and controllers that render Svelte pages without a separate API. |
+| `@laravel/stream-svelte` | Streams the Ask plugin's answers into its Svelte drawer. |
 | `bootstrap` | The JavaScript components (modals, collapses, tooltips, toasts). |
 | `bootswatch` | Bootstrap's CSS in the Darkly theme, imported at the top of `resources/css/app.css`. Keep its 5.x minor in step with `bootstrap`. |
 | `easymde` | Markdown editor, imported by the Svelte editor component. |
@@ -23,13 +24,15 @@ Used during development, testing and the build only:
 
 | Package | Purpose |
 |---|---|
-| `@playwright/test` | Browser tests in `tests/e2e`. |
+| `@playwright/test` | Browser tests in `tests/e2e`, and the how-to video scripts (`npm run videos`). |
+| `@axe-core/playwright` | Accessibility checks in `tests/e2e/a11y.spec.js`. |
 | `@sveltejs/vite-plugin-svelte` | Compiles Svelte components in Vite. |
 | `@testing-library/svelte`, `jsdom`, `vitest` | Front-end unit tests in `tests/js`. |
 | `@tsconfig/svelte`, `svelte-check` | TypeScript settings and the type check (`npm run check`). |
 | `@types/bootstrap`, `@types/sortablejs` | Types for the TypeScript code. |
 | `concurrently` | Runs the server, queue worker and Vite together for `composer dev`. |
 | `laravel-vite-plugin` | Laravel's Vite integration: entry points, HMR and the build manifest. |
+| `typescript` | The TypeScript compiler used by `svelte-check`. |
 | `vite` | Dev server and production build. |
 
 ## NPM Scripts
@@ -44,10 +47,11 @@ The following commands are defined in `package.json` and can be run with `npm ru
 | `test` | `vitest run` | Runs the front-end unit tests. |
 | `test:e2e` | `playwright test` | Runs the browser tests (needs `npm run build`). |
 | `test:e2e:parallel` | `node tests/e2e/support/parallel.js` | The browser tests, split over several app servers. |
+| `videos` | `playwright test -c playwright.videos.config.js` | Records the FAQ how-to videos. |
 
 ## Frontend Architecture
 
-- **Svelte 5 + Inertia 2 + TypeScript:** every interactive page. See the Svelte section of `CLAUDE.md`.
+- **Svelte 5 + Inertia + TypeScript:** every interactive page. See the Svelte section of `CLAUDE.md`.
 - **Blade:** static, server-rendered pages (home, FAQ, email landers, shares) and emails.
 - **Bootstrap 5.3 (Bootswatch Darkly):** the look of both, with the shared classes in `resources/css/app.css` and the
   themes in `resources/css/theme.css`. Plain CSS: `vite build` flattens its nesting for older browsers.

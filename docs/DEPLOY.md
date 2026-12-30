@@ -8,10 +8,10 @@ Production deployment instructions for Troop Tracker.
 
 ### Minimum Specs
 
-- **PHP:** 8.4 or higher
+- **PHP:** 8.4 or higher (CI and the Florida Garrison run 8.5)
 - **Database:** MySQL 8.0 or higher
 - **Web Server:** Apache 2.4+ or Nginx 1.18+
-- **Node.js:** 18.x or higher (for asset compilation)
+- **Node.js:** 20.19 or higher for Vite 7 (24 recommended, as in CI)
 - **Composer:** 2.x
 - **Memory:** 512MB minimum, 1GB+ recommended
 
@@ -486,29 +486,36 @@ sudo certbot renew --dry-run
 
 Production deploys run [`tracker-app/deploy.sh`](../tracker-app/deploy.sh), triggered by GitHub
 Actions on every push to `main` (see [GitHub Actions Deployment](#github-actions-deployment)).
-The full script is mirrored in [CHEAT_SHEET.md](CHEAT_SHEET.md#deployment-to-production).
+Read the script for the exact steps; this is the outline.
 
-The script runs with `set -euo pipefail`, so any failing step aborts the deploy. In order, it:
+The script runs with `set -Eeuo pipefail`, so any failing step aborts the deploy, and it takes a
+lock (`storage/framework/deploy.lock`) so two deploys never run at once. In order, it:
 
-1. `cd`s into `/home/admin/trooper-tracker/tracker-app` and resolves `php`, `composer`, and `npm`
-   from `PATH` (override with the `PHP`, `COMPOSER`, or `NPM` environment variables)
+1. `cd`s into `/home/admin/trooper-tracker/tracker-app` and finds `php`, `composer`, `node`,
+   `npm` and `git` on `PATH` (loading nvm first), stopping if one is missing
 2. Syncs code with `git fetch --prune origin` + `git reset --hard origin/main` — **any
    uncommitted changes on the server are discarded**. `--prune` drops refs to branches deleted
-   on GitHub, which would otherwise block fetching a new branch that uses one as a prefix
-3. Installs PHP dependencies: `composer install --no-interaction --prefer-dist
-   --optimize-autoloader --no-dev`, plus the packages enabled plugins need through
-   `composer.plugins.json` (see [Plugin packages on deploy](#plugin-packages-on-deploy))
-4. Builds frontend assets with `npm install` + `npm run build`
+   on GitHub, which would otherwise block fetching a new branch that uses one as a prefix.
+   With `--rollback` it checks out the previous good release instead
+3. Installs PHP dependencies, plus the packages enabled plugins need through
+   `composer.plugins.json` (see [Plugin packages on deploy](#plugin-packages-on-deploy)). If no
+   working set of packages installs, or an enabled plugin would stop working, it puts back the
+   release that was running and stops, without ever taking the site down
+4. Builds frontend assets with `npm ci` + `npm run build`
    (`NODE_OPTIONS=--max-old-space-size=2048` to avoid OOM during the build)
-5. Enters maintenance mode: `php artisan down --refresh=15` (failure is ignored)
+5. Enters maintenance mode: `php artisan down --refresh=15`
 6. Clears the `cache`, `route`, `config`, and `view` caches
-7. Runs `php artisan migrate --force`, then `php artisan plugins:reconcile`
+7. Runs `php artisan migrate --force`, then `php artisan plugins:reconcile` (installing packages
+   again if reconciling changed what plugins need)
 8. Writes `APP_VERSION="build-<short-hash>-<yymmdd>"` to `.env` (from the HEAD commit hash and
    commit date), adding the key if it's missing
 9. Rebuilds the `config`, `route`, and `view` caches
 10. Exits maintenance mode: `php artisan up`
 11. Signals queue workers to restart: `php artisan queue:restart`
-12. Records the release for the `/status` page: `php artisan tracker:stamp-deployment <hash>`
+12. Records the release for the `/status` page (`php artisan tracker:stamp-deployment <hash>`)
+13. Imports the postal codes for Near me if they aren't in yet
+    (`php artisan tracker:import-postal-codes --missing`; a failed download only skips them)
+14. Remembers the release, with its plugin packages, as the last good release
 
 Dependencies and assets are built *before* entering maintenance mode, so the app is only offline
 for the cache, migration, and versioning steps.
@@ -524,7 +531,8 @@ chmod +x /home/admin/trooper-tracker/tracker-app/deploy.sh
 
 ### Manual Deployment Steps
 
-If you need to deploy by hand, mirror the script from `tracker-app/`:
+To deploy by hand, run `bash deploy.sh` on the server. If the script itself can't run, these
+are its core steps, from `tracker-app/` (they skip plugin packages and the rollback safety net):
 
 ```bash
 # 1. Sync code (discards local server changes)
@@ -533,7 +541,7 @@ git reset --hard origin/main
 
 # 2. Install dependencies and build assets
 composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
-NODE_OPTIONS="--max-old-space-size=2048" npm install
+NODE_OPTIONS="--max-old-space-size=2048" npm ci
 NODE_OPTIONS="--max-old-space-size=2048" npm run build
 
 # 3. Enter maintenance mode
@@ -573,7 +581,7 @@ Automated deployment from GitHub to the Laravel server on every push to `main`.
 - Composer binary: `/usr/local/bin/composer` (confirm with `command -v composer`)
 - Domain: `tracker.fl501st.com`
 
-> `deploy.sh` resolves `php`, `composer`, and `npm` from `PATH`. Override with the `PHP`, `COMPOSER`, or `NPM` environment variables if they live elsewhere.
+> `deploy.sh` finds `php`, `composer`, `node` and `npm` on `PATH` (after loading nvm), so make sure the SSH user's `PATH` has them.
 
 > **Note:** Deploy keys are disabled by GitHub organization policy. The server uses HTTPS + GitHub PAT for `git pull`. GitHub Actions connects to the server via SSH only.
 

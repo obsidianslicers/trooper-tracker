@@ -23,7 +23,7 @@ Currently Used By:
 - Frontend migration has moved every interactive screen from Blade/HTMX/Alpine to Inertia + Svelte 5; new interactive work should follow the Svelte architecture.
 - Backend domain operations use single-file Hyperdrive Messages in `app/Messages/` (Commands, Queries, PageData). See [Hyperdrive Message Architecture](tracker-app/packages/hyperdrive/README.md) for details.
 - Authentication supports email/password and Google, plus login providers added by plugins (XenForo); all new accounts go through pending/admin approval.
-- Optional integrations (Discord, Google Sheets, HoloNet, Sentry, XenForo) are plugins under `tracker-app/plugins/`; see [Plugins](docs/PLUGINS.md).
+- Optional integrations (Analytics, Ask, Discord, Google Sheets, HoloNet, Sentry, Wrapped, XenForo and more) are plugins under `tracker-app/plugins/`; see [Plugins](docs/PLUGINS.md).
 - Local development basics: install with Composer/NPM, migrate and seed, then run `composer dev` from `tracker-app/`.
 - Contribution gates before PR: tests (`php artisan test --parallel`, `npm test`, and `npm run test:e2e` for page changes), formatting (`composer pint:format`) and translations (`php artisan tracker:report-translations --strict`).
 - Best docs to read first: [CLAUDE.md](CLAUDE.md) (the team's conventions, for people and AI assistants alike), [Architecture](docs/ARCHITECTURE.md), [Coding Conventions](docs/CODING_CONVENTIONS.md), [Project Structure](docs/PROJECT_STRUCTURE.md), and [Database](docs/DATABASE.md).
@@ -109,7 +109,7 @@ Key references:
 
 ## Customizing with Plugins
 
-Troop Tracker is built so a club can fit it to how it operates without changing core code. Plugins live in `tracker-app/plugins/<slug>` (or arrive through Composer, or as a zip uploaded under Command Staff > Plugins), and every plugin stays off until an administrator enables it.
+Troop Tracker is built so a club can fit it to how it operates without changing core code. Plugins live in `tracker-app/plugins/<slug>` (or arrive through Composer, or as a zip uploaded under Command Staff > Plugins), and every plugin stays off until a System Owner enables it.
 
 A plugin can:
 
@@ -124,10 +124,14 @@ Bundled plugins:
 
 | Plugin | What it adds |
 |---|---|
+| [Analytics](tracker-app/plugins/analytics/README.md) | Shows how members use the site through PostHog and/or Microsoft Clarity |
+| [Ask](tracker-app/plugins/assistant/README.md) | An Ask button where members type a question about the tracker and get a short answer from Claude, built from the FAQ |
 | [Discord](tracker-app/plugins/discord/README.md) | Announces each new event in a Discord channel, mentioning the hosting organization's role |
 | [Google Sheets](tracker-app/plugins/google-sheets/README.md) | Lets club synchronizers and member lookups read a club's roster from a Google Sheet |
 | [HoloNet](tracker-app/plugins/holonet/README.md) | Links a trooper's accounts on other garrisons' trackers, so their service record shows every troop |
+| [Of Our Own](tracker-app/plugins/of-our-own/README.md) | A reader for the novel *Of Our Own*, linked from the footer |
 | [Sentry](tracker-app/plugins/sentry/README.md) | Sends server and browser errors to Sentry |
+| [Wrapped](tracker-app/plugins/wrapped/README.md) | A yearly, Star Wars themed recap of each trooper's year as story slides |
 | [XenForo](tracker-app/plugins/xenforo/README.md) | Forum login, user sync, a forum thread per event with its replies, forum notifications, forum groups and forum donations |
 
 Enable, disable or uninstall them under **Command Staff > Plugins** or with `php artisan plugins:enable <slug>`. [docs/PLUGINS.md](docs/PLUGINS.md) covers managing plugins, every hook and slot, and writing your own (`php artisan make:plugin`).
@@ -136,17 +140,17 @@ Enable, disable or uninstall them under **Command Staff > Plugins** or with `php
 
 ## Tech Stack
 
-- **PHP 8.x+** with strict types and scalar type hints
+- **PHP 8.4+** with strict types and scalar type hints
 - **Laravel 13.x**, with the app's own email/password login and Socialite for Google and plugin login providers
 - **Database**: MySQL (production), SQLite (testing)
-- **Frontend target**: Inertia 2 + Svelte 5 + TypeScript + Bootstrap 5.2x
+- **Frontend**: Inertia + Svelte 5 + TypeScript + Bootstrap 5.3 (Bootswatch Darkly)
 - **Static pages**: Blade templates
 - **Backend**: Hyperdrive Messages (Commands, Queries, PageData) in `app/Messages/`, one class per operation — see [Hyperdrive Message Architecture](tracker-app/packages/hyperdrive/README.md)
 - **Queue**: Database-backed Laravel queue
 - **Mail**: Laravel mailable classes with queue support
 - **Testing**: PHPUnit (Feature/Unit), Vitest, Playwright
 - **Models**: Auto-generated via Reliese Laravel
-- **Plugins**: Local plugins in `tracker-app/plugins/<slug>` (Discord, Google Sheets, HoloNet, Sentry, XenForo)
+- **Plugins**: Local plugins in `tracker-app/plugins/<slug>` (see [Bundled plugins](#customizing-with-plugins))
 
 ### Required XenForo add-on
 
@@ -277,7 +281,7 @@ Consult these when working on specific subsystems:
 - **[Localization](docs/LOCALIZATION.md)** - Translations and adding a language
 - **[Achievements](docs/ACHIEVEMENTS.md)** - Automatic achievement calculation, club-scoped milestones, and notifications
 - **[Club Memberships](docs/CLUB_MEMBERSHIPS.md)** - Join requests, memberships, and trooper-organization data flow
-- **[Membership Roles](docs/MEMBERSHIP_ROLES.md)** - Member, moderator, administrator, handler, visitor permissions
+- **[Membership Roles](docs/MEMBERSHIP_ROLES.md)** - Member, handler, visitor, event coordinator, moderator, staff officer and system owner permissions
 - **[Events](docs/EVENTS.md)** - Event types, signup behavior, capacity, and status rules
 - **[Event Workflow](docs/EVENT_WORKFLOW.md)** - Event lifecycle, mission brief acknowledgement, and notification flow
 - **[Trooper Signup Limits](docs/TROOPER_SIGNUP_LIMITS.md)** - Code-backed signup limiting scenarios

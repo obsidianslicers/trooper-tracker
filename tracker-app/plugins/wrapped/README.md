@@ -7,7 +7,7 @@ milestones and where they stand in the garrison, as animated, Star Wars themed s
 targeting computer that locks on to their standing). It ends with a holiday greeting from the
 Troop Tracker team at Obsidian Slicers.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable wrapped`).
 
 ## When troopers see it

@@ -6,7 +6,7 @@ Sheets; core's synchronizers ask for a "sheet source" to read them, and this plu
 source. Enable it if any of your clubs sync from a Google Sheet. Without it, those syncs and
 lookups read nothing.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable google-sheets`). See [docs/PLUGINS.md](../../../docs/PLUGINS.md) for
 how plugins are managed.
 
