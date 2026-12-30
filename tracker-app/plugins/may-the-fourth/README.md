@@ -9,6 +9,10 @@ Takes over the look of the whole site, for everyone, two days a year:
   transmission, then comes back in black and red with a banner saying the Empire has seized the
   site. Behind the pages is a Star Destroyer corridor, and every blade is red.
 
+| May the Fourth | Revenge of the Fifth |
+|---|---|
+| ![The events page on May 4](../../../docs/images/may-the-fourth/fourth-desktop.jpg) | ![The events page on May 5](../../../docs/images/may-the-fourth/fifth-desktop.jpg) |
+
 Only the look changes. Pages, buttons and sign-ups work as on any other day.
 
 The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
