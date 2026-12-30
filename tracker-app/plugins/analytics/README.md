@@ -5,7 +5,7 @@ records them, replays of their visits. It works with [PostHog](https://posthog.c
 [Microsoft Clarity](https://clarity.microsoft.com), or both at once, and other plugins can add
 more services.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable analytics`). See [docs/PLUGINS.md](../../../docs/PLUGINS.md) for how
 plugins are managed.
 

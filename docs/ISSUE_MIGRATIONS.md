@@ -81,7 +81,7 @@ Shifts with no matching legacy row or with empty charity data are skipped. Outpu
 
 ## Fix287
 
-**Issue:** When a trooper changed their costume via the self-service HTMX dropdown on the event page, only `costume_id` was saved — `costume_organization_ids` was never recalculated. If the trooper had previously selected a different costume (e.g., an RL costume that set RL org IDs), those stale org IDs persisted after the costume change. At attendance confirmation the stale IDs were used as-is, crediting the wrong club — e.g., Rebel Legion getting troop credit for a Stormtrooper (501st) costume.
+**Issue:** When a trooper changed their costume via the self-service costume dropdown on the event page (then built with HTMX), only `costume_id` was saved — `costume_organization_ids` was never recalculated. If the trooper had previously selected a different costume (e.g., an RL costume that set RL org IDs), those stale org IDs persisted after the costume change. At attendance confirmation the stale IDs were used as-is, crediting the wrong club — e.g., Rebel Legion getting troop credit for a Stormtrooper (501st) costume.
 
 A secondary gap in `EventTrooper::getEligibleCreditOrganizations()` compounded this: when `costume_id` was set but `costume_organization_ids` was null, the method fell through to returning all of the trooper's member organizations rather than the costume's actual approved orgs.
 
@@ -92,7 +92,7 @@ A secondary gap in `EventTrooper::getEligibleCreditOrganizations()` compounded t
 
 Records where `approvedOrgIdsForTrooper` returns empty are skipped (the costume approval may have been removed and requires manual review). Outputs counts for each category.
 
-**When to run:** Once, against any environment running before the HTMX costume-update fix (the forward fix ships alongside this seeder). Run on production before reloading any affected service record pages.
+**When to run:** Once, against any environment running before the costume-update fix (the forward fix ships alongside this seeder). Run on production before reloading any affected service record pages.
 
 ---
 

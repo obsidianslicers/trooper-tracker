@@ -1,6 +1,6 @@
 # Authentication & Onboarding
 
-Unified signup flow for all identity providers (Email, Google OAuth, XenForo OAuth).
+Unified signup flow for all identity providers: email, Google, and login providers added by plugins (XenForo).
 
 **Key Features:**
 - Multi-provider authentication with unified registration
@@ -21,23 +21,24 @@ Troop Tracker separates identity verification from registration:
 
 ## Identity Providers
 
-### ✅ Email Signup
-1. User clicks **Sign up with Email**
-2. System creates a short‑lived `registration_auth` session key
+### Email Signup
+1. User clicks **Sign up with Email** on `/signup`
+2. `/signup-email` creates a short‑lived (20 minute) `registration_auth` session key
 3. User is redirected to `/register`
 
-### ✅ Google OAuth
+### Google OAuth
 1. User clicks **Sign up with Google**
-2. Redirect to Google OAuth
-3. On callback:
-   - If user exists and is approved → login
-   - If user exists and is pending → show pending screen
-   - If new user → store OAuth data + create `registration_auth` → redirect to `/register`
+2. `/oauth/google` redirects to Google
+3. On callback (`/oauth/google/callback`):
+   - If the account exists and can sign in (active or reserve) → login
+   - If the account was denied → the denied page
+   - If the account exists but can't sign in (pending, retired, ...) → the inactive page
+   - If new user → store OAuth data (`oauth_pending`) + create `registration_auth` → redirect to `/register`
 
-### ✅ XenForo OAuth
-Same flow as Google OAuth.
+### XenForo OAuth
+Same flow as Google, at `/oauth/xenforo`, while the XenForo plugin is enabled.
 
-When you enable the full XenForo integration, XenForo is more than an auth provider.
+When you enable the XenForo plugin, XenForo is more than an auth provider.
 It also becomes the source for forum identity, event thread automation, support upgrade reporting, and profile banner display.
 
 If you are using XenForo as a required provider, also see:
@@ -59,29 +60,31 @@ That guide documents:
 
 All users — regardless of identity provider — must complete the same form:
 
-- Name  
-- Email (prefilled for OAuth users)  
-- TK Number  
-- Password (email users only)  
-- Terms acceptance  
+- Legal name and display name
+- Email (prefilled for OAuth users) and phone (optional)
+- Role: member, handler or visitor
+- The clubs they belong to, each with its member identifier (TK number, Rebel Legion id, ...)
+- Date of birth and a guardian's email, when a chosen club requires a guardian (see
+  [GALACTIC_ACADEMY.md](GALACTIC_ACADEMY.md))
+- Password (email users only)
 
 After submission:
 
 - User is created with `status = pending`
 - OAuth logins (if any) are attached
 - Session keys are cleared
-- User is shown the **Pending Approval** screen
+- User is shown the **Thank you** screen (`/thank-you`) while their account is pending
 
 ---
 
-## Admin Approval
+## Approval
 
-Admins review pending users and approve them.  
-Once approved, users may log in using:
+Moderators and administrators review pending troopers under **Command Staff → Trooper Approvals**
+and approve or deny them. Once approved, troopers may log in using:
 
-- Email + password  
-- Google OAuth  
-- XenForo OAuth
+- Email + password
+- Google
+- XenForo, while the XenForo plugin is enabled
 
 **OAuth Configuration:** See [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) for OAuth client ID/secret setup.  
 
@@ -116,7 +119,7 @@ flowchart TD
 
     A[User chooses signup method] --> B{Identity Provider}
 
-    B -->|Email| C1[Email Start Endpoint<br>/auth/email/start]
+    B -->|Email| C1[Email Start Endpoint<br>/signup-email]
     B -->|Google OAuth| C2[Google OAuth Redirect]
     B -->|XenForo OAuth| C3[XenForo OAuth Redirect]
 
@@ -127,8 +130,8 @@ flowchart TD
     D2 -->|Existing + Approved| L[Login User]
     D3 -->|Existing + Approved| L
 
-    D2 -->|Existing + Pending| P[Show Pending Approval]
-    D3 -->|Existing + Pending| P
+    D2 -->|Existing, can't sign in| N[Inactive or denied page]
+    D3 -->|Existing, can't sign in| N
 
     D2 -->|New User| E[Store oauth_pending + registration_auth]
     D3 -->|New User| E
@@ -141,4 +144,4 @@ flowchart TD
     G --> H[Create User<br>status=pending]
     H --> I[Attach OAuth Login if applicable]
     I --> J[Clear Session]
-    J --> P
+    J --> P[Thank you page<br>pending approval]

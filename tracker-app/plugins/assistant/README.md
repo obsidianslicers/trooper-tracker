@@ -21,7 +21,7 @@ last few exchanges of the conversation it tells Claude only what fits the answer
 without identifying them: their role, the clubs they belong to (and moderate), when a visitor's
 access ends, and which page they asked from. No names, emails or troop history.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable assistant`). See [docs/PLUGINS.md](../../../docs/PLUGINS.md) for how
 plugins are managed.
 

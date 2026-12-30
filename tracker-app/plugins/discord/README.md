@@ -4,7 +4,7 @@ Announces each newly posted event in a Discord channel, mentioning the Discord r
 organization hosting it. Enable it if your club coordinates in Discord and wants troopers there
 to hear about new events without checking the tracker.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable discord`). See [docs/PLUGINS.md](../../../docs/PLUGINS.md) for how
 plugins are managed.
 

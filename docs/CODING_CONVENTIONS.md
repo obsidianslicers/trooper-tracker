@@ -2,7 +2,7 @@
 
 ## 1. Introduction
 
-This document outlines the coding standards, conventions, and architectural patterns for the Troop Tracker project. Adhering to these guidelines is crucial for ensuring code consistency, readability, and long-term maintainability as we incrementally refactor the application.
+This document explains the coding standards, conventions, and architectural patterns for the Troop Tracker project, with longer examples. [CLAUDE.md](../CLAUDE.md) is the short, authoritative list that people and coding agents follow; where the two differ, CLAUDE.md wins.
 
 ## 2. General Principles
 
@@ -10,7 +10,7 @@ Our development philosophy is guided by a few core tenets:
 
 - **Simplicity and Readability:** *Simple is better than complex*, and *readability counts*. Write code that is explicit, straightforward, and easy for others to understand. If an implementation is hard to explain, it's likely a bad idea.
 - **Follow The "Obvious" Way:** *There should be one—and preferably only one—obvious way to do it.* When a specific rule is not defined here, default to the standard conventions and best practices of the Laravel framework.
-- **Pragmatic Refactoring:** We follow the Strangler Fig pattern for modernization. This embraces the idea that *now is better than never*, allowing us to make steady, incremental progress. However, we also recognize that *never is often better than right now*, which is why we plan our refactoring with patterns like [ADR](#6-architecture) instead of rushing a full rewrite.
+- **Small Units of Work:** Prefer small, single-purpose classes and components (one controller per action, one message per operation, small Svelte components with a view model) over large ones.
 - **Handle Errors Explicitly:** *Errors should never pass silently.* All new and refactored code should include robust error handling and validation.
 - **Embrace SOLID:** Our architectural choices are guided by the [SOLID principles](https://en.wikipedia.org/wiki/SOLID) to create maintainable and scalable code. You will see these principles reflected in the patterns below.
 
@@ -51,14 +51,17 @@ To leverage Laravel's Eloquent ORM conventions and simplify relationship definit
 
 | Element | Convention | Example |
 | :--- | :--- | :--- |
-| **Table Names** | Plural, `snake_case` | `troopers`, `event_troopers` |
+| **Table Names** | `tt_` + plural `snake_case` | `tt_troopers`, `tt_events` |
 | **Column Names** | `snake_case` | `first_name`, `event_date` |
 | **Boolean Column Names** | `is_`, `can_`, `has_`, `should_` | `is_verified`, `can_allow`, `has_limits` |
 | **Primary Key** | `id` | An auto-incrementing integer named `id`. |
-| **Foreign Keys** | Singular table name + `_id` | A `posts` table has a `user_id` column to link to the `users` table. |
-| **Pivot Tables** | Singular table names, alphabetized, joined by `_` | `role_user` for a `roles` and `users` relationship. |
+| **Foreign Keys** | Singular table name + `_id` | `tt_event_troopers` has `trooper_id` and `event_id`. |
+| **Link (pivot) Tables** | `tt_` + one side singular + the other plural | `tt_event_troopers`, `tt_trooper_costumes` |
+| **Plugin Tables** | `tt_<core entity>_<plugin>[_<things>]` | `tt_trooper_holonet_links` (see [PLUGINS.md](PLUGINS.md#database-tables)) |
 | **Timestamps** | `created_at`, `updated_at` | For Eloquent's automatic timestamping. |
 | **Soft Deletes** | `deleted_at` | For Eloquent's `SoftDeletes` trait. |
+
+Refer to columns through the model's constants (`Trooper::EMAIL`), not strings, and name relationship methods in `snake_case` (`event_guests()`).
 
 ## 6. Architecture
 
@@ -77,7 +80,7 @@ Key architectural standards:
 
 ### 7.1. Invokable (Single-Action) Controllers
 
-For controller actions that perform a single, specific task (e.g., submitting a form, displaying a page), prefer using invokable (single-action) controllers. This aligns with the Single Responsibility Principle and keeps our routing and controller logic clean and focused.
+Every controller is invokable: one controller, one action. Each feature folder splits them into `Commands/` (the request changes something) and `Pages/` (it changes nothing); a `Pages/` controller calls one PageData message and a `Commands/` controller calls one Command message. Naming, the Command Staff resource conventions and route rules are in [CLAUDE.md](../CLAUDE.md#controllers).
 
 **Example:**
 
@@ -310,11 +313,13 @@ A robust test suite is essential for our refactoring efforts. All new features a
 
 The appropriate test type depends on the component being tested:
 
--   **Controllers:** Must be covered by **feature tests**. Feature tests exercise the full HTTP request/response cycle, ensuring that routing, middleware, request validation, and response rendering work correctly together.
+-   **Controllers and form requests:** Must be covered by **feature tests**. Feature tests exercise the full HTTP request/response cycle, ensuring that routing, middleware, request validation, and response rendering work correctly together.
 -   **Jobs:** Must be covered by **feature tests**. Feature tests verify that jobs correctly orchestrate message calls and handle queue-specific concerns like failures and retries.
 -   **Console Commands:** Must be covered by **feature tests**. Feature tests confirm that commands parse arguments correctly, orchestrate message calls, and produce the expected console output.
 -   **Messages:** Should be covered by **unit tests** in `tests/Unit/Messages/`, mirroring `app/Messages/`.
 -   **Services:** Should be covered by **unit tests**. Services are decoupled from framework infrastructure, so they are ideal candidates for fast, focused unit tests.
+-   **Policies and Rules:** Covered by tests in `tests/Feature/Policies` and `tests/Feature/Rules`, which build real records with factories.
+-   **Front-end code:** Vitest in `tests/js`; pages and user flows in Playwright (`tests/e2e`, see [E2E_TESTING.md](E2E_TESTING.md)).
 
 This strategy ensures that our orchestration layers (Controllers, Jobs, Commands) are tested in realistic scenarios, while our business logic (Messages and Services) receives fast, isolated unit test coverage.
 
@@ -362,23 +367,13 @@ This section provides an overview of key components in the application.
 
 ### 11.1. Policies
 
-Authorization policies control who can perform actions on resources. All policies use the `HasTrooperPermissionsTrait` for common permission checks.
+Authorization policies in `app/Policies/` (listed in [ARCHITECTURE.md](ARCHITECTURE.md#policies)) use `HasTrooperPermissionsTrait` (`app/Policies/Concerns/`) for the common checks:
 
-**Available Policies:**
-- **AwardPolicy:** Controls award creation and management (admins/moderators only)
-- **EventPolicy:** Controls event creation and management (admins/moderators only)
-- **NoticePolicy:** Controls notice creation and management (admins/moderators only)
-- **OrganizationPolicy:** Controls organization updates (admins and scoped moderators)
-- **TrooperPolicy:** Controls trooper profile viewing and editing (admins and scoped moderators)
-
-**Common Permission Methods:**
 ```php
-// From HasTrooperPermissionsTrait
 protected function isAdministrator(Trooper $trooper): bool;
 protected function isModerator(Trooper $trooper): bool;
 ```
 
-**Usage in Controllers:**
 ```php
 $this->authorize('update', $event);  // Calls EventPolicy::update()
 ```
@@ -391,13 +386,14 @@ Custom validation rules provide reusable validation logic organized by feature a
 - **AtLeastOneOrganizationSelectedRule:** Ensures at least one organization is selected from array
 - **UniqueOrganizationIdentifierRule:** Validates organization-specific member IDs are unique
 
-**Admin/Organizations Rules:**
-- **UniqueCostumeNameRule:** Ensures costume names are unique within an organization
-- **UniqueNameRule:** Ensures organization names are unique among siblings
-
-**Admin/Troopers Rules:**
-- **ValidTrooperEmailRule:** Requires a valid email format, except when the value is unchanged
+**Admin Rules:**
+- **UniqueNameRule** (`Admin/Organizations`): Ensures organization names are unique among siblings
+- **AwardDateMatchesFrequencyRule**, **TrooperNotAlreadyAwardedRule** (`Admin/Account`): Award dates
+- **AdminOnlyStatusRule**, **PendingTrooperMembership**, **PendingTrooperRequest** (`Admin/Troopers`)
+- **ValidTrooperEmailRule** (`Admin/Troopers`): Requires a valid email format, except when the value is unchanged
   from the trooper's current stored email (grandfathers legacy placeholder emails)
+
+The full list is in [ARCHITECTURE.md](ARCHITECTURE.md#custom-validation-rules).
 
 **Usage in Requests:**
 ```php
@@ -415,8 +411,9 @@ Standalone service classes provide reusable functionality across the application
 
 **Available Services:**
 - **BreadCrumbService:** Manages navigation breadcrumbs
-  - `add(string $title, ?string $url = null): void`
-  - `get(): Collection`
+  - `add(string $title): void`, `addRoute(string $title, string $route, array $parms = []): void`
+  - `getCrumbs(): array`
+  - Page controllers get it as `$this->crumbs` from `PageController`
   
 - **GeocodingService:** Geocodes addresses with OpenStreetMap's Nominatim (no Google key)
   - `getLatitudeLongitude(string $query, ?string $country_code = null): ?array`
@@ -428,36 +425,7 @@ Standalone service classes provide reusable functionality across the application
 
 ### 11.4. Console Commands
 
-Custom Artisan commands automate maintenance tasks and scheduled operations.
-
-**Event Management:**
-- **CloseEventsCommand** (`tracker:close-events`)
-  - Auto-closes events after their end date
-  - Scheduled to run daily
-  
-- **CloseEventShiftsCommand** (`tracker:close-event-shifts`)
-  - Auto-closes shifts after completion
-  - Scheduled to run hourly
-
-**Notifications:**
-- **SendDailyEventNotifications** (`tracker:send-daily-event-notifications`)
-  - Sends daily event digest emails
-  - Scheduled to run daily at configured time
-
-**Trooper Management:**
-- **CalculateTrooperAchievementsCommand** (`tracker:calculate-trooper-achievements`)
-  - Recalculates trooper stats and badges
-  - Can be run manually or scheduled
-
-**Synchronization:**
-- **SynchronizeOrganizations** (`tracker:synchronize-organizations`)
-  - Syncs organization data from external systems
-  - Scheduled based on integration needs
-
-**Development:**
-- **GenerateFactoriesCommand** (`fabricator:generate-factories`)
-  - Generates factory classes from base models
-  - Run after database schema changes
+Every Artisan command, its schedule and its options is in [COMMANDS.md](COMMANDS.md). The schedule itself is in `routes/console.php`.
 
 ### 11.5. Model Traits
 
@@ -507,7 +475,7 @@ $event->update(['name' => 'New Name']);
 All enums are backed by strings and use the `HasEnumHelpers` trait.
 
 **Available Enums:**
-- **AchievementType:** Achievement categories
+- **AchievementType:** Milestones (`first_troop`, `trooped_10` … `trooped_501`), totals (`trooper_shifts`, `volunteer_hours`, funds) and supporter months
 - **AwardFrequency:** `once`, `random`, `monthly`, `quarterly`, `annually`
 - **EventStatus:** `draft`, `open`, `closed`, `cancelled`, `locked`, `manualselection`
 - **EventTrooperStatus:** `none`, `going`, `standby`, `tentative`, `attended`, `cancelled`, `pending`, `notpicked`, `noshow`, `unabletoattend`, `awaiting_verification`
@@ -516,7 +484,7 @@ All enums are backed by strings and use the `HasEnumHelpers` trait.
 - **NoticeType:** `info`, `success`, `warning`, `danger`
 - **NotificationFrequency:** `never`, `instant`, `daily`
 - **OrganizationType:** `organization`, `region`, `unit`
-- **TrooperTheme:** UI theme preferences
+- **TrooperTheme:** `stormtrooper`, `clone`, `bountyhunter`, `rebel`, `sith`
 
 **Enum Helper Methods (from HasEnumHelpers):**
 ```php

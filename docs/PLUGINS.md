@@ -4,7 +4,7 @@ Plugins add features to TroopTracker without changing core code. A plugin can li
 
 Plugins are full PHP code that runs with the same access as the app, so only install plugins you trust. They are installed by deploying them (git or Composer) or, when the server allows it, by uploading a zip under Command Staff > Plugins.
 
-Every plugin is **off** until an administrator enables it. Enabling is site-wide.
+Every plugin is **off** until a System Owner enables it (the Plugins page is for System Owners only). Enabling is site-wide.
 
 ---
 
@@ -51,7 +51,7 @@ A plugin that throws while loading or booting is logged and skipped. It cannot t
 
 ### Installing from the app
 
-Only administrators can upload plugins, and nothing needs setting first. An uploaded plugin can run any PHP on the server once it is enabled, so give the administrator role only to people you trust with that. To turn uploads off, or change the limits:
+Only System Owners can upload plugins, and nothing needs setting first. An uploaded plugin can run any PHP on the server once it is enabled, so give the System Owner role only to people you trust with that. To turn uploads off, or change the limits:
 
 ```dotenv
 TRACKER_PLUGINS_ALLOW_UPLOADS=false   # default: true
@@ -72,7 +72,7 @@ Before anything is written, the upload is refused if it:
 - uses the slug of a plugin that came with a deploy or Composer, or is not newer than the uploaded version already installed
 - asks for a PHP version, extension or plugin API this server doesn't have, or for an invalid package name or version
 
-Files are unpacked into a temporary folder and moved into place only once every file is written. The plugin is installed **disabled**, so none of its code runs until an administrator enables it. Each upload is written to the log with the administrator's trooper ID.
+Files are unpacked into a temporary folder and moved into place only once every file is written. The plugin is installed **disabled**, so none of its code runs until a System Owner enables it. Each upload is written to the log with the uploader's trooper ID.
 
 Uploaded plugins go to `storage/app/plugins`, outside the git checkout, so a deploy (`git reset --hard`) never removes or overwrites them. The Plugins page lists them with the source "Uploaded".
 

@@ -5,7 +5,7 @@ garrison's tracker, so their service record here also shows the troops they did 
 no central server: every tracker is equal, and each link is made by the trooper. Enable it if
 your troopers also troop with garrisons that run their own TroopTracker.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable holonet`). Both trackers in a link need it enabled. See
 [docs/PLUGINS.md](../../../docs/PLUGINS.md#the-holonet-plugin) for the full description of the
 link flow.

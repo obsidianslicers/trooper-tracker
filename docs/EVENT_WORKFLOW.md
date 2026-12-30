@@ -278,7 +278,7 @@ flowchart TD
 
 ## Database References
 
-See [docs/DATABASE.md](docs/DATABASE.md) for table details and column references.
+See [docs/DATABASE.md](DATABASE.md) for table details and column references.
 
 ## Implementation Details
 

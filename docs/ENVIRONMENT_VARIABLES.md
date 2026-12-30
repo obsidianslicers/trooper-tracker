@@ -446,6 +446,11 @@ Configuration reference for all `.env` variables in Troop Tracker.
 
 ### XenForo OAuth
 
+These are read only while the XenForo plugin is enabled, and each one is only a fallback for the
+matching field on **Command Staff → Plugins → XenForo → Settings**. Enabling the plugin copies
+them onto that page, after which the `.env` lines can be removed (see the
+[XenForo plugin README](../tracker-app/plugins/xenforo/README.md#on-the-plugins-settings-page)).
+
 #### XENFORO_CLIENT_ID
 - **Purpose**: XenForo OAuth client ID
 - **Required**: For forum-based login
@@ -614,10 +619,10 @@ See [PLUGINS.md](PLUGINS.md).
 - **Default**: `tracker-app/plugins`
 
 ### TRACKER_PLUGINS_ALLOW_UPLOADS
-- **Purpose**: Set to `false` to stop administrators installing plugins by uploading a zip under Command Staff > Plugins
+- **Purpose**: Set to `false` to stop System Owners installing plugins by uploading a zip under Command Staff > Plugins
 - **Required**: No
 - **Default**: `true`
-- **Security**: Only administrators can upload, and an enabled plugin runs PHP code on the server. Turn this off if an administrator should not be trusted with that.
+- **Security**: Only System Owners can upload, and an enabled plugin runs PHP code on the server. Turn this off if a System Owner should not be trusted with that.
 
 ### TRACKER_PLUGINS_UPLOADS_PATH
 - **Purpose**: Folder uploaded plugins are unpacked into. Keep it outside the git checkout.
@@ -640,6 +645,14 @@ See [PLUGINS.md](PLUGINS.md).
 - **Required**: No; only read while the Analytics plugin is enabled, and only when nothing is saved under Command Staff > Plugins > Analytics > Settings
 - **Default**: none (a service without its id isn't loaded); the PostHog host defaults to `https://us.i.posthog.com`
 - **Note**: Both ids appear in every page, as each service intends. See [the plugin's README](../tracker-app/plugins/analytics/README.md).
+
+### Other plugins
+
+Some plugins read their own variables, documented in their READMEs: `DISCORD_WEBHOOK_URL`
+([Discord](../tracker-app/plugins/discord/README.md)), `ANTHROPIC_API_KEY` and `ASSISTANT_*`
+([Ask](../tracker-app/plugins/assistant/README.md)), `HOLONET_*`
+([HoloNet](../tracker-app/plugins/holonet/README.md)) and `OF_OUR_OWN_CONTENT_PATH`
+([Of Our Own](../tracker-app/plugins/of-our-own/README.md)).
 
 ---
 

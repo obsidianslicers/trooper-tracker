@@ -17,15 +17,17 @@ These are global, per-account values. Organization-level moderation scope is a s
 | PENDING | `pending` | Application submitted, awaiting admin approval |
 | ACTIVE | `active` | Approved and in good standing; full role access |
 | DENIED | `denied` | Application or renewal was rejected; no access |
-| RESERVE | `reserve` | Temporarily inactive; event access suspended |
-| RETIRED | `retired` | Permanently stepped back; no event access |
+| INACTIVE | `inactive` | No longer active; blocked from login |
+| RESERVE | `reserve` | Temporarily inactive; event access suspended, can still sign in |
+| RETIRED | `retired` | Permanently stepped back; blocked from login |
 | NONE | `none` | No membership record; treated as a stranger |
 | INVALID | `invalid` | Account created in error; blocked from login; excluded from all normal views |
 | DEPARTED | `departed` | Member has passed away; service record shows a Star Wars memorial tribute; blocked from login |
+| MERGED | `merged` | Duplicate account merged into another (Merge Troopers); excluded from normal views; blocked from login |
 
-Feature access generally requires `membership_status === ACTIVE`. Status changes are applied by admins via the authority panel, except for the visitor renewal flow which automatically resets status to PENDING.
+Only `active` and `reserve` accounts can sign in (`MembershipStatus::canLogIn()`), and feature access generally requires `membership_status === ACTIVE`. Status changes are applied by admins via the authority panel, except for the visitor renewal flow which automatically resets status to PENDING.
 
-> `INVALID` and `DEPARTED` are admin-only statuses that block login. They do not participate in the standard approval lifecycle.
+> `INVALID`, `DEPARTED` and `MERGED` are admin-only statuses (`MembershipStatus::isAdminOnly()`), set by the void, R.I.P. and merge tools. They do not participate in the standard approval lifecycle.
 
 ### Status Lifecycle
 
@@ -260,7 +262,8 @@ apply the change.
      (administrators can pick any organization)
    - make the trooper an EVENT_COORDINATOR
    - set a MODERATOR or EVENT_COORDINATOR back to a regular MEMBER
-   - add or remove XenForo secondary user groups, when the XenForo integration is configured
+   - add or remove XenForo secondary user groups, while the XenForo plugin is enabled (plugins
+     add parts like this through `addPermissionRequestExtension`, see [PLUGINS.md](PLUGINS.md#permission-requests))
 2. The moderator adds an optional note explaining what the trooper will do. The request is
    stored in `tt_permission_requests` with status `pending`, and every administrator is
    notified under the **Permission Requests** administrative notification category

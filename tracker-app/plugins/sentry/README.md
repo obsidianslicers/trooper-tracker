@@ -4,7 +4,7 @@ Sends errors from the server and from members' browsers to [Sentry](https://sent
 can be fixed before anyone reports them. It is optional: core's exception emails
 (`TRACKER_EXCEPTION_EMAIL_ENABLED`) work without it.
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable sentry`). See [docs/PLUGINS.md](../../../docs/PLUGINS.md) for how
 plugins are managed.
 

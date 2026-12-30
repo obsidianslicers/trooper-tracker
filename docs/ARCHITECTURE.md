@@ -43,19 +43,35 @@ See [`tracker-app/packages/hyperdrive/README.md`](../tracker-app/packages/hyperd
 
 Business logic is organized by domain under `app/Messages/`:
 
-| Domain | Purpose | Contains |
-|--------|---------|----------|
-| `Events/` | Event and shift management | Commands + Queries + Page data |
-| `Troopers/` | Trooper profiles, membership, achievements | Commands + Queries + Page data |
-| `Organizations/` | Organization hierarchy and management | Commands + Queries |
-| `Reports/` | Reporting and analytics | Queries only |
-| `Notices/` | Notice creation and tracking | Commands + Queries |
-| `Changes/` | Audit trail and change history | Queries only |
+| Domain | Purpose |
+|--------|---------|
+| `Account/` | A trooper's own account: profile, costumes, notifications, deletion |
+| `Api/` | The public JSON API and the mobile app's API |
+| `Auth/` | Login, OAuth, registration |
+| `Awards/` | Awards and who received them |
+| `Changes/` | Audit trail and change history |
+| `Costumes/` | Costumes and costume approvals |
+| `EventTypes/` | Event types managed under Command Staff |
+| `Events/` | Events, shifts, sign-ups, photos, notifications |
+| `Faq/` | FAQ sections and items |
+| `Home/` | The home page |
+| `Notices/` | Notices and read tracking |
+| `Organizations/` | The club → garrison → squad hierarchy |
+| `Plugins/` | The Plugins page and plugin lifecycle |
+| `PostalCodes/` | Postal codes for Near me |
+| `Reports/` | Command Staff reports |
+| `Search/` | Global search |
+| `ServiceRecords/` | Service records, leaderboards, achievements |
+| `System/` | System Check |
+| `Translations/` | Translation reports |
+| `Troopers/` | Trooper profiles, membership, permissions, merges |
+| `Concerns/`, `Support/` | Traits and helpers shared by messages |
 
 Each domain directory contains Messages grouped by intent:
 - `Commands/` - Write operations (e.g., `CreateEvent.php`)
-- `Queries/` - Read operations (e.g., `GetEventsByOrganization.php`)
+- `Queries/` - Read operations (e.g., `GetTroopersByRole.php`)
 - `PageData/` - Aggregated data for a specific page (where needed)
+- `Resources/` - The JSON shape a PageData sends to a Svelte page
 
 ---
 
@@ -81,12 +97,13 @@ Troop Tracker uses a two-tier model system:
 
 All schema elements follow strict naming conventions to leverage Eloquent auto-inference:
 
-- **Tables**: Plural `snake_case` (`troopers`, `event_troopers`)
+- **Tables**: `tt_` + plural `snake_case` (`tt_troopers`, `tt_events`)
 - **Columns**: `snake_case` (`first_name`, `event_date`)
-- **Booleans**: `is_`, `can_`, `has_` prefix (`is_verified`, `has_limits`)
+- **Booleans**: `is_`, `can_`, `has_`, `should_` prefix (`is_verified`, `has_limits`)
 - **Primary Key**: `id` (auto-incrementing integer)
 - **Foreign Keys**: Singular table + `_id` (`trooper_id`, `event_id`)
-- **Pivot Tables**: Alphabetized singular names (`event_trooper`)
+- **Link (pivot) tables**: `tt_` + one side singular + the other plural (`tt_event_troopers`)
+- **Plugin tables**: `tt_<core entity>_<plugin>[_<things>]` (see [PLUGINS.md](PLUGINS.md#database-tables))
 - **Timestamps**: `created_at`, `updated_at`
 
 ### Migrations & Factories
@@ -103,11 +120,18 @@ All schema elements follow strict naming conventions to leverage Eloquent auto-i
 
 Resource authorization lives in `app/Policies/`:
 
-- **AwardPolicy**: Award creation/management (admins/moderators only)
-- **EventPolicy**: Event creation/management (admins/moderators only)
-- **NoticePolicy**: Notice creation/management (admins/moderators only)
-- **OrganizationPolicy**: Organization updates (admins and scoped moderators)
-- **TrooperPolicy**: Trooper profile viewing/editing (admins and scoped moderators)
+- **AwardPolicy**: Award creation/management
+- **CostumePolicy**: Costume management and approvals
+- **EventPolicy**: Event creation/management, including event coordinators' own events
+- **EventTypePolicy**: Event types under Command Staff
+- **EventUploadPolicy**: Who can move, flag or delete an event photo
+- **FaqPolicy**, **FaqSectionPolicy**: FAQ editing
+- **NoticePolicy**: Notice creation/management
+- **OrganizationPolicy**: Organization updates (administrators and scoped moderators)
+- **TrooperPolicy**: Trooper profile viewing/editing (administrators and scoped moderators)
+- **TrooperRequestPolicy**: Approving or denying club join requests
+
+Who counts as what is described in [MEMBERSHIP_ROLES.md](MEMBERSHIP_ROLES.md).
 
 All policies use `HasTrooperPermissionsTrait` for common permission methods:
 - `isAdministrator(Trooper $trooper): bool`
@@ -123,6 +147,7 @@ Feature-organized validation rules in `app/Rules/`:
 
 **Account Rules:**
 - `ExpiredVisitorMembership` - Lets a visitor renew only an expired visitor membership
+- `KnownPostalCode` - The home postal code is one the tracker knows (for Near me)
 
 **Troopers Rules:**
 - `MemberOrganizationRule`, `VisitorOrganizationRule` - Members can't be assigned to a top-level organization; visitors can only be assigned to one
@@ -136,9 +161,10 @@ Feature-organized validation rules in `app/Rules/`:
 
 ### Middleware
 
-- Standard Laravel authentication middleware
-- Custom Trooper guards for multi-provider auth
-- Authorization middleware for admin/moderator routes
+- Standard Laravel authentication middleware (a `Trooper` is the authenticated model)
+- `check.role:<role>` (`CheckActorRoleMiddleware`) for routes limited to a role, such as
+  `check.role:system_owner` for Plugins and System Check
+- `auth.registration` for the registration form, and visitor-expiry checks
 
 ---
 
@@ -155,12 +181,12 @@ Svelte components should focus on presentation and delegate page state and workf
 **Blade Templates** (`resources/views/`)
 - Static or low-interaction pages (legal terms, email-confirmation landers, the FAQ) and the
   layouts, components and partials around every page
-- Data passed from controllers/handlers
+- Data passed from controllers
 - Small scripts for Blade pages are plain JavaScript modules in `resources/js`; HTMX, Alpine and
   jQuery have been removed
 
-**Bootstrap 5.2x**
-- UI framework with custom Imperial styling
+**Bootstrap 5.3 (Bootswatch Darkly)**
+- UI framework with custom Imperial styling and per-trooper themes (`resources/css/theme.css`)
 - Responsive grid system
 - Component library (modals, dropdowns, alerts)
 
@@ -216,11 +242,13 @@ Optional features ship as plugins: folders in `tracker-app/plugins/`, or uploade
 | Component | Test Type | Why |
 |-----------|-----------|-----|
 | Controllers | Feature | Full HTTP request/response cycle |
-| Messages | Unit/Feature | Message behavior in isolation or through its HTTP entry point |
+| Messages | Unit | Message behavior in isolation (`tests/Unit/Messages`) |
 | Jobs | Feature | Queue-specific concerns + orchestration |
 | Console Commands | Feature | Argument parsing + orchestration |
-| Policies | Unit | Authorization logic in isolation |
-| Rules | Unit | Validation logic in isolation |
+| Policies | Feature | Authorization logic against real records (`tests/Feature/Policies`) |
+| Rules | Feature | Validation logic against real records (`tests/Feature/Rules`) |
+| Front-end modules and view models | Vitest | `tests/js` |
+| Pages and user flows | Playwright | `tests/e2e`, see [E2E_TESTING.md](E2E_TESTING.md) |
 
 ### Test Database
 
@@ -275,7 +303,7 @@ php artisan make:rule NameRule
 composer pint:format
 
 # Run all tests
-php artisan test
+php artisan test --parallel
 
 # Run with coverage
 php artisan test --coverage
@@ -304,7 +332,7 @@ php artisan view:cache
 - PHP 8.4 or higher
 - MySQL 8.0 or higher
 - Composer 2.x
-- Node.js 18.x or higher (for asset compilation)
+- Node.js 20.19 or higher (Vite 7; CI uses Node 24)
 - Queue worker process (supervisor recommended)
 - HTTPS for OAuth callbacks
 
@@ -324,10 +352,11 @@ php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-
-# Generate base models if schema changed
-php artisan code:models
 ```
+
+`tracker-app/deploy.sh` does all of this (plus plugin packages and plugin migrations) on every
+push to `main`; see [DEPLOY.md](DEPLOY.md#updates--deployments). Base models are regenerated in
+development, never on the server.
 
 ### Queue Worker
 

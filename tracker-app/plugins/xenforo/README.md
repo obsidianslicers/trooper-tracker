@@ -6,7 +6,7 @@ notifications, forum groups on permission requests, and forum upgrades counted a
 Enable it if your club runs a XenForo forum. Core code no longer refers to XenForo; with the
 plugin off the site runs without it (email and Google login, no forum features).
 
-The plugin is off until an administrator enables it (**Command Staff > Plugins**, or
+The plugin is off until a System Owner enables it (**Command Staff > Plugins**, or
 `php artisan plugins:enable xenforo`). See
 [docs/PLUGINS.md](../../../docs/PLUGINS.md#the-xenforo-plugin) for how it moved out of core, and
 [docs/XENFORO_OAUTH.md](../../../docs/XENFORO_OAUTH.md) for the full forum-side setup.
