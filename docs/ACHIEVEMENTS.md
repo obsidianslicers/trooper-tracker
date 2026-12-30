@@ -54,6 +54,7 @@ The enum controls:
 - Icon via `toIcon()`
 - Title via `toTitle()`
 - Description via `toDescription()`
+- Troops needed, for a troop milestone, via `troopCount()`
 - Whether it is a public milestone via `isMilestone()`
 
 ### Metrics
@@ -93,6 +94,18 @@ TROOPED_400
 TROOPED_500
 TROOPED_501
 ```
+
+### Club names and ribbons
+
+Every club has the same troop milestones, but its own award names and ribbon colours:
+
+- Names: `app/Enums/AchievementRibbon.php`. `forOrganization()` picks a club's set by its synchronizer key, then by its name. The overall milestones use the "All clubs" set, and so does a club without a set of its own.
+- Colours: `resources/svelte/pages/service-records/components/Ribbon.svelte`. Each club's base colour needs at least 3:1 contrast with the card background (`--tt-card-bg`) of every theme.
+- Pattern: `resources/svelte/pages/service-records/models/ribbon-pattern.ts`, the same for every club: up to four stripes until 75 troops, silver stars from 100, gold stars from 300, and a gold frame at 501.
+
+![Every club's ribbons and award names](images/achievements/ribbons-by-club.png)
+
+To give another club its own set, add a case and its names to `AchievementRibbon`, the names to `lang/en/achievements.php`, and a `.ribbon-<value>` colour block to `Ribbon.svelte`.
 
 Donation milestones:
 
@@ -171,7 +184,7 @@ Club-scoped milestones use the same notification path as global milestones. Over
 
 ```text
 501st Legion: 10 Troops - Frontier Service Ribbon
-All clubs: 25 Troops - Garrison Duty Excellence Medal
+All clubs: 25 Troops - Galactic Duty Medal
 ```
 
 ---
@@ -190,7 +203,7 @@ Trooper service-record summaries are loaded by:
 app/Messages/Troopers/Queries/GetTrooperServiceRecord.php
 ```
 
-Service-record milestones are grouped in this order:
+The service record shows troop milestones as ribbons, one rack per club, and the rest as a list. They are grouped in this order:
 
 1. Global troop-count milestones
 2. Club troop-count milestones, grouped by club name
@@ -213,7 +226,7 @@ A trooper who troops with one club reaches each overall milestone along with the
 6. Add display ordering/grouping in `TrooperAchievement` if needed.
 7. Add tests for calculation, storage, display, and notification behavior.
 
-For another troop-count threshold, add it to the threshold map in `RecalculateTrooperRank`. The same threshold map is used for both global and club-scoped troop milestones.
+For another troop-count threshold, add it to the threshold map in `RecalculateTrooperRank`, `troopCount()`, each club's names in `AchievementRibbon`, and `ribbon-pattern.ts`. The same threshold map is used for both global and club-scoped troop milestones.
 
 For a non-troop club achievement, decide whether it should be global-only or organization-scoped before adding storage/calculation behavior.
 

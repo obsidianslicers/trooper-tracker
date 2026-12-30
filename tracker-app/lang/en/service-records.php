@@ -4,6 +4,7 @@
 
 return [
     '"The Force will be with you, always."' => '"The Force will be with you, always."',
+    ':club, :milestone' => ':club, :milestone',
     ':costume — Costume Leaderboard' => ':costume — Costume Leaderboard',
     ':count shift needs confirmation|:count shifts need confirmation' => ':count shift needs confirmation|:count shifts need confirmation',
     ':daysD' => ':daysD',

@@ -24,6 +24,7 @@ test.describe('as a member', () => {
 
         await expect(clubTroops(page, '501st Legion')).toContainText('1 troops');
         await expect(page.getByRole('link', { name: 'Edit' })).toHaveCount(0);
+        await expect(page.getByRole('radio', { name: 'First Muster Citation, First Troop' })).toBeChecked();
 
         await page.getByRole('tab', { name: 'History' }).click();
         await expect(page.locator('#recent-shifts').getByText(seeded.charityWalk).filter({ visible: true }).first()).toBeVisible();

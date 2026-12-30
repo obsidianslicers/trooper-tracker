@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Enums;
 
+use App\Enums\AchievementRibbon;
 use App\Enums\AchievementType;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -44,6 +45,26 @@ class AchievementTypeTest extends TestCase
 
     public function test_to_title_uses_custom_text_for_milestone_case(): void
     {
-        $this->assertSame('Combat Readiness Citation', AchievementType::FIRST_TROOP->toTitle());
+        $this->assertSame('First Muster Citation', AchievementType::FIRST_TROOP->toTitle());
+    }
+
+    public function test_to_description_names_the_award_the_way_the_club_does(): void
+    {
+        $this->assertSame(
+            '10 Troops - Frontier Service Ribbon',
+            AchievementType::TROOPED_10->toDescription(AchievementRibbon::LEGION_501ST),
+        );
+        $this->assertSame(
+            '10 Troops - Outer Rim Relief Medal',
+            AchievementType::TROOPED_10->toDescription(AchievementRibbon::REBEL_LEGION),
+        );
+    }
+
+    public function test_troop_count_is_set_only_for_troop_milestones(): void
+    {
+        $this->assertSame(1, AchievementType::FIRST_TROOP->troopCount());
+        $this->assertSame(501, AchievementType::TROOPED_501->troopCount());
+        $this->assertNull(AchievementType::DONATED_100->troopCount());
+        $this->assertNull(AchievementType::TROOPER_SHIFTS->troopCount());
     }
 }

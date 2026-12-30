@@ -164,7 +164,7 @@ class WrappedStoryResource extends JsonResource
     {
         $clubs = Organization::query()
             ->whereIn(Organization::ID, array_filter(array_column($milestones, 'organization_id')))
-            ->get([Organization::ID, Organization::NAME])
+            ->get([Organization::ID, Organization::NAME, Organization::SYNCHRONIZER])
             ->keyBy(Organization::ID);
 
         return collect($milestones)
