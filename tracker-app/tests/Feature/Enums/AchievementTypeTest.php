@@ -67,4 +67,23 @@ class AchievementTypeTest extends TestCase
         $this->assertNull(AchievementType::DONATED_100->troopCount());
         $this->assertNull(AchievementType::TROOPER_SHIFTS->troopCount());
     }
+
+    public function test_support_milestones_have_a_ribbon_and_a_count(): void
+    {
+        $this->assertSame(AchievementRibbon::SUPPORTER, AchievementType::SUPPORTER_36_MONTHS->supportRibbon());
+        $this->assertSame(AchievementRibbon::DONOR, AchievementType::DONATED_1000->supportRibbon());
+        $this->assertNull(AchievementType::TROOPED_10->supportRibbon());
+        $this->assertSame(36, AchievementType::SUPPORTER_36_MONTHS->ribbonCount());
+        $this->assertSame(1000, AchievementType::DONATED_1000->ribbonCount());
+        $this->assertSame(10, AchievementType::TROOPED_10->ribbonCount());
+        $this->assertNull(AchievementType::TROOPED_ALL_SQUADS->ribbonCount());
+    }
+
+    public function test_milestone_label_counts_troops_months_or_dollars(): void
+    {
+        $this->assertSame('First Troop', AchievementType::FIRST_TROOP->milestoneLabel());
+        $this->assertSame('10 Troops', AchievementType::TROOPED_10->milestoneLabel());
+        $this->assertSame('60 Months', AchievementType::SUPPORTER_60_MONTHS->milestoneLabel());
+        $this->assertSame('$1,000 Donated', AchievementType::DONATED_1000->milestoneLabel());
+    }
 }

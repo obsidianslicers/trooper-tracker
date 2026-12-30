@@ -7,11 +7,21 @@ describe('ribbonPattern', () => {
         [100, 'silver', 1], [150, 'silver', 2], [200, 'silver', 3], [250, 'silver', 4],
         [300, 'gold', 1], [400, 'gold', 2], [500, 'gold', 3], [501, '501', 0],
     ])('%i troops is %s x%i', (troops, mark, count) => {
-        expect(ribbonPattern(troops)).toEqual({ mark, count });
+        expect(ribbonPattern('501st', troops)).toEqual({ mark, count });
     });
 
     it('leaves a count it does not know plain', () => {
-        expect(ribbonPattern(42)).toEqual({ mark: 'stripes', count: 0 });
+        expect(ribbonPattern('501st', 42)).toEqual({ mark: 'stripes', count: 0 });
+    });
+});
+
+describe('ribbonPattern for support', () => {
+    it.each([
+        ['supporter', 12, 'stripes', 1], ['supporter', 24, 'stripes', 2], ['supporter', 36, 'stripes', 3],
+        ['supporter', 60, 'gold', 1], ['donor', 100, 'stripes', 1], ['donor', 250, 'stripes', 2],
+        ['donor', 500, 'stripes', 3], ['donor', 1000, 'gold', 1],
+    ])('%s %i is %s x%i', (ribbon, amount, mark, count) => {
+        expect(ribbonPattern(ribbon, amount)).toEqual({ mark, count });
     });
 });
 

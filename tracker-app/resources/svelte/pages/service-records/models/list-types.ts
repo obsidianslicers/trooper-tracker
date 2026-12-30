@@ -7,9 +7,10 @@ export type RecentAchievement = {
     trooper_url: string;
     description: string;
     icon: string;
-    /** The club's ribbon colours (an AchievementRibbon), or null when it isn't a troop milestone. */
+    /** The ribbon's colours (an AchievementRibbon), or null when the milestone has no ribbon. */
     ribbon: string | null;
-    troops: number | null;
+    /** Troops, months or dollars, for the ribbon's pattern. */
+    count: number | null;
     date: string;
 };
 

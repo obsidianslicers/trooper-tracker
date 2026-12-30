@@ -11,11 +11,14 @@ export type RecordTrooper = {
     missing_credit_url: string | null;
 };
 
-/** One club's troop milestones, from the first troop up. `ribbon` is an AchievementRibbon. */
+/**
+ * One club's troop milestones from the first troop up, or the support milestones. `ribbon` is an
+ * AchievementRibbon; `count` is troops, months or dollars.
+ */
 export type RibbonRack = {
     club: string;
     ribbon: string;
-    awards: { troops: number; milestone: string; title: string }[];
+    awards: { count: number; milestone: string; title: string }[];
 };
 
 /** The left column (ServiceSummaryResource). Numbers come formatted. */

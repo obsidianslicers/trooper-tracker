@@ -28,7 +28,7 @@ describe('Achievements', () => {
     it('lists who reached what, and marks the period picked', () => {
         const props: AchievementsPageData = {
             days: 60,
-            achievements: [{ id: 1, trooper_name: 'TK-421', trooper_url: '/sr/1', description: '10 troops', icon: 'fa-star', ribbon: 'rebel-legion', troops: 10, date: 'Jan 5, 2026' }],
+            achievements: [{ id: 1, trooper_name: 'TK-421', trooper_url: '/sr/1', description: '10 troops', icon: 'fa-star', ribbon: 'rebel-legion', count: 10, date: 'Jan 5, 2026' }],
         };
         render(Achievements, props);
 
@@ -38,21 +38,23 @@ describe('Achievements', () => {
         expect(screen.getByText('30D').getAttribute('href')).toContain('days=30');
     });
 
-    it('shows a ribbon for troop milestones and an icon for the rest', () => {
+    it('shows a ribbon for troop and support milestones and an icon for the rest', () => {
         const row = { trooper_name: 'TK-421', trooper_url: '/sr/1', date: 'Jan 5, 2026' };
         render(Achievements, {
             days: 30,
             achievements: [
-                { ...row, id: 1, description: '10 Troops', icon: 'fa-ribbon', ribbon: 'rebel-legion', troops: 10 },
-                { ...row, id: 2, description: '1 Year Supporter', icon: 'fa-heart', ribbon: null, troops: null },
+                { ...row, id: 1, description: '10 Troops', icon: 'fa-ribbon', ribbon: 'rebel-legion', count: 10 },
+                { ...row, id: 2, description: '12 Months - 1 Year Supporter', icon: 'fa-calendar-check', ribbon: 'supporter', count: 12 },
+                { ...row, id: 3, description: 'All Squads - Sector Sweep', icon: 'fa-network-wired', ribbon: null, count: null },
             ],
         });
 
-        const [troops, supporter] = [...document.querySelectorAll('tbody tr')];
+        const [troops, supporter, squads] = [...document.querySelectorAll('tbody tr')];
         expect(troops.querySelector('.ribbon-rebel-legion')).toBeTruthy();
         expect(troops.querySelector('.fa-ribbon')).toBeNull();
-        expect(supporter.querySelector('.ribbon')).toBeNull();
-        expect(supporter.querySelector('.fa-heart')).toBeTruthy();
+        expect(supporter.querySelector('.ribbon-supporter')).toBeTruthy();
+        expect(squads.querySelector('.ribbon')).toBeNull();
+        expect(squads.querySelector('.fa-network-wired')).toBeTruthy();
     });
 
     it('says when nothing was reached in the period', () => {

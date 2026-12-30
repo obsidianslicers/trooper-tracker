@@ -54,17 +54,22 @@ const props = (overrides: Partial<ServiceRecordPageData> = {}): ServiceRecordPag
         total_donated: null,
         donation_months: null,
         ribbon_racks: [
-            { club: 'All clubs', ribbon: 'all-clubs', awards: [{ troops: 1, milestone: 'First Troop', title: 'First Muster Citation' }] },
+            { club: 'All clubs', ribbon: 'all-clubs', awards: [{ count: 1, milestone: 'First Troop', title: 'First Muster Citation' }] },
             {
                 club: 'Rebel Legion',
                 ribbon: 'rebel-legion',
                 awards: [
-                    { troops: 1, milestone: 'First Troop', title: 'Vanguard Initiation Ribbon' },
-                    { troops: 10, milestone: '10 Troops', title: 'Outer Rim Relief Medal' },
+                    { count: 1, milestone: 'First Troop', title: 'Vanguard Initiation Ribbon' },
+                    { count: 10, milestone: '10 Troops', title: 'Outer Rim Relief Medal' },
                 ],
             },
+            {
+                club: 'Monthly support',
+                ribbon: 'supporter',
+                awards: [{ count: 12, milestone: '12 Months', title: '1 Year Supporter' }],
+            },
         ],
-        milestones: [{ description: '1 Year Supporter', icon: 'fa-star' }],
+        milestones: [{ description: 'All Squads - Sector Sweep', icon: 'fa-network-wired' }],
         donor_image_url: null,
         donor_url: null,
     },
@@ -91,7 +96,7 @@ describe('Trooper service record', () => {
 
         expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('TK-421');
         expect(screen.getByText('// Recruit')).toBeTruthy();
-        expect(screen.getByText('1 Year Supporter')).toBeTruthy();
+        expect(screen.getByText('All Squads - Sector Sweep')).toBeTruthy();
         expect(screen.getByText('$1.2K')).toBeTruthy();
     });
 
@@ -110,6 +115,14 @@ describe('Trooper service record', () => {
 
         await fireEvent.pointerLeave(other);
         expect(screen.getByText('Outer Rim Relief Medal')).toBeTruthy();
+    });
+
+    it('shows support milestones as a rack of their own', async () => {
+        render(Trooper, props());
+
+        expect(document.querySelector('.ribbon-supporter')).toBeTruthy();
+        await fireEvent.click(screen.getByRole('radio', { name: '1 Year Supporter, 12 Months' }));
+        expect(screen.getByText('Monthly support, 12 Months')).toBeTruthy();
     });
 
     it('shows no racks for a trooper without troops', () => {
