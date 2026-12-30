@@ -28,8 +28,9 @@ const shift = (id: number): EventShiftCharity => ({
     charity_notes: '',
 });
 
-const DIRECT = 'Money donated because we appeared, or raised by our own fundraising: a donation for our appearance at a birthday party, a Blast-a-Trooper booth, or our own team at a charity walk.';
-const INDIRECT = 'Money the event raised that it would most likely have raised without us, such as a charity walk where we only did photo ops.';
+const DIRECT = 'Funds raised through our own fundraising efforts or donated specifically in recognition of our appearance.';
+const INDIRECT = 'Funds raised by a charitable event that our organization attended or supported, such as a charity walk or benefit.';
+const REPORTING = 'Only report confirmed fundraising amounts. Do not duplicate amounts across shifts or include direct funds again as indirect funds.';
 
 describe('CharityTab', () => {
     it('explains direct and indirect funds once, for every shift\'s inputs', () => {
@@ -37,6 +38,7 @@ describe('CharityTab', () => {
 
         expect(screen.getAllByText(DIRECT, { exact: false })).toHaveLength(1);
         expect(screen.getAllByText(INDIRECT, { exact: false })).toHaveLength(1);
+        expect(screen.getAllByText(REPORTING, { exact: false })).toHaveLength(1);
 
         const inputs = [...screen.getAllByLabelText('Direct $'), ...screen.getAllByLabelText('Indirect $')];
         expect(inputs).toHaveLength(4);
