@@ -21,9 +21,13 @@ class AchievementRibbonTest extends TestCase
             AchievementType::cases(),
             fn (AchievementType $type): bool => $type->troopCount() !== null,
         );
+        $clubs = array_filter(
+            AchievementRibbon::cases(),
+            fn (AchievementRibbon $ribbon): bool => $ribbon->isClub(),
+        );
         $titles = [];
 
-        foreach (AchievementRibbon::cases() as $subject)
+        foreach ($clubs as $subject)
         {
             foreach ($troop_types as $type)
             {
@@ -32,13 +36,31 @@ class AchievementRibbonTest extends TestCase
         }
 
         $this->assertNotContains(null, $titles);
-        $this->assertCount(count(AchievementRibbon::cases()) * 13, array_unique($titles));
+        $this->assertCount(count($clubs) * 13, array_unique($titles));
     }
 
     public function test_title_is_null_for_other_achievements(): void
     {
         $this->assertNull(AchievementRibbon::REBEL_LEGION->title(AchievementType::DONATED_100));
         $this->assertNull(AchievementRibbon::REBEL_LEGION->title(AchievementType::TROOPER_SHIFTS));
+        $this->assertNull(AchievementRibbon::SUPPORTER->title(AchievementType::FIRST_TROOP));
+    }
+
+    public function test_only_support_ribbons_have_a_rack_name(): void
+    {
+        $this->assertSame('Monthly support', AchievementRibbon::SUPPORTER->rackName());
+        $this->assertSame('Donations', AchievementRibbon::DONOR->rackName());
+        $this->assertNull(AchievementRibbon::LEGION_501ST->rackName());
+    }
+
+    public function test_for_organization_never_gives_a_club_a_support_ribbon(): void
+    {
+        $club = new Organization([
+            Organization::NAME => 'Another Club',
+            Organization::SYNCHRONIZER => 'supporter',
+        ]);
+
+        $this->assertSame(AchievementRibbon::ALL_CLUBS, AchievementRibbon::forOrganization($club));
     }
 
     public function test_for_organization_gives_every_seeded_club_its_own_set(): void

@@ -324,13 +324,71 @@ enum AchievementType: string
     }
 
     /**
-     * A troop milestone without its award name: "First Troop" or "10 Troops".
+     * What a support milestone counts to: months with a donation, or dollars donated.
+     */
+    public function supportAmount(): ?int
+    {
+        return match ($this)
+        {
+            self::SUPPORTER_12_MONTHS => 12,
+            self::SUPPORTER_24_MONTHS => 24,
+            self::SUPPORTER_36_MONTHS => 36,
+            self::SUPPORTER_60_MONTHS => 60,
+            self::DONATED_100 => 100,
+            self::DONATED_250 => 250,
+            self::DONATED_500 => 500,
+            self::DONATED_1000 => 1000,
+
+            default => null,
+        };
+    }
+
+    /**
+     * The ribbon a support milestone shows, the same in every club, or null for any other.
+     */
+    public function supportRibbon(): ?AchievementRibbon
+    {
+        return match ($this)
+        {
+            self::SUPPORTER_12_MONTHS,
+            self::SUPPORTER_24_MONTHS,
+            self::SUPPORTER_36_MONTHS,
+            self::SUPPORTER_60_MONTHS => AchievementRibbon::SUPPORTER,
+
+            self::DONATED_100,
+            self::DONATED_250,
+            self::DONATED_500,
+            self::DONATED_1000 => AchievementRibbon::DONOR,
+
+            default => null,
+        };
+    }
+
+    /**
+     * The number a milestone's ribbon stands for (troops, months or dollars), or null when the
+     * milestone has no ribbon.
+     */
+    public function ribbonCount(): ?int
+    {
+        return $this->troopCount() ?? $this->supportAmount();
+    }
+
+    /**
+     * A ribbon milestone without its award name: "First Troop", "10 Troops", "12 Months" or
+     * "$100 Donated".
      */
     public function milestoneLabel(): string
     {
-        return $this === self::FIRST_TROOP
-            ? __('achievements.First Troop')
-            : __('achievements.:count Troops', ['count' => $this->troopCount()]);
+        return match ($this->supportRibbon())
+        {
+            AchievementRibbon::SUPPORTER => __('achievements.:count Months', ['count' => $this->supportAmount()]),
+            AchievementRibbon::DONOR => __('achievements.:amount Donated', [
+                'amount' => '$'.format_number($this->supportAmount()),
+            ]),
+            default => $this === self::FIRST_TROOP
+                ? __('achievements.First Troop')
+                : __('achievements.:count Troops', ['count' => $this->troopCount()]),
+        };
     }
 
     /**

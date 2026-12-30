@@ -1,13 +1,13 @@
 <!--
-    A troop milestone as a service ribbon: the colours say which club, the pattern how many
-    troops. Decorative, so whatever shows it also names the award in text.
+    A milestone as a service ribbon: the colours say which club (or support), the pattern how
+    many troops, months or dollars. Decorative, so whatever shows it also names the award in text.
 -->
 <script lang="ts">
     import { ribbonPattern, spread, starPoints } from "../models/ribbon-pattern";
 
-    let { ribbon, troops }: { ribbon: string; troops: number } = $props();
+    let { ribbon, count }: { ribbon: string; count: number } = $props();
 
-    const pattern = $derived(ribbonPattern(troops));
+    const pattern = $derived(ribbonPattern(ribbon, count));
     const starred = $derived(pattern.mark !== "stripes");
     const edge = $derived(starred ? 3 : 5);
     const star = $derived(pattern.mark === "gold" ? { gap: 11.6, radius: 6.2 } : { gap: 8.6, radius: 4.4 });
@@ -36,7 +36,7 @@
 </svg>
 
 <style>
-    /* One set of colours per club (App\Enums\AchievementRibbon). Each base has at least 3:1
+    /* One set of colours per club and support ribbon (App\Enums\AchievementRibbon). Each base has at least 3:1
        contrast with the card background of every theme; keep that when changing one. */
     .ribbon {
         --ribbon-base: #aab4c0;
@@ -89,6 +89,19 @@
         --ribbon-base: #f5cb3a;
         --ribbon-edge: #c4202c;
         --ribbon-stripe: #2b3440;
+    }
+
+    /* Months with a donation, and amount donated */
+    .ribbon-supporter {
+        --ribbon-base: #e3b23c;
+        --ribbon-edge: #3a2608;
+        --ribbon-stripe: #3a2608;
+    }
+
+    .ribbon-donor {
+        --ribbon-base: #3a9ec2;
+        --ribbon-edge: #0c2430;
+        --ribbon-stripe: #f4d774;
     }
 
     .base {

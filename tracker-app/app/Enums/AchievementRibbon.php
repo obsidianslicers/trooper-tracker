@@ -10,7 +10,8 @@ use App\Models\Organization;
  * The award names each club gives its troop milestones, and the ribbon colours that go with
  * them (service-records/components/Ribbon.svelte). The milestones are the same for every club.
  *
- * A club's value is the key of the synchronizer it uses, where it has one.
+ * A club's value is the key of the synchronizer it uses, where it has one. Supporter and Donor
+ * are no club's: they are the ribbons for months of support and amount donated.
  */
 enum AchievementRibbon: string
 {
@@ -22,6 +23,8 @@ enum AchievementRibbon: string
     case SABER_GUILD = 'saber-guild';
     case GALACTIC_ACADEMY = 'galactic-academy';
     case ALL_CLUBS = 'all-clubs';
+    case SUPPORTER = 'supporter';
+    case DONOR = 'donor';
 
     /**
      * The ribbons of a top-level club. No club means the overall milestones, and a club without
@@ -34,9 +37,32 @@ enum AchievementRibbon: string
             return self::ALL_CLUBS;
         }
 
-        return self::tryFrom((string) $organization->synchronizer)
+        $ribbon = self::tryFrom((string) $organization->synchronizer);
+
+        return ($ribbon?->isClub() ? $ribbon : null)
             ?? self::fromClubName($organization->name)
             ?? self::ALL_CLUBS;
+    }
+
+    /**
+     * Whether this is a club's set, rather than a support ribbon.
+     */
+    public function isClub(): bool
+    {
+        return $this !== self::SUPPORTER && $this !== self::DONOR;
+    }
+
+    /**
+     * The heading of a support ribbon's rack on the service record, or null for a club's.
+     */
+    public function rackName(): ?string
+    {
+        return match ($this)
+        {
+            self::SUPPORTER => __('achievements.Monthly support'),
+            self::DONOR => __('achievements.Donations'),
+            default => null,
+        };
     }
 
     /**
@@ -54,6 +80,7 @@ enum AchievementRibbon: string
             self::SABER_GUILD => self::saberGuildTitle($type),
             self::GALACTIC_ACADEMY => self::galacticAcademyTitle($type),
             self::ALL_CLUBS => self::allClubsTitle($type),
+            self::SUPPORTER, self::DONOR => null,
         };
     }
 

@@ -1,5 +1,6 @@
 <!--
-    Troop milestones as rows of ribbons, one per club. Pointing at a ribbon, tapping it or moving
+    Ribbon milestones as rows of ribbons: one per club for troops, then months of support and
+    amount donated. Pointing at a ribbon, tapping it or moving
     to it with the arrow keys names its award at the top.
 -->
 <script lang="ts">
@@ -14,13 +15,13 @@
     let picked = $state<string | null>(null);
     let hovered = $state<string | null>(null);
 
-    const key = (rack: number, troops: number) => `${rack}-${troops}`;
+    const key = (rack: number, count: number) => `${rack}-${count}`;
     const awards = $derived(
         racks.flatMap((rack, index) =>
-            rack.awards.map((award) => ({ ...award, club: rack.club, key: key(index, award.troops) })),
+            rack.awards.map((award) => ({ ...award, club: rack.club, key: key(index, award.count) })),
         ),
     );
-    const chosen = $derived(picked ?? key(0, racks[0].awards[racks[0].awards.length - 1].troops));
+    const chosen = $derived(picked ?? key(0, racks[0].awards[racks[0].awards.length - 1].count));
     const shown = $derived(awards.find((award) => award.key === (hovered ?? chosen)));
 </script>
 
@@ -36,17 +37,17 @@
             <span>{rack.awards[rack.awards.length - 1].milestone}</span>
         </legend>
         <div class="rack">
-            {#each rack.awards as award (award.troops)}
-                <label class="slot" onpointerenter={() => (hovered = key(index, award.troops))} onpointerleave={() => (hovered = null)}>
+            {#each rack.awards as award (award.count)}
+                <label class="slot" onpointerenter={() => (hovered = key(index, award.count))} onpointerleave={() => (hovered = null)}>
                     <input
                         type="radio"
                         name="ribbon-{id}"
-                        value={key(index, award.troops)}
-                        checked={key(index, award.troops) === chosen}
-                        onchange={() => (picked = key(index, award.troops))}
+                        value={key(index, award.count)}
+                        checked={key(index, award.count) === chosen}
+                        onchange={() => (picked = key(index, award.count))}
                         aria-label="{award.title}, {award.milestone}"
                     />
-                    <Ribbon ribbon={rack.ribbon} troops={award.troops} />
+                    <Ribbon ribbon={rack.ribbon} count={award.count} />
                 </label>
             {/each}
         </div>

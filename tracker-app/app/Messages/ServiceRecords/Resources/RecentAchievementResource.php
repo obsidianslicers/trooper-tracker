@@ -26,8 +26,8 @@ class RecentAchievementResource extends JsonResource
             'trooper_url' => route('service-records.trooper', ['trooper' => $this->resource->trooper]),
             'description' => $this->resource->display_description,
             'icon' => $this->resource->type->toIcon(),
-            'ribbon' => $this->resource->isTroopCountMilestone() ? $this->resource->ribbon->value : null,
-            'troops' => $this->resource->type->troopCount(),
+            'ribbon' => $this->resource->type->ribbonCount() !== null ? $this->resource->ribbon->value : null,
+            'count' => $this->resource->type->ribbonCount(),
             'date' => $this->resource->achievement_date->localFormat('M j, Y'),
         ];
     }

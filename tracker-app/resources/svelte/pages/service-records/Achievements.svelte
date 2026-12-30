@@ -14,8 +14,8 @@
 </script>
 
 {#snippet mark(achievement: RecentAchievement)}
-    {#if achievement.ribbon && achievement.troops}
-        <Ribbon ribbon={achievement.ribbon} troops={achievement.troops} />
+    {#if achievement.ribbon && achievement.count}
+        <Ribbon ribbon={achievement.ribbon} count={achievement.count} />
     {:else}
         <i class="fa {achievement.icon} text-warning" aria-hidden="true"></i>
     {/if}

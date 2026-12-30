@@ -102,7 +102,8 @@ class TrooperAchievement extends BaseTrooperAchievement
      */
     public function getRibbonAttribute(): AchievementRibbon
     {
-        return AchievementRibbon::forOrganization($this->isClubScoped() ? $this->organization : null);
+        return $this->type->supportRibbon()
+            ?? AchievementRibbon::forOrganization($this->isClubScoped() ? $this->organization : null);
     }
 
     /**
