@@ -1,0 +1,9 @@
+<canvas class="anniversary-layer anniversary-sky"
+        aria-hidden="true"></canvas>
+<canvas class="anniversary-layer anniversary-stage"
+        aria-hidden="true"></canvas>
+<div class="anniversary-layer anniversary-years"
+     aria-hidden="true"><span>{{ __('anniversary-50::celebration.1977–2027') }}</span></div>
+<button type="button"
+        class="anniversary-layer anniversary-skip btn btn-outline-light"
+        data-anniversary-action="skip">{{ __('anniversary-50::celebration.Skip') }}</button>

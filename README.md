@@ -23,7 +23,7 @@ Currently Used By:
 - Frontend migration has moved every interactive screen from Blade/HTMX/Alpine to Inertia + Svelte 5; new interactive work should follow the Svelte architecture.
 - Backend domain operations use single-file Hyperdrive Messages in `app/Messages/` (Commands, Queries, PageData). See [Hyperdrive Message Architecture](tracker-app/packages/hyperdrive/README.md) for details.
 - Authentication supports email/password and Google, plus login providers added by plugins (XenForo); all new accounts go through pending/admin approval.
-- Optional integrations (Analytics, Ask, Discord, Google Sheets, HoloNet, Sentry, Wrapped, XenForo and more) are plugins under `tracker-app/plugins/`; see [Plugins](docs/PLUGINS.md).
+- Optional integrations (Analytics, Ask, Discord, Google Sheets, HoloNet, Sentry, Star Wars 50th Anniversary, Wrapped, XenForo and more) are plugins under `tracker-app/plugins/`; see [Plugins](docs/PLUGINS.md).
 - Local development basics: install with Composer/NPM, migrate and seed, then run `composer dev` from `tracker-app/`.
 - Contribution gates before PR: tests (`php artisan test --parallel`, `npm test`, and `npm run test:e2e` for page changes), formatting (`composer pint:format`) and translations (`php artisan tracker:report-translations --strict`).
 - Best docs to read first: [CLAUDE.md](CLAUDE.md) (the team's conventions, for people and AI assistants alike), [Architecture](docs/ARCHITECTURE.md), [Coding Conventions](docs/CODING_CONVENTIONS.md), [Project Structure](docs/PROJECT_STRUCTURE.md), and [Database](docs/DATABASE.md).
@@ -131,6 +131,7 @@ Bundled plugins:
 | [HoloNet](tracker-app/plugins/holonet/README.md) | Links a trooper's accounts on other garrisons' trackers, so their service record shows every troop |
 | [Of Our Own](tracker-app/plugins/of-our-own/README.md) | A reader for the novel *Of Our Own*, linked from the footer |
 | [Sentry](tracker-app/plugins/sentry/README.md) | Sends server and browser errors to Sentry |
+| [Star Wars 50th Anniversary](tracker-app/plugins/anniversary-50/README.md) | A one-day celebration of the site's look on May 25, 2027 |
 | [Wrapped](tracker-app/plugins/wrapped/README.md) | A yearly, Star Wars themed recap of each trooper's year as story slides |
 | [XenForo](tracker-app/plugins/xenforo/README.md) | Forum login, user sync, a forum thread per event with its replies, forum notifications, forum groups and forum donations |
 

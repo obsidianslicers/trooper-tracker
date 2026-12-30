@@ -312,6 +312,7 @@ $this->addToSlot(
 
 | Slot | Where | Variables |
 |------|-------|-----------|
+| `navbar.brand` | Main navbar, beside the site icon and Home link, at every width; everyone. Room for one small badge. | |
 | `navbar.start` | Main navbar, first of the links, before Events; signed-in active troopers only. For something that should stand out for a while. Render `<x-nav-link>` items. | |
 | `navbar.compact` | Main navbar on phones and narrow windows only, beside the menu button rather than inside the folded menu; signed-in active troopers only. Room for one short `<x-nav-link>`; pair it with a `navbar.start` item hidden on narrow screens (`d-none d-lg-flex`). | |
 | `navbar.links` | Main navbar, before Help. Render `<x-nav-link>` items. | |
@@ -492,6 +493,7 @@ These plugins ship in `tracker-app/plugins`. Each has a README covering what it 
 | HoloNet (`holonet`) | Links garrison trackers, so a trooper's service record shows troops done on other trackers | [README](../tracker-app/plugins/holonet/README.md) |
 | Of Our Own (`of-our-own`) | A public reader for the novel *Of Our Own*, chapter by chapter with a bookmark, open to anyone signed in or not | [README](../tracker-app/plugins/of-our-own/README.md) |
 | Sentry (`sentry`) | Sends server and browser errors to Sentry | [README](../tracker-app/plugins/sentry/README.md) |
+| Star Wars 50th Anniversary (`anniversary-50`) | Celebrates 50 years of Star Wars on May 25, 2027 only: the Death Star explodes into fireworks and a gold 50, then a starfield, gold trim and a 1977–2027 badge, in the site's own time zone | [README](../tracker-app/plugins/anniversary-50/README.md) |
 | Wrapped (`wrapped`) | A Star Wars themed, animated recap of each trooper's year, opening in December, with a yearly notification and past years to watch again | [README](../tracker-app/plugins/wrapped/README.md) |
 | XenForo (`xenforo`) | Forum login, user sync, event threads and replies, forum notifications and forum donations | [README](../tracker-app/plugins/xenforo/README.md) |
 

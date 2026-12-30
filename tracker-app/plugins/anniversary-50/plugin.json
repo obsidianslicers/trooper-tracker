@@ -1,0 +1,29 @@
+{
+    "slug": "anniversary-50",
+    "name": "Star Wars 50th Anniversary",
+    "version": "1.0.0",
+    "description": "Celebrates 50 years of Star Wars for one day, May 25, 2027: the Death Star explodes into fireworks and a gold 50, then a starfield, gold trim and a 1977–2027 badge stay on every page. The day starts and ends at midnight in the site's own time zone.",
+    "author": "Obsidian Slicers",
+    "namespace": "TroopTracker\\Plugins\\Anniversary50",
+    "provider": "TroopTracker\\Plugins\\Anniversary50\\Anniversary50ServiceProvider",
+    "capabilities": [],
+    "requires": {
+        "trooptracker": "^1.0"
+    },
+    "settings": [
+        {
+            "key": "date",
+            "label": "Celebration date",
+            "type": "text",
+            "default": "2027-05-25",
+            "help": "The one day the site celebrates, as year-month-day (YYYY-MM-DD). The 50 and the 1977–2027 badge stay the same whatever the date."
+        },
+        {
+            "key": "preview",
+            "label": "Command Staff preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff the celebration on any day, to check it. Everyone else still waits for the day."
+        }
+    ]
+}
