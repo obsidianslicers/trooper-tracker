@@ -1,3 +1,8 @@
+<script lang="ts" module>
+    //  the tab's one explanation of direct and indirect funds, shared by every shift's inputs
+    export const FUNDS_HELP_ID = "charity-funds-help";
+</script>
+
 <script lang="ts">
     import { t } from "$lib/i18n";
     import InputError from "$lib/components/form/InputError.svelte";
@@ -47,13 +52,13 @@
     <div style="width:90px">
         <label class="form-label small text-muted mb-1" for={id("direct")}>{t("Direct $")}</label>
         <input id={id("direct")} type="text" inputmode="decimal" class="form-control form-control-sm"
-            name={name("charity_direct_funds")}
+            name={name("charity_direct_funds")} aria-describedby={FUNDS_HELP_ID}
             bind:value={vm.form.charity_direct_funds} onchange={vm.save} />
     </div>
     <div style="width:90px">
         <label class="form-label small text-muted mb-1" for={id("indirect")}>{t("Indirect $")}</label>
         <input id={id("indirect")} type="text" inputmode="decimal" class="form-control form-control-sm"
-            name={name("charity_indirect_funds")}
+            name={name("charity_indirect_funds")} aria-describedby={FUNDS_HELP_ID}
             bind:value={vm.form.charity_indirect_funds} onchange={vm.save} />
     </div>
     <div class="flex-grow-1">
