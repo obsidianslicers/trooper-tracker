@@ -1,10 +1,11 @@
 <!--
     The record's left column: troops and hours, troops per club, rank, funds and donations, then
-    the milestones earned.
+    the ribbons for troop milestones and any other milestones earned.
 -->
 <script lang="ts">
     import { t } from "$lib/i18n";
     import PluginSlot from "$lib/components/PluginSlot.svelte";
+    import RibbonRacks from "./RibbonRacks.svelte";
     import type { ServiceSummary } from "../../models/record-types";
 
     let { summary, slot }: { summary: ServiceSummary; slot: string } = $props();
@@ -83,10 +84,13 @@
     <div class="card-header bg-dark text-white">
         <h3 class="h5 card-title mb-0">{t("Achievements")}</h3>
     </div>
+    {#if summary.ribbon_racks.length > 0}
+        <RibbonRacks racks={summary.ribbon_racks} />
+    {/if}
     <ul class="list-group list-group-flush">
         {#each summary.milestones as milestone (milestone.description)}
             <li class="list-group-item d-flex align-items-center">
-                <span class={["badge d-inline-flex align-items-center gap-2 text-wrap text-start lh-sm", milestone.is_501st && "text-success"]}>
+                <span class="badge d-inline-flex align-items-center gap-2 text-wrap text-start lh-sm">
                     <i class="fa-solid fa-fw {milestone.icon}"></i>
                     {milestone.description}
                 </span>

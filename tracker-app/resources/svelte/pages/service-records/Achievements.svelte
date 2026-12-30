@@ -5,12 +5,21 @@
     import EmptyList from "./components/lists/EmptyList.svelte";
     import ListHeader from "./components/lists/ListHeader.svelte";
     import Lookback from "./components/lists/Lookback.svelte";
-    import type { AchievementsPageData } from "./models/list-types";
+    import Ribbon from "./components/Ribbon.svelte";
+    import type { AchievementsPageData, RecentAchievement } from "./models/list-types";
 
     let { days, achievements }: AchievementsPageData = $props();
 
     pageState.title = t("Achievements");
 </script>
+
+{#snippet mark(achievement: RecentAchievement)}
+    {#if achievement.ribbon && achievement.troops}
+        <Ribbon ribbon={achievement.ribbon} troops={achievement.troops} />
+    {:else}
+        <i class="fa {achievement.icon} text-warning" aria-hidden="true"></i>
+    {/if}
+{/snippet}
 
 <div class="container-fluid py-4">
     <ListHeader title={t("Achievements")} icon="fa-brands fa-empire">
@@ -32,8 +41,10 @@
                         <tr>
                             <td><a href={achievement.trooper_url} class="fw-semibold">{achievement.trooper_name}</a></td>
                             <td>
-                                <i class="fa fa-fw {achievement.icon} me-2 text-warning"></i>
-                                {achievement.description}
+                                <span class="d-flex align-items-center gap-3">
+                                    <span class="milestone-mark">{@render mark(achievement)}</span>
+                                    {achievement.description}
+                                </span>
                             </td>
                             <td class="text-nowrap">{achievement.date}</td>
                         </tr>
@@ -49,9 +60,7 @@
                         <div class="card bg-dark border-secondary shadow-sm">
                             <div class="card-body p-3">
                                 <div class="d-flex align-items-center mb-3">
-                                    <div class="flex-shrink-0 d-flex align-items-center justify-content-center bg-secondary-subtle rounded text-warning fs-4 icon-box">
-                                        <i class="fa {achievement.icon}"></i>
-                                    </div>
+                                    <div class="milestone-mark">{@render mark(achievement)}</div>
                                     <div class="flex-grow-1 min-w-0 ms-3">
                                         <small class="text-muted d-block text-uppercase fw-bold">{t("Trooper")}</small>
                                         <a href={achievement.trooper_url} class="h6 mb-0 text-decoration-none fw-bold text-truncate d-block">
@@ -81,8 +90,10 @@
 </div>
 
 <style>
-    .icon-box {
-        width: 42px;
-        height: 42px;
+    /* Ribbons and icons share a width, so the text beside them lines up */
+    .milestone-mark {
+        flex: none;
+        width: 66px;
+        text-align: center;
     }
 </style>

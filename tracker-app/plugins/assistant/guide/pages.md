@@ -150,8 +150,9 @@ are turned on or off on My account, Notifications tab.
 
 ## service_record
 The member's own service record. The summary shows troops, mission hours, rank (rank names follow
-their Theme), position, charity raised (direct and indirect funds) and achievements. If shifts
-need confirming it says so, with "Made It" and "Missed It" buttons. Tabs: Upcoming (shifts they
+their Theme), position, charity raised (direct and indirect funds) and achievements. Troop
+milestones show as a rack of ribbons per club: the colors say which club, the stripes and stars how
+many troops. Point at or tap a ribbon to see its award name and troop count. If shifts need confirming it says so, with "Made It" and "Missed It" buttons. Tabs: Upcoming (shifts they
 are signed up for), History (past shifts with the costume worn and the club credited; switch
 between table and card view), Awards, Costumes, Photos (photos they are tagged in; tag themselves
 by opening a photo's event and pressing "Tag me") and Support (their donations to the garrison).
@@ -163,7 +164,9 @@ total troops and top troopers.
 
 ## achievements
 Achievements troopers earned recently, with the date each was earned. A member's own achievements
-are on their service record. Troop milestones name the club they were reached with. Members who
+are on their service record. Troop milestones name the club they were reached with,
+and each club has its own award names and ribbon colors for the same troop counts (first troop, 10,
+25, 50, 75, 100, 150, 200, 250, 300, 400, 500 and 501). Members who
 troop with more than one club also get "All clubs" milestones, counting all their troops.
 
 ## awards

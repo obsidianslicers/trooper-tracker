@@ -423,11 +423,11 @@ class GetTrooperServiceRecordTest extends TestCase
         $result = (new GetTrooperServiceRecord($trooper->id))->handle();
 
         $this->assertSame([
-            'All clubs: 10 Troops - Frontier Service Ribbon',
-            'All clubs: First Troop - Combat Readiness Citation',
+            'All clubs: 10 Troops - Galactic Service Ribbon',
+            'All clubs: First Troop - First Muster Citation',
             '501st Legion: 10 Troops - Frontier Service Ribbon',
             '501st Legion: First Troop - Combat Readiness Citation',
-            'Rebel Legion: 10 Troops - Frontier Service Ribbon',
+            'Rebel Legion: 10 Troops - Outer Rim Relief Medal',
             '$100 Donated - Quartermaster\'s Commendation',
         ], collect($result['service_summary']['milestones'])->pluck('description')->all());
     }

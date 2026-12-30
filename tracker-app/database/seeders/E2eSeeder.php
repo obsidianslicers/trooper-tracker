@@ -179,6 +179,7 @@ class E2eSeeder extends Seeder
 
         TrooperAchievement::factory()->forTrooper($veteran)->create([
             TrooperAchievement::ACHIEVEMENT_DATE => now()->subDays(5),
+            TrooperAchievement::VALUE => true,
         ]);
 
         $uncredited = $this->persona('uncredited@e2e.test', 'E2E Uncredited Trooper', MembershipRole::MEMBER);

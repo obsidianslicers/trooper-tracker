@@ -73,7 +73,7 @@ class GetTrooperAchievementsTest extends TestCase
         $result = (new GetTrooperAchievements(30))->handle();
 
         $this->assertSame(
-            ['All clubs: 10 Troops - Frontier Service Ribbon'],
+            ['All clubs: 10 Troops - Galactic Service Ribbon'],
             $result->pluck('display_description')->all(),
         );
     }
@@ -92,7 +92,7 @@ class GetTrooperAchievementsTest extends TestCase
 
         $this->assertTrue($result->first()->relationLoaded('organization'));
         $this->assertEqualsCanonicalizing([
-            'All clubs: First Troop - Combat Readiness Citation',
+            'All clubs: First Troop - First Muster Citation',
             '501st Legion: First Troop - Combat Readiness Citation',
         ], $result->pluck('display_description')->all());
     }

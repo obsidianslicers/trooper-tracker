@@ -106,7 +106,7 @@ class TrooperAchievementTest extends TestCase
             ->create([TrooperAchievement::VALUE => true]);
 
         $this->assertSame(
-            'Rebel Legion: 10 Troops - Frontier Service Ribbon',
+            'Rebel Legion: 10 Troops - Outer Rim Relief Medal',
             $subject->display_description,
         );
         $this->assertTrue($subject->isClubScoped());
@@ -117,7 +117,7 @@ class TrooperAchievementTest extends TestCase
         $troops = TrooperAchievement::factory()->withType(AchievementType::TROOPED_10)->create();
         $donation = TrooperAchievement::factory()->withType(AchievementType::DONATED_100)->create();
 
-        $this->assertSame('All clubs: 10 Troops - Frontier Service Ribbon', $troops->display_description);
+        $this->assertSame('All clubs: 10 Troops - Galactic Service Ribbon', $troops->display_description);
         $this->assertSame('$100 Donated - Quartermaster\'s Commendation', $donation->display_description);
     }
 

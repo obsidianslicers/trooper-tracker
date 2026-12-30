@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AchievementRibbon;
 use App\Enums\AchievementType;
 use App\Models\Base\TrooperAchievement as BaseTrooperAchievement;
 use App\Models\Casts\AchievementValueCast;
@@ -97,12 +98,20 @@ class TrooperAchievement extends BaseTrooperAchievement
     }
 
     /**
+     * The set of award names and ribbon colours this achievement uses.
+     */
+    public function getRibbonAttribute(): AchievementRibbon
+    {
+        return AchievementRibbon::forOrganization($this->isClubScoped() ? $this->organization : null);
+    }
+
+    /**
      * Achievement description that says what a troop count covers: the club's name, or
      * "All clubs" for the overall ones.
      */
     public function getDisplayDescriptionAttribute(): string
     {
-        $description = $this->type->toDescription();
+        $description = $this->type->toDescription($this->ribbon);
 
         if ($this->isClubScoped())
         {
@@ -149,21 +158,7 @@ class TrooperAchievement extends BaseTrooperAchievement
 
     public function isTroopCountMilestone(): bool
     {
-        return in_array($this->type, [
-            AchievementType::FIRST_TROOP,
-            AchievementType::TROOPED_10,
-            AchievementType::TROOPED_25,
-            AchievementType::TROOPED_50,
-            AchievementType::TROOPED_75,
-            AchievementType::TROOPED_100,
-            AchievementType::TROOPED_150,
-            AchievementType::TROOPED_200,
-            AchievementType::TROOPED_250,
-            AchievementType::TROOPED_300,
-            AchievementType::TROOPED_400,
-            AchievementType::TROOPED_500,
-            AchievementType::TROOPED_501,
-        ], true);
+        return $this->type->troopCount() !== null;
     }
 
     public function isDonationMilestone(): bool

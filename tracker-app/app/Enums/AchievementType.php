@@ -5,25 +5,6 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * ENHANCEMENT NOTE - achievement types for trooping by club
- * | Milestone | 501st Legion | Rebel Legion | Mandalorian Mercs | Galactic Academy | Saber Guild | Droid Builders |
- * | --- | --- | --- | --- | --- | --- | --- |
- * | **[FIRST_TROOP]** | Combat Readiness Citation | Vanguard Initiation Ribbon | Verd’goten Trial Mark | Cadet First Mission Badge | Initiate Saber Path Ribbon | Builder’s First Assembly Badge |
- * | **[TROOPED_10]** | Frontier Service Ribbon | Outer Rim Relief Medal | Clan Patrol Honor | Junior Service Star | Temple Apprentice Service Mark | Circuitry Competency Token |
- * | **[TROOPED_25]** | Garrison Duty Excellence Medal | Alliance Commitment Medal | Resol’nare Duty Crest | Senior Cadet Achievement Medal | Saber Form Advancement Medal | Droid Systems Achievement Crest |
- * | **[TROOPED_50]** | Imperial Medal of Valor | Freedom Guardian Medal | Iron Warrior Citation | Academy Merit of Distinction | Knight’s Valor Citation | Master Fabricator’s Citation |
- * | **[TROOPED_75]** | Distinguished Service Cross | Hopebringer Service Cross | Veteran Hunter’s Mark | Advanced Cadet Honor | Temple Guardian Service Cross | Veteran Builder’s Mark |
- * | **[TROOPED_100]** | Centurion Legionary Bar | Alliance Heroism Bar | Centurion Clan Crest | Master Cadet Recognition Bar | Saber Mastery Bar | Droid Architect Recognition Bar |
- * | **[TROOPED_150]** | Campaign Heroism Star | Starfighter Support Star | Champion of the Resol’nare | Academy Leadership Star | Order of the Crystal Star | Engineering Excellence Star |
- * | **[TROOPED_200]** | Order of the Imperial Wing | Order of the Twin Suns | Mand’alor’s Wing of Honor | Distinguished Academy Order | Order of the Temple Wing | Master Technician’s Wing |
- * | **[TROOPED_250]** | High Command Merit Badge | High Council Merit Badge | Clan Council Honor Badge | Academy Excellence Crest | High Council Saber Merit | Droid Council Merit Badge |
- * | **[TROOPED_300]** | Grand Admiral’s Citation | General’s Valor Citation | Alor’ad Elite Citation | Grand Scholar’s Citation | Grand Temple Citation | Grand Engineer’s Citation |
- * | **[TROOPED_400]** | Medal of the Emperor’s Will | Medal of the Republic’s Resolve | Mythosaur Honor Medal | Galactic Achievement Medal | Crystal Focus Honor Medal | Droid Innovation Medal |
- * | **[TROOPED_500]** | Honor of the Galactic Empire | Honor of the Rebellion | Mandalorian Honor of Legends | Academy Grand Honor | Honor of the Saber Order | Honor of the Droid Forge |
- * | **[TROOPED_501]** | Vader’s Fist – Legion of Honor | Leia’s Vanguard – Legion of Honor | Mand’alor’s Fist – Clan Honor | Yoda’s Legacy – Academy Honor | Skywalker’s Legacy – Temple Honor | R2‑Legacy – Master Builder |
- */
-
-/**
  * Trooper achievement types and milestones.
  *
  * Defines the various achievement categories tracked in the tt_trooper_achievements table,
@@ -251,30 +232,17 @@ enum AchievementType: string
      * Get the display title for this achievement.
      *
      * Returns a Star Wars-themed title for the achievement based on its type.
-     * Includes the troop count and a thematic name for milestone achievements.
+     * Each club has its own names for the troop milestones.
      *
+     * @param  AchievementRibbon  $ribbon  The club whose names to use
      * @return string Human-readable achievement title
      */
-    public function toTitle(): string
+    public function toTitle(AchievementRibbon $ribbon = AchievementRibbon::ALL_CLUBS): string
     {
-        return match ($this)
+        return $ribbon->title($this) ?? match ($this)
         {
             self::TROOPED_ALL_SQUADS => __('achievements.All Squads - Sector Sweep'),
             self::TROOPER_SHIFTS => __('achievements.Total Trooper Shifts'),
-
-            self::FIRST_TROOP => __('achievements.Combat Readiness Citation'),
-            self::TROOPED_10 => __('achievements.Frontier Service Ribbon'),
-            self::TROOPED_25 => __('achievements.Garrison Duty Excellence Medal'),
-            self::TROOPED_50 => __('achievements.Imperial Medal of Valor'),
-            self::TROOPED_75 => __('achievements.Distinguished Service Cross'),
-            self::TROOPED_100 => __('achievements.Centurion Legionary Bar'),
-            self::TROOPED_150 => __('achievements.Campaign Heroism Star'),
-            self::TROOPED_200 => __('achievements.Order of the Imperial Wing'),
-            self::TROOPED_250 => __('achievements.High Command Merit Badge'),
-            self::TROOPED_300 => __('achievements.Grand Admiral\'s Citation'),
-            self::TROOPED_400 => __('achievements.Medal of the Emperor\'s Will'),
-            self::TROOPED_500 => __('achievements.Honor of the Galactic Empire'),
-            self::TROOPED_501 => __('achievements.Vader\'s Fist - Legion of Honor'),
 
             self::DONATION_MONTHS => __('achievements.Total Donation Months'),
             self::SUPPORTER_12_MONTHS => __('achievements.1 Year Supporter'),
@@ -297,28 +265,23 @@ enum AchievementType: string
      * Returns a Star Wars-themed title for the achievement based on its type.
      * Includes the troop count and a thematic name for milestone achievements.
      *
+     * @param  AchievementRibbon  $ribbon  The club whose names to use for a troop milestone
      * @return string Human-readable achievement description
      */
-    public function toDescription(): string
+    public function toDescription(AchievementRibbon $ribbon = AchievementRibbon::ALL_CLUBS): string
     {
+        if ($this->troopCount() !== null)
+        {
+            return __('achievements.:milestone - :title', [
+                'milestone' => $this->milestoneLabel(),
+                'title' => $this->toTitle($ribbon),
+            ]);
+        }
+
         return match ($this)
         {
             self::TROOPED_ALL_SQUADS => __('achievements.All Squads - Sector Sweep'),
             self::TROOPER_SHIFTS => __('achievements.Total Trooper Shifts'),
-
-            self::FIRST_TROOP => __('achievements.First Troop - Combat Readiness Citation'),
-            self::TROOPED_10 => __('achievements.10 Troops - Frontier Service Ribbon'),
-            self::TROOPED_25 => __('achievements.25 Troops - Garrison Duty Excellence Medal'),
-            self::TROOPED_50 => __('achievements.50 Troops - Imperial Medal of Valor'),
-            self::TROOPED_75 => __('achievements.75 Troops - Distinguished Service Cross'),
-            self::TROOPED_100 => __('achievements.100 Troops - Centurion Legionary Bar'),
-            self::TROOPED_150 => __('achievements.150 Troops - Campaign Heroism Star'),
-            self::TROOPED_200 => __('achievements.200 Troops - Order of the Imperial Wing'),
-            self::TROOPED_250 => __('achievements.250 Troops - High Command Merit Badge'),
-            self::TROOPED_300 => __('achievements.300 Troops - Grand Admiral\'s Citation'),
-            self::TROOPED_400 => __('achievements.400 Troops - Medal of the Emperor\'s Will'),
-            self::TROOPED_500 => __('achievements.500 Troops - Honor of the Galactic Empire'),
-            self::TROOPED_501 => __('achievements.501 Troops - Vader\'s Fist - Legion of Honor'),
 
             self::DONATION_MONTHS => __('achievements.Total months with an active donation'),
             self::SUPPORTER_12_MONTHS => __('achievements.12 Months - 1 Year Supporter'),
@@ -333,6 +296,41 @@ enum AchievementType: string
 
             default => to_title($this->name)->toString(),
         };
+    }
+
+    /**
+     * The troops a troop milestone takes, or null for any other achievement.
+     */
+    public function troopCount(): ?int
+    {
+        return match ($this)
+        {
+            self::FIRST_TROOP => 1,
+            self::TROOPED_10 => 10,
+            self::TROOPED_25 => 25,
+            self::TROOPED_50 => 50,
+            self::TROOPED_75 => 75,
+            self::TROOPED_100 => 100,
+            self::TROOPED_150 => 150,
+            self::TROOPED_200 => 200,
+            self::TROOPED_250 => 250,
+            self::TROOPED_300 => 300,
+            self::TROOPED_400 => 400,
+            self::TROOPED_500 => 500,
+            self::TROOPED_501 => 501,
+
+            default => null,
+        };
+    }
+
+    /**
+     * A troop milestone without its award name: "First Troop" or "10 Troops".
+     */
+    public function milestoneLabel(): string
+    {
+        return $this === self::FIRST_TROOP
+            ? __('achievements.First Troop')
+            : __('achievements.:count Troops', ['count' => $this->troopCount()]);
     }
 
     /**
