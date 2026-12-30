@@ -24,7 +24,7 @@ class TrooperFactory extends BaseTrooperFactory
         $name = $this->faker->firstName().' '.$this->faker->lastName();
 
         return array_merge(parent::definition(), [
-            Trooper::EMAIL => $this->faker->safeEmail(),
+            Trooper::EMAIL => $this->faker->unique()->safeEmail(),
             Trooper::DISPLAY_NAME => $name,
             Trooper::LEGAL_NAME => $name,
             Trooper::DISPLAY_COSTUME_ID => null,
