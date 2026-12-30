@@ -1,0 +1,43 @@
+{
+    "slug": "final-frontier",
+    "name": "Final Frontier",
+    "version": "1.0.0",
+    "description": "An April Fools' Day joke: for one day the tracker beams into a starship console. Troopers become crew, troops become away missions, and the events list offers a few away missions nobody should sign up for. Nothing is saved, and anyone can switch it off for themselves.",
+    "author": "Obsidian Slicers",
+    "namespace": "TroopTracker\\Plugins\\FinalFrontier",
+    "provider": "TroopTracker\\Plugins\\FinalFrontier\\FinalFrontierServiceProvider",
+    "capabilities": [],
+    "requires": {
+        "trooptracker": "^1.0"
+    },
+    "settings": [
+        {
+            "key": "day",
+            "label": "Day",
+            "type": "text",
+            "default": "04-01",
+            "help": "The day each year the joke runs, as month-day (MM-DD), from midnight to midnight."
+        },
+        {
+            "key": "swap_words",
+            "label": "Starship words",
+            "type": "boolean",
+            "default": true,
+            "help": "Swaps words across the site for the day: troopers become crew, troops become away missions, costumes become uniforms. Only what is shown changes; nothing that is saved does."
+        },
+        {
+            "key": "away_missions",
+            "label": "Joke away missions",
+            "type": "boolean",
+            "default": true,
+            "help": "Shows a few made-up away missions above the events list. They are not events: pressing Engage only shows the joke, and they never reach sign-ups, notifications, calendars or troop counts."
+        },
+        {
+            "key": "preview",
+            "label": "Command Staff preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Lets Command Staff see it now, to check it before the day. Everyone else still waits for the day."
+        }
+    ]
+}

@@ -127,6 +127,7 @@ Bundled plugins:
 | [Analytics](tracker-app/plugins/analytics/README.md) | Shows how members use the site through PostHog and/or Microsoft Clarity |
 | [Ask](tracker-app/plugins/assistant/README.md) | An Ask button where members type a question about the tracker and get a short answer from Claude, built from the FAQ |
 | [Discord](tracker-app/plugins/discord/README.md) | Announces each new event in a Discord channel, mentioning the hosting organization's role |
+| [Final Frontier](tracker-app/plugins/final-frontier/README.md) | An April Fools' Day joke: the tracker turns into a starship console for one day, with joke away missions |
 | [Google Sheets](tracker-app/plugins/google-sheets/README.md) | Lets club synchronizers and member lookups read a club's roster from a Google Sheet |
 | [HoloNet](tracker-app/plugins/holonet/README.md) | Links a trooper's accounts on other garrisons' trackers, so their service record shows every troop |
 | [Of Our Own](tracker-app/plugins/of-our-own/README.md) | A reader for the novel *Of Our Own*, linked from the footer |

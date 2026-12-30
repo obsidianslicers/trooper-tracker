@@ -488,6 +488,7 @@ These plugins ship in `tracker-app/plugins`. Each has a README covering what it 
 | Analytics (`analytics`) | Shows how members use the site through PostHog, Microsoft Clarity or both: pages, clicks and session recordings, with page text hidden and troopers known only by id and role | [README](../tracker-app/plugins/analytics/README.md) |
 | Ask (`assistant`) | A navbar help drawer: Claude answers members' questions from the FAQ and the tracker's settings and links the right page | [README](../tracker-app/plugins/assistant/README.md) |
 | Discord (`discord`) | Announces newly posted events in a Discord channel, mentioning the hosting organization's role | [README](../tracker-app/plugins/discord/README.md) |
+| Final Frontier (`final-frontier`) | An April Fools' Day joke: for one day the site looks like a starship console, words are swapped (troopers become crew) and the events list offers joke away missions; nothing real changes | [README](../tracker-app/plugins/final-frontier/README.md) |
 | Google Sheets (`google-sheets`) | Lets the club synchronizers and member lookups read a club's roster from a Google Sheet | [README](../tracker-app/plugins/google-sheets/README.md) |
 | HoloNet (`holonet`) | Links garrison trackers, so a trooper's service record shows troops done on other trackers | [README](../tracker-app/plugins/holonet/README.md) |
 | Of Our Own (`of-our-own`) | A public reader for the novel *Of Our Own*, chapter by chapter with a bookmark, open to anyone signed in or not | [README](../tracker-app/plugins/of-our-own/README.md) |
