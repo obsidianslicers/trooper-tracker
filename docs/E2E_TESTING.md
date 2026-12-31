@@ -246,6 +246,7 @@ The `account` persona (`E2E Account Trooper`) owns these changes.
 | Navbar fits at its narrowest one-row width | `navbar.spec.js` | ✅ |
 | No layout shift while fonts and the footer load | `layout-shift.spec.js` | ✅ |
 | Analytics plugin identifies and forgets the trooper | `plugins-analytics.spec.js` | ✅ |
+| Galactic Holidays plugin: every day's entrance and accessibility, own theme, April Fools' words, anniversary badge | `plugins-galactic-holidays.spec.js` | ✅ |
 | Ask plugin answers and opens the page; FAQ offers Ask | `plugins-assistant.spec.js` | ✅ |
 
 Every area in the original plan is covered. New pages and flows add a row to their area's

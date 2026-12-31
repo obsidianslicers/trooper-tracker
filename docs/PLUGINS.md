@@ -312,6 +312,7 @@ $this->addToSlot(
 
 | Slot | Where | Variables |
 |------|-------|-----------|
+| `navbar.brand` | Main navbar, beside the site icon and Home link, at every width; everyone. Room for one small badge. | |
 | `navbar.start` | Main navbar, first of the links, before Events; signed-in active troopers only. For something that should stand out for a while. Render `<x-nav-link>` items. | |
 | `navbar.compact` | Main navbar on phones and narrow windows only, beside the menu button rather than inside the folded menu; signed-in active troopers only. Room for one short `<x-nav-link>`; pair it with a `navbar.start` item hidden on narrow screens (`d-none d-lg-flex`). | |
 | `navbar.links` | Main navbar, before Help. Render `<x-nav-link>` items. | |
@@ -488,6 +489,7 @@ These plugins ship in `tracker-app/plugins`. Each has a README covering what it 
 | Analytics (`analytics`) | Shows how members use the site through PostHog, Microsoft Clarity or both: pages, clicks and session recordings, with page text hidden and troopers known only by id and role | [README](../tracker-app/plugins/analytics/README.md) |
 | Ask (`assistant`) | A navbar help drawer: Claude answers members' questions from the FAQ and the tracker's settings and links the right page | [README](../tracker-app/plugins/assistant/README.md) |
 | Discord (`discord`) | Announces newly posted events in a Discord channel, mentioning the hosting organization's role | [README](../tracker-app/plugins/discord/README.md) |
+| Galactic Holidays (`galactic-holidays`) | Takes over the look of the site for a day at a time, in the site's own time zone: April Fools' Day (a starship console), 501st Day (May 1), May the Fourth, Revenge of the Fifth, the 50th anniversary of Star Wars (May 25, 2027) and Life Day (November 17). Each day has its own switch and preview | [README](../tracker-app/plugins/galactic-holidays/README.md) |
 | Google Sheets (`google-sheets`) | Lets the club synchronizers and member lookups read a club's roster from a Google Sheet | [README](../tracker-app/plugins/google-sheets/README.md) |
 | HoloNet (`holonet`) | Links garrison trackers, so a trooper's service record shows troops done on other trackers | [README](../tracker-app/plugins/holonet/README.md) |
 | Of Our Own (`of-our-own`) | A public reader for the novel *Of Our Own*, chapter by chapter with a bookmark, open to anyone signed in or not | [README](../tracker-app/plugins/of-our-own/README.md) |

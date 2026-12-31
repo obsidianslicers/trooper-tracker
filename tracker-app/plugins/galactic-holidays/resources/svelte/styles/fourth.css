@@ -1,0 +1,27 @@
+/* May 4: the same variables as resources/css/theme.css. */
+html[data-takeover="fourth"] body {
+    --bs-primary: #5cc4ff;
+    --bs-link-color: #5cc4ff;
+    --bs-link-hover-color: #ffffff;
+    --bs-primary-rgb: 18, 56, 92;
+    --bs-secondary: #35506d;
+    --bs-body-bg: #02050b;
+    --bs-body-color: #d6e6f7;
+    --bs-border-color: #24405e;
+    --bs-tertiary-bg: #0a1626;
+    --bs-tertiary-bg-rgb: 10, 22, 38;
+    --bs-headings-font-family: "Audiowide", sans-serif;
+    --bs-heading-color: #ffffff;
+    --bs-input-bg: #101f33;
+    --bs-link-color-rgb: 92, 196, 255;
+    --bs-link-hover-color-rgb: 255, 255, 255;
+    --tt-primary-hover: #29b0ff;
+    --tt-navbar-bg: rgba(4, 9, 17, 0.94);
+    --tt-main-content-bg: rgba(5, 11, 20, 0.8);
+    --tt-card-bg: #0a1626;
+    --tt-card-cap-bg: #10233b;
+    --tt-table-striped-bg: #0d1b2e;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%235cc4ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --saber: #2f9dff;
+    --saber-second: #2fd65b;
+}

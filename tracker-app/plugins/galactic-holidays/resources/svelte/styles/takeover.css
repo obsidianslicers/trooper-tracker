@@ -1,0 +1,107 @@
+/* Shared by every holiday. html[data-takeover] is set while a day's look is on, and
+   html[data-entrance] while it arrives. Each day's own look is in its own file. */
+
+/* --- Page parts that sit straight on the moving background --- */
+html[data-takeover] body {
+    .site-title {
+        text-shadow: 0 2px 14px #000, 0 0 4px #000;
+    }
+
+    .navbar {
+        --bs-bg-opacity: 0;
+        background-color: var(--tt-navbar-bg) !important;
+    }
+
+    footer,
+    .breadcrumb {
+        background-color: var(--tt-navbar-bg);
+    }
+}
+
+/* --- What the plugin adds to the page --- */
+.takeover-layer {
+    display: none;
+}
+
+html[data-takeover] .takeover-backdrop,
+html[data-entrance] .takeover-stage {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+html[data-takeover] .takeover-backdrop {
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Takes the click that skips the entrance, so it can't reach a link under it */
+html[data-entrance] .takeover-stage {
+    z-index: 2000;
+}
+
+html[data-entrance]:not([data-entrance="waiting"]) .takeover-words {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 2001;
+    pointer-events: none;
+}
+
+.takeover-words {
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    text-align: center;
+}
+
+.takeover-words span {
+    max-width: 18ch;
+    text-wrap: balance;
+    color: var(--bs-heading-color);
+    font-family: var(--bs-headings-font-family);
+    font-size: clamp(1.75rem, 6vw, 4rem);
+    line-height: 1.15;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 24px #000, 0 0 6px #000;
+}
+
+html[data-entrance]:not([data-entrance="waiting"]) .takeover-skip {
+    display: block;
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2002;
+}
+
+html[data-takeover] .takeover-off,
+html:not([data-takeover]) .takeover-on {
+    display: none;
+}
+
+.takeover-controls [aria-pressed="true"] {
+    text-decoration: line-through;
+}
+
+/* --- Entrances: the page waits out of sight, then fades in. The Fifth's plays over the page. --- */
+html[data-takeover]:not([data-takeover="fifth"]):is([data-entrance="waiting"], [data-entrance="playing"]) {
+    overflow: hidden;
+
+    body > :not(.takeover-layer) {
+        opacity: 0;
+    }
+}
+
+html[data-takeover][data-entrance="arriving"] body > :not(.takeover-layer) {
+    transition: opacity 0.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-takeover] :is([data-takeover-action="pause"], [data-takeover-action="replay"]) {
+        display: none;
+    }
+}
