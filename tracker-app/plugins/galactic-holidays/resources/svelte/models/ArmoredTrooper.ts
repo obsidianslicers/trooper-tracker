@@ -3,6 +3,9 @@ const WIDTH = 0.52;
 const BLACK = '#0c0f14';
 const GREY = '#8d97a3';
 const WHITE = '#f7f9fb';
+/** The helmet against the body: a little small, which makes the trooper look tall and lean. */
+const HEAD = 0.92;
+const NECK = 186;
 const BLUE = '#1f5fd0';
 const DEEP_BLUE = '#143f94';
 
@@ -28,6 +31,8 @@ export class ArmoredTrooper {
             this.paintAbdomen(context);
             this.paintBreastplate(context);
             this.paintBelt(context);
+            context.translate(0, NECK * (1 - HEAD));
+            context.scale(HEAD, HEAD);
             this.paintHelmet(context);
         });
     }
@@ -91,92 +96,92 @@ export class ArmoredTrooper {
     }
 
     private paintLeg(context: CanvasRenderingContext2D): void {
-        this.fill(context, BLACK, 'M3.2 526.9 L102.6 442.2 L118.5 569.2 L102.6 717.3 L109 907.8 L68.8 907.8 L51.8 780.8 L26.5 675Z');
+        this.fill(context, BLACK, 'M6.6 526.9 L90.9 442.2 L104 569.2 L91.3 717.3 L96.9 907.8 L63 907.8 L47.9 780.8 L27.1 675Z');
 
         // thigh and shin, creased down the front; their stripes are on the outside, so only an edge shows
-        this.plate(context, 5, 122, 'M96.3 452.8 L115.3 465.5 C122.7 548 113.2 632.7 87.8 691.9 L34.9 675 C22.2 632.7 11.6 590.4 6.3 554.4 C37 542.8 77.2 505.7 96.3 452.8Z', [
-            'M110 484.6 L122.7 484.6 L122.7 569.2 L98.4 696.2 L85.7 696.2 C102.6 632.7 113.2 558.6 110 484.6Z',
+        this.plate(context, 10, 108, 'M85.4 452.8 L101.7 465.5 C107.5 548 99.8 632.7 78.7 691.9 L34.2 675 C23.3 632.7 14.3 590.4 9.6 554.4 C35.3 542.8 69.1 505.7 85.4 452.8Z', [
+            'M97 484.6 L107.9 484.6 L107.5 569.2 L87.6 696.2 L76.9 696.2 C90.9 632.7 99.5 558.6 97 484.6Z',
         ]);
-        this.line(context, 'M85.7 482.4 C81.5 548 75.1 611.5 64.5 683.5');
-        this.plate(context, 45, 128, 'M50.8 723.7 L83.6 755.4 L123.8 730 C131.2 780.8 125.9 844.3 111.1 895.1 L60.3 895.1 C49.7 844.3 43.4 780.8 50.8 723.7Z', [
-            'M115.3 734.3 L125.9 727.9 C132.2 786.1 125.9 844.3 112.1 897.2 L102.6 897.2 C114.3 844.3 120.6 791.4 115.3 734.3Z',
+        this.line(context, 'M76.3 482.4 C72.9 548 67.7 611.5 59.1 683.5');
+        this.plate(context, 41, 116, 'M47.3 723.7 L75.2 755.4 L109.4 730 C116 780.8 111.2 844.3 98.5 895.1 L55.8 895.1 C46.5 844.3 40.7 780.8 47.3 723.7Z', [
+            'M102.2 734.3 L111.2 727.9 C116.8 786.1 111.2 844.3 99.3 897.2 L91.3 897.2 C101.3 844.3 106.9 791.4 102.2 734.3Z',
         ]);
-        this.line(context, 'M54 734.3 C60.3 770.2 73 802 79.4 823.1 L77.2 893 M120.6 738.5 C111.1 770.2 98.4 802 91 823.1 L92 893');
+        this.line(context, 'M49.9 734.3 C55.2 770.2 66.2 802 71.7 823.1 L70 893 M106.8 738.5 C98.8 770.2 87.9 802 81.5 823.1 L82.4 893');
         // knee, blue along its lower edge
-        this.plate(context, 42, 118, 'M50.8 668.7 L75.1 663.4 L102.6 675 L116.4 715.2 L113.2 732.1 L83.6 762.8 L47.6 730 L42.3 706.7Z', [
-            'M37 706.7 L49.7 708.9 L82.5 744.8 L106.9 717.3 L119.6 706.7 L119.6 738.5 L83.6 770.2 L37 734.3Z',
+        this.plate(context, 40, 103, 'M47.5 668.7 L67.9 663.4 L91 675 L102.9 715.2 L100.4 732.1 L75.2 762.8 L44.5 730 L40.3 706.7Z', [
+            'M35.8 706.7 L46.5 708.9 L74.2 744.8 L94.9 717.3 L105.6 706.7 L105.9 738.5 L75.2 770.2 L35.4 734.3Z',
         ]);
-        this.fill(context, GREY, 'M68.8 670.8 L85.7 668.7 L85.7 675 L69.8 677.1Z');
+        this.fill(context, GREY, 'M62.6 670.8 L76.8 668.7 L76.9 675 L63.5 677.1Z');
         // boot, with the strap over the foot
-        this.plate(context, 62, 144, 'M66.7 901.4 L106.9 901.4 C113.2 928.9 138.6 950.1 141.8 979.7 C132.2 992.4 89.9 992.4 77.2 979.7 C64.5 960.7 64.5 928.9 66.7 901.4Z');
-        this.line(context, 'M67.7 935.3 C83.6 924.7 102.6 924.7 118.5 933.2 M73 952.2 C89.9 937.4 111.1 937.4 130.1 948');
-        this.fill(context, GREY, 'M77.2 977.6 C89.9 990.3 132.2 990.3 141.8 975.5 L141.8 988.2 C132.2 999.8 89.9 999.8 78.3 988.2Z');
+        this.plate(context, 59, 126, 'M61.2 901.4 L95 901.4 C100.8 928.9 122.9 950.1 126.4 979.7 C118.2 992.4 81.1 992.4 70 979.7 C59.1 960.7 59.3 928.9 61.2 901.4Z');
+        this.line(context, 'M62 935.3 C75.5 924.7 91.7 924.7 105.3 933.2 M66.5 952.2 C81 937.4 99.1 937.4 115.6 948');
+        this.fill(context, GREY, 'M70 977.6 C81.1 990.3 118.2 990.3 126.3 975.5 L126.5 988.2 C118.3 999.8 81.1 999.8 71 988.2Z');
     }
 
     private paintArm(context: CanvasRenderingContext2D): void {
-        this.fill(context, BLACK, 'M77.2 173.5 L132.2 188.3 L161.9 253.9 L191.5 341.7 L198.9 474 L161.9 484.6 L147.1 347 L104.7 283.5Z');
+        this.fill(context, BLACK, 'M77.2 173.5 L131.7 188.3 L158.5 253.9 L172.9 341.7 L175.1 474 L144.1 484.6 L135 347 L102.8 283.5Z');
 
         // upper arm, elbow, then the forearm with its band at the wrist
-        this.plate(context, 102, 182, 'M101.6 249.7 C121.7 268.7 149.2 268.7 161.9 251.8 L180.9 311.1 L140.7 338.6 C123.8 315.3 109 285.7 101.6 249.7Z');
-        this.plate(context, 144, 205, 'M144.9 344.9 L194.7 330.1 L204.2 370.3 L192.6 375.6 L186.2 353.4 L149.2 364Z');
-        this.plate(context, 150, 204, 'M152.4 379.8 L195.7 370.3 C204.2 405.2 204.2 442.2 201 482.4 L159.8 483.5 C153.4 442.2 149.2 410.5 152.4 379.8Z', [
-            'M149.2 466.6 L206.3 464.5 L206.3 478.2 L149.2 479.3Z',
+        this.plate(context, 101, 167, 'M101 249.7 C119.3 268.7 145 268.7 158.6 251.8 L166.9 311.1 L130.2 338.6 C117.7 315.3 106.6 285.7 101 249.7Z');
+        this.plate(context, 133, 182, 'M133.2 344.9 L176.8 330.1 L181.9 370.3 L172 375.6 L167.7 353.4 L136.2 364Z');
+        this.plate(context, 135, 180, 'M138.3 379.8 L174.8 370.3 C180.2 405.2 179.5 442.2 176.8 482.4 L142.3 483.5 C137.6 442.2 134.6 410.5 138.3 379.8Z', [
+            'M133.8 466.6 L181.2 464.5 L181.2 478.2 L133.6 479.3Z',
         ]);
         // glove, with the plate that comes to a point over the knuckles
-        this.fill(context, BLACK, 'M161.9 485.6 L197.8 484.6 L200 548 L185.2 579.8 L172.5 583 L155.5 553.3 L139.7 548 L142.8 524.8Z');
-        this.plate(context, 150, 200, 'M161.9 495.1 L187.3 489.9 L198.9 516.3 L194.7 551.2 L174.6 556.5 L152.4 522.7Z');
+        this.fill(context, BLACK, 'M144 485.6 L174.1 484.6 L174.8 548 L161.5 579.8 L150.6 583 L136.8 553.3 L123.5 548 L126.8 524.8Z');
+        this.plate(context, 135, 174, 'M143.8 495.1 L165.2 489.9 L174.4 516.3 L170.2 551.2 L153 556.5 L135 522.7Z');
         // the shoulder is blue all over
-        this.plate(context, 90, 164, 'M91 175.6 C116.4 162.9 149.2 177.7 159.8 214.8 L161.9 251.8 L142.8 266.6 C119.6 253.9 96.3 217.9 91 175.6Z', [
-            'M79.4 156.6 L174.6 156.6 L174.6 278.3 L79.4 278.3Z',
+        this.plate(context, 91, 159, 'M91 175.6 C116.4 162.9 148.9 177.7 158 214.8 L158.6 251.8 L139.3 266.6 C118.1 253.9 96 217.9 91 175.6Z', [
+            'M79.4 156.6 L174.6 156.6 L166.7 278.3 L79.9 278.3Z',
         ]);
     }
 
     private paintAbdomen(context: CanvasRenderingContext2D): void {
-        this.fill(context, BLACK, 'M0 177.7 L84.6 175.6 L102.6 283.5 L96.3 442.2 L102.6 465.5 L26.5 558.6 L0 558.6 L-26.5 558.6 L-102.6 465.5 L-96.3 442.2 L-102.6 283.5 L-84.6 175.6 L0 177.7Z');
+        this.fill(context, BLACK, 'M0 177.7 L84.6 175.6 L96.3 283.5 L76.1 442.2 L82.9 465.5 L22.8 558.6 L0 558.6 L-22.8 558.6 L-82.9 465.5 L-76.1 442.2 L-96.3 283.5 L-84.6 175.6 L0 177.7Z');
 
         // abdomen: only the middle shows under the breastplate, with four holes on each side
-        this.plate(context, -98, 98, 'M0 336.4 L30.7 336.4 L66.7 368.2 L96.3 368.2 L96.3 391.5 L0 391.5 L-96.3 391.5 L-96.3 368.2 L-66.7 368.2 L-30.7 336.4 L0 336.4Z');
-        this.line(context, 'M-16.9 340.7 L-14.8 391.5 M16.9 340.7 L14.8 391.5');
+        this.plate(context, -78, 78, 'M0 336.4 L26.5 336.4 L54.1 368.2 L78.1 368.2 L76.5 391.5 L0 391.5 L-76.5 391.5 L-78.1 368.2 L-54.1 368.2 L-26.5 336.4 L0 336.4Z');
+        this.line(context, 'M-14.4 340.7 L-11.8 391.5 M14.4 340.7 L11.8 391.5');
 
         for (const y of [353, 361, 369, 377]) {
-            this.disc(context, -21, y, 2.4, BLACK);
-            this.disc(context, 21, y, 2.4, BLACK);
+            this.disc(context, -17, y, 2.2, BLACK);
+            this.disc(context, 17, y, 2.2, BLACK);
         }
     }
 
     private paintBreastplate(context: CanvasRenderingContext2D): void {
         // breastplate: the blue runs down from the neck, splits around a white block and follows the lower edge
-        this.plate(context, -104, 104, 'M0 194.7 L22.2 193.6 L34.9 177.7 L47.6 165 L75.1 171.4 C81.5 220.1 89.9 253.9 102.6 270.8 L100.5 375.6 L64.5 373.5 L30.7 341.7 L0 341.7 L-30.7 341.7 L-64.5 373.5 L-100.5 375.6 L-102.6 270.8 C-89.9 253.9 -81.5 220.1 -75.1 171.4 L-47.6 165 L-34.9 177.7 L-22.2 193.6 L0 194.7Z', [
-            'M0 188.3 L14.8 188.3 L21.2 260.3 L29.6 315.3 L66.7 358.7 L60.3 378.8 L43.4 370.3 L11.6 341.7 L8.5 284.6 L0 284.6 L-8.5 284.6 L-11.6 341.7 L-43.4 370.3 L-60.3 378.8 L-66.7 358.7 L-29.6 315.3 L-21.2 260.3 L-14.8 188.3 L0 188.3Z',
+        this.plate(context, -98, 98, 'M0 194.7 L22.2 193.6 L34.9 177.7 L47.6 165 L75.1 171.4 C81.5 220.1 87.4 253.9 97.8 270.8 L80.4 375.6 L51.8 373.5 L26.2 341.7 L0 341.7 L-26.2 341.7 L-51.8 373.5 L-80.4 375.6 L-97.8 270.8 C-87.4 253.9 -81.5 220.1 -75.1 171.4 L-47.6 165 L-34.9 177.7 L-22.2 193.6 L0 194.7Z', [
+            'M0 188.3 L14.8 188.3 L20.5 260.3 L26.5 315.3 L55.1 358.7 L48.2 378.8 L35 370.3 L9.9 341.7 L8 284.6 L0 284.6 L-8 284.6 L-9.9 341.7 L-35 370.3 L-48.2 378.8 L-55.1 358.7 L-26.5 315.3 L-20.5 260.3 L-14.8 188.3 L0 188.3Z',
         ]);
-        this.fill(context, WHITE, 'M0 275.1 L8.5 275.1 L8.5 280.4 L0 280.4 L-8.5 280.4 L-8.5 275.1 L0 275.1Z');
-        this.line(context, 'M-100.5 300.5 C-77.2 277.2 -52.9 269.8 -23.3 269.8 M100.5 300.5 C77.2 277.2 52.9 269.8 23.3 269.8');
+        this.fill(context, WHITE, 'M0 275.1 L8.1 275.1 L8 280.4 L0 280.4 L-8 280.4 L-8.1 275.1 L0 275.1Z');
+        this.line(context, 'M-92.4 300.5 C-73 277.2 -50.5 269.8 -22.2 269.8 M92.4 300.5 C73 277.2 50.5 269.8 22.2 269.8');
         this.line(context, 'M0 196.8 L0 270.8');
-        this.fill(context, BLACK, 'M-80.4 255 L-71.9 253.9 L-71.9 256 L-80.4 257.1Z M-80.4 260.3 L-71.9 259.2 L-71.9 261.3 L-80.4 262.4Z');
+        this.fill(context, BLACK, 'M-78.1 255 L-69.9 253.9 L-69.8 256 L-77.9 257.1Z M-77.6 260.3 L-69.5 259.2 L-69.3 261.3 L-77.4 262.4Z');
 
         // the helmet's shadow on the chest
         const shadow = context.createRadialGradient(0, 178, 10, 0, 178, 80);
         shadow.addColorStop(0, 'rgba(6, 10, 18, 0.6)');
         shadow.addColorStop(1, 'rgba(6, 10, 18, 0)');
         context.fillStyle = shadow;
-        context.fill(new Path2D('M-76 174 C-40 166 40 166 76 174 L70 250 L-70 250Z'));
+        context.fill(new Path2D('M-76 174 C-40 166 40 166 76 174 L68.4 250 L-68.4 250Z'));
     }
 
     private paintBelt(context: CanvasRenderingContext2D): void {
-        this.plate(context, -92, 92, 'M0 427.4 L92 427.4 C77.2 442.2 52.9 474 43.4 511 L28.6 538.5 L0 541.7 L-28.6 538.5 L-43.4 511 C-52.9 474 -77.2 442.2 -92 427.4 L0 427.4Z');
-        this.line(context, 'M-18 492 L18 492 L26.5 507.8 L15.9 538.5 M-18 492 L-26.5 507.8 L-15.9 538.5');
-        this.plate(context, -99, 99, 'M0 384.1 L95.2 378.8 L98.4 423.2 L0 429.5 L-98.4 423.2 L-95.2 378.8 L0 384.1Z');
+        this.plate(context, -72, 72, 'M0 427.4 L71.8 427.4 C61 442.2 43.1 474 36.4 511 L24.5 538.5 L0 541.7 L-24.5 538.5 L-36.4 511 C-43.1 474 -61 442.2 -71.8 427.4 L0 427.4Z');
+        this.line(context, 'M-14.9 492 L14.9 492 L22.2 507.8 L13.6 538.5 M-14.9 492 L-22.2 507.8 L-13.6 538.5');
+        this.plate(context, -77, 77, 'M0 384.1 L76 378.8 L77 423.2 L0 429.5 L-77 423.2 L-76 378.8 L0 384.1Z');
 
-        for (const x of [-34, -17, 1, 18]) {
-            this.plate(context, x, x + 15, `M${x} 392 L${x + 15} 392 L${x + 15} 422 L${x} 422Z`);
+        for (const x of [-27, -13.5, 1, 14.5]) {
+            this.plate(context, x, x + 12, `M${x} 392 L${x + 12} 392 L${x + 12} 422 L${x} 422Z`);
         }
 
         for (const side of [1, -1]) {
             context.save();
             context.scale(side, 1);
-            this.plate(context, 72, 98, 'M72 380 L95 382 L97 424 L72 426Z');
-            this.plate(context, 38, 70, 'M39 374 L69 374 L70 438 L38 440Z');
-            this.line(context, 'M45 386 L63 386 L63 416 L45 416Z');
+            this.plate(context, 56, 76, 'M57.5 380 L75.8 382 L75.9 424 L56.3 426Z');
+            this.plate(context, 30, 55, 'M31.3 374 L55.3 374 L55 438 L29.9 440Z');
+            this.line(context, 'M35.8 386 L50.1 386 L49.5 416 L35.3 416Z');
             context.restore();
         }
     }
