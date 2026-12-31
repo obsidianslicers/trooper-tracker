@@ -1,0 +1,71 @@
+/* May 1, 501st Day: white armor with a blue stripe. The same variables as resources/css/theme.css. */
+html[data-takeover="legion"] body {
+    --bs-primary: #7db4ff;
+    --bs-link-color: #7db4ff;
+    --bs-link-hover-color: #ffffff;
+    --bs-primary-rgb: 24, 58, 112;
+    --bs-secondary: #46515f;
+    --bs-body-bg: #04070c;
+    --bs-body-color: #e3e8ee;
+    --bs-border-color: #3a4656;
+    --bs-tertiary-bg: #10161f;
+    --bs-tertiary-bg-rgb: 16, 22, 31;
+    --bs-headings-font-family: "Black Ops One", sans-serif;
+    --bs-heading-color: #ffffff;
+    --bs-input-bg: #18202b;
+    --bs-link-color-rgb: 125, 180, 255;
+    --bs-link-hover-color-rgb: 255, 255, 255;
+    --tt-primary-hover: #4a96ff;
+    --tt-navbar-bg: rgba(6, 9, 15, 0.94);
+    --tt-main-content-bg: rgba(8, 12, 18, 0.86);
+    --tt-card-bg: #10161f;
+    --tt-card-cap-bg: #1c2634;
+    --tt-table-striped-bg: #141c27;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%237db4ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --armor: linear-gradient(180deg, #ffffff 0%, #eef1f4 45%, #b9c1ca 100%);
+    --stripe: #2f6fd0;
+
+    .navbar {
+        padding-bottom: calc(var(--bs-navbar-padding-y) + 8px);
+        background: linear-gradient(180deg, #eef1f4 0 34%, var(--stripe) 34% 66%, #cfd5dc 66%) bottom / 100% 8px no-repeat;
+    }
+
+    .main-content {
+        border-top: 4px solid #eef1f4;
+    }
+
+    /* progress bars are white armor plates, with a blue edge where they stop */
+    .progress {
+        border-radius: 2px;
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-bar {
+        border-right: 6px solid var(--stripe);
+        background: repeating-linear-gradient(90deg, transparent 0 46px, rgb(16 20 26 / 55%) 46px 49px), var(--armor) !important;
+        color: #000;
+        font-weight: 700;
+    }
+
+    .progress-bar[style*="width: 0%"] {
+        border: 0;
+    }
+
+    hr:not(.dropdown-divider) {
+        height: 8px;
+        border: 0;
+        opacity: 1;
+        background: linear-gradient(180deg, #eef1f4 0 34%, var(--stripe) 34% 66%, #cfd5dc 66%);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 8px 100%);
+    }
+
+    :is(h2, h3).border-bottom {
+        border-bottom: 6px solid !important;
+        border-image: linear-gradient(90deg, #eef1f4 0 3rem, var(--stripe) 3rem 4.5rem, #eef1f4 4.5rem 5rem, #3a4656 5rem) 1;
+    }
+}
+
+html[data-takeover="legion"] .takeover-words {
+    align-items: flex-end;
+    padding-bottom: 14vh;
+}

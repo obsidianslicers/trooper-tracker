@@ -1,0 +1,117 @@
+/* --- Lightsabers: progress bars, rules and section headings --- */
+html:is([data-takeover="fourth"], [data-takeover="fifth"]) body {
+    --hilt: linear-gradient(90deg,
+        #4a4f55 0 8%, #c9ced3 8% 14%, #24272b 14% 20%, #c9ced3 20% 26%, #24272b 26% 32%,
+        #c9ced3 32% 38%, #24272b 38% 44%, #9aa1a8 44% 82%, #33373c 82% 88%, #d9dde1 88%);
+
+    .progress {
+        --blade: var(--saber);
+        position: relative;
+        margin-left: 1.75rem;
+        overflow: visible;
+        border-radius: 0 1rem 1rem 0;
+        background-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .progress::before {
+        content: "";
+        position: absolute;
+        right: 100%;
+        top: -2px;
+        bottom: -2px;
+        width: 1.75rem;
+        border-radius: 2px;
+        background: var(--hilt);
+    }
+
+    .progress:has(> .bg-success) {
+        --blade: var(--saber-second);
+    }
+
+    .progress-bar {
+        border-radius: 0 1rem 1rem 0;
+        background-image: linear-gradient(#fff, #fff) !important;
+        box-shadow: 0 0 2px 1px var(--blade), 0 0 8px 2px var(--blade), 0 0 18px 3px var(--blade);
+        color: #000;
+        font-weight: 700;
+        transform-origin: left center;
+        animation: takeover-ignite 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .progress-bar[style*="width: 0%"] {
+        box-shadow: none;
+    }
+
+    hr:not(.dropdown-divider),
+    :is(h2, h3).border-bottom {
+        --blade: var(--saber);
+        position: relative;
+        overflow: visible;
+    }
+
+    section:nth-of-type(even) :is(h2, h3).border-bottom {
+        --blade: var(--saber-second);
+    }
+
+    hr:not(.dropdown-divider) {
+        height: 4px;
+        border: 0;
+        opacity: 1;
+    }
+
+    :is(h2, h3).border-bottom {
+        border-bottom-color: transparent !important;
+        padding-bottom: 0.9rem !important;
+    }
+
+    :is(hr:not(.dropdown-divider), :is(h2, h3).border-bottom)::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -4px;
+        width: 2.4rem;
+        height: 12px;
+        border-radius: 2px;
+        background: var(--hilt);
+    }
+
+    :is(hr:not(.dropdown-divider), :is(h2, h3).border-bottom)::after {
+        content: "";
+        position: absolute;
+        left: 2.4rem;
+        right: 0.75rem;
+        bottom: 0;
+        height: 4px;
+        border-radius: 0 4px 4px 0;
+        background: #fff;
+        box-shadow: 0 0 2px 1px var(--blade), 0 0 8px 2px var(--blade), 0 0 18px 3px var(--blade);
+        transform-origin: left center;
+        animation: takeover-ignite 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+}
+
+html:is([data-takeover="fourth"], [data-takeover="fifth"]) body {
+    .navbar {
+        border-bottom: 3px solid #fff;
+        box-shadow: 0 0 2px 1px var(--saber), 0 0 10px 2px var(--saber), 0 0 22px 3px var(--saber);
+    }
+}
+
+/* The sabers light once the entrance is over */
+html[data-entrance] body :is(.progress-bar, hr, h2, h3),
+html[data-entrance] body :is(hr, h2, h3)::after {
+    animation: none;
+}
+
+@keyframes takeover-ignite {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:is([data-takeover="fourth"], [data-takeover="fifth"]) body :is(.progress-bar, hr, h2, h3),
+    html:is([data-takeover="fourth"], [data-takeover="fifth"]) body :is(hr, h2, h3)::after {
+        animation: none;
+    }
+}

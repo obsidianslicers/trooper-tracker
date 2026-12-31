@@ -1,0 +1,72 @@
+/* May 5: the same variables as resources/css/theme.css. */
+html[data-takeover="fifth"] body {
+    --bs-primary: #ff6a60;
+    --bs-link-color: #ff6a60;
+    --bs-link-hover-color: #ffbeb8;
+    --bs-primary-rgb: 94, 15, 13;
+    --bs-secondary: #5a2a28;
+    --bs-body-bg: #070303;
+    --bs-body-color: #f3dcda;
+    --bs-border-color: #6b1a18;
+    --bs-tertiary-bg: #170707;
+    --bs-tertiary-bg-rgb: 23, 7, 7;
+    --bs-headings-font-family: "Black Ops One", sans-serif;
+    --bs-heading-color: #ff4a40;
+    --bs-input-bg: #260c0b;
+    --bs-link-color-rgb: 255, 106, 96;
+    --bs-link-hover-color-rgb: 255, 190, 184;
+    --tt-primary-hover: #ff392d;
+    --tt-navbar-bg: rgba(10, 3, 3, 0.95);
+    --tt-main-content-bg: rgba(12, 4, 4, 0.86);
+    --tt-card-bg: #170707;
+    --tt-card-cap-bg: #2a0c0b;
+    --tt-table-striped-bg: #1e0a0a;
+    --tt-select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ff6a60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    --saber: #ff1f1a;
+    --saber-second: #ff1f1a;
+    /* Everything is red today, so "at risk" and "needs troopers" turn amber to stand out */
+    --bs-danger-rgb: 138, 78, 0;
+    --tt-danger-text: #ffb84d;
+}
+
+/* Until the page is seized, it is the trooper's own, breaking up like a hijacked signal */
+html[data-entrance="playing"]:not([data-takeover]) {
+    overflow-x: clip;
+
+    body > :not(.takeover-layer) {
+        transform: translateX(var(--takeover-shift, 0)) skewX(var(--takeover-skew, 0));
+        filter: brightness(var(--takeover-dim, 1));
+    }
+}
+
+/* First in the page's column, under the menu. It comes last in the HTML, where plugins can add to
+   every page, and holds no links, so the tab order doesn't change. */
+html[data-takeover="fifth"] body {
+    > .takeover-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem 1.25rem;
+        order: -1;
+        padding: 1rem 1.25rem;
+        background: #c4140f;
+        color: #fff;
+        text-align: center;
+    }
+
+    > .navbar {
+        order: -2;
+        z-index: 1000;
+    }
+
+    > .visually-hidden-focusable {
+        order: -3;
+    }
+}
+
+.takeover-banner strong {
+    font: 400 clamp(1.25rem, 3vw, 1.75rem)/1.2 "Black Ops One", sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}

@@ -1,0 +1,127 @@
+{
+    "slug": "galactic-holidays",
+    "name": "Galactic Holidays",
+    "version": "1.0.0",
+    "description": "Celebrates the galaxy's holidays by taking over the look of the whole site for a day at a time: April Fools' Day (a starship console), 501st Day (May 1), May the Fourth, Revenge of the Fifth, the 50th anniversary of Star Wars (May 25, 2027) and Life Day (November 17). Each has its own switch, and starts and ends at midnight in the site's own time zone.",
+    "author": "Obsidian Slicers",
+    "namespace": "TroopTracker\\Plugins\\GalacticHolidays",
+    "provider": "TroopTracker\\Plugins\\GalacticHolidays\\GalacticHolidaysServiceProvider",
+    "capabilities": [],
+    "requires": {
+        "trooptracker": "^1.0"
+    },
+    "settings": [
+        {
+            "key": "april_fools",
+            "label": "April Fools' Day",
+            "type": "boolean",
+            "default": true,
+            "help": "Every April 1 the site becomes the starship console of a different franchise. Anyone can switch it off for themselves."
+        },
+        {
+            "key": "april_fools_date",
+            "label": "April Fools' Day: date",
+            "type": "text",
+            "default": "04-01",
+            "help": "The day it runs each year, as month-day (MM-DD)."
+        },
+        {
+            "key": "april_fools_words",
+            "label": "April Fools' Day: starship words",
+            "type": "boolean",
+            "default": true,
+            "help": "Swaps words across the site for the day: troopers become crew, troops become away missions, costumes become uniforms. Only what is shown changes; nothing that is saved does."
+        },
+        {
+            "key": "april_fools_missions",
+            "label": "April Fools' Day: joke away missions",
+            "type": "boolean",
+            "default": true,
+            "help": "Shows a few made-up away missions above the events list. They are not events: pressing Engage only shows the joke, and they never reach sign-ups, notifications, calendars or troop counts."
+        },
+        {
+            "key": "april_fools_preview",
+            "label": "April Fools' Day: preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day."
+        },
+        {
+            "key": "legion",
+            "label": "501st Day (May 1)",
+            "type": "boolean",
+            "default": true,
+            "help": "Every May 1 (5/01) ranks of 501st clone troopers march across the site."
+        },
+        {
+            "key": "legion_preview",
+            "label": "501st Day: preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day."
+        },
+        {
+            "key": "fourth",
+            "label": "May the Fourth",
+            "type": "boolean",
+            "default": true,
+            "help": "Every May 4: a jump to hyperspace, a starfield, and blue and green lightsabers."
+        },
+        {
+            "key": "fourth_preview",
+            "label": "May the Fourth: preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day."
+        },
+        {
+            "key": "fifth",
+            "label": "Revenge of the Fifth",
+            "type": "boolean",
+            "default": true,
+            "help": "Every May 5: the Empire seizes the site in black and red."
+        },
+        {
+            "key": "fifth_preview",
+            "label": "Revenge of the Fifth: preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day."
+        },
+        {
+            "key": "anniversary",
+            "label": "Star Wars 50th anniversary",
+            "type": "boolean",
+            "default": true,
+            "help": "One day only, May 25, 2027: the Death Star explodes into fireworks and a gold 50, and the site is trimmed in gold."
+        },
+        {
+            "key": "anniversary_date",
+            "label": "Star Wars 50th anniversary: date",
+            "type": "text",
+            "default": "2027-05-25",
+            "help": "The one day it runs, as year-month-day (YYYY-MM-DD). The 50 and the 1977–2027 badge stay the same whatever the date."
+        },
+        {
+            "key": "anniversary_preview",
+            "label": "Star Wars 50th anniversary: preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day."
+        },
+        {
+            "key": "life_day",
+            "label": "Life Day (November 17)",
+            "type": "boolean",
+            "default": true,
+            "help": "Every November 17: snow, red robes and glowing orbs on the way to the Tree of Life."
+        },
+        {
+            "key": "life_day_preview",
+            "label": "Life Day: preview",
+            "type": "boolean",
+            "default": false,
+            "help": "Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day."
+        }
+    ]
+}

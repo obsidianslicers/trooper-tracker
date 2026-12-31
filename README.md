@@ -23,7 +23,7 @@ Currently Used By:
 - Frontend migration has moved every interactive screen from Blade/HTMX/Alpine to Inertia + Svelte 5; new interactive work should follow the Svelte architecture.
 - Backend domain operations use single-file Hyperdrive Messages in `app/Messages/` (Commands, Queries, PageData). See [Hyperdrive Message Architecture](tracker-app/packages/hyperdrive/README.md) for details.
 - Authentication supports email/password and Google, plus login providers added by plugins (XenForo); all new accounts go through pending/admin approval.
-- Optional integrations (Analytics, Ask, Discord, Google Sheets, HoloNet, Sentry, Wrapped, XenForo and more) are plugins under `tracker-app/plugins/`; see [Plugins](docs/PLUGINS.md).
+- Optional integrations (Analytics, Ask, Discord, Galactic Holidays, Google Sheets, HoloNet, Sentry, Wrapped, XenForo and more) are plugins under `tracker-app/plugins/`; see [Plugins](docs/PLUGINS.md).
 - Local development basics: install with Composer/NPM, migrate and seed, then run `composer dev` from `tracker-app/`.
 - Contribution gates before PR: tests (`php artisan test --parallel`, `npm test`, and `npm run test:e2e` for page changes), formatting (`composer pint:format`) and translations (`php artisan tracker:report-translations --strict`).
 - Best docs to read first: [CLAUDE.md](CLAUDE.md) (the team's conventions, for people and AI assistants alike), [Architecture](docs/ARCHITECTURE.md), [Coding Conventions](docs/CODING_CONVENTIONS.md), [Project Structure](docs/PROJECT_STRUCTURE.md), and [Database](docs/DATABASE.md).
@@ -127,6 +127,7 @@ Bundled plugins:
 | [Analytics](tracker-app/plugins/analytics/README.md) | Shows how members use the site through PostHog and/or Microsoft Clarity |
 | [Ask](tracker-app/plugins/assistant/README.md) | An Ask button where members type a question about the tracker and get a short answer from Claude, built from the FAQ |
 | [Discord](tracker-app/plugins/discord/README.md) | Announces each new event in a Discord channel, mentioning the hosting organization's role |
+| [Galactic Holidays](tracker-app/plugins/galactic-holidays/README.md) | Takes over the look of the site for a day at a time: April Fools' Day, 501st Day, May the Fourth, Revenge of the Fifth, the 50th anniversary of Star Wars and Life Day |
 | [Google Sheets](tracker-app/plugins/google-sheets/README.md) | Lets club synchronizers and member lookups read a club's roster from a Google Sheet |
 | [HoloNet](tracker-app/plugins/holonet/README.md) | Links a trooper's accounts on other garrisons' trackers, so their service record shows every troop |
 | [Of Our Own](tracker-app/plugins/of-our-own/README.md) | A reader for the novel *Of Our Own*, linked from the footer |

@@ -1,0 +1,119 @@
+/* May 25, 2027: each trooper keeps their own theme's colours, and only the trim turns gold. */
+
+html[data-takeover="anniversary"] body {
+    --gold: #e8b93c;
+    --gold-light: #fff0b8;
+    --gold-dark: #8f6413;
+    --gold-bar: linear-gradient(180deg, var(--gold-light) 0%, #f3ca55 32%, #d79f27 68%, #a9771a 100%);
+    --bronze-bar: linear-gradient(180deg, #f6d3a2 0%, #d99a52 32%, #b87431 68%, #8a5220 100%);
+
+    /* the panels let a little of the sky through, but keep the text's contrast */
+    .main-content {
+        background-color: color-mix(in srgb, var(--tt-main-content-bg) 88%, transparent);
+        border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    }
+
+    .navbar {
+        border-bottom: 3px solid;
+        border-image: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light), var(--gold), var(--gold-dark)) 1;
+    }
+
+    .navbar,
+    footer,
+    .breadcrumb {
+        background-color: color-mix(in srgb, var(--tt-navbar-bg) 92%, transparent) !important;
+    }
+}
+
+/* --- Gold trim: progress bars, rules and section headings --- */
+html[data-takeover="anniversary"] body {
+    .progress {
+        background-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent);
+    }
+
+    /* what core shows green (full, goal reached) is gold; the rest is bronze */
+    .progress-bar {
+        background: var(--bronze-bar) !important;
+        color: #000;
+        font-weight: 700;
+    }
+
+    .progress-bar.bg-success {
+        background: var(--gold-bar) !important;
+    }
+
+    hr:not(.dropdown-divider),
+    :is(h2, h3).border-bottom {
+        position: relative;
+        overflow: visible;
+    }
+
+    hr:not(.dropdown-divider) {
+        height: 2px;
+        border: 0;
+        opacity: 1;
+        background: linear-gradient(90deg, transparent, var(--gold) 22%, var(--gold-light) 50%, var(--gold) 78%, transparent);
+    }
+
+    :is(h2, h3).border-bottom {
+        border-bottom: 2px solid !important;
+        border-image: linear-gradient(90deg, var(--gold-light), var(--gold) 45%, transparent) 1;
+    }
+
+    /* a small medal: on the middle of a rule, at the start of a heading's line */
+    :is(hr:not(.dropdown-divider), :is(h2, h3).border-bottom)::after {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--gold-dark);
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--gold-dark) 0 18%, var(--gold-light) 24% 48%, var(--gold) 70%);
+        box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 60%, transparent);
+    }
+
+    hr:not(.dropdown-divider)::after {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    :is(h2, h3).border-bottom::after {
+        bottom: -8px;
+        left: 0;
+    }
+}
+
+/* --- The badge beside the site name --- */
+.takeover-badge {
+    display: none;
+}
+
+html[data-takeover="anniversary"] .takeover-badge {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid #fff0b8;
+    border-radius: 1rem;
+    background: var(--gold-bar);
+    color: #241700;
+    font-family: "Rajdhani", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+/* --- The years, under the gold 50 --- */
+html[data-takeover="anniversary"] .takeover-words {
+    align-items: flex-start;
+    padding-top: 74vh;
+
+    span {
+        color: #ffe9a8;
+        font: 700 clamp(1.5rem, 5vw, 2.75rem)/1 "Rajdhani", sans-serif;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        text-shadow: 0 0 18px rgb(232 185 60 / 70%);
+    }
+}
