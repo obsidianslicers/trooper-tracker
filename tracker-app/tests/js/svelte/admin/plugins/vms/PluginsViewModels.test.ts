@@ -178,9 +178,33 @@ describe('UpdateSettingsViewModel', () => {
     const vm = new UpdateSettingsViewModel({
         plugin: { slug: 'discord', name: 'Discord' },
         settings: [
-            { key: 'webhook_url', type: 'secret', label: 'Webhook URL', help: null, value: '', is_saved: true },
-            { key: 'is_loud', type: 'boolean', label: 'Loud', help: null, value: '0', is_saved: false },
+            { key: 'webhook_url', type: 'secret', label: 'Webhook URL', help: null, group: null, value: '', is_saved: true },
+            { key: 'is_loud', type: 'boolean', label: 'Loud', help: null, group: null, value: '0', is_saved: false },
         ],
+    });
+
+    it('keeps settings without a group in one untitled section', () => {
+        expect(vm.sections).toEqual([{ title: null, fields: vm.fields }]);
+    });
+
+    it('puts each group in its own section, its settings together', () => {
+        const field = (key: string, group: string | null) =>
+            ({ key, type: 'boolean', label: key, help: null, group, value: '0', is_saved: false }) as const;
+        const grouped = new UpdateSettingsViewModel({
+            plugin: { slug: 'galactic-holidays', name: 'Galactic Holidays' },
+            settings: [
+                field('fourth', 'May the Fourth'),
+                field('fifth', 'Revenge of the Fifth'),
+                field('fourth_preview', 'May the Fourth'),
+                field('loose', null),
+            ],
+        });
+
+        expect(grouped.sections.map((section) => [section.title, section.fields.map((f) => f.key)])).toEqual([
+            ['May the Fourth', ['fourth', 'fourth_preview']],
+            ['Revenge of the Fifth', ['fifth']],
+            [null, ['loose']],
+        ]);
     });
 
     it('starts the form from the saved values', () => {

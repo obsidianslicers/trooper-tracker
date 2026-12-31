@@ -30,6 +30,6 @@ switch any of them off.
 - "Pause the background" stops the moving background, and "Replay the entrance" plays the opening
   again.
 
-### moderator
-When a System Owner has turned on a day's preview in the plugin's settings, command staff see that
-day's look now. Other troopers don't.
+### administrator
+When a System Owner has turned on a day's Preview in the plugin's settings, System Owners see that
+day's look now. Nobody else does, other command staff included: they wait for the day.

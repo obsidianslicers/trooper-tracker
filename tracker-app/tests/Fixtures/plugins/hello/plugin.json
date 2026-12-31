@@ -8,8 +8,8 @@
     "provider": "HelloPlugin\\HelloServiceProvider",
     "capabilities": ["events"],
     "settings": [
-        { "key": "greeting", "label": "Greeting", "type": "text", "default": "Hello" },
+        { "key": "greeting", "group": "Manners", "label": "Greeting", "type": "text", "default": "Hello" },
         { "key": "api_key", "label": "API key", "type": "secret" },
-        { "key": "is_loud", "label": "Loud", "type": "boolean", "default": false }
+        { "key": "is_loud", "group": "Manners", "label": "Loud", "type": "boolean", "default": false }
     ]
 }

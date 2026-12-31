@@ -19,6 +19,7 @@ final readonly class PluginSetting
         public string $type,
         public mixed $default,
         public string $help,
+        public string $group = '',
     ) {}
 
     public static function fromArray(array $data): self
@@ -44,6 +45,7 @@ final readonly class PluginSetting
             type: $type,
             default: $data['default'] ?? null,
             help: (string) ($data['help'] ?? ''),
+            group: (string) ($data['group'] ?? ''),
         );
     }
 

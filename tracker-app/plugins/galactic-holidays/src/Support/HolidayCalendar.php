@@ -20,7 +20,7 @@ final class HolidayCalendar
     public function __construct(private readonly PluginManager $plugins) {}
 
     /**
-     * What $viewer sees now: today's holiday, or the one Command Staff are previewing.
+     * What $viewer sees now: today's holiday, or the one a System Owner is previewing.
      */
     public function current(?Trooper $viewer = null): ?Holiday
     {
@@ -114,7 +114,7 @@ final class HolidayCalendar
 
     private function previewed(?Trooper $viewer): ?Holiday
     {
-        if ($viewer === null || !($viewer->is_administrator || $viewer->is_moderator))
+        if ($viewer === null || !$viewer->has_system_owner)
         {
             return null;
         }

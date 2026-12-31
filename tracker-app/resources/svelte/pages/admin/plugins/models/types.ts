@@ -54,8 +54,14 @@ export type PluginSettingField = {
     type: "text" | "url" | "email" | "number" | "boolean" | "secret";
     label: string;
     help: string | null;
+    group: string | null;
     value: string;
     is_saved: boolean;
+};
+
+export type PluginSettingSection = {
+    title: string | null;
+    fields: PluginSettingField[];
 };
 
 export type UpdateSettingsPageData = {
