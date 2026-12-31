@@ -16,7 +16,7 @@ return [
     'April Fools\' Day: preview' => 'April Fools\' Day: preview',
     'Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day.' => 'Shows Command Staff this day now, to check it, even while it is switched off. Everyone else still waits for the day.',
     '501st Day (May 1)' => '501st Day (May 1)',
-    'Every May 1 (5/01) ranks of white armor march across the site.' => 'Every May 1 (5/01) ranks of white armor march across the site.',
+    'Every May 1 (5/01) ranks of 501st clone troopers march across the site.' => 'Every May 1 (5/01) ranks of 501st clone troopers march across the site.',
     '501st Day: preview' => '501st Day: preview',
     'May the Fourth' => 'May the Fourth',
     'Every May 4: a jump to hyperspace, a starfield, and blue and green lightsabers.' => 'Every May 4: a jump to hyperspace, a starfield, and blue and green lightsabers.',

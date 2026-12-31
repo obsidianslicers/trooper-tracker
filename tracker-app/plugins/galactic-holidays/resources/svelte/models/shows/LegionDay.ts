@@ -4,7 +4,7 @@ import type { Show } from './Show';
 
 const HALT = 3;
 
-/** Ranks of white armor march out of the dark, halt, then keep a slow march behind the pages. */
+/** Ranks of 501st clone troopers march out of the dark, halt, then keep a slow march behind the pages. */
 export class LegionDay implements Show {
     readonly length = 5;
 

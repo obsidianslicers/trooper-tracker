@@ -5,7 +5,7 @@ Takes over the look of the whole site, for everyone, for a day at a time:
 | Day | When | What it looks like |
 |---|---|---|
 | **April Fools' Day** | April 1 | The page is beamed aboard a starship console from a different franchise. Troopers become crew and troops become away missions, with a captain's log on every page and joke away missions above the events list. |
-| **501st Day** | May 1 (5/01) | Ranks of white armor march out of the dark and halt, then patrol behind the pages. Rules and progress bars are armor plate with a blue stripe. |
+| **501st Day** | May 1 (5/01) | Ranks of 501st clone troopers (Phase II armor, blue markings) march out of the dark and halt, then patrol behind the pages. Rules and progress bars are armor plate with a blue stripe. |
 | **May the Fourth** | May 4 | A jump to hyperspace settles into a slow starfield. Progress bars, rules and headings are blue and green lightsabers. |
 | **Revenge of the Fifth** | May 5 | The page breaks up like a hijacked transmission and comes back black and red, with a banner saying the Empire has seized the site. |
 | **Star Wars 50th anniversary** | May 25, 2027 only | The Death Star blows up into fireworks and a gold "50". Troopers keep their own theme's colors, with gold trim and a "1977–2027" badge. |

@@ -51,7 +51,7 @@
             "label": "501st Day (May 1)",
             "type": "boolean",
             "default": true,
-            "help": "Every May 1 (5/01) ranks of white armor march across the site."
+            "help": "Every May 1 (5/01) ranks of 501st clone troopers march across the site."
         },
         {
             "key": "legion_preview",

@@ -17,7 +17,7 @@ switch any of them off.
   are swapped on screen (troopers are "crew", troops and events are "away missions", costumes are
   "uniforms", Command Staff is "Bridge Crew", Sign Up is "Engage"). The "Priority away missions"
   above the events list are jokes: Engage only shows the punchline, and nobody is signed up.
-- 501st Day (May 1): ranks of white armor march behind the pages.
+- 501st Day (May 1): ranks of 501st clone troopers, in white armor with blue markings, march behind the pages.
 - May the Fourth (May 4): a hyperspace jump, starfield and lightsaber bars.
 - Revenge of the Fifth (May 5): a red "The Empire has seized this site" takeover.
 - Star Wars 50th anniversary (:anniversary_date only): the Death Star explodes into a gold 50, then

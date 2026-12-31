@@ -16,7 +16,7 @@ const HORIZON = 0.44;
 const TROOPER = 1.75;
 const EYE_HEIGHT = 0.62;
 
-/** Ranks of white armor marching toward the viewer out of the dark, in step. */
+/** Ranks of 501st clone troopers marching toward the viewer out of the dark, in step. */
 export class MarchingRanks {
     private troopers: ArmoredTrooper[] = [];
 
