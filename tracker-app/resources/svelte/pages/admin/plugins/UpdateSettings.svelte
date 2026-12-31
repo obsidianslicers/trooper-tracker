@@ -21,8 +21,8 @@
     <form onsubmit={vm.submit} novalidate>
         {#each vm.sections as section, index (index)}
             {#if section.title}
-                <fieldset class="mb-4">
-                    <legend class="h5 border-bottom pb-1">{section.title}</legend>
+                <fieldset class="border rounded px-3 pb-1 mb-4">
+                    <legend class="h5 float-none w-auto px-2 mb-2">{section.title}</legend>
                     {#each section.fields as field (field.key)}
                         <SettingField
                             {field}
