@@ -2,6 +2,7 @@
      aria-label="{{ __('layout.Main') }}">
     <div class="container-fluid">
         @include('partials.inc.navbar-brand')
+        @pluginSlot('navbar.brand')
         @auth
             @if(Auth::user()->membership_status?->value === 'active')
                 {{-- On narrow screens, beside the menu button rather than inside the menu. --}}
