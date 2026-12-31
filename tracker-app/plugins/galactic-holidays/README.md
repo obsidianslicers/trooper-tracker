@@ -27,21 +27,21 @@ midnight goes back to normal by itself.
 
 ## Configuration
 
-Each day has two settings, named after it:
+The settings page has a section for each day. Every day has two settings:
 
 | Setting | Default | Purpose |
 |---------|---------|---------|
-| **[Day]** (`april_fools`, `legion`, `fourth`, `fifth`, `anniversary`, `life_day`) | on | Whether that day takes over the site. |
-| **[Day]: preview** (the same with `_preview`) | off | Shows moderators, Staff Officers and System Owners that day now, even while it is switched off. Everyone else still waits for the day. With several on, the earliest in the table above shows. |
+| **Switched on** (`april_fools`, `legion`, `fourth`, `fifth`, `anniversary`, `life_day`) | on | Whether that day takes over the site. |
+| **Preview** (the same with `_preview`) | off | Shows System Owners that day now, even while it is switched off. Everyone else, other Command Staff included, still waits for the day. With several on, the earliest in the table above shows. |
 
 And some have their own:
 
-| Setting | Default | Purpose |
-|---------|---------|---------|
-| **April Fools' Day: date** (`april_fools_date`) | `04-01` | The day each year, as `MM-DD`. |
-| **April Fools' Day: starship words** (`april_fools_words`) | on | Swap words across the site. |
-| **April Fools' Day: joke away missions** (`april_fools_missions`) | on | Show the made-up missions above the events list. |
-| **Star Wars 50th anniversary: date** (`anniversary_date`) | `2027-05-25` | The one day it runs, as `YYYY-MM-DD`. The "50" and "1977–2027" don't change with it. |
+| Section | Setting | Default | Purpose |
+|---------|---------|---------|---------|
+| April Fools' Day | **Date** (`april_fools_date`) | `04-01` | The day each year, as `MM-DD`. |
+| April Fools' Day | **Starship words** (`april_fools_words`) | on | Swap words across the site. |
+| April Fools' Day | **Joke away missions** (`april_fools_missions`) | on | Show the made-up missions above the events list. |
+| Star Wars 50th anniversary | **Date** (`anniversary_date`) | `2027-05-25` | The one day it runs, as `YYYY-MM-DD`. The "50" and "1977–2027" don't change with it. |
 
 A date that can't be read is ignored: the default is used, and System Check shows a warning under
 "Holiday dates". If two days fall on the same date, the earlier one in the table wins.
@@ -73,7 +73,8 @@ entrance plays once a day per browser; any click or key skips it.
 ## Adding a day
 
 1. Add a case to `src/Enums/Holiday.php`: its date, name and greeting.
-2. Add its switch and `_preview` settings to `plugin.json`, and their text to `lang/en/plugin.php`.
+2. Add its switch and `_preview` settings to `plugin.json`, with the day's name as their `group`,
+   and their text to `lang/en/plugin.php`.
 3. Add a class in `resources/svelte/models/shows/` that draws its entrance and background, and list
    it in `shows/index.ts` under the enum's value. `Takeover.ts` runs it.
 4. Add its colors in `resources/svelte/styles/`, under `html[data-takeover="<value>"] body`. They set

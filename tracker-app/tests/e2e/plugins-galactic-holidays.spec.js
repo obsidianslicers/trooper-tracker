@@ -1,4 +1,4 @@
-// The Galactic Holidays plugin, through its Command Staff previews: the browser tests can't change
+// The Galactic Holidays plugin, through its System Owner previews: the browser tests can't change
 // the server's date, and the dates themselves are covered by the plugin's PHPUnit tests.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -44,8 +44,21 @@ test.describe('Galactic Holidays', () => {
             $plugins->disable('${SLUG}');`);
     });
 
-    test.describe('command staff', () => {
+    test.describe('a System Owner', () => {
         test.use({ storageState: personas.admin.storageState });
+
+        test('finds each holiday\'s settings in its own section', async ({ page }) => {
+            await page.goto(`/admin/plugins/${SLUG}/settings`);
+
+            const april = page.getByRole('group', { name: 'April Fools\' Day' });
+            await expect(april.getByLabel('Starship words')).toBeVisible();
+            await expect(april.getByLabel('Date')).toHaveValue('04-01');
+
+            const anniversary = page.getByRole('group', { name: 'Star Wars 50th anniversary' });
+            await expect(anniversary.getByLabel('Date')).toHaveValue('2027-05-25');
+            await expect(page.getByRole('group', { name: 'Life Day (November 17)' }).getByLabel('Preview'))
+                .toBeVisible();
+        });
 
         test('the entrance plays once, and a trooper can have their own theme back', async ({ page }) => {
             preview('fourth');
@@ -129,14 +142,16 @@ test.describe('Galactic Holidays', () => {
         });
     });
 
-    test.describe('a member', () => {
-        test.use({ storageState: personas.member.storageState });
+    for (const persona of ['moderator', 'member']) {
+        test.describe(`a ${persona}`, () => {
+            test.use({ storageState: personas[persona].storageState });
 
-        test('sees nothing before the day', async ({ page }) => {
-            preview('fifth');
-            await page.goto('/events');
-            await expect(heading(page)).toBeVisible();
-            await expect(page.getByText('The Empire has seized this site')).toHaveCount(0);
+            test('sees nothing before the day, even with a preview on', async ({ page }) => {
+                preview('fifth');
+                await page.goto('/events');
+                await expect(heading(page)).toBeVisible();
+                await expect(page.getByText('The Empire has seized this site')).toHaveCount(0);
+            });
         });
-    });
+    }
 });

@@ -43,6 +43,15 @@ class UpdatePluginSettingsPageDataTest extends TestCase
         $this->assertSame('0', $fields['is_loud']['value']);
     }
 
+    public function test_handle_sends_each_setting_s_group(): void
+    {
+        $fields = collect($this->payload($this->useFixturePlugins())['settings'])->keyBy('key');
+
+        $this->assertSame('Manners', $fields['greeting']['group']);
+        $this->assertSame('Manners', $fields['is_loud']['group']);
+        $this->assertNull($fields['api_key']['group']);
+    }
+
     public function test_handle_is_not_found_for_an_unknown_plugin(): void
     {
         $this->expectException(NotFoundHttpException::class);

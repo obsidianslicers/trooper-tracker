@@ -11,6 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A field on the Admin > Plugins settings page, as the plugin declares it, with its saved value.
+ * Settings that share a group are shown together under its name.
  * A saved secret never leaves the server: the field is blank and only says one is set.
  *
  * @property PluginSetting $resource
@@ -37,6 +38,7 @@ class PluginSettingFieldResource extends JsonResource
             'type' => $setting->type,
             'label' => $this->manifest->translate($setting->label),
             'help' => $setting->help !== '' ? $this->manifest->translate($setting->help) : null,
+            'group' => $setting->group !== '' ? $this->manifest->translate($setting->group) : null,
             'value' => $this->formValue(),
             'is_saved' => $setting->type === 'secret' && filled($this->saved_value),
         ];

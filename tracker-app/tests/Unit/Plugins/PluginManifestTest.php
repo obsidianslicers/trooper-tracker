@@ -23,7 +23,10 @@ class PluginManifestTest extends TestCase
             'author' => 'Someone',
             'namespace' => '\\Acme\\MyPlugin\\',
             'provider' => '\\Acme\\MyPlugin\\MyServiceProvider',
-            'settings' => [['key' => 'api_key', 'type' => 'secret']],
+            'settings' => [
+                ['key' => 'api_key', 'type' => 'secret'],
+                ['key' => 'greeting', 'group' => 'Manners'],
+            ],
         ], '/plugins/my-plugin/');
 
         $this->assertSame('my-plugin', $subject->slug);
@@ -35,6 +38,8 @@ class PluginManifestTest extends TestCase
         $this->assertSame('/plugins/my-plugin/database/migrations', $subject->migrationsPath());
         $this->assertTrue($subject->hasSettings());
         $this->assertSame('secret', $subject->settings[0]->type);
+        $this->assertSame('', $subject->settings[0]->group);
+        $this->assertSame('Manners', $subject->settings[1]->group);
     }
 
     public function test_from_array_reads_requirements(): void

@@ -466,7 +466,7 @@ The club synchronizers (`tracker:synchronize-organizations`) and the sign-up mem
 
 ### Settings
 
-Each entry in `settings` becomes a field on the plugin's Settings page. Types: `text`, `url`, `email`, `number`, `boolean`, `secret`. Values are validated by type, and stored encrypted in `tt_plugins.settings`. A `secret` is never shown back; leaving it empty keeps the saved value. Read settings with `$this->setting('key')` in the provider, or `app(PluginManager::class)->setting('slug', 'key')` elsewhere.
+Each entry in `settings` becomes a field on the plugin's Settings page. Give settings the same `group` to show them together in a section under that name (Galactic Holidays has one per holiday); settings without a group show without a heading. Types: `text`, `url`, `email`, `number`, `boolean`, `secret`. Values are validated by type, and stored encrypted in `tt_plugins.settings`. A `secret` is never shown back; leaving it empty keeps the saved value. Read settings with `$this->setting('key')` in the provider, or `app(PluginManager::class)->setting('slug', 'key')` elsewhere.
 
 ### When the plugin is enabled
 

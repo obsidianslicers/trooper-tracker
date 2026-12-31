@@ -123,18 +123,20 @@ class HolidayCalendarTest extends TestCase
         $this->assertSame('2027-05-25', $this->subject()->dateOf(Holiday::ANNIVERSARY));
     }
 
-    public function test_only_command_staff_preview_it_even_while_switched_off(): void
+    public function test_only_system_owners_preview_it_even_while_switched_off(): void
     {
         $this->travelToSiteTime('2027-02-01 12:00');
         $this->enableHolidays(['life_day' => false, 'life_day_preview' => true]);
         $subject = $this->subject();
 
-        $moderator = Trooper::factory()->asModerator()->create();
+        $system_owner = Trooper::factory()->asSystemOwner()->create();
         $staff_officer = Trooper::factory()->asStaffOfficer()->create();
+        $moderator = Trooper::factory()->asModerator()->create();
         $member = Trooper::factory()->asMember()->create();
 
-        $this->assertSame(Holiday::LIFE_DAY, $subject->current($moderator));
-        $this->assertSame(Holiday::LIFE_DAY, $subject->current($staff_officer));
+        $this->assertSame(Holiday::LIFE_DAY, $subject->current($system_owner));
+        $this->assertNull($subject->current($staff_officer));
+        $this->assertNull($subject->current($moderator));
         $this->assertNull($subject->current($member));
         $this->assertNull($subject->current());
         $this->assertNull($subject->endsAt());
@@ -145,7 +147,7 @@ class HolidayCalendarTest extends TestCase
         $this->travelToSiteTime('2027-05-04 12:00');
         $this->enableHolidays(['fifth_preview' => true]);
 
-        $viewer = Trooper::factory()->asModerator()->create();
+        $viewer = Trooper::factory()->asSystemOwner()->create();
 
         $this->assertSame(Holiday::FOURTH, $this->subject()->current($viewer));
     }
