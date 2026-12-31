@@ -77,7 +77,7 @@ class FinalFrontierServiceProvider extends PluginServiceProvider
      */
     private function offKey(): string
     {
-        return 'final-frontier-off-'.now()->year;
+        return 'final-frontier-off-'.$this->foolsDay()->local()->year;
     }
 
     /**

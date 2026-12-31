@@ -16,7 +16,7 @@
             "label": "Day",
             "type": "text",
             "default": "04-01",
-            "help": "The day each year the joke runs, as month-day (MM-DD), from midnight to midnight."
+            "help": "The day each year the joke runs, as month-day (MM-DD), from midnight to midnight in the tracker's time zone."
         },
         {
             "key": "swap_words",

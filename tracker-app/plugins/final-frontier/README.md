@@ -34,7 +34,7 @@ php artisan plugins:enable final-frontier
 
 | Setting | Default | What it does |
 |---|---|---|
-| Day | `04-01` | The day it runs each year, as month-day, midnight to midnight in the app's time zone |
+| Day | `04-01` | The day it runs each year, as month-day, midnight to midnight in the tracker's time zone (`TRACKER_CALENDAR_TIMEZONE`, else `APP_TIMEZONE`) |
 | Starship words | on | Swap words across the site |
 | Joke away missions | on | Show the made-up missions above the events list |
 | Command Staff preview | off | Lets Command Staff see it on any day, to check it. Everyone else still waits for the day |

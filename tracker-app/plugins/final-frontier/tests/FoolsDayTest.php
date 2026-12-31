@@ -26,6 +26,29 @@ class FoolsDayTest extends TestCase
         $this->assertFalse($subject->isActive(CarbonImmutable::parse('2027-04-02 00:00')));
     }
 
+    public function test_the_day_starts_and_ends_at_midnight_in_the_trackers_time_zone(): void
+    {
+        config(['app.timezone' => 'UTC', 'tracker.calendar.timezone' => 'America/New_York']);
+        $this->enableFinalFrontier();
+        $subject = $this->app->make(FoolsDay::class);
+
+        // 02:00 UTC on April 1st is still the evening of March 31st in New York.
+        $this->assertFalse($subject->isActive(CarbonImmutable::parse('2027-04-01 02:00', 'UTC')));
+        $this->assertTrue($subject->isActive(CarbonImmutable::parse('2027-04-01 04:00', 'UTC')));
+        $this->assertTrue($subject->isActive(CarbonImmutable::parse('2027-04-02 03:59', 'UTC')));
+        $this->assertFalse($subject->isActive(CarbonImmutable::parse('2027-04-02 04:00', 'UTC')));
+    }
+
+    public function test_without_a_tracker_time_zone_it_follows_the_app_time_zone(): void
+    {
+        config(['app.timezone' => 'America/Los_Angeles', 'tracker.calendar.timezone' => null]);
+        $this->enableFinalFrontier();
+        $subject = $this->app->make(FoolsDay::class);
+
+        $this->assertFalse($subject->isActive(CarbonImmutable::parse('2027-04-01 06:59', 'UTC')));
+        $this->assertTrue($subject->isActive(CarbonImmutable::parse('2027-04-01 07:00', 'UTC')));
+    }
+
     public function test_runs_on_the_day_the_setting_names(): void
     {
         $this->enableFinalFrontier(['day' => '12-30']);

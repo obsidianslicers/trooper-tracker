@@ -9,7 +9,8 @@ use App\Plugins\PluginManager;
 use Carbon\CarbonImmutable;
 
 /**
- * When the joke runs: all of one day a year (April 1st by default), for everyone. With the
+ * When the joke runs: all of one day a year (April 1st by default), midnight to midnight in the
+ * tracker's time zone (TRACKER_CALENDAR_TIMEZONE, else APP_TIMEZONE), for everyone. With the
  * preview setting on, Command Staff ($viewer) see it on any day.
  */
 final class FoolsDay
@@ -22,7 +23,7 @@ final class FoolsDay
 
     public function isActive(?CarbonImmutable $now = null, ?Trooper $viewer = null): bool
     {
-        $now ??= CarbonImmutable::now();
+        $now = $this->local($now);
 
         return $this->previews($viewer) || $now->isSameDay($this->day($now->year));
     }
@@ -57,10 +58,23 @@ final class FoolsDay
      */
     public function stardate(?CarbonImmutable $now = null): string
     {
-        $now ??= CarbonImmutable::now();
+        $now = $this->local($now);
         $thousandths = intdiv(($now->dayOfYear - 1) * 1000, $now->daysInYear);
 
         return sprintf('%d.%03d', $now->year, $thousandths);
+    }
+
+    /**
+     * $now (or now) in the tracker's time zone, where the garrison's days start and end.
+     */
+    public function local(?CarbonImmutable $now = null): CarbonImmutable
+    {
+        return ($now ?? CarbonImmutable::now())->setTimezone($this->timezone());
+    }
+
+    private function timezone(): string
+    {
+        return (string) (config('tracker.calendar.timezone') ?: config('app.timezone'));
     }
 
     private function parse(int $year, string $value): ?CarbonImmutable
@@ -72,6 +86,8 @@ final class FoolsDay
 
         [, $month, $day] = array_map('intval', $match);
 
-        return checkdate($month, $day, $year) ? CarbonImmutable::create($year, $month, $day) : null;
+        return checkdate($month, $day, $year)
+            ? CarbonImmutable::create($year, $month, $day, 0, 0, 0, $this->timezone())
+            : null;
     }
 }
