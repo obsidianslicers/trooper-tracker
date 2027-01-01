@@ -70,18 +70,19 @@ final class ForumShiftResource extends JsonResource
 
     /**
      * The event box already shows the event's date, so a shift on that day shows only its times;
-     * a shift on another day of a multi-day event keeps its date.
+     * a shift on another day of a multi-day event adds a short date ("Sun, Jan 24 · 10:00am - 1:00pm").
      */
     private function timeForEventBox(): string
     {
         $event_start = $this->event->event_start;
 
-        if ($event_start !== null && $event_start->isSameDay($this->shift_starts_at))
+        $times = $this->shift_starts_at->localFormat('g:ia').' - '.$this->shift_ends_at->localFormat('g:ia');
+
+        if ($event_start === null || $event_start->isSameDay($this->shift_starts_at))
         {
-            return $this->shift_starts_at->localFormat('g:ia')
-                .' - '.$this->shift_ends_at->localFormat('g:ia');
+            return $times;
         }
 
-        return $this->time_display;
+        return $this->shift_starts_at->localFormat('D, M j').' · '.$times;
     }
 }

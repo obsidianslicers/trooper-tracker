@@ -101,7 +101,7 @@ class ForumApiTest extends TestCase
             [RequireForumKey::HEADER => self::KEY],
         )->assertOk()
             ->assertJsonPath('event.shifts.0.time', '10:00am - 1:00pm')
-            ->assertJsonPath('event.shifts.1.time', $next_day->time_display);
+            ->assertJsonPath('event.shifts.1.time', $next_day->shift_starts_at->format('D, M j').' · 10:00am - 1:00pm');
     }
 
     public function test_event_box_has_each_shifts_live_roster_in_sign_up_order(): void
