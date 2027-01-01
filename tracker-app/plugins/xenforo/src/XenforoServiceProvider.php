@@ -14,6 +14,7 @@ use App\Models\EventType;
 use App\Models\Organization;
 use App\Plugins\PluginForms;
 use App\Plugins\PluginServiceProvider;
+use App\Services\SystemCheckResult;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
@@ -26,6 +27,7 @@ use TroopTracker\Plugins\Xenforo\Donations\XenforoProfile;
 use TroopTracker\Plugins\Xenforo\ForumGroups\ForumGroupRequests;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkRequiredController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\EnterTrackerController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumReplyController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
@@ -44,6 +46,7 @@ use TroopTracker\Plugins\Xenforo\Observers\EventGuestThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventTrooperThreadObserver;
 use TroopTracker\Plugins\Xenforo\Socialite\XenforoProvider;
+use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
 use TroopTracker\Plugins\Xenforo\Threads\EventComments;
 
 class XenforoServiceProvider extends PluginServiceProvider
@@ -85,6 +88,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->addWebMiddleware(EnsureXenforoLinked::class);
         $this->addWebMiddleware(CheckXenforoBan::class);
         $this->registerAccountRoutes();
+        $this->registerForumEntryRoute();
         $this->registerServiceRecord();
         $this->registerEventThreads();
         $this->registerOrganizationFields();
@@ -100,6 +104,10 @@ class XenforoServiceProvider extends PluginServiceProvider
             'xenforo::plugin.XenForo API',
             fn (): bool => filled(config('plugins.xenforo.base_url'))
                 && filled(config('plugins.xenforo.api_key')),
+        );
+        $this->addSystemCheck(
+            'xenforo::plugin.XenForo add-on 1.3.0 or newer',
+            fn (): SystemCheckResult => app(AddonVersionCheck::class)(),
         );
     }
 
@@ -304,6 +312,16 @@ class XenforoServiceProvider extends PluginServiceProvider
                 Route::get('/required', AccountLinkRequiredController::class)
                     ->name('required');
             });
+    }
+
+    /**
+     * The forum's Tracker tab (add-on 1.3.0) links here.
+     */
+    private function registerForumEntryRoute(): void
+    {
+        Route::middleware('web')
+            ->get('/go', EnterTrackerController::class)
+            ->name('xenforo.go');
     }
 
     private function applySettingsToConfig(): void

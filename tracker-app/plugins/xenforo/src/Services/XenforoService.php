@@ -730,6 +730,36 @@ class XenforoService
     }
 
     /**
+     * The TroopTracker add-on's version on the forum, or null when the forum can't be reached or runs an
+     * add-on older than 1.3.0 (which has no version endpoint).
+     */
+    public function get_addon_version(): ?string
+    {
+        if (empty($this->base_url) || empty($this->api_key))
+        {
+            return null;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->timeout(5)
+                ->get($this->base_url.'/api/trooper-api/version');
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to fetch the XenForo add-on version', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $version = $response->successful() ? $response->json('version') : null;
+
+        return is_string($version) ? $version : null;
+    }
+
+    /**
      * Resolve a XenForo user ID for a given trooper via OAuth mapping.
      * Returns null if no XenForo OAuth login is linked.
      */
