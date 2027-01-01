@@ -37,7 +37,6 @@ final class ForumEventResource extends JsonResource
             'status_label' => $this->status->label(),
             'is_open' => $this->status === EventStatus::OPEN,
             'date' => $this->full_date_display,
-            'starts_at' => $this->event_start?->toIso8601String(),
             'path' => route('events.display', ['event' => $this->resource], false),
             'shifts' => ForumShiftResource::collection($shifts)->resolve($request),
             'signed_up' => $this->signed_up,

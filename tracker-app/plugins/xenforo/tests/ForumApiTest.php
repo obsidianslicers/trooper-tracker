@@ -80,6 +80,28 @@ class ForumApiTest extends TestCase
         )->assertJsonPath('event.signed_up', false);
     }
 
+    public function test_event_box_shows_only_the_times_of_a_shift_on_the_event_day(): void
+    {
+        $start = now()->addWeek()->setTime(10, 0);
+        $event = Event::factory()->withEventStart($start)->create();
+        $event->event_shifts()->delete();
+        EventShift::factory()->forEvent($event)
+            ->withShiftStartsAt($start->copy())
+            ->withShiftEndsAt($start->copy()->setTime(13, 0))
+            ->create();
+        $next_day = EventShift::factory()->forEvent($event)
+            ->withShiftStartsAt($start->copy()->addDay())
+            ->withShiftEndsAt($start->copy()->addDay()->setTime(13, 0))
+            ->create();
+
+        $this->getJson(
+            route('plugins.xenforo.forum-api.events.show', ['event' => $event]),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertOk()
+            ->assertJsonPath('event.shifts.0.time', '10:00am - 1:00pm')
+            ->assertJsonPath('event.shifts.1.time', $next_day->time_display);
+    }
+
     public function test_thread_event_box_finds_the_event_by_its_forum_thread(): void
     {
         $event = $this->linkThread(Event::factory()->create([Event::NAME => 'Parade']), 555, 556);
