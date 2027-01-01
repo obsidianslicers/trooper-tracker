@@ -35,13 +35,18 @@ final class ForumEventPageData extends Message
             return null;
         }
 
-        $this->event->loadMissing('event_shifts.event_troopers', 'event_shifts.event');
+        $this->event->loadMissing(
+            'event_shifts.event',
+            'event_shifts.event_troopers.trooper',
+            'event_shifts.event_troopers.costume',
+            'event_shifts.event_guests.added_by_trooper',
+        );
 
         $signed_up = $this->trackerid === null ? null : $this->event->event_shifts
             ->flatMap(fn (EventShift $shift) => $shift->event_troopers)
             ->contains(fn (EventTrooper $event_trooper): bool => $event_trooper->trooper_id === $this->trackerid
                 && in_array($event_trooper->status, EventTrooperStatus::intentToGoArray(), true));
 
-        return (new ForumEventResource($this->event, $signed_up))->resolve();
+        return (new ForumEventResource($this->event, $signed_up, with_roster: true))->resolve();
     }
 }

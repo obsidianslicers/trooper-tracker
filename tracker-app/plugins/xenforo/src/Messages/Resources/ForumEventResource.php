@@ -18,8 +18,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ForumEventResource extends JsonResource
 {
-    public function __construct(Event $event, private readonly ?bool $signed_up = null)
-    {
+    public function __construct(
+        Event $event,
+        private readonly ?bool $signed_up = null,
+        private readonly bool $with_roster = false,
+    ) {
         parent::__construct($event);
     }
 
@@ -38,7 +41,10 @@ final class ForumEventResource extends JsonResource
             'is_open' => $this->status === EventStatus::OPEN,
             'date' => $this->full_date_display,
             'path' => route('events.display', ['event' => $this->resource], false),
-            'shifts' => ForumShiftResource::collection($shifts)->resolve($request),
+            'requires_costume' => $this->requiresCostume(),
+            'shifts' => $shifts
+                ->map(fn (EventShift $shift): array => (new ForumShiftResource($shift, $this->with_roster))->resolve($request))
+                ->all(),
             'signed_up' => $this->signed_up,
         ];
     }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
+use App\Models\Costume;
 use App\Models\Event;
+use App\Models\EventGuest;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Trooper;
@@ -102,6 +104,32 @@ class ForumApiTest extends TestCase
             ->assertJsonPath('event.shifts.1.time', $next_day->time_display);
     }
 
+    public function test_event_box_has_each_shifts_live_roster_in_sign_up_order(): void
+    {
+        $event = Event::factory()->create();
+        $shift = $event->event_shifts()->first() ?? EventShift::factory()->forEvent($event)->create();
+        $jane = Trooper::factory()->withDisplayName('TK-421')->withLegalName('Jane Doe')->create();
+        $handler = Trooper::factory()->withDisplayName('Han')->withLegalName('Han')->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($handler)
+            ->state([EventTrooper::IS_HANDLER => true])->asGoing()->withSignedUpAt(now()->subDay())->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($jane)->asNotHandler()
+            ->withCostume(Costume::factory()->withName('Shadow Trooper')->create())
+            ->asGoing()->withSignedUpAt(now())->create();
+        EventGuest::factory()->forEventShift($shift)->forTrooper($jane)->withName('Leia Organa')->asGoing()->create();
+
+        $this->getJson(
+            route('plugins.xenforo.forum-api.events.show', ['event' => $event]),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertOk()
+            ->assertJsonPath('event.shifts.0.roster', [
+                ['name' => 'Han', 'costume' => 'Handler', 'status' => 'Going'],
+                ['name' => 'Jane Doe (TK-421)', 'costume' => 'Shadow Trooper', 'status' => 'Going'],
+            ])
+            ->assertJsonPath('event.shifts.0.guests', [
+                ['name' => 'Leia Organa', 'guest_of' => 'Jane Doe (TK-421)', 'status' => 'Going'],
+            ]);
+    }
+
     public function test_thread_event_box_finds_the_event_by_its_forum_thread(): void
     {
         $event = $this->linkThread(Event::factory()->create([Event::NAME => 'Parade']), 555, 556);
@@ -129,6 +157,7 @@ class ForumApiTest extends TestCase
     {
         $later = Event::factory()->withEventStart(now()->addDays(10))->create([Event::NAME => 'Later']);
         $sooner = Event::factory()->withEventStart(now()->addDays(2))->create([Event::NAME => 'Sooner']);
+        EventShift::factory()->forEvent($sooner)->create();
         Event::factory()->withEventStart(now()->subDays(2))->create([Event::NAME => 'Past']);
         Event::factory()->asDraft()->withEventStart(now()->addDays(3))->create([Event::NAME => 'Draft']);
 
@@ -140,6 +169,8 @@ class ForumApiTest extends TestCase
         $response->assertOk();
         $this->assertSame(['Sooner', 'Later'], array_column($response->json('events'), 'name'));
         $this->assertSame([$sooner->id, $later->id], array_column($response->json('events'), 'id'));
+        $this->assertNotEmpty($response->json('events.0.shifts'));
+        $this->assertStringNotContainsString('"roster"', $response->getContent());
     }
 
     public function test_trooper_cards_leave_out_minors_and_troopers_who_are_not_active(): void

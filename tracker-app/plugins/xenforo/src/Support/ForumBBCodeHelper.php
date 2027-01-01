@@ -254,19 +254,7 @@ class ForumBBCodeHelper
             $status_label = to_title($status->name)->toString();
 
             $name = self::trooperName($event_trooper->trooper);
-
-            if ($event_trooper->is_handler)
-            {
-                $costume_label = 'Handler';
-            }
-            elseif ($event_trooper->costume)
-            {
-                $costume_label = $event_trooper->costume->name;
-            }
-            else
-            {
-                $costume_label = 'No Costume Selected';
-            }
+            $costume_label = self::costumeLabel($event_trooper);
 
             $bb .= "\n[tr][td]".MarkdownToBBCode::escape($name).'[/td]'
                 .($with_costumes ? '[td]'.MarkdownToBBCode::escape($costume_label).'[/td]' : '')
@@ -274,6 +262,19 @@ class ForumBBCodeHelper
         }
 
         return $bb."\n[/table]";
+    }
+
+    /**
+     * What a trooper on the roster wears: their costume, "Handler", or "No Costume Selected".
+     */
+    public static function costumeLabel(EventTrooper $event_trooper): string
+    {
+        if ($event_trooper->is_handler)
+        {
+            return 'Handler';
+        }
+
+        return $event_trooper->costume?->name ?? 'No Costume Selected';
     }
 
     /**
@@ -307,7 +308,7 @@ class ForumBBCodeHelper
      * A trooper's real name with their username after it, as "Jane Doe (TK-421)", so members
      * who know each other by either can find them. The username stands alone when the two match.
      */
-    private static function trooperName(?Trooper $trooper): string
+    public static function trooperName(?Trooper $trooper): string
     {
         if ($trooper === null)
         {
