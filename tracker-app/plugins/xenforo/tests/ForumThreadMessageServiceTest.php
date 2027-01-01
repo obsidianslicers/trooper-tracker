@@ -107,7 +107,8 @@ class ForumThreadMessageServiceTest extends TestCase
         $result = (new ForumThreadMessageService($this->forumShowsEventBox(true)))->buildThreadMessage($event);
 
         $this->assertStringStartsWith("[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n", $result);
-        $this->assertStringContainsString($event->name, $result);
+        $this->assertStringContainsString('Location:', $result);
+        $this->assertStringNotContainsString('CLICK HERE TO SIGN UP', $result);
         $this->assertStringNotContainsString('Event Roster', $result);
         $this->assertStringNotContainsString('Jane Doe', $result);
     }

@@ -25,30 +25,49 @@ class ForumBBCodeHelper
     /**
      * Generate BBCode for a forum thread for an event.
      */
-    public static function threadTemplate(Event $event, string $roster = '', string $guests = ''): string
-    {
-        $bb = '[size=6][b]'.MarkdownToBBCode::escape($event->name).'[/b][/size]';
+    /**
+     * With $under_live_box the post sits under the forum's live event box, which already shows
+     * the name, venue, shift times and a Sign up button, so the text leaves those out.
+     */
+    public static function threadTemplate(
+        Event $event,
+        string $roster = '',
+        string $guests = '',
+        bool $under_live_box = false,
+    ): string {
+        $bb = '';
 
-        if ($event->venue)
+        if (!$under_live_box)
         {
-            $bb .= "\n[size=4][i]".MarkdownToBBCode::escape($event->venue).'[/i][/size]';
+            $bb .= '[size=6][b]'.MarkdownToBBCode::escape($event->name).'[/b][/size]';
+
+            if ($event->venue)
+            {
+                $bb .= "\n[size=4][i]".MarkdownToBBCode::escape($event->venue).'[/i][/size]';
+            }
         }
 
         //  not through e(): XenForo shows the entity, so "don't" would read "don&#039;t"
         //  (the type name comes from an administrator, not the request)
         if ($notice = $event->troopCreditNotice())
         {
-            $bb .= "\n\n[b]".self::emoji(Emoji::INFO).' '.$notice.'[/b]';
+            $bb .= ($bb === '' ? '' : "\n\n").'[b]'.self::emoji(Emoji::INFO).' '.$notice.'[/b]';
         }
 
-        $bb .= "\n\n[hr][/hr]\n";
+        if ($bb !== '')
+        {
+            $bb .= "\n\n[hr][/hr]\n";
+        }
 
         if ($event->venue_address)
         {
             $bb .= "\n[b]".self::emoji(Emoji::PIN).' Location:[/b] '
                 .MarkdownToBBCode::escape($event->venue_address);
         }
-        $bb .= "\n[b]".self::emoji(Emoji::CALENDAR).' Schedule:[/b] '.self::schedule($event);
+        if (!$under_live_box)
+        {
+            $bb .= "\n[b]".self::emoji(Emoji::CALENDAR).' Schedule:[/b] '.self::schedule($event);
+        }
 
         if ($event->event_website)
         {
@@ -93,6 +112,11 @@ class ForumBBCodeHelper
             $bb .= "\n\n[hr][/hr]";
             $bb .= "\n[size=5][b]".self::emoji(Emoji::TICKET, 28).' Guests[/b][/size]';
             $bb .= "\n".$guests;
+        }
+
+        if ($under_live_box)
+        {
+            return ltrim($bb, "\n");
         }
 
         // Add sign-up link

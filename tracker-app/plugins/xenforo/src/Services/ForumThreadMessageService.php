@@ -31,7 +31,7 @@ class ForumThreadMessageService
         //  keeps only what rarely does; an older forum would show the tag as text
         if (($this->xenforo ?? app(XenforoService::class))->forum_shows_live_event_box())
         {
-            return "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n".ForumBBCodeHelper::threadTemplate($event);
+            return "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n".ForumBBCodeHelper::threadTemplate($event, under_live_box: true);
         }
 
         $roster = $this->buildRosterSummary($event);

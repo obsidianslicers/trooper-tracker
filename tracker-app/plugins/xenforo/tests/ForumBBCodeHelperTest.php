@@ -46,6 +46,20 @@ class ForumBBCodeHelperTest extends TestCase
         );
     }
 
+    public function test_thread_template_under_the_live_box_leaves_out_what_the_box_shows(): void
+    {
+        $event = Event::factory()->forForumBbcodeTemplate()->create();
+
+        $result = ForumBBCodeHelper::threadTemplate($event, under_live_box: true);
+
+        $this->assertStringStartsWith('[b]'.ForumBBCodeHelper::emoji(Emoji::PIN).' Location:[/b]', $result);
+        $this->assertStringNotContainsString('[size=6][b]'.$event->name, $result);
+        $this->assertStringNotContainsString('Schedule:', $result);
+        $this->assertStringNotContainsString('CLICK HERE TO SIGN UP', $result);
+        $this->assertStringContainsString('Organizer Comments', $result);
+        $this->assertStringContainsString('Secure Changing Area:', $result);
+    }
+
     public function test_thread_template_says_when_the_event_does_not_count(): void
     {
         $event_type = EventType::factory()->uncounted()->create([EventType::NAME => 'Armor Party']);
