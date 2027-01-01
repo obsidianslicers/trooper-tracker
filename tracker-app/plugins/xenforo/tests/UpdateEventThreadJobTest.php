@@ -63,7 +63,7 @@ class UpdateEventThreadJobTest extends TestCase
             ->andReturn(42);
         $xenforo->shouldReceive('update_thread')
             ->once()
-            ->with(123, $target_event->event_start->format('Y/m/d D').' - '.$target_event->name);
+            ->with(123, $target_event->event_start->format('Y/m/d D').' - '.$target_event->name, null);
         $xenforo->shouldReceive('update_post')
             ->once()
             ->with(456, 'updated forum message', 42);
@@ -97,7 +97,7 @@ class UpdateEventThreadJobTest extends TestCase
 
         $xenforo = Mockery::mock(XenforoService::class);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
-        $xenforo->shouldReceive('update_thread')->once()->with(123, '2027/03/21 Sun - Hospital Visit');
+        $xenforo->shouldReceive('update_thread')->once()->with(123, '2027/03/21 Sun - Hospital Visit', null);
         $xenforo->shouldReceive('update_post')->once();
 
         (new UpdateEventThreadJob($event->id))->handle($xenforo, $messages);
@@ -145,7 +145,7 @@ class UpdateEventThreadJobTest extends TestCase
 
         $xenforo = Mockery::mock(XenforoService::class);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
-        $xenforo->shouldReceive('update_thread')->once()->with(100, Mockery::type('string'));
+        $xenforo->shouldReceive('update_thread')->once()->with(100, Mockery::type('string'), null);
         $xenforo->shouldReceive('update_post')->once()->with(200, 'message', null);
 
         $subject = new UpdateEventThreadJob;

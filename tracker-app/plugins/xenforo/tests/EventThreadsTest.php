@@ -63,7 +63,7 @@ class EventThreadsTest extends TestCase
             ->andReturn(9876);
         $xenforo->shouldReceive('create_thread')
             ->once()
-            ->with(42, '2026/03/14 Sat - Hospital Visit', '[b]Thread[/b]', 9876)
+            ->with(42, '2026/03/14 Sat - Hospital Visit', '[b]Thread[/b]', 9876, null)
             ->andReturn([
                 'status' => 201,
                 'body' => ['thread' => ['thread_id' => 321, 'first_post_id' => 654]],

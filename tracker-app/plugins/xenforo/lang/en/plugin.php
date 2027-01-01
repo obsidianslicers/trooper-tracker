@@ -26,4 +26,13 @@ return [
     'Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used.' => 'Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used.',
     'Webhook secret' => 'Webhook secret',
     'XenForo API' => 'XenForo API',
+    'Cancelled' => 'Cancelled',
+    'Cancelled events. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'Cancelled events. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
+    'Completed' => 'Completed',
+    'Event threads open for sign-ups. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'Event threads open for sign-ups. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
+    'Events that are over and closed. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'Events that are over and closed. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
+    'Full' => 'Full',
+    'Open' => 'Open',
+    'Thread prefixes' => 'Thread prefixes',
+    'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
 ];

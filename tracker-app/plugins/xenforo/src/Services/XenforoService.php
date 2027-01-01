@@ -520,7 +520,8 @@ class XenforoService
      */
     public function update_thread(
         int $thread_id,
-        string $title
+        string $title,
+        ?int $prefix_id = null
     ): array {
         if (empty($this->base_url) || empty($this->api_key))
         {
@@ -544,6 +545,11 @@ class XenforoService
             'title' => $title,
             'api_bypass_permissions' => 1,
         ];
+
+        if ($prefix_id !== null)
+        {
+            $payload['prefix_id'] = $prefix_id;
+        }
 
         $headers = $this->buildApiHeaders();
 

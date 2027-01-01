@@ -61,6 +61,10 @@ class XenforoServiceProvider extends PluginServiceProvider
         'redirect' => 'plugins.xenforo.redirect',
         'webhook_secret' => 'plugins.xenforo.webhook_secret',
         'require_xenforo' => 'plugins.xenforo.require_xenforo',
+        'prefix_open' => 'plugins.xenforo.prefixes.open',
+        'prefix_full' => 'plugins.xenforo.prefixes.full',
+        'prefix_cancelled' => 'plugins.xenforo.prefixes.cancelled',
+        'prefix_completed' => 'plugins.xenforo.prefixes.completed',
     ];
 
     protected function registerPlugin(): void

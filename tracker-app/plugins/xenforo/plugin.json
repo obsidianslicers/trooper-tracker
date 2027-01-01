@@ -19,6 +19,10 @@
         { "key": "client_secret", "label": "OAuth client secret", "type": "secret", "help": "Leave empty to use XENFORO_CLIENT_SECRET." },
         { "key": "redirect", "label": "OAuth redirect URL", "type": "url", "help": "Leave empty to use XENFORO_REDIRECT_URI." },
         { "key": "webhook_secret", "label": "Webhook secret", "type": "secret", "help": "Leave empty to use XENFORO_WEBHOOK_SECRET." },
-        { "key": "require_xenforo", "label": "Require a linked forum account", "type": "boolean", "help": "Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used." }
+        { "key": "require_xenforo", "label": "Require a linked forum account", "type": "boolean", "help": "Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used." },
+        { "key": "prefix_open", "label": "Open", "type": "text", "group": "Thread prefixes", "help": "Event threads open for sign-ups. The forum's thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone." },
+        { "key": "prefix_full", "label": "Full", "type": "text", "group": "Thread prefixes", "help": "When every shift has all its trooper spots taken. The forum's thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone." },
+        { "key": "prefix_cancelled", "label": "Cancelled", "type": "text", "group": "Thread prefixes", "help": "Cancelled events. The forum's thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone." },
+        { "key": "prefix_completed", "label": "Completed", "type": "text", "group": "Thread prefixes", "help": "Events that are over and closed. The forum's thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone." }
     ]
 }

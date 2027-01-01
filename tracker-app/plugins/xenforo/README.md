@@ -41,6 +41,7 @@ removed afterwards.
 | **OAuth client secret** (`client_secret`) | secret | `XENFORO_CLIENT_SECRET` |
 | **OAuth redirect URL** (`redirect`) | url | `XENFORO_REDIRECT_URI` |
 | **Webhook secret** (`webhook_secret`) | secret | `XENFORO_WEBHOOK_SECRET` |
+| **Thread prefixes: Open, Full, Cancelled, Completed** (`prefix_open`, `prefix_full`, `prefix_cancelled`, `prefix_completed`) | text (a thread prefix ID) | `XENFORO_PREFIX_OPEN`, `_FULL`, `_CANCELLED`, `_COMPLETED` |
 | **Require a linked forum account** (`require_xenforo`) | boolean | `TRACKER_REQUIRE_XENFORO` |
 
 The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_TOKEN_PATH` and
@@ -82,6 +83,14 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
   attachments (`GET /events/forum-attachments/{id}`, signed), a View Forum Post button, and forum
   smilies in the comments editor.
 - Watching an event also watches its forum thread.
+
+**Thread prefixes**
+
+With any of the Thread prefix settings filled in, an event thread gets that prefix when it is
+created and each time it is brought up to date: Open, Full (every shift's trooper spots are taken),
+Cancelled, or Completed (closed). A status or trooper limit change updates it, and so does each
+sign-up. An empty setting leaves the thread's prefix as it is. The prefixes must be allowed in the
+event forums (XenForo: Forums > Thread prefixes).
 
 **Notifications**
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
+use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Models\Organization;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,6 +48,23 @@ class EventThreadObserverTest extends TestCase
             fn (UpdateEventThreadJob $job): bool => $job->uniqueId()
                 === 'forum-thread-sync:event:'.$event->id,
         );
+    }
+
+    public function test_a_status_change_syncs_the_thread_only_when_thread_prefixes_are_set(): void
+    {
+        Queue::fake();
+        config([
+            'plugins.xenforo.base_url' => 'https://xf.test',
+            'plugins.xenforo.api_key' => 'test-key',
+        ]);
+        $event = $this->linkThread(Event::factory()->create(), 321, 654);
+
+        $event->update([Event::STATUS => EventStatus::CANCELLED]);
+        Queue::assertNothingPushed();
+
+        config(['plugins.xenforo.prefixes.cancelled' => 13]);
+        $event->update([Event::STATUS => EventStatus::OPEN]);
+        Queue::assertPushed(UpdateEventThreadJob::class);
     }
 
     public function test_updated_skips_thread_sync_when_only_thread_ids_change(): void

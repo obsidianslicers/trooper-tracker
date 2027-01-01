@@ -12,6 +12,7 @@ use TroopTracker\Plugins\Xenforo\Models\EventTypeForum;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 use TroopTracker\Plugins\Xenforo\Support\ForumThreadTitle;
 
 /**
@@ -41,6 +42,7 @@ class CreateEventThread implements ShouldQueue
             ForumThreadTitle::for($event),
             $this->messages->buildThreadMessage($event),
             $this->xenforo->resolve_user_id_for_trooper($event->created_id),
+            ForumThreadPrefix::for($event),
         );
 
         $status = (int) ($result['status'] ?? 0);
