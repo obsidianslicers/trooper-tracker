@@ -483,6 +483,73 @@ class XenforoService
      *
      * @return array{status:int,body:mixed}
      */
+    /**
+     * The threads in a forum, newest activity first, leaving out sticky ones. Each is
+     * thread_id, title, post_date, last_post_date (Unix times) and view_url.
+     *
+     * @return array<int, array{thread_id:int, title:string, post_date:int, last_post_date:int, view_url:string}>|null
+     *                                                                                                                 null when the forum can't be read
+     */
+    public function get_forum_threads(int $node_id, int $max_pages = 10): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key) || $node_id <= 0)
+        {
+            return null;
+        }
+
+        $url = $this->base_url.'/api/forums/'.$node_id.'/threads';
+        $threads = [];
+
+        for ($page = 1; $page <= max(1, $max_pages); $page++)
+        {
+            try
+            {
+                $response = Http::withHeaders($this->buildApiHeaders())
+                    ->acceptJson()
+                    ->timeout(10)
+                    ->get($url, ['page' => $page]);
+            }
+            catch (Throwable $e)
+            {
+                Log::warning('Failed to fetch XenForo forum threads', [
+                    'node_id' => $node_id,
+                    'page' => $page,
+                    'message' => $e->getMessage(),
+                ]);
+
+                return $page === 1 ? null : $threads;
+            }
+
+            if (!$response->successful())
+            {
+                return $page === 1 ? null : $threads;
+            }
+
+            foreach ((array) $response->json('threads', []) as $thread)
+            {
+                if (!is_array($thread) || empty($thread['thread_id']) || !empty($thread['sticky']))
+                {
+                    continue;
+                }
+
+                $threads[] = [
+                    'thread_id' => (int) $thread['thread_id'],
+                    'title' => (string) ($thread['title'] ?? ''),
+                    'post_date' => (int) ($thread['post_date'] ?? 0),
+                    'last_post_date' => (int) ($thread['last_post_date'] ?? 0),
+                    'view_url' => (string) ($thread['view_url'] ?? $this->base_url.'/threads/'.$thread['thread_id'].'/'),
+                ];
+            }
+
+            if ($page >= (int) $response->json('pagination.last_page', 1))
+            {
+                break;
+            }
+        }
+
+        return $threads;
+    }
+
     public function move_thread(int $thread_id, int $target_node_id): array
     {
         if (empty($this->base_url) || empty($this->api_key) || $thread_id <= 0 || $target_node_id <= 0)

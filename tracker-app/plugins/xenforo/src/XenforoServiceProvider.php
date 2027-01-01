@@ -16,6 +16,7 @@ use App\Plugins\PluginForms;
 use App\Plugins\PluginServiceProvider;
 use App\Services\SystemCheckResult;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 use TroopTracker\Plugins\Xenforo\Auth\XenforoLoginProvider;
@@ -94,6 +95,11 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->registerOrganizationFields();
         $this->registerEventTypeForums();
         $this->addPermissionRequestExtension(ForumGroupRequests::class);
+        $this->addToSlot(
+            'admin.dashboard.cards',
+            'xenforo::admin.dashboard-card',
+            when: fn (): bool => (bool) Auth::user()?->is_administrator,
+        );
 
         $this->schedule(function (Schedule $schedule): void
         {

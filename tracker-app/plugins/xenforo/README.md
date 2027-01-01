@@ -107,8 +107,16 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
   active donor badge and the support goal's monthly total), plus forum group banners, a Forum
   Profile button and an upgrade history table on the service record.
 
-**Admin route.** `POST /plugins/xenforo/admin/event-types/{event_type}/forum` saves an event
-type's forums.
+**Forum boards (Command Staff).** A dashboard card opens `/plugins/xenforo/admin/forum-boards`
+(System Owners and Staff Officers). It reads every event forum set on an organization or event
+type and lists the threads that belong in the archive: ones no event links to, and ones whose event
+is closed or cancelled (sticky threads are left out). **Move checked threads to the archive** moves
+them to that forum's archive forum. Only threads that still qualify move, so an open event's
+thread stays put whatever is posted.
+
+**Admin routes.** `POST /plugins/xenforo/admin/event-types/{event_type}/forum` saves an event
+type's forums; `GET /plugins/xenforo/admin/forum-boards` and `POST .../forum-boards/archive` are the
+Forum boards page.
 
 **Other console command.** `php artisan xenforo:import-env [--force]` copies the `.env` values
 onto the settings page again (`--force` replaces saved settings).
