@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumThemesController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTroopersController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumUpcomingEventsController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumEventController;
@@ -22,5 +23,6 @@ Route::middleware([RequireForumKey::class, 'throttle:240,1'])
         Route::get('/threads/{thread_id}', ShowForumThreadEventController::class)
             ->whereNumber('thread_id')
             ->name('threads.show');
+        Route::get('/themes', ListForumThemesController::class)->name('themes.index');
         Route::get('/troopers', ListForumTroopersController::class)->name('troopers.index');
     });

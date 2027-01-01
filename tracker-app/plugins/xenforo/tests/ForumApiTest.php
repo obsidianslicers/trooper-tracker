@@ -189,4 +189,19 @@ class ForumApiTest extends TestCase
             ->assertJsonPath("troopers.{$active->id}.path", route('service-records.trooper', $active, false));
         $this->assertSame([$active->id], array_keys($response->json('troopers')));
     }
+
+    public function test_themes_give_each_tracker_themes_colours_from_theme_css(): void
+    {
+        $response = $this->getJson(
+            route('plugins.xenforo.forum-api.themes.index'),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertOk();
+
+        $rebel = collect($response->json('themes'))->firstWhere('key', 'rebel');
+
+        $this->assertCount(count(\App\Enums\TrooperTheme::cases()), $response->json('themes'));
+        $this->assertSame('#ff9900', $rebel['colors']['primary']);
+        $this->assertSame('#0d0f0d', $rebel['colors']['body_bg']);
+        $this->assertSame('Permanent Marker', $rebel['heading_font']);
+    }
 }

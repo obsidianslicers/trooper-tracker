@@ -99,10 +99,11 @@ the routes answer 404. Limited to 240 requests a minute.
 
 | Route | Returns |
 |-------|---------|
-| `GET /plugins/xenforo/forum-api/events/{event}?trackerid=` | The event's name, status, date, tracker path, each shift's spots left and stand-by count, and whether that trooper is going (drafts 404) |
+| `GET /plugins/xenforo/forum-api/events/{event}?trackerid=` | The event's name, venue, status, date, tracker path, and each shift's time, spots left, stand-by count and roster (troopers and guests, as in the thread's roster); with `trackerid`, whether that trooper is going and on which shift (drafts 404) |
 | `GET /plugins/xenforo/forum-api/threads/{thread_id}?trackerid=` | The same, for the event linked to that forum thread (404 when none is) |
-| `GET /plugins/xenforo/forum-api/events?limit=5` | The next open events (up to 10), soonest first, in the same shape |
+| `GET /plugins/xenforo/forum-api/events?limit=5` | The next open events (up to 10), soonest first, in the same shape without rosters |
 | `GET /plugins/xenforo/forum-api/troopers?ids=1,2` | Troop count and service record path per trooper, keyed by id. Minors and troopers who aren't active are left out |
+| `GET /plugins/xenforo/forum-api/themes` | Each tracker theme's colours and heading font, read from `resources/css/theme.css`, for the add-on's matching forum styles |
 
 **Permission requests and service records**
 
