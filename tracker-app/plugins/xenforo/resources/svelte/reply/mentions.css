@@ -25,8 +25,9 @@
     width: 24px;
     height: 24px;
     font-size: 0.75rem;
-    background: var(--bs-secondary);
+    background: var(--tt-card-cap-bg);
     color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
 }
 
 .forum-mentions-name {
