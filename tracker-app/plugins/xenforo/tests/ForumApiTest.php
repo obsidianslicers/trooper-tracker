@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
+use App\Enums\EventTrooperStatus;
 use App\Models\Costume;
 use App\Models\Event;
 use App\Models\EventGuest;
@@ -16,6 +17,7 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTroopersCont
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumUpcomingEventsController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumEventController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\RequireForumKey;
+use TroopTracker\Plugins\Xenforo\Models\TrooperForumSetting;
 
 /**
  * @see RequireForumKey
@@ -188,6 +190,53 @@ class ForumApiTest extends TestCase
         $response->assertOk()
             ->assertJsonPath("troopers.{$active->id}.path", route('service-records.trooper', $active, false));
         $this->assertSame([$active->id], array_keys($response->json('troopers')));
+    }
+
+    public function test_trooper_cards_leave_out_troopers_who_hid_their_card(): void
+    {
+        $shown = Trooper::factory()->asActive()->create();
+        $hidden = Trooper::factory()->asActive()->create();
+        TrooperForumSetting::create([
+            TrooperForumSetting::TROOPER_ID => $hidden->id,
+            TrooperForumSetting::IS_CARD_HIDDEN => true,
+        ]);
+
+        $response = $this->getJson(
+            route('plugins.xenforo.forum-api.troopers.index', ['ids' => "{$shown->id},{$hidden->id}"]),
+            [RequireForumKey::HEADER => self::KEY],
+        );
+
+        $this->assertSame([$shown->id], array_keys($response->json('troopers')));
+    }
+
+    public function test_next_troop_is_the_readers_soonest_shift_they_are_going_to(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+        $start = now()->addDays(3)->setTime(10, 0);
+        foreach (['Sooner but cancelled' => 1, 'Next one' => 3, 'Much later' => 20] as $name => $days)
+        {
+            $event = Event::factory()->withEventStart(now()->addDays($days))->create([Event::NAME => $name]);
+            $event->event_shifts()->delete();
+            $shift = EventShift::factory()->forEvent($event)
+                ->withShiftStartsAt(now()->addDays($days)->setTime(10, 0))
+                ->withShiftEndsAt(now()->addDays($days)->setTime(13, 0))
+                ->create();
+            $sign_up = EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asNotHandler();
+            ($days === 1 ? $sign_up->state([EventTrooper::STATUS => EventTrooperStatus::CANCELLED]) : $sign_up->asGoing())->create();
+        }
+
+        $response = $this->getJson(
+            route('plugins.xenforo.forum-api.next-troop.show', ['trackerid' => $trooper->id]),
+            [RequireForumKey::HEADER => self::KEY],
+        );
+
+        $response->assertOk()
+            ->assertJsonPath('next_troop.name', 'Next one')
+            ->assertJsonPath('next_troop.when', $start->format('D, M j').' · 10:00am');
+        $this->getJson(
+            route('plugins.xenforo.forum-api.next-troop.show', ['trackerid' => 999999]),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertOk()->assertJsonPath('next_troop', null);
     }
 
     public function test_themes_give_each_tracker_themes_colours_from_theme_css(): void

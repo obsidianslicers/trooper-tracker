@@ -12,4 +12,8 @@ return [
     'You are currently banned. Please refer to command staff for additional information.' => 'You are currently banned. Please refer to command staff for additional information.',
     'Your TroopTracker account is linked to XenForo provider ID: :id.' => 'Your TroopTracker account is linked to XenForo provider ID: :id.',
     'Your TroopTracker account is not yet linked to a XenForo account.' => 'Your TroopTracker account is not yet linked to a XenForo account.',
+    'Save' => 'Save',
+    'Saved.' => 'Saved.',
+    'Show my trooper card under my forum posts' => 'Show my trooper card under my forum posts',
+    'The card shows your troop count and links to your service record.' => 'The card shows your troop count and links to your service record.',
 ];

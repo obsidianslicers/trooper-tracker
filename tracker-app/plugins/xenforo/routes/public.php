@@ -7,6 +7,7 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumThemesContro
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTroopersController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumUpcomingEventsController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumEventController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumNextTroopController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumThreadEventController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\RequireForumKey;
 
@@ -23,6 +24,7 @@ Route::middleware([RequireForumKey::class, 'throttle:240,1'])
         Route::get('/threads/{thread_id}', ShowForumThreadEventController::class)
             ->whereNumber('thread_id')
             ->name('threads.show');
+        Route::get('/next-troop', ShowForumNextTroopController::class)->name('next-troop.show');
         Route::get('/themes', ListForumThemesController::class)->name('themes.index');
         Route::get('/troopers', ListForumTroopersController::class)->name('troopers.index');
     });
