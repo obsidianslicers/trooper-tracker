@@ -758,6 +758,52 @@ class XenforoService
     }
 
     /**
+     * Forum members whose username starts with the given text, for @mentions in the reply box
+     * (XenForo's GET users/find-name). An empty list when the forum can't be reached.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function find_users(string $prefix): array
+    {
+        $prefix = trim($prefix);
+
+        if (empty($this->base_url) || empty($this->api_key) || mb_strlen($prefix) < 2)
+        {
+            return [];
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->timeout(3)
+                ->get($this->base_url.'/api/users/find-name', ['username' => $prefix]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to search XenForo members', ['message' => $e->getMessage()]);
+
+            return [];
+        }
+
+        if (!$response->successful())
+        {
+            return [];
+        }
+
+        $exact = $response->json('exact');
+        $users = array_merge(
+            is_array($exact) ? [$exact] : [],
+            (array) ($response->json('recommendations') ?? []),
+        );
+
+        return array_values(array_filter($users, fn (mixed $user): bool => is_array($user)
+            && !empty($user['username'])
+            && ($user['user_state'] ?? 'valid') === 'valid'
+            && !($user['is_banned'] ?? false)));
+    }
+
+    /**
      * Puts a forum member on the Troop Tracker style built for this tracker theme (add-on 1.3.0),
      * after they picked the theme on the tracker. False when the forum has no such style, is
      * older, or can't be reached; that is logged, and the member keeps their forum style.

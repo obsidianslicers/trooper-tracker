@@ -25,7 +25,7 @@ The plugin is off until a System Owner enables it (**Command Staff > Plugins**, 
   its roster and guest tables, and a sign-up no longer rewrites it. The tracker asks the forum at
   most once an hour.
 - Create an OAuth client (for login) and a super user API key (for everything else).
-- For reply notifications, add a webhook to `{APP_URL}/webhooks/xenforo`, content type
+- For reply and mention notifications, add a webhook to `{APP_URL}/webhooks/xenforo`, content type
   `application/json`, event **Post > Insert**, with the same secret as the plugin's
   **Webhook secret**.
 - Custom user fields `trackerid`, `tkid`, `fullname` and `organizations`, which the user sync
@@ -97,9 +97,13 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
 **Notifications**
 
 - `POST /webhooks/xenforo` receives new forum posts (checked against the `xf-webhook-secret`
-  header) and queues notifications to the event's watchers.
-- Two notification preference categories: **Event Forum Post** (`event_forum_post`) and
-  **Forum Post Command Staff** (`forum_post_command_staff`, command staff only).
+  header) and queues notifications to the event's watchers. A post in any thread that mentions
+  a member (`[USER=id]`) also tells that member's linked trooper, by push and in the bell (not
+  email, and not the bell when **Forum alerts in the bell** is on). An event's watchers aren't
+  told twice about a post in its thread.
+- Three notification preference categories: **Event Forum Post** (`event_forum_post`),
+  **Forum Mention** (`forum_mention`) and **Forum Post Command Staff**
+  (`forum_post_command_staff`, command staff only).
 
 **Forum read API (for add-on 1.3.0 or newer)**
 

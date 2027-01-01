@@ -15,6 +15,7 @@ return [
     'Forum alerts in the bell' => 'Forum alerts in the bell',
     'Forum name' => 'Forum name',
     'Forum read key' => 'Forum read key',
+    'Forum Mention' => 'Forum Mention',
     'Forum Post Command Staff' => 'Forum Post Command Staff',
     'Forum URL' => 'Forum URL',
     'Leave empty to use XENFORO_CLIENT_ID.' => 'Leave empty to use XENFORO_CLIENT_ID.',

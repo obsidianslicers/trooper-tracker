@@ -32,6 +32,7 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkRequiredController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\EnterTrackerController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\UpdateForumTrooperThemeController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumReplyController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\SearchForumMembersController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\CheckXenforoBan;
@@ -44,6 +45,7 @@ use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Models\EventTypeForum;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
 use TroopTracker\Plugins\Xenforo\Notifications\EventForumPostNotification;
+use TroopTracker\Plugins\Xenforo\Notifications\ForumMentionNotification;
 use TroopTracker\Plugins\Xenforo\Notifications\ForumPostCommandStaffNotification;
 use TroopTracker\Plugins\Xenforo\Observers\EventGuestThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventThreadObserver;
@@ -178,6 +180,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         Trooper::observe(TrooperThemeObserver::class);
 
         $this->addNotificationCategory(EventForumPostNotification::CATEGORY, 'xenforo::plugin.Event Forum Post');
+        $this->addNotificationCategory(ForumMentionNotification::CATEGORY, 'xenforo::plugin.Forum Mention');
         $this->addNotificationCategory(
             ForumPostCommandStaffNotification::CATEGORY,
             'xenforo::plugin.Forum Post Command Staff',
@@ -195,6 +198,7 @@ class XenforoServiceProvider extends PluginServiceProvider
     private function registerEventViews(): void
     {
         $this->addToSlot('events.display.discussion', 'xenforo::events.comments');
+        $this->addToSlot('page.scripts', 'xenforo::scripts', when: fn (): bool => Auth::check());
         $this->addToSlot('events.display.share-buttons', 'xenforo::events.forum-post-button');
         $this->addToSlot('admin.events.form.fields', 'xenforo::admin.event-fields');
         $this->setEditorSmilies(fn (): array => array_map(
@@ -248,6 +252,9 @@ class XenforoServiceProvider extends PluginServiceProvider
             {
                 Route::post('/forum-reply/{event}', ForumReplyController::class)
                     ->name('forum-reply');
+                Route::get('/forum-members', SearchForumMembersController::class)
+                    ->middleware('throttle:60,1')
+                    ->name('forum-members');
                 Route::get(
                     '/forum-attachments/{attachment_id}',
                     ShowForumAttachmentController::class
