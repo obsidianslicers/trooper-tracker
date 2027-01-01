@@ -46,18 +46,22 @@ class ForumBBCodeHelperTest extends TestCase
         );
     }
 
-    public function test_thread_template_under_the_live_box_leaves_out_what_the_box_shows(): void
+    public function test_fallback_template_is_the_box_then_only_the_name_address_and_tracker_link(): void
     {
-        $event = Event::factory()->forForumBbcodeTemplate()->create();
+        $event = Event::factory()->forForumBbcodeTemplate()->create([
+            Event::NAME => 'Tampa Bay Comic Con',
+            Event::VENUE => 'Fairgrounds',
+            Event::VENUE_ADDRESS => '4800 US-301, Tampa, FL',
+            Event::COMMENTS => 'Bring water',
+        ]);
 
-        $result = ForumBBCodeHelper::threadTemplate($event, under_live_box: true);
+        $result = ForumBBCodeHelper::fallbackTemplate($event);
 
-        $this->assertStringStartsWith('[b]'.ForumBBCodeHelper::emoji(Emoji::PIN).' Location:[/b]', $result);
-        $this->assertStringNotContainsString('[size=6][b]'.$event->name, $result);
-        $this->assertStringNotContainsString('Schedule:', $result);
-        $this->assertStringNotContainsString('CLICK HERE TO SIGN UP', $result);
-        $this->assertStringContainsString('Organizer Comments', $result);
-        $this->assertStringContainsString('Secure Changing Area:', $result);
+        $this->assertStringStartsWith("[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n[b]Tampa Bay Comic Con[/b]", $result);
+        $this->assertStringContainsString('Fairgrounds, 4800 US-301, Tampa, FL', $result);
+        $this->assertStringContainsString('[url="'.route('events.display', $event).'"]View this troop on Troop Tracker[/url]', $result);
+        $this->assertStringNotContainsString('Bring water', $result);
+        $this->assertStringNotContainsString('Website', $result);
     }
 
     public function test_thread_template_says_when_the_event_does_not_count(): void

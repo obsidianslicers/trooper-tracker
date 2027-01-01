@@ -642,7 +642,8 @@ class XenforoService
     public function update_post(
         int $post_id,
         string $message,
-        ?int $user_id = null
+        ?int $user_id = null,
+        bool $silent = false
     ): array {
         if (empty($this->base_url) || empty($this->api_key))
         {
@@ -671,6 +672,13 @@ class XenforoService
             'message' => $message,
             'api_bypass_permissions' => 1,
         ];
+
+        //  no "last edited" line, edit history entry or alert for an edit the tracker makes
+        if ($silent)
+        {
+            $payload['silent'] = 1;
+            $payload['clear_edit'] = 1;
+        }
 
         $headers = $this->buildApiHeaders($user_id);
 
@@ -756,6 +764,47 @@ class XenforoService
                 && version_compare($version, AddonVersionCheck::MINIMUM, '>=')
                 && ($status['event_box'] ?? false) === true;
         });
+    }
+
+    /**
+     * Tells the forum add-on to drop what it cached about one event, so its live box shows the
+     * change on the next page view. Authenticated with the forum API key like every other call.
+     * A failure is logged and otherwise harmless: the forum's cache expires within 5 minutes.
+     */
+    public function clear_event_box_cache(int $event_id): bool
+    {
+        if (empty($this->base_url) || empty($this->api_key) || $event_id <= 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->asForm()
+                ->timeout(3)
+                ->post($this->base_url.'/api/trooper-api/event-cache', ['event_id' => $event_id]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to clear the forum event box cache', [
+                'event' => $event_id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        if (!$response->successful())
+        {
+            Log::warning('Failed to clear the forum event box cache', [
+                'event' => $event_id,
+                'status' => $response->status(),
+            ]);
+        }
+
+        return $response->successful();
     }
 
     public function get_addon_version(): ?string

@@ -107,8 +107,7 @@ class ForumThreadMessageServiceTest extends TestCase
         $result = (new ForumThreadMessageService($this->forumShowsEventBox(true)))->buildThreadMessage($event);
 
         $this->assertStringStartsWith("[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n", $result);
-        $this->assertStringContainsString('Location:', $result);
-        $this->assertStringNotContainsString('CLICK HERE TO SIGN UP', $result);
+        $this->assertStringContainsString($event->name, $result);
         $this->assertStringNotContainsString('Event Roster', $result);
         $this->assertStringNotContainsString('Jane Doe', $result);
     }
@@ -121,6 +120,16 @@ class ForumThreadMessageServiceTest extends TestCase
 
         $this->assertStringNotContainsString('[TROOPTRACKER', $result);
         $this->assertStringContainsString('Event Roster', $result);
+    }
+
+    public function test_build_thread_message_keeps_the_full_text_for_a_thread_posted_before_the_box(): void
+    {
+        $event = Event::factory()->forForumBbcodeTemplate()->create();
+
+        $result = (new ForumThreadMessageService($this->forumShowsEventBox(true)))->buildThreadMessage($event, false);
+
+        $this->assertStringNotContainsString('[TROOPTRACKER', $result);
+        $this->assertStringContainsString('Organizer Comments', $result);
     }
 
     private function forumShowsEventBox(bool $shows): XenforoService

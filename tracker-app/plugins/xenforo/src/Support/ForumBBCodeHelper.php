@@ -23,51 +23,54 @@ class ForumBBCodeHelper
     }
 
     /**
+     * The first post of a thread posted with the forum's live event box (add-on 1.3.0): the box,
+     * then only the event's name, address and a link to it on the tracker. The box shows
+     * everything else live; this text is what forum search, alert emails, quotes and readers
+     * see when the tracker can't be reached, so it changes only when one of these does.
+     */
+    public static function fallbackTemplate(Event $event): string
+    {
+        $bb = "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n"
+            .'[b]'.MarkdownToBBCode::escape($event->name).'[/b]';
+
+        $location = implode(', ', array_filter([$event->venue, $event->venue_address]));
+
+        if ($location !== '')
+        {
+            $bb .= "\n".self::emoji(Emoji::PIN).' '.MarkdownToBBCode::escape($location);
+        }
+
+        return $bb."\n".self::emoji(Emoji::LINK).' [url="'.route('events.display', $event).'"]'
+            .'View this troop on Troop Tracker[/url]';
+    }
+
+    /**
      * Generate BBCode for a forum thread for an event.
      */
-    /**
-     * With $under_live_box the post sits under the forum's live event box, which already shows
-     * the name, venue, shift times and a Sign up button, so the text leaves those out.
-     */
-    public static function threadTemplate(
-        Event $event,
-        string $roster = '',
-        string $guests = '',
-        bool $under_live_box = false,
-    ): string {
-        $bb = '';
+    public static function threadTemplate(Event $event, string $roster = '', string $guests = ''): string
+    {
+        $bb = '[size=6][b]'.MarkdownToBBCode::escape($event->name).'[/b][/size]';
 
-        if (!$under_live_box)
+        if ($event->venue)
         {
-            $bb .= '[size=6][b]'.MarkdownToBBCode::escape($event->name).'[/b][/size]';
-
-            if ($event->venue)
-            {
-                $bb .= "\n[size=4][i]".MarkdownToBBCode::escape($event->venue).'[/i][/size]';
-            }
+            $bb .= "\n[size=4][i]".MarkdownToBBCode::escape($event->venue).'[/i][/size]';
         }
 
         //  not through e(): XenForo shows the entity, so "don't" would read "don&#039;t"
         //  (the type name comes from an administrator, not the request)
         if ($notice = $event->troopCreditNotice())
         {
-            $bb .= ($bb === '' ? '' : "\n\n").'[b]'.self::emoji(Emoji::INFO).' '.$notice.'[/b]';
+            $bb .= "\n\n[b]".self::emoji(Emoji::INFO).' '.$notice.'[/b]';
         }
 
-        if ($bb !== '')
-        {
-            $bb .= "\n\n[hr][/hr]\n";
-        }
+        $bb .= "\n\n[hr][/hr]\n";
 
         if ($event->venue_address)
         {
             $bb .= "\n[b]".self::emoji(Emoji::PIN).' Location:[/b] '
                 .MarkdownToBBCode::escape($event->venue_address);
         }
-        if (!$under_live_box)
-        {
-            $bb .= "\n[b]".self::emoji(Emoji::CALENDAR).' Schedule:[/b] '.self::schedule($event);
-        }
+        $bb .= "\n[b]".self::emoji(Emoji::CALENDAR).' Schedule:[/b] '.self::schedule($event);
 
         if ($event->event_website)
         {
@@ -112,11 +115,6 @@ class ForumBBCodeHelper
             $bb .= "\n\n[hr][/hr]";
             $bb .= "\n[size=5][b]".self::emoji(Emoji::TICKET, 28).' Guests[/b][/size]';
             $bb .= "\n".$guests;
-        }
-
-        if ($under_live_box)
-        {
-            return ltrim($bb, "\n");
         }
 
         // Add sign-up link

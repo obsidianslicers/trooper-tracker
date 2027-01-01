@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
+use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
@@ -53,7 +54,7 @@ class UpdateEventThreadJobTest extends TestCase
         $forumThreadMessageService = Mockery::mock(ForumThreadMessageService::class);
         $forumThreadMessageService->shouldReceive('buildThreadMessage')
             ->once()
-            ->with(Mockery::on(fn (Event $event): bool => $event->is($target_event)))
+            ->with(Mockery::on(fn (Event $event): bool => $event->is($target_event)), false)
             ->andReturn('updated forum message');
 
         $xenforo = Mockery::mock(XenforoService::class);
@@ -66,7 +67,8 @@ class UpdateEventThreadJobTest extends TestCase
             ->with(123, $target_event->event_start->format('Y/m/d D').' - '.$target_event->name);
         $xenforo->shouldReceive('update_post')
             ->once()
-            ->with(456, 'updated forum message', 42);
+            ->with(456, 'updated forum message', 42, true)
+            ->andReturn(['status' => 200]);
 
         config([
             'plugins.xenforo.base_url' => 'https://xf.test',
@@ -98,9 +100,28 @@ class UpdateEventThreadJobTest extends TestCase
         $xenforo = Mockery::mock(XenforoService::class);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
         $xenforo->shouldReceive('update_thread')->once()->with(123, '2027/03/21 Sun - Hospital Visit');
-        $xenforo->shouldReceive('update_post')->once();
+        $xenforo->shouldReceive('update_post')->once()->andReturn(['status' => 200]);
 
         (new UpdateEventThreadJob($event->id))->handle($xenforo, $messages);
+    }
+
+    public function test_handle_writes_a_live_box_post_silently_and_only_when_its_text_changes(): void
+    {
+        config(['plugins.xenforo.base_url' => 'https://xf.test', 'plugins.xenforo.api_key' => 'test-key']);
+        $event = $this->linkThread(Event::factory()->create(), 123, 456, has_live_box: true);
+
+        $messages = Mockery::mock(ForumThreadMessageService::class);
+        $messages->shouldReceive('buildThreadMessage')->with(Mockery::type(Event::class), true)->andReturn('fallback');
+
+        $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
+        $xenforo->shouldReceive('update_thread')->twice();
+        $xenforo->shouldReceive('update_post')->once()->with(456, 'fallback', null, true)->andReturn(['status' => 200]);
+
+        (new UpdateEventThreadJob($event->id))->handle($xenforo, $messages);
+        (new UpdateEventThreadJob($event->id))->handle($xenforo, $messages);
+
+        $this->assertSame(EventThread::hashPost('fallback'), EventThread::forEvent($event->id)->post_hash);
     }
 
     public function test_handle_does_nothing_when_xenforo_is_not_configured(): void
@@ -146,7 +167,7 @@ class UpdateEventThreadJobTest extends TestCase
         $xenforo = Mockery::mock(XenforoService::class);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
         $xenforo->shouldReceive('update_thread')->once()->with(100, Mockery::type('string'));
-        $xenforo->shouldReceive('update_post')->once()->with(200, 'message', null);
+        $xenforo->shouldReceive('update_post')->once()->with(200, 'message', null, true)->andReturn(['status' => 200]);
 
         $subject = new UpdateEventThreadJob;
 

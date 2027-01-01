@@ -23,15 +23,15 @@ class ForumThreadMessageService
     }
 
     /**
-     * Builds the full forum thread message for the given event.
+     * Builds the thread's first post. With the live event box (decided when the thread was
+     * posted, and otherwise by whether the forum shows the box now) the post is the short
+     * fallback; an older thread keeps the full text with the roster.
      */
-    public function buildThreadMessage(Event $event): string
+    public function buildThreadMessage(Event $event, ?bool $live_box = null): string
     {
-        //  the live event box (add-on 1.3.0) shows spots and the roster as they change, so the post
-        //  keeps only what rarely does; an older forum would show the tag as text
-        if (($this->xenforo ?? app(XenforoService::class))->forum_shows_live_event_box())
+        if ($live_box ?? ($this->xenforo ?? app(XenforoService::class))->forum_shows_live_event_box())
         {
-            return "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n".ForumBBCodeHelper::threadTemplate($event, under_live_box: true);
+            return ForumBBCodeHelper::fallbackTemplate($event);
         }
 
         $roster = $this->buildRosterSummary($event);
