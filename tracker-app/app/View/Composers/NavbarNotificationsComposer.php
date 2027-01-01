@@ -8,6 +8,7 @@ use App\Messages\Account\Queries\GetTrooperNotifications;
 use App\Messages\Events\Queries\GetTroopsToConfirm;
 use App\Models\TrooperNotification;
 use App\Notifications\Events\EventShiftCompletedNotification;
+use App\Plugins\PluginBellCounts;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -55,7 +56,8 @@ class NavbarNotificationsComposer
             ),
             'navbar_troops_to_confirm' => $troops_to_confirm->take(self::TROOPS_TO_CONFIRM_PREVIEW_COUNT),
             'navbar_troops_to_confirm_count' => $troops_to_confirm->count(),
-            'navbar_badge_count' => $unread_count + $troops_to_confirm->count(),
+            'navbar_badge_count' => $unread_count + $troops_to_confirm->count()
+                + app(PluginBellCounts::class)->total($trooper),
         ]);
     }
 }

@@ -962,6 +962,55 @@ class XenforoService
      * Resolve a XenForo user ID for a given trooper via OAuth mapping.
      * Returns null if no XenForo OAuth login is linked.
      */
+    /**
+     * The forum user's unviewed alerts, newest first, read as that user: how many there are and
+     * the first few. Null when the forum can't be reached.
+     *
+     * @return array{count: int, alerts: array<int, array{text: string, url: ?string}>}|null
+     */
+    public function get_unviewed_alerts(int $user_id, int $limit = 3): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key))
+        {
+            return null;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders($user_id))
+                ->acceptJson()
+                ->timeout(3)
+                ->get($this->base_url.'/api/alerts', ['unviewed' => 1]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to fetch XenForo alerts', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        if (!$response->successful())
+        {
+            return null;
+        }
+
+        $alerts = collect($response->json('alerts') ?? [])
+            ->filter(fn ($alert): bool => is_array($alert))
+            ->values();
+
+        return [
+            'count' => (int) ($response->json('pagination.total') ?? $alerts->count()),
+            'alerts' => $alerts->take($limit)
+                ->map(fn (array $alert): array => [
+                    'text' => trim(strip_tags((string) ($alert['alert_text'] ?? ''))),
+                    'url' => is_string($alert['alert_url'] ?? null) ? $alert['alert_url'] : null,
+                ])
+                ->filter(fn (array $alert): bool => $alert['text'] !== '')
+                ->values()
+                ->all(),
+        ];
+    }
+
     public function resolve_user_id_for_trooper(?int $trooper_id): ?int
     {
         if ($trooper_id === null)

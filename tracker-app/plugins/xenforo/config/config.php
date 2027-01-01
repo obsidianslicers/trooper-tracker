@@ -14,6 +14,7 @@ return [
     'webhook_secret' => env('XENFORO_WEBHOOK_SECRET'),
     'forum_key' => env('XENFORO_FORUM_KEY'),
     'require_xenforo' => (bool) env('TRACKER_REQUIRE_XENFORO', false),
+    'bell_alerts' => (bool) env('XENFORO_BELL_ALERTS', true),
     // OAuth paths, so different XenForo setups can be supported. These default
     // to the standard XenForo 2.3 endpoints.
     'authorize_path' => env('XENFORO_AUTHORIZE_PATH', '/index.php?oauth2/authorize'),

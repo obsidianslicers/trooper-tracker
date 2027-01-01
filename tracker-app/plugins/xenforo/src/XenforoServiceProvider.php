@@ -51,6 +51,7 @@ use TroopTracker\Plugins\Xenforo\Observers\EventTrooperThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\TrooperThemeObserver;
 use TroopTracker\Plugins\Xenforo\Socialite\XenforoProvider;
 use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
+use TroopTracker\Plugins\Xenforo\Support\ForumAlerts;
 use TroopTracker\Plugins\Xenforo\Threads\EventComments;
 
 class XenforoServiceProvider extends PluginServiceProvider
@@ -69,6 +70,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         'webhook_secret' => 'plugins.xenforo.webhook_secret',
         'forum_key' => 'plugins.xenforo.forum_key',
         'require_xenforo' => 'plugins.xenforo.require_xenforo',
+        'bell_alerts' => 'plugins.xenforo.bell_alerts',
     ];
 
     protected function registerPlugin(): void
@@ -90,6 +92,7 @@ class XenforoServiceProvider extends PluginServiceProvider
 
         $this->registerLogin();
         $this->addToSlot('navbar.member-links', 'xenforo::navbar.forum-link');
+        $this->registerBellAlerts();
         $this->addWebMiddleware(EnsureXenforoLinked::class);
         $this->addWebMiddleware(CheckXenforoBan::class);
         $this->registerAccountRoutes();
@@ -118,6 +121,20 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->addSystemCheck(
             'xenforo::plugin.XenForo add-on 1.3.0 or newer',
             fn (): SystemCheckResult => app(AddonVersionCheck::class)(),
+        );
+    }
+
+    private function registerBellAlerts(): void
+    {
+        $this->app->scoped(ForumAlerts::class);
+
+        $this->addBellCount(fn (Trooper $trooper): int => app(ForumAlerts::class)->for($trooper)['count']);
+        $this->addToSlot(
+            'navbar.notifications',
+            'xenforo::navbar.forum-alerts',
+            fn (): array => ['forum_alerts' => app(ForumAlerts::class)->for(Auth::user())],
+            fn (): bool => Auth::user() instanceof Trooper
+                && app(ForumAlerts::class)->for(Auth::user())['count'] > 0,
         );
     }
 

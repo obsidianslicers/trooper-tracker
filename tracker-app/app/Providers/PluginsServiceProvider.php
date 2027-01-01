@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Plugins\PluginAutoloader;
+use App\Plugins\PluginBellCounts;
 use App\Plugins\PluginClubSynchronizers;
 use App\Plugins\PluginDiscovery;
 use App\Plugins\PluginDonations;
@@ -55,6 +56,7 @@ class PluginsServiceProvider extends ServiceProvider
         $this->app->singleton(PluginLoginProviders::class);
         $this->app->singleton(PluginNotifications::class);
         $this->app->singleton(PluginSystemChecks::class);
+        $this->app->singleton(PluginBellCounts::class);
 
         $this->app->singleton(PluginDiscovery::class, fn (): PluginDiscovery => new PluginDiscovery(
             (string) config('plugins.path', base_path('plugins')),

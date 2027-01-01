@@ -317,6 +317,7 @@ $this->addToSlot(
 | `navbar.compact` | Main navbar on phones and narrow windows only, beside the menu button rather than inside the folded menu; signed-in active troopers only. Room for one short `<x-nav-link>`; pair it with a `navbar.start` item hidden on narrow screens (`d-none d-lg-flex`). | |
 | `navbar.links` | Main navbar, before Help. Render `<x-nav-link>` items. | |
 | `navbar.member-links` | Main navbar, before Command Staff; signed-in troopers who aren't denied or pending only. Render `<x-nav-link>` items. | |
+| `navbar.notifications` | Inside the bell's dropdown, under its heading; signed-in troopers only. Render a section with `dropdown-item` links; pair it with `addBellCount` so the badge counts it too. | |
 | `footer.clubs` | Page footer, end of the Star Wars Clubs column; everyone. Render `<li class="my-2"><a ...></a></li>` items. | |
 | `footer.links` | Page footer, end of the Contribute column; everyone. Render `<li class="my-2"><a ...></a></li>` items. | |
 | `footer.credits` | Page footer, end of The Obsidian Slicers column, before the blurb; everyone. Render `<li class="my-2">` items. | |
@@ -390,6 +391,8 @@ Forms that support this are listed as constants on `App\Plugins\PluginForms`: th
 `$this->setEditorSmilies(fn () => [['title' => 'Smile', 'code' => ':)', 'image_url' => 'https://...']])` puts a smilies button on the toolbar of the Svelte markdown editors that offer it (such as the event Comments on the Command Staff event page). Picking one inserts its `code`. The callback runs only when an editor is shown, so cache anything slow. Rows without a code or picture are skipped. One plugin's smilies are offered at a time, and no capability is needed.
 
 ### System Check rows
+
+`$this->addBellCount(fn (Trooper $trooper): int => ...)` adds to the navbar bell's badge, for unread things elsewhere (the XenForo plugin counts forum alerts). It runs each time the bell is drawn, so cache it; a count that throws adds nothing and is logged. Show what it counts with the `navbar.notifications` slot.
 
 `$this->addSystemCheck('Hello API key', fn () => filled($this->setting('api_key')))` adds a row to Command Staff > System Check under "Plugins". Return `true` (pass), `false` (warn) or a `SystemCheckResult`. The Plugins group also shows a failure for any enabled plugin that did not load.
 

@@ -186,6 +186,18 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
+     * Add to the navbar bell's badge, such as unread messages elsewhere. Runs each time the bell
+     * is drawn, so keep it cached. Show what it counts in the bell with the
+     * navbar.notifications slot.
+     *
+     * @param  Closure(\App\Models\Trooper): int  $count
+     */
+    protected function addBellCount(Closure $count): void
+    {
+        $this->app->make(PluginBellCounts::class)->add($count);
+    }
+
+    /**
      * Add a row to the Admin > System Check page. Return true to pass, false to warn,
      * or a SystemCheckResult for full control.
      *

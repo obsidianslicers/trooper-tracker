@@ -4,6 +4,7 @@
 // plus labels the plugin registers. See docs/LOCALIZATION.md.
 
 return [
+    'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false.' => 'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false.',
     'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.' => 'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.',
     'API key' => 'API key',
     'API user ID' => 'API user ID',
@@ -11,6 +12,7 @@ return [
     'Event Forum Post' => 'Event Forum Post',
     'For example https://forum.example.com. Leave empty to use XENFORO_BASE_URL.' => 'For example https://forum.example.com. Leave empty to use XENFORO_BASE_URL.',
     'A long random key. Paste the same key into the forum add-on\'s Tracker API key option to show event boxes, trooper cards and upcoming troops on the forum. Leave empty to keep them off.' => 'A long random key. Paste the same key into the forum add-on\'s Tracker API key option to show event boxes, trooper cards and upcoming troops on the forum. Leave empty to keep them off.',
+    'Forum alerts in the bell' => 'Forum alerts in the bell',
     'Forum name' => 'Forum name',
     'Forum read key' => 'Forum read key',
     'Forum Post Command Staff' => 'Forum Post Command Staff',
@@ -19,6 +21,7 @@ return [
     'Leave empty to use XENFORO_CLIENT_SECRET.' => 'Leave empty to use XENFORO_CLIENT_SECRET.',
     'Leave empty to use XENFORO_REDIRECT_URI.' => 'Leave empty to use XENFORO_REDIRECT_URI.',
     'Leave empty to use XENFORO_WEBHOOK_SECRET.' => 'Leave empty to use XENFORO_WEBHOOK_SECRET.',
+    'Notifications' => 'Notifications',
     'OAuth client ID' => 'OAuth client ID',
     'OAuth client secret' => 'OAuth client secret',
     'OAuth redirect URL' => 'OAuth redirect URL',
