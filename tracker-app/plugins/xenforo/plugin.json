@@ -19,7 +19,7 @@
         { "key": "client_secret", "label": "OAuth client secret", "type": "secret", "help": "Leave empty to use XENFORO_CLIENT_SECRET." },
         { "key": "redirect", "label": "OAuth redirect URL", "type": "url", "help": "Leave empty to use XENFORO_REDIRECT_URI." },
         { "key": "webhook_secret", "label": "Webhook secret", "type": "secret", "help": "Leave empty to use XENFORO_WEBHOOK_SECRET." },
-        { "key": "bell_alerts", "label": "Forum alerts in the bell", "type": "boolean", "help": "Adds a trooper's unread forum alerts to the tracker's notification bell, for troopers with a linked forum account." },
+        { "key": "bell_alerts", "label": "Forum alerts in the bell", "type": "boolean", "help": "Adds a trooper's unread forum alerts to the tracker's notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false." },
         { "key": "require_xenforo", "label": "Require a linked forum account", "type": "boolean", "help": "Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used." }
     ]
 }

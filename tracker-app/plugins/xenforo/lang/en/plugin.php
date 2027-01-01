@@ -4,7 +4,7 @@
 // plus labels the plugin registers. See docs/LOCALIZATION.md.
 
 return [
-    'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account.' => 'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account.',
+    'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false.' => 'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false.',
     'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.' => 'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.',
     'API key' => 'API key',
     'API user ID' => 'API user ID',

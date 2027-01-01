@@ -92,4 +92,11 @@ class ForumAlertsTest extends TestCase
         Http::fake(['https://xf.test/api/alerts*' => Http::response([], 500)]);
         $this->assertSame(0, (new ForumAlerts(app(\TroopTracker\Plugins\Xenforo\Services\XenforoService::class)))->for($trooper)['count']);
     }
+
+    public function test_forum_alerts_in_the_bell_are_on_unless_turned_off(): void
+    {
+        $defaults = require base_path('plugins/xenforo/config/config.php');
+
+        $this->assertTrue($defaults['bell_alerts']);
+    }
 }
