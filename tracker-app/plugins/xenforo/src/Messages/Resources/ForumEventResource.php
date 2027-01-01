@@ -22,6 +22,7 @@ final class ForumEventResource extends JsonResource
         Event $event,
         private readonly ?bool $signed_up = null,
         private readonly bool $with_roster = false,
+        private readonly ?int $reader_id = null,
     ) {
         parent::__construct($event);
     }
@@ -39,11 +40,12 @@ final class ForumEventResource extends JsonResource
             Event::STATUS => $this->status->value,
             'status_label' => $this->status->label(),
             'is_open' => $this->status === EventStatus::OPEN,
+            'venue' => $this->venue,
             'date' => $this->full_date_display,
             'path' => route('events.display', ['event' => $this->resource], false),
             'requires_costume' => $this->requiresCostume(),
             'shifts' => $shifts
-                ->map(fn (EventShift $shift): array => (new ForumShiftResource($shift, $this->with_roster))->resolve($request))
+                ->map(fn (EventShift $shift): array => (new ForumShiftResource($shift, $this->with_roster, $this->reader_id))->resolve($request))
                 ->all(),
             'signed_up' => $this->signed_up,
         ];

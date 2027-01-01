@@ -47,6 +47,6 @@ final class ForumEventPageData extends Message
             ->contains(fn (EventTrooper $event_trooper): bool => $event_trooper->trooper_id === $this->trackerid
                 && in_array($event_trooper->status, EventTrooperStatus::intentToGoArray(), true));
 
-        return (new ForumEventResource($this->event, $signed_up, with_roster: true))->resolve();
+        return (new ForumEventResource($this->event, $signed_up, with_roster: true, reader_id: $this->trackerid))->resolve();
     }
 }

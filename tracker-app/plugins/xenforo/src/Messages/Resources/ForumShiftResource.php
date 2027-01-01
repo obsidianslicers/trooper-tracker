@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TroopTracker\Plugins\Xenforo\Messages\Resources;
 
+use App\Enums\EventTrooperStatus;
 use App\Models\EventGuest;
 use App\Models\EventShift;
 use App\Models\EventTrooper;
@@ -18,8 +19,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ForumShiftResource extends JsonResource
 {
-    public function __construct(EventShift $shift, private readonly bool $with_roster = false)
-    {
+    public function __construct(
+        EventShift $shift,
+        private readonly bool $with_roster = false,
+        private readonly ?int $reader_id = null,
+    ) {
         parent::__construct($shift);
     }
 
@@ -37,12 +41,31 @@ final class ForumShiftResource extends JsonResource
                 ->map(fn (EventTrooper $event_trooper): array => (new ForumRosterTrooperResource($event_trooper))->resolve($request))
                 ->values()
                 ->all()),
+            'mine' => $this->when($this->with_roster, fn (): ?string => $this->readersStatus()),
             'guests' => $this->when($this->with_roster, fn (): array => $this->event_guests
                 ->sortBy(EventGuest::SIGNED_UP_AT)
                 ->map(fn (EventGuest $event_guest): array => (new ForumRosterGuestResource($event_guest))->resolve($request))
                 ->values()
                 ->all()),
         ];
+    }
+
+    /**
+     * The forum reader's own place on this shift ("Going", "Stand By", ...), or null.
+     */
+    private function readersStatus(): ?string
+    {
+        if ($this->reader_id === null)
+        {
+            return null;
+        }
+
+        $mine = $this->event_troopers->first(
+            fn (EventTrooper $event_trooper): bool => $event_trooper->trooper_id === $this->reader_id
+                && $event_trooper->status !== EventTrooperStatus::CANCELLED
+        );
+
+        return $mine === null ? null : to_title($mine->status->name)->toString();
     }
 
     /**

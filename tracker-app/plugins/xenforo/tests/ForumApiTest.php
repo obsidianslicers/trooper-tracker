@@ -118,9 +118,10 @@ class ForumApiTest extends TestCase
         EventGuest::factory()->forEventShift($shift)->forTrooper($jane)->withName('Leia Organa')->asGoing()->create();
 
         $this->getJson(
-            route('plugins.xenforo.forum-api.events.show', ['event' => $event]),
+            route('plugins.xenforo.forum-api.events.show', ['event' => $event, 'trackerid' => $jane->id]),
             [RequireForumKey::HEADER => self::KEY],
         )->assertOk()
+            ->assertJsonPath('event.shifts.0.mine', 'Going')
             ->assertJsonPath('event.shifts.0.roster', [
                 ['name' => 'Han', 'costume' => 'Handler', 'status' => 'Going'],
                 ['name' => 'Jane Doe (TK-421)', 'costume' => 'Shadow Trooper', 'status' => 'Going'],
