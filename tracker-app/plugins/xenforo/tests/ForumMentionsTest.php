@@ -78,6 +78,7 @@ class ForumMentionsTest extends TestCase
     public function test_event_watchers_are_not_told_twice_about_a_post_in_the_event_thread(): void
     {
         Notification::fake();
+        config(['plugins.xenforo.bell_alerts' => false]);
         $event = Event::factory()->create();
         $watcher = $this->forumTrooper(7);
         EventWatch::factory()->forEvent($event)->forTrooper($watcher)->create();
@@ -94,6 +95,7 @@ class ForumMentionsTest extends TestCase
         $trooper = $this->forumTrooper(7);
         $trooper->push_notifications_enabled = true;
         $notification = new ForumMentionNotification(300, 'Rex');
+        config(['plugins.xenforo.bell_alerts' => false]);
 
         $this->assertNotContains('mail', $notification->via($trooper));
         $this->assertContains('database', $notification->via($trooper));

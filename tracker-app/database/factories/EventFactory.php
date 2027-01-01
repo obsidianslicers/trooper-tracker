@@ -173,13 +173,6 @@ class EventFactory extends BaseEventFactory
         ]);
     }
 
-    public function asCancelled(): static
-    {
-        return $this->state(fn (array $attributes): array => [
-            Event::STATUS => EventStatus::CANCELLED,
-        ]);
-    }
-
     public function withEventStart(\Carbon\Carbon $date): static
     {
         return $this->state(fn (array $attributes): array => [
