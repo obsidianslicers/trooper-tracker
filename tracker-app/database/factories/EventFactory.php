@@ -179,4 +179,11 @@ class EventFactory extends BaseEventFactory
             Event::EVENT_END => $date,
         ]);
     }
+
+    public function asDraft(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            Event::STATUS => EventStatus::DRAFT,
+        ]);
+    }
 }

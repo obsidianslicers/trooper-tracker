@@ -197,4 +197,11 @@ class TrooperFactory extends BaseTrooperFactory
             Trooper::PASSWORD => Hash::make($password),
         ]);
     }
+
+    public function asMinor(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            Trooper::DATE_OF_BIRTH => now()->subYears(15),
+        ]);
+    }
 }

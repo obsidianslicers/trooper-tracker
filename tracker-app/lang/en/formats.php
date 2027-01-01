@@ -10,6 +10,7 @@ return [
     'D - M d, Y g:ia' => 'D - M d, Y g:ia',
     'D M d, Y' => 'D M d, Y',
     'D M j' => 'D M j',
+    'D, M j' => 'D, M j',
     'D, M j, Y' => 'D, M j, Y',
     'F Y' => 'F Y',
     'F j, Y' => 'F j, Y',

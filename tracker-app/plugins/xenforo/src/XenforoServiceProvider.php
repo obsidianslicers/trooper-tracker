@@ -12,6 +12,7 @@ use App\Models\EventGuest;
 use App\Models\EventTrooper;
 use App\Models\EventType;
 use App\Models\Organization;
+use App\Models\Trooper;
 use App\Plugins\PluginForms;
 use App\Plugins\PluginServiceProvider;
 use App\Services\SystemCheckResult;
@@ -29,6 +30,7 @@ use TroopTracker\Plugins\Xenforo\ForumGroups\ForumGroupRequests;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkRequiredController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\EnterTrackerController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\UpdateForumTrooperThemeController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumReplyController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
@@ -46,6 +48,7 @@ use TroopTracker\Plugins\Xenforo\Notifications\ForumPostCommandStaffNotification
 use TroopTracker\Plugins\Xenforo\Observers\EventGuestThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventTrooperThreadObserver;
+use TroopTracker\Plugins\Xenforo\Observers\TrooperThemeObserver;
 use TroopTracker\Plugins\Xenforo\Socialite\XenforoProvider;
 use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
 use TroopTracker\Plugins\Xenforo\Threads\EventComments;
@@ -64,6 +67,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         'client_secret' => 'plugins.xenforo.client_secret',
         'redirect' => 'plugins.xenforo.redirect',
         'webhook_secret' => 'plugins.xenforo.webhook_secret',
+        'forum_key' => 'plugins.xenforo.forum_key',
         'require_xenforo' => 'plugins.xenforo.require_xenforo',
     ];
 
@@ -154,6 +158,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         Event::observe(EventThreadObserver::class);
         EventTrooper::observe(EventTrooperThreadObserver::class);
         EventGuest::observe(EventGuestThreadObserver::class);
+        Trooper::observe(TrooperThemeObserver::class);
 
         $this->addNotificationCategory(EventForumPostNotification::CATEGORY, 'xenforo::plugin.Event Forum Post');
         $this->addNotificationCategory(
@@ -236,6 +241,7 @@ class XenforoServiceProvider extends PluginServiceProvider
             });
 
         $this->addWebhook('xenforo', WebhookController::class, 'xenforo');
+        $this->addWebhook('xenforo/trooper-theme', UpdateForumTrooperThemeController::class, 'xenforo-trooper-theme');
     }
 
     private function registerOrganizationFields(): void

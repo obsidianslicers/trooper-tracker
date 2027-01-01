@@ -47,6 +47,7 @@ removed afterwards.
 | **OAuth client secret** (`client_secret`) | secret | `XENFORO_CLIENT_SECRET` |
 | **OAuth redirect URL** (`redirect`) | url | `XENFORO_REDIRECT_URI` |
 | **Webhook secret** (`webhook_secret`) | secret | `XENFORO_WEBHOOK_SECRET` |
+| **Forum read key** (`forum_key`), shared with the add-on's **Tracker API key** | secret | `XENFORO_FORUM_KEY` |
 | **Require a linked forum account** (`require_xenforo`) | boolean | `TRACKER_REQUIRE_XENFORO` |
 
 The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_TOKEN_PATH` and
@@ -99,6 +100,23 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
   header) and queues notifications to the event's watchers.
 - Two notification preference categories: **Event Forum Post** (`event_forum_post`) and
   **Forum Post Command Staff** (`forum_post_command_staff`, command staff only).
+
+**Forum read API (for add-on 1.3.0 or newer)**
+
+Read-only JSON the forum add-on uses for its event boxes, trooper cards and upcoming troops widget.
+Every request needs the `X-Tracker-Key` header set to the **Forum read key**; with no key saved,
+the routes answer 404. Limited to 240 requests a minute.
+
+| Route | Returns |
+|-------|---------|
+| `GET /plugins/xenforo/forum-api/events/{event}?trackerid=` | The event's name, venue, status, date, tracker path, and each shift's time, spots left, stand-by count and roster (troopers and guests, as in the thread's roster); with `trackerid`, whether that trooper is going and on which shift (drafts 404) |
+| `GET /plugins/xenforo/forum-api/threads/{thread_id}?trackerid=` | The same, for the event linked to that forum thread (404 when none is) |
+| `GET /plugins/xenforo/forum-api/events?limit=5` | The next open events (up to 10), soonest first, in the same shape without rosters |
+| `GET /plugins/xenforo/forum-api/next-troop?trackerid=` | The soonest shift that trooper is going to or tentative for (event name, shift start, tracker path), or `null` |
+| `GET /plugins/xenforo/forum-api/troopers?ids=1,2` | Troop count and service record path per trooper, keyed by id. Minors and troopers who aren't active are left out |
+| `GET /plugins/xenforo/forum-api/themes` | Each tracker theme's colours and heading font, read from `resources/css/theme.css`, for the add-on's matching forum styles |
+
+A trooper's theme follows them both ways: picking a theme on the tracker puts their linked forum account on the matching Troop Tracker style (through `POST api/trooper-api/trooper-style` on the forum), and picking one of those styles on the forum sets their tracker theme (the add-on posts `trackerid` and `theme` to `/webhooks/xenforo/trooper-theme` with the Forum read key). Other forum styles leave the tracker alone.
 
 **Permission requests and service records**
 
