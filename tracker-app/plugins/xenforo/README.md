@@ -105,9 +105,8 @@ the routes answer 404. Limited to 240 requests a minute.
 | `GET /plugins/xenforo/forum-api/next-troop?trackerid=` | The soonest shift that trooper is going to or tentative for (event name, shift start, tracker path), or `null` |
 | `GET /plugins/xenforo/forum-api/troopers?ids=1,2` | Troop count and service record path per trooper, keyed by id. Minors and troopers who aren't active are left out |
 | `GET /plugins/xenforo/forum-api/themes` | Each tracker theme's colours and heading font, read from `resources/css/theme.css`, for the add-on's matching forum styles |
-| `POST /plugins/xenforo/forum-api/troopers/{trooper}/theme` | `theme=<key>`: a forum member picked a Troop Tracker style, so their tracker theme follows. The only write the forum can make |
 
-A trooper's theme follows them both ways: picking a theme on the tracker puts their linked forum account on the matching Troop Tracker style (through `POST api/trooper-api/trooper-style` on the forum), and picking one of those styles on the forum sets their tracker theme. Other forum styles leave the tracker alone.
+A trooper's theme follows them both ways: picking a theme on the tracker puts their linked forum account on the matching Troop Tracker style (through `POST api/trooper-api/trooper-style` on the forum), and picking one of those styles on the forum sets their tracker theme (the add-on posts `trackerid` and `theme` to `/webhooks/xenforo/trooper-theme` with the Forum read key). Other forum styles leave the tracker alone.
 
 **Permission requests and service records**
 

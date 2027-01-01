@@ -9,19 +9,29 @@ use App\Models\Trooper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use TroopTracker\Plugins\Xenforo\Http\Middleware\RequireForumKey;
 use TroopTracker\Plugins\Xenforo\Messages\Commands\SetTrooperThemeFromForum;
 
 /**
- * A forum member picked a Troop Tracker style: POST /plugins/xenforo/forum-api/troopers/{trooper}/theme
- * with theme=<tracker theme>. The only thing the forum can change on the tracker.
+ * A forum member picked a Troop Tracker style: POST /webhooks/xenforo/trooper-theme with
+ * trackerid=<trooper> and theme=<tracker theme>, and the Forum read key in X-Tracker-Key. A
+ * webhook, so it skips CSRF; the only thing the forum can change on the tracker.
  */
 final class UpdateForumTrooperThemeController
 {
-    public function __invoke(Request $request, Trooper $trooper): Response
+    public function __invoke(Request $request): Response
     {
-        $validated = $request->validate(['theme' => ['required', Rule::enum(TrooperTheme::class)]]);
+        abort_unless(RequireForumKey::matches($request), 404);
 
-        SetTrooperThemeFromForum::call(trooper: $trooper, theme: $validated['theme']);
+        $validated = $request->validate([
+            'trackerid' => ['required', 'integer', Rule::exists(Trooper::class, Trooper::ID)],
+            'theme' => ['required', Rule::enum(TrooperTheme::class)],
+        ]);
+
+        SetTrooperThemeFromForum::call(
+            trooper: Trooper::findOrFail($validated['trackerid']),
+            theme: $validated['theme'],
+        );
 
         return response()->noContent();
     }

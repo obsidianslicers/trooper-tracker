@@ -18,14 +18,16 @@ final class RequireForumKey
 
     public function handle(Request $request, Closure $next): Response
     {
+        abort_unless(self::matches($request), 404);
+
+        return $next($request);
+    }
+
+    public static function matches(Request $request): bool
+    {
         $key = (string) config('plugins.xenforo.forum_key', '');
         $given = (string) $request->header(self::HEADER, '');
 
-        if ($key === '' || $given === '' || !hash_equals($key, $given))
-        {
-            abort(404);
-        }
-
-        return $next($request);
+        return $key !== '' && $given !== '' && hash_equals($key, $given);
     }
 }

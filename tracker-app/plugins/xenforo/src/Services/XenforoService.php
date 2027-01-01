@@ -682,6 +682,50 @@ class XenforoService
     }
 
     /**
+     * Puts a forum member on the Troop Tracker style built for this tracker theme (add-on 1.3.0),
+     * after they picked the theme on the tracker. False when the forum has no such style, is
+     * older, or can't be reached; that is logged, and the member keeps their forum style.
+     */
+    public function set_forum_style(int $user_id, string $theme): bool
+    {
+        if (empty($this->base_url) || empty($this->api_key) || $user_id <= 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->asForm()
+                ->timeout(3)
+                ->post($this->base_url.'/api/trooper-api/trooper-style', [
+                    'user_id' => $user_id,
+                    'theme' => $theme,
+                ]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to set the forum style for a tracker theme', [
+                'xenforo_user_id' => $user_id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        if (!$response->successful())
+        {
+            Log::warning('Failed to set the forum style for a tracker theme', [
+                'xenforo_user_id' => $user_id,
+                'status' => $response->status(),
+            ]);
+        }
+
+        return $response->successful();
+    }
+
+    /**
      * Fetch a XenForo user by ID.
      *
      * @return array{status:int,body:mixed}

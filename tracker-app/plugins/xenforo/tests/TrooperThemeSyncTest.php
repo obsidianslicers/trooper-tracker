@@ -60,10 +60,10 @@ class TrooperThemeSyncTest extends TestCase
         $trooper = $this->linkedTrooper('999');
         $this->partialMock(XenforoService::class, fn ($mock) => $mock->shouldNotReceive('set_forum_style'));
 
-        $this->postJson(
-            route('plugins.xenforo.forum-api.troopers.theme.update', $trooper),
-            ['theme' => 'rebel'],
-            [RequireForumKey::HEADER => self::KEY],
+        $this->post(
+            route('webhooks.xenforo-trooper-theme'),
+            ['trackerid' => $trooper->id, 'theme' => 'rebel'],
+            [RequireForumKey::HEADER => self::KEY, 'Accept' => 'application/json'],
         )->assertNoContent();
 
         $this->assertSame(TrooperTheme::REBEL, $trooper->fresh()->theme);
@@ -72,10 +72,23 @@ class TrooperThemeSyncTest extends TestCase
     public function test_the_forum_can_only_set_a_real_theme_and_only_with_the_key(): void
     {
         $trooper = Trooper::factory()->create();
-        $url = route('plugins.xenforo.forum-api.troopers.theme.update', $trooper);
+        $url = route('webhooks.xenforo-trooper-theme');
 
-        $this->postJson($url, ['theme' => 'rebel'])->assertNotFound();
-        $this->postJson($url, ['theme' => 'ewok'], [RequireForumKey::HEADER => self::KEY])->assertUnprocessable();
+        $this->post($url, ['trackerid' => $trooper->id, 'theme' => 'rebel'], ['Accept' => 'application/json'])->assertNotFound();
+        $this->post($url, ['trackerid' => $trooper->id, 'theme' => 'ewok'], [RequireForumKey::HEADER => self::KEY, 'Accept' => 'application/json'])
+            ->assertUnprocessable();
+        $this->post($url, ['trackerid' => 999999, 'theme' => 'rebel'], [RequireForumKey::HEADER => self::KEY, 'Accept' => 'application/json'])
+            ->assertUnprocessable();
+    }
+
+    public function test_set_forum_style_asks_the_forum_for_the_members_style(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response(['success' => true], 200)]);
+
+        $this->assertTrue((new XenforoService)->set_forum_style(999, 'sith'));
+
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request): bool => $request->url() === 'https://xf.test/api/trooper-api/trooper-style'
+            && $request->data() === ['user_id' => 999, 'theme' => 'sith']);
     }
 
     private function linkedTrooper(string $forum_user_id): Trooper

@@ -27,6 +27,7 @@ use TroopTracker\Plugins\Xenforo\Donations\XenforoProfile;
 use TroopTracker\Plugins\Xenforo\ForumGroups\ForumGroupRequests;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkRequiredController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\UpdateForumTrooperThemeController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumReplyController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
@@ -226,6 +227,7 @@ class XenforoServiceProvider extends PluginServiceProvider
             });
 
         $this->addWebhook('xenforo', WebhookController::class, 'xenforo');
+        $this->addWebhook('xenforo/trooper-theme', UpdateForumTrooperThemeController::class, 'xenforo-trooper-theme');
     }
 
     private function registerOrganizationFields(): void
