@@ -12,5 +12,6 @@ return [
     'View Forum Post' => 'View Forum Post',
     'View full thread' => 'View full thread',
     'View on forum' => 'View on forum',
-    'Write a reply...' => 'Write a reply...',
+    'Write a reply... Type @ to mention someone.' => 'Write a reply... Type @ to mention someone.',
+    'Quote' => 'Quote',
 ];

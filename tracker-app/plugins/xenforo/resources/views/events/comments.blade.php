@@ -42,6 +42,20 @@
                                             </span>
                                         @endif
                                     </div>
+                                    <div class="d-flex gap-1">
+                                    @if($hasThread && !empty($post['post_id']))
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                title="{{ __('xenforo::events.Quote') }}"
+                                                data-forum-quote
+                                                data-post-id="{{ $post['post_id'] }}"
+                                                data-member-id="{{ $post['user_id'] ?? '' }}"
+                                                data-username="{{ $post['username'] ?? '' }}">
+                                            <i class="fa fa-fw fa-quote-left"></i>
+                                            <span class="visually-hidden">{{ __('xenforo::events.Quote') }}</span>
+                                        </button>
+                                        <template>{{ $post['message_bbcode'] ?? $post['message'] ?? '' }}</template>
+                                    @endif
                                     @if(!empty($post['post_url']))
                                         <a href="{{ $post['post_url'] }}"
                                            target="_blank"
@@ -51,6 +65,7 @@
                                             <i class="fa fa-fw fa-external-link-alt"></i>
                                         </a>
                                     @endif
+                                    </div>
                                 </div>
 
                                 @if(!empty($post['message_html']))
@@ -76,12 +91,13 @@
                   data-inertia-form>
                 @csrf
                 <div class="row mb-2">
-                    <div class="col">
+                    <div class="col position-relative">
                         <textarea name="message"
                                   id="forum-reply-message"
                                   class="form-control"
                                   rows="3"
-                                  placeholder="{{ __('xenforo::events.Write a reply...') }}"
+                                  data-forum-mentions="{{ route('events.forum-members') }}"
+                                  placeholder="{{ __('xenforo::events.Write a reply... Type @ to mention someone.') }}"
                                   maxlength="10000"
                                   required></textarea>
                     </div>

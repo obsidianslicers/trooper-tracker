@@ -15,6 +15,7 @@ use App\Models\Organization;
 use App\Plugins\PluginForms;
 use App\Plugins\PluginServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 use TroopTracker\Plugins\Xenforo\Auth\XenforoLoginProvider;
@@ -27,6 +28,7 @@ use TroopTracker\Plugins\Xenforo\ForumGroups\ForumGroupRequests;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkRequiredController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumReplyController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\SearchForumMembersController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\CheckXenforoBan;
@@ -161,6 +163,7 @@ class XenforoServiceProvider extends PluginServiceProvider
     private function registerEventViews(): void
     {
         $this->addToSlot('events.display.discussion', 'xenforo::events.comments');
+        $this->addToSlot('page.scripts', 'xenforo::scripts', when: fn (): bool => Auth::check());
         $this->addToSlot('events.display.share-buttons', 'xenforo::events.forum-post-button');
         $this->addToSlot('admin.events.form.fields', 'xenforo::admin.event-fields');
         $this->setEditorSmilies(fn (): array => array_map(
@@ -214,6 +217,9 @@ class XenforoServiceProvider extends PluginServiceProvider
             {
                 Route::post('/forum-reply/{event}', ForumReplyController::class)
                     ->name('forum-reply');
+                Route::get('/forum-members', SearchForumMembersController::class)
+                    ->middleware('throttle:60,1')
+                    ->name('forum-members');
                 Route::get(
                     '/forum-attachments/{attachment_id}',
                     ShowForumAttachmentController::class
