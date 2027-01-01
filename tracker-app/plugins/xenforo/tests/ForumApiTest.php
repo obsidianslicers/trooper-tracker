@@ -147,6 +147,42 @@ class ForumApiTest extends TestCase
         )->assertNotFound();
     }
 
+    public function test_event_box_carries_the_details_and_thread_the_post_used_to_show(): void
+    {
+        $event = $this->linkThread(Event::factory()->create([
+            Event::VENUE_ADDRESS => '4800 US-301, Tampa, FL',
+            Event::EVENT_WEBSITE => 'https://example.com/con',
+            Event::EXPECTED_ATTENDEES => 5000,
+            Event::ALLOW_BLASTERS => true,
+            Event::ALLOW_PROPS => false,
+            Event::AMENITIES => 'Private **secure** rooms',
+            Event::COMMENTS => 'Bring water',
+            Event::REFERRED_BY => 'Forum test',
+        ]), 555, 556);
+
+        $this->getJson(route('plugins.xenforo.forum-api.events.show', $event), [RequireForumKey::HEADER => self::KEY])
+            ->assertOk()
+            ->assertJsonPath('event.thread_id', 555)
+            ->assertJsonPath('event.details.venue_address', '4800 US-301, Tampa, FL')
+            ->assertJsonPath('event.details.event_website', 'https://example.com/con')
+            ->assertJsonPath('event.details.expected_attendees', 5000)
+            ->assertJsonPath('event.details.allow_blasters', true)
+            ->assertJsonPath('event.details.allow_props', false)
+            ->assertJsonPath('event.details.amenities', 'Private [b]secure[/b] rooms')
+            ->assertJsonPath('event.details.comments', 'Bring water')
+            ->assertJsonPath('event.details.referred_by', 'Forum test');
+    }
+
+    public function test_upcoming_events_leave_out_the_details(): void
+    {
+        Event::factory()->withEventStart(now()->addDays(3))->create();
+
+        $this->getJson(route('plugins.xenforo.forum-api.events.index'), [RequireForumKey::HEADER => self::KEY])
+            ->assertOk()
+            ->assertJsonMissingPath('events.0.details')
+            ->assertJsonMissingPath('events.0.thread_id');
+    }
+
     public function test_event_box_hides_drafts(): void
     {
         $event = Event::factory()->asDraft()->create();

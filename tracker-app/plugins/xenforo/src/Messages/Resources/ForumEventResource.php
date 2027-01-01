@@ -9,10 +9,13 @@ use App\Models\Event;
 use App\Models\EventShift;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use TroopTracker\Plugins\Xenforo\Models\EventThread;
 
 /**
  * An event for the forum: the event box in its thread and the upcoming troops widget. `path` is
- * the event page on the tracker, for the add-on to open through /go.
+ * the event page on the tracker, for the add-on to open through /go. The box also gets the
+ * event's details and its thread, so the forum shows the details only to members who can read
+ * that thread.
  *
  * @mixin Event
  */
@@ -23,6 +26,7 @@ final class ForumEventResource extends JsonResource
         private readonly ?bool $signed_up = null,
         private readonly bool $with_roster = false,
         private readonly ?int $reader_id = null,
+        private readonly bool $with_details = false,
     ) {
         parent::__construct($event);
     }
@@ -48,6 +52,8 @@ final class ForumEventResource extends JsonResource
                 ->map(fn (EventShift $shift): array => (new ForumShiftResource($shift, $this->with_roster, $this->reader_id))->resolve($request))
                 ->all(),
             'signed_up' => $this->signed_up,
+            'thread_id' => $this->when($this->with_details, fn (): ?int => EventThread::linked($this->id)?->thread_id),
+            'details' => $this->when($this->with_details, fn (): array => (new ForumEventDetailsResource($this->resource))->resolve($request)),
         ];
     }
 }
