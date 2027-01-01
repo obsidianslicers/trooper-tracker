@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TroopTracker\Plugins\Xenforo\Tests;
+
+use App\Models\Event;
+use App\Models\EventShift;
+use App\Models\EventTrooper;
+use App\Models\Trooper;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
+
+/**
+ * @see ForumThreadPrefix
+ */
+class ForumThreadPrefixTest extends TestCase
+{
+    use RefreshDatabase;
+    use UsesXenforoPlugin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->enableXenforo();
+        config(['plugins.xenforo.prefixes' => ['open' => 11, 'full' => 12, 'cancelled' => 13, 'completed' => 14]]);
+    }
+
+    private function eventWithOneShift(Event $event): EventShift
+    {
+        $event->event_shifts()->delete();
+
+        return EventShift::factory()->forEvent($event)->create();
+    }
+
+    public function test_each_event_status_gets_its_prefix(): void
+    {
+        $open = Event::factory()->withTroopersAllowed(5)->create();
+        $this->eventWithOneShift($open);
+
+        $this->assertSame(11, ForumThreadPrefix::for($open));
+        $this->assertSame(13, ForumThreadPrefix::for(Event::factory()->asCancelled()->create()));
+        $this->assertSame(14, ForumThreadPrefix::for(Event::factory()->asClosed()->create()));
+    }
+
+    public function test_an_event_whose_every_shift_is_taken_is_full(): void
+    {
+        $event = Event::factory()->withTroopersAllowed(1)->create();
+        $shift = $this->eventWithOneShift($event);
+        EventTrooper::factory()->forEventShift($shift)->forTrooper(Trooper::factory()->create())
+            ->asGoing()->create([EventTrooper::IS_HANDLER => false]);
+
+        $this->assertSame(12, ForumThreadPrefix::for($event->fresh()));
+    }
+
+    public function test_an_unset_prefix_leaves_the_thread_alone(): void
+    {
+        config(['plugins.xenforo.prefixes' => ['open' => 0, 'full' => 0, 'cancelled' => 0, 'completed' => 14]]);
+        $event = Event::factory()->create();
+        $this->eventWithOneShift($event);
+
+        $this->assertNull(ForumThreadPrefix::for($event));
+        $this->assertTrue(ForumThreadPrefix::configured());
+
+        config(['plugins.xenforo.prefixes' => ['open' => 0]]);
+
+        $this->assertFalse(ForumThreadPrefix::configured());
+    }
+}

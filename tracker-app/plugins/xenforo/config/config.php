@@ -15,6 +15,13 @@ return [
     'forum_key' => env('XENFORO_FORUM_KEY'),
     'require_xenforo' => (bool) env('TRACKER_REQUIRE_XENFORO', false),
     'bell_alerts' => (bool) env('XENFORO_BELL_ALERTS', true),
+    // Thread prefix ids for event threads; 0 leaves the prefix alone.
+    'prefixes' => [
+        'open' => (int) env('XENFORO_PREFIX_OPEN', 0),
+        'full' => (int) env('XENFORO_PREFIX_FULL', 0),
+        'cancelled' => (int) env('XENFORO_PREFIX_CANCELLED', 0),
+        'completed' => (int) env('XENFORO_PREFIX_COMPLETED', 0),
+    ],
     // OAuth paths, so different XenForo setups can be supported. These default
     // to the standard XenForo 2.3 endpoints.
     'authorize_path' => env('XENFORO_AUTHORIZE_PATH', '/index.php?oauth2/authorize'),

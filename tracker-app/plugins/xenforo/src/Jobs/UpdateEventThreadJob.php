@@ -11,6 +11,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 use TroopTracker\Plugins\Xenforo\Support\ForumThreadTitle;
 
 class UpdateEventThreadJob implements ShouldBeUnique, ShouldQueue
@@ -84,7 +85,11 @@ class UpdateEventThreadJob implements ShouldBeUnique, ShouldQueue
         $event = $thread->event;
         $message = $messages->buildThreadMessage($event, $thread->has_live_box);
 
-        $xenforo->update_thread((int) $thread->thread_id, ForumThreadTitle::for($event));
+        $xenforo->update_thread(
+            (int) $thread->thread_id,
+            ForumThreadTitle::for($event),
+            ForumThreadPrefix::for($event),
+        );
 
         //  under the live box the post changes only with the name or address; an edit that
         //  changes nothing would still add to the post's edit history

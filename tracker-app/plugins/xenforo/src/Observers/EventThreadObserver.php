@@ -10,6 +10,7 @@ use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 use TroopTracker\Plugins\Xenforo\Support\ForumEventBoxCache;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
 /**
  * Keeps an event's forum thread in step with the event.
@@ -50,6 +51,11 @@ class EventThreadObserver
         Event::REFERRED_BY,
     ];
 
+    /**
+     * Fields that can change the thread's prefix.
+     */
+    private const PREFIX_FIELDS = [Event::STATUS, Event::TROOPERS_ALLOWED];
+
     public function updated(Event $event): void
     {
         if (!XenforoService::isConfigured())
@@ -62,7 +68,10 @@ class EventThreadObserver
         $thread = EventThread::linked($event->id);
         $fields = $thread?->has_live_box ? self::LIVE_BOX_THREAD_FIELDS : self::THREAD_FIELDS;
 
-        if ($thread?->hasFirstPost() && $event->wasChanged($fields))
+        $prefix_changed = ForumThreadPrefix::configured()
+            && $event->wasChanged(self::PREFIX_FIELDS);
+
+        if ($thread?->hasFirstPost() && ($event->wasChanged($fields) || $prefix_changed))
         {
             dispatch(new UpdateEventThreadJob($event->id));
         }
