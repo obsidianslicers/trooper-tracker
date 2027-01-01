@@ -4,12 +4,14 @@
 // plus labels the plugin registers. See docs/LOCALIZATION.md.
 
 return [
+    'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account.' => 'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account.',
     'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.' => 'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.',
     'API key' => 'API key',
     'API user ID' => 'API user ID',
     'Connects TroopTracker to a XenForo forum: forum login, user sync, event threads and replies, forum notifications, forum groups and forum donations.' => 'Connects TroopTracker to a XenForo forum: forum login, user sync, event threads and replies, forum notifications, forum groups and forum donations.',
     'Event Forum Post' => 'Event Forum Post',
     'For example https://forum.example.com. Leave empty to use XENFORO_BASE_URL.' => 'For example https://forum.example.com. Leave empty to use XENFORO_BASE_URL.',
+    'Forum alerts in the bell' => 'Forum alerts in the bell',
     'Forum name' => 'Forum name',
     'Forum Post Command Staff' => 'Forum Post Command Staff',
     'Forum URL' => 'Forum URL',
@@ -17,6 +19,7 @@ return [
     'Leave empty to use XENFORO_CLIENT_SECRET.' => 'Leave empty to use XENFORO_CLIENT_SECRET.',
     'Leave empty to use XENFORO_REDIRECT_URI.' => 'Leave empty to use XENFORO_REDIRECT_URI.',
     'Leave empty to use XENFORO_WEBHOOK_SECRET.' => 'Leave empty to use XENFORO_WEBHOOK_SECRET.',
+    'Notifications' => 'Notifications',
     'OAuth client ID' => 'OAuth client ID',
     'OAuth client secret' => 'OAuth client secret',
     'OAuth redirect URL' => 'OAuth redirect URL',

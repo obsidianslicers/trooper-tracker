@@ -8,6 +8,7 @@ use App\Enums\EventTrooperStatus;
 use App\Models\Trooper;
 use App\Models\TrooperNotification;
 use App\Notifications\Events\EventShiftCompletedNotification;
+use App\Plugins\PluginBellCounts;
 use App\View\Composers\NavbarNotificationsComposer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\View;
@@ -186,5 +187,14 @@ class NavbarNotificationsComposerTest extends TestCase
 
         $this->assertSame(0, $bell['navbar_badge_count']);
         $this->assertCount(0, $bell['navbar_troops_to_confirm']);
+    }
+
+    public function test_the_badge_adds_the_counts_plugins_give_the_bell(): void
+    {
+        $trooper = Trooper::factory()->asActive()->create();
+        TrooperNotification::factory()->forTrooper($trooper)->asUnread()->create();
+        app(PluginBellCounts::class)->add(fn (Trooper $trooper): int => 4);
+
+        $this->assertSame(5, $this->bellFor($trooper)['navbar_badge_count']);
     }
 }

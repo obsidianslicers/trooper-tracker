@@ -40,6 +40,8 @@
                 @endif
             </div>
 
+            @pluginSlot('navbar.notifications')
+
             @if($navbar_troops_to_confirm->isNotEmpty())
                 <div class="border-bottom troops-to-confirm">
                     <div class="px-3 pt-2 small fw-semibold">{{ __('layout.Did you make it?') }}</div>

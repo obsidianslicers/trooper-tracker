@@ -4,4 +4,6 @@
 
 return [
     'Forum' => 'Forum',
+    'Forum alerts' => 'Forum alerts',
+    'See all forum alerts' => 'See all forum alerts',
 ];
