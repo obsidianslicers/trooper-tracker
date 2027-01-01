@@ -262,7 +262,7 @@ On the uploads screen:
 
 1. Drag images onto the upload zone, or click it to choose files.
 2. The app stores the original image under `uploads/events/{event_id}/originals/`.
-3. The app creates a PNG thumbnail under `uploads/events/{event_id}/thumbnails/`.
+3. The app creates a WebP thumbnail (PNG if the server's GD has no WebP support) under `uploads/events/{event_id}/thumbnails/`.
 
 Current limits for event uploads:
 

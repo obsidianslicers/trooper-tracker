@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Models\Event;
+use App\Models\EventUpload;
 use App\Models\Trooper;
 use App\Services\EventImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,6 +38,26 @@ class EventImageUploadServiceTest extends TestCase
             'trooper_id' => $trooper->id,
             'is_administrative' => false,
         ]);
+
+        $thumbnail = Storage::disk('public')->get(EventUpload::sole()->image_path_sm);
+        [$width, $height] = getimagesizefromstring($thumbnail);
+        $this->assertSame([640, 640], [$width, $height]);
+    }
+
+    public function test_upload_does_not_enlarge_a_small_photo(): void
+    {
+        Storage::fake('public');
+
+        $event = Event::factory()->create();
+        $trooper = Trooper::factory()->asMember()->create();
+        $file = UploadedFile::fake()->image('small.jpg', 300, 200);
+
+        $subject = new EventImageUploadService;
+        $subject->upload($event, $trooper->id, [$file], false);
+
+        $thumbnail = Storage::disk('public')->get(EventUpload::sole()->image_path_sm);
+        [$width, $height] = getimagesizefromstring($thumbnail);
+        $this->assertSame([300, 300], [$width, $height]);
     }
 
     public function test_upload_reports_failure_for_undecodable_heic_data(): void
