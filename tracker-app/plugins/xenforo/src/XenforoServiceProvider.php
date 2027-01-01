@@ -39,6 +39,7 @@ use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Models\EventTypeForum;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
 use TroopTracker\Plugins\Xenforo\Notifications\EventForumPostNotification;
+use TroopTracker\Plugins\Xenforo\Notifications\ForumMentionNotification;
 use TroopTracker\Plugins\Xenforo\Notifications\ForumPostCommandStaffNotification;
 use TroopTracker\Plugins\Xenforo\Observers\EventGuestThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventThreadObserver;
@@ -142,6 +143,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         EventGuest::observe(EventGuestThreadObserver::class);
 
         $this->addNotificationCategory(EventForumPostNotification::CATEGORY, 'xenforo::plugin.Event Forum Post');
+        $this->addNotificationCategory(ForumMentionNotification::CATEGORY, 'xenforo::plugin.Forum Mention');
         $this->addNotificationCategory(
             ForumPostCommandStaffNotification::CATEGORY,
             'xenforo::plugin.Forum Post Command Staff',

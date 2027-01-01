@@ -11,6 +11,7 @@ return [
     'Event Forum Post' => 'Event Forum Post',
     'For example https://forum.example.com. Leave empty to use XENFORO_BASE_URL.' => 'For example https://forum.example.com. Leave empty to use XENFORO_BASE_URL.',
     'Forum name' => 'Forum name',
+    'Forum Mention' => 'Forum Mention',
     'Forum Post Command Staff' => 'Forum Post Command Staff',
     'Forum URL' => 'Forum URL',
     'Leave empty to use XENFORO_CLIENT_ID.' => 'Leave empty to use XENFORO_CLIENT_ID.',
