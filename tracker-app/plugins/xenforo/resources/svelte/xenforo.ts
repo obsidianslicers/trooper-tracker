@@ -3,6 +3,7 @@
 // so everything here listens on the document instead of binding to elements.
 import { insertMention, mentionAt, type ForumMember } from './reply/mentions';
 import { quoteBbCode } from './reply/quote';
+import './reply/mentions.css';
 
 const BOX = 'textarea[data-forum-mentions]';
 
@@ -45,7 +46,7 @@ function showMenu(textarea: HTMLTextAreaElement, found: ForumMember[]): void {
     members = found;
     active = 0;
     menu = document.createElement('div');
-    menu.className = 'dropdown-menu show w-100';
+    menu.className = 'dropdown-menu show w-100 forum-mentions-menu';
     menu.setAttribute('data-bs-popper', 'static');
     menu.setAttribute('role', 'listbox');
 
@@ -63,13 +64,19 @@ function showMenu(textarea: HTMLTextAreaElement, found: ForumMember[]): void {
             avatar.height = 24;
             avatar.className = 'rounded-circle me-2';
             item.append(avatar);
+        } else {
+            const letter = document.createElement('span');
+            letter.className = 'forum-mentions-letter rounded-circle me-2';
+            letter.setAttribute('aria-hidden', 'true');
+            letter.textContent = member.username.charAt(0).toUpperCase();
+            item.append(letter);
         }
 
         item.append(document.createTextNode(member.username));
 
         if (member.name) {
             const name = document.createElement('small');
-            name.className = 'text-muted ms-2';
+            name.className = 'forum-mentions-name ms-2';
             name.textContent = member.name;
             item.append(name);
         }
