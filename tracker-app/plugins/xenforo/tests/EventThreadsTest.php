@@ -201,6 +201,7 @@ class EventThreadsTest extends TestCase
                 ->once()
                 ->with(321, 654, 50, 20)
                 ->andReturn([['username' => 'TK-421', 'message' => 'See you there']]);
+            $mock->shouldReceive('resolve_user_id_for_trooper')->andReturn(99);
         });
 
         $response = $this->actingAs($trooper)->get(route('events.display', $event));
@@ -217,6 +218,30 @@ class EventThreadsTest extends TestCase
                     && str_contains($discussion, 'action="'.route('events.forum-reply', $event).'"')
                     && str_contains($discussion, 'data-inertia-form')
                     && str_contains($share, 'https://forums.example.com/posts/654/');
+            }));
+    }
+
+    public function test_event_page_asks_a_trooper_without_a_forum_account_to_link_it_before_replying(): void
+    {
+        $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $event = $this->linkThread(Event::factory()->create(), 321, 654);
+
+        $this->mock(XenforoService::class, function (MockInterface $mock) use ($trooper): void
+        {
+            $mock->shouldReceive('get_smilies')->andReturn([]);
+            $mock->shouldReceive('get_thread_posts')->andReturn([]);
+            $mock->shouldReceive('resolve_user_id_for_trooper')->with($trooper->id)->andReturn(null);
+        });
+
+        $response = $this->actingAs($trooper)->get(route('events.display', $event));
+
+        $response->assertInertia(fn ($page) => $page
+            ->where('event_slots', function ($slots) use ($event): bool
+            {
+                $discussion = (string) collect($slots)->get('events.display.discussion');
+
+                return str_contains($discussion, 'Link your forum account to reply.')
+                    && !str_contains($discussion, route('events.forum-reply', $event));
             }));
     }
 
@@ -242,6 +267,7 @@ class EventThreadsTest extends TestCase
                 ['post_id' => 2, 'user_id' => 77, 'tracker_id' => $by_profile->id, 'username' => 'Smuggler', 'message' => 'Profile poster'],
                 ['post_id' => 3, 'user_id' => 99, 'username' => 'Stranger', 'message' => 'Unknown poster'],
             ]);
+            $mock->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
         });
 
         $response = $this->actingAs($viewer)->get(route('events.display', $event));

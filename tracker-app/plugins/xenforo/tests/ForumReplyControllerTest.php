@@ -131,6 +131,30 @@ class ForumReplyControllerTest extends TestCase
         Queue::assertNotPushed(SendForumPostCommandStaffNotificationsJob::class);
     }
 
+    public function test_invoke_refuses_a_trooper_without_a_linked_forum_account(): void
+    {
+        Queue::fake();
+        $this->configureXenforo();
+
+        $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $event = $this->linkThread(Event::factory()->create(), 42);
+
+        $this->mock(XenforoService::class, function (MockInterface $mock) use ($trooper): void
+        {
+            $mock->shouldReceive('resolve_user_id_for_trooper')->once()->with($trooper->id)->andReturn(null);
+            $mock->shouldNotReceive('create_post');
+        });
+
+        $response = $this->actingAs($trooper)->post(route('events.forum-reply', compact('event')), [
+            'message' => 'Posting without a forum account',
+            'notify_command_staff' => 1,
+        ]);
+
+        $response->assertRedirect(route('account.xenforo.index'));
+        $response->assertSessionHas('danger', 'Link your forum account to reply.');
+        Queue::assertNotPushed(SendForumPostCommandStaffNotificationsJob::class);
+    }
+
     public function test_invoke_aborts_when_xenforo_is_not_configured(): void
     {
         $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();

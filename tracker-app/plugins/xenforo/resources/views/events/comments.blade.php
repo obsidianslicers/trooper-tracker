@@ -3,6 +3,7 @@
     $thread = $comments->thread($event);
     $posts = $comments->posts($thread);
     $hasThread = $thread !== null;
+    $canReply = $hasThread && $comments->canReply(auth()->id());
     $smilies = $hasThread ? $comments->smilies() : [];
     $xenforoBaseUrl = $comments->baseUrl();
 @endphp
@@ -69,7 +70,11 @@
             </div>
         @endif
 
-        @if($hasThread)
+        @if($hasThread && !$canReply)
+            <p class="mb-0">
+                <a href="{{ route('account.xenforo.index') }}">{{ __('xenforo::events.Link your forum account to reply.') }}</a>
+            </p>
+        @elseif($hasThread)
             {{-- sent by the event page (PluginSlot.svelte) without reloading it --}}
             <form method="POST"
                   action="{{ route('events.forum-reply', compact('event')) }}"

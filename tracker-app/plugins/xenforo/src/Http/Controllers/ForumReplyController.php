@@ -30,6 +30,13 @@ class ForumReplyController
 
         $user_id = $xenforo->resolve_user_id_for_trooper($request->user()->id);
 
+        if ($user_id === null)
+        {
+            FlashType::DANGER->flash(__('xenforo::events.Link your forum account to reply.'));
+
+            return redirect()->route('account.xenforo.index');
+        }
+
         $result = $xenforo->create_post(
             thread_id: (int) $thread->thread_id,
             message: $request->input('message'),

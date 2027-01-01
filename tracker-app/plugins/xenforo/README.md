@@ -80,7 +80,8 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
   (`2026/03/14 Sat - Hospital Visit`) so a forum sorted by title lists events in date order.
 - On the event page: Forum Comments, a reply box (`POST /events/forum-reply/{event}`), forum
   attachments (`GET /events/forum-attachments/{id}`, signed), a View Forum Post button, and forum
-  smilies in the comments editor.
+  smilies in the comments editor. Replies post as the trooper's own forum account, so a trooper who
+  hasn't linked one sees a "Link your forum account to reply" link instead of the reply box.
 - Watching an event also watches its forum thread.
 
 **Notifications**

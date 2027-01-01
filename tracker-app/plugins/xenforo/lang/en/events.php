@@ -5,6 +5,7 @@
 return [
     'Failed to post reply.' => 'Failed to post reply.',
     'Forum Comments' => 'Forum Comments',
+    'Link your forum account to reply.' => 'Link your forum account to reply.',
     'Notify command staff and the event coordinator' => 'Notify command staff and the event coordinator',
     'Post Reply' => 'Post Reply',
     'Reply posted!' => 'Reply posted!',
