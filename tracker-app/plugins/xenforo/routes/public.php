@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTroopersController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumUpcomingEventsController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumEventController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumThreadEventController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\RequireForumKey;
 
 // Served under /plugins/xenforo/forum-api, named plugins.xenforo.forum-api.*, for the forum add-on.
@@ -18,5 +19,8 @@ Route::middleware([RequireForumKey::class, 'throttle:240,1'])
     {
         Route::get('/events', ListForumUpcomingEventsController::class)->name('events.index');
         Route::get('/events/{event}', ShowForumEventController::class)->name('events.show');
+        Route::get('/threads/{thread_id}', ShowForumThreadEventController::class)
+            ->whereNumber('thread_id')
+            ->name('threads.show');
         Route::get('/troopers', ListForumTroopersController::class)->name('troopers.index');
     });

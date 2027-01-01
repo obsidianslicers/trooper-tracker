@@ -80,6 +80,21 @@ class ForumApiTest extends TestCase
         )->assertJsonPath('event.signed_up', false);
     }
 
+    public function test_thread_event_box_finds_the_event_by_its_forum_thread(): void
+    {
+        $event = $this->linkThread(Event::factory()->create([Event::NAME => 'Parade']), 555, 556);
+
+        $this->getJson(
+            route('plugins.xenforo.forum-api.threads.show', ['thread_id' => 555]),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertOk()->assertJsonPath('event.id', $event->id)->assertJsonPath('event.name', 'Parade');
+
+        $this->getJson(
+            route('plugins.xenforo.forum-api.threads.show', ['thread_id' => 999]),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertNotFound();
+    }
+
     public function test_event_box_hides_drafts(): void
     {
         $event = Event::factory()->asDraft()->create();
