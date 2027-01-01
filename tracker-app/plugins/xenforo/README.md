@@ -17,7 +17,13 @@ The plugin is off until a System Owner enables it (**Command Staff > Plugins**, 
 
 - Install the TroopTracker XenForo add-on
   ([obsidianslicers/troop-tracker-xenforo-addons](https://github.com/obsidianslicers/troop-tracker-xenforo-addons),
-  XenForo 2.2+). The upgrade stats and user groups API features rely on it.
+  XenForo 2.2+). The upgrade stats and user groups API features rely on it. For the forum's
+  Tracker tab (1.3.0 or newer), set **Tracker URL** under Options > Troop Tracker and turn on
+  **Show Tracker tab**. On 1.3.0 or newer, with the forum's **Tracker read key** and this
+  plugin's **Forum read key** both set, event threads start with the live event box
+  (`[TROOPTRACKER=id]`), which shows spots and the roster as they change. The post then leaves out
+  its roster and guest tables, and a sign-up no longer rewrites it. The tracker asks the forum at
+  most once an hour.
 - Create an OAuth client (for login) and a super user API key (for everything else).
 - For reply notifications, add a webhook to `{APP_URL}/webhooks/xenforo`, content type
   `application/json`, event **Post > Insert**, with the same secret as the plugin's
@@ -64,6 +70,9 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
   to the link page (and the forum becomes the only way to sign in); banned forum users are logged
   out.
 - A Forum link in the navbar (`navbar.member-links` slot).
+- `GET /go?to=/events`, where the forum's Tracker tab (add-on 1.3.0 or newer) points. A signed-in
+  trooper goes straight to the page in `to`; anyone else signs in with the forum first and then
+  lands on it. Only paths on this site are followed; anything else goes to the home page.
 
 **User sync**
 
@@ -104,7 +113,8 @@ type's forums.
 **Other console command.** `php artisan xenforo:import-env [--force]` copies the `.env` values
 onto the settings page again (`--force` replaces saved settings).
 
-**System Check row.** "XenForo API" passes when a forum URL and API key are set.
+**System Check rows.** "XenForo API" passes when a forum URL and API key are set. "XenForo add-on
+1.3.0 or newer" asks the forum for its add-on version and warns when it is older or can't be read.
 
 **Tables**
 

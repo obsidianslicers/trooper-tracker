@@ -9,6 +9,7 @@ use TroopTracker\Plugins\Xenforo\Jobs\DeleteEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumEventBoxCache;
 
 /**
  * Keeps an event's forum thread in step with the event.
@@ -16,7 +17,18 @@ use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 class EventThreadObserver
 {
     /**
-     * Fields shown in the thread's first post.
+     * Fields shown in the thread's first post and title when the live event box shows the rest:
+     * the title has the date, the fallback post the name, venue and address.
+     */
+    private const LIVE_BOX_THREAD_FIELDS = [
+        Event::NAME,
+        Event::VENUE,
+        Event::VENUE_ADDRESS,
+        Event::EVENT_START,
+    ];
+
+    /**
+     * Fields shown in the full first post of a thread posted before the live event box.
      */
     private const THREAD_FIELDS = [
         Event::NAME,
@@ -40,12 +52,17 @@ class EventThreadObserver
 
     public function updated(Event $event): void
     {
-        if (!$event->wasChanged(self::THREAD_FIELDS) || !XenforoService::isConfigured())
+        if (!XenforoService::isConfigured())
         {
             return;
         }
 
-        if (EventThread::linked($event->id)?->hasFirstPost())
+        ForumEventBoxCache::clear($event->id);
+
+        $thread = EventThread::linked($event->id);
+        $fields = $thread?->has_live_box ? self::LIVE_BOX_THREAD_FIELDS : self::THREAD_FIELDS;
+
+        if ($thread?->hasFirstPost() && $event->wasChanged($fields))
         {
             dispatch(new UpdateEventThreadJob($event->id));
         }

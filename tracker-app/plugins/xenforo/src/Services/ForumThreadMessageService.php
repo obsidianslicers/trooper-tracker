@@ -12,6 +12,8 @@ use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeHelper;
  */
 class ForumThreadMessageService
 {
+    public function __construct(private readonly ?XenforoService $xenforo = null) {}
+
     /**
      * Generates a formatted roster summary for the given event.
      */
@@ -21,10 +23,17 @@ class ForumThreadMessageService
     }
 
     /**
-     * Builds the full forum thread message for the given event.
+     * Builds the thread's first post. With the live event box (decided when the thread was
+     * posted, and otherwise by whether the forum shows the box now) the post is the short
+     * fallback; an older thread keeps the full text with the roster.
      */
-    public function buildThreadMessage(Event $event): string
+    public function buildThreadMessage(Event $event, ?bool $live_box = null): string
     {
+        if ($live_box ?? ($this->xenforo ?? app(XenforoService::class))->forum_shows_live_event_box())
+        {
+            return ForumBBCodeHelper::fallbackTemplate($event);
+        }
+
         $roster = $this->buildRosterSummary($event);
 
         return ForumBBCodeHelper::threadTemplate($event, $roster, ForumBBCodeHelper::guestSummary($event));

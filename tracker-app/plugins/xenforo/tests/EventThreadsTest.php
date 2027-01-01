@@ -57,6 +57,7 @@ class EventThreadsTest extends TestCase
         $messages->shouldReceive('buildThreadMessage')->once()->andReturn('[b]Thread[/b]');
 
         $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldReceive('forum_shows_live_event_box')->andReturn(false);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')
             ->once()
             ->with($creator->id)
@@ -74,6 +75,8 @@ class EventThreadsTest extends TestCase
         $thread = EventThread::forEvent($event->id);
         $this->assertSame(321, $thread->thread_id);
         $this->assertSame(654, $thread->post_id);
+        $this->assertFalse($thread->has_live_box);
+        $this->assertSame(EventThread::hashPost('[b]Thread[/b]'), $thread->post_hash);
     }
 
     public function test_posting_skips_events_that_opted_out_or_already_have_a_thread(): void

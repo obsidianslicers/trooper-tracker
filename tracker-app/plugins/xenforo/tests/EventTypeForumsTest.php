@@ -48,6 +48,7 @@ class EventTypeForumsTest extends TestCase
         $messages = Mockery::mock(ForumThreadMessageService::class);
         $messages->shouldReceive('buildThreadMessage')->andReturn('body');
         $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldReceive('forum_shows_live_event_box')->andReturn(false);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')->andReturn(1);
         $xenforo->shouldReceive('create_thread')
             ->once()

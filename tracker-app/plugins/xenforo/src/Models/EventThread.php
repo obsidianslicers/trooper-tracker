@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $should_create_thread
  * @property ?int $thread_id
  * @property ?int $post_id
+ * @property bool $has_live_box
+ * @property ?string $post_hash
  * @property-read Event $event
  */
 class EventThread extends Model
@@ -30,6 +32,10 @@ class EventThread extends Model
 
     public const POST_ID = 'post_id';
 
+    public const HAS_LIVE_BOX = 'has_live_box';
+
+    public const POST_HASH = 'post_hash';
+
     protected $table = 'tt_xenforo_event_threads';
 
     protected $fillable = [
@@ -37,6 +43,8 @@ class EventThread extends Model
         self::SHOULD_CREATE_THREAD,
         self::THREAD_ID,
         self::POST_ID,
+        self::HAS_LIVE_BOX,
+        self::POST_HASH,
     ];
 
     protected $casts = [
@@ -44,10 +52,12 @@ class EventThread extends Model
         self::SHOULD_CREATE_THREAD => 'bool',
         self::THREAD_ID => 'int',
         self::POST_ID => 'int',
+        self::HAS_LIVE_BOX => 'bool',
     ];
 
     protected $attributes = [
         self::SHOULD_CREATE_THREAD => true,
+        self::HAS_LIVE_BOX => false,
     ];
 
     public static function forEvent(int $event_id): ?self
@@ -91,6 +101,19 @@ class EventThread extends Model
     public function hasFirstPost(): bool
     {
         return $this->hasThread() && !empty($this->post_id);
+    }
+
+    public static function hashPost(string $message): string
+    {
+        return hash('sha256', $message);
+    }
+
+    /**
+     * Whether the first post already holds this text, so writing it again would only add an edit.
+     */
+    public function postIs(string $message): bool
+    {
+        return $this->post_hash !== null && hash_equals($this->post_hash, self::hashPost($message));
     }
 
     public function event(): BelongsTo

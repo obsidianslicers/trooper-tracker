@@ -12,6 +12,7 @@ use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\DeleteEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Observers\EventThreadObserver;
+use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
 class EventThreadObserverTest extends TestCase
 {
@@ -47,6 +48,44 @@ class EventThreadObserverTest extends TestCase
             fn (UpdateEventThreadJob $job): bool => $job->uniqueId()
                 === 'forum-thread-sync:event:'.$event->id,
         );
+    }
+
+    public function test_updated_leaves_a_live_box_post_alone_for_details_the_box_shows(): void
+    {
+        Queue::fake();
+        $this->withoutDefer();
+        $this->configureForum();
+        $event = $this->linkThread(Event::factory()->create(), 321, 654, has_live_box: true);
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true)
+            ->shouldReceive('clear_event_box_cache')->once()->with($event->id)->andReturn(true));
+
+        $event->update([Event::COMMENTS => 'New notes', Event::AMENITIES => 'Snacks']);
+
+        Queue::assertNotPushed(UpdateEventThreadJob::class);
+    }
+
+    public function test_updated_syncs_a_live_box_thread_when_its_address_changes(): void
+    {
+        Queue::fake();
+        $this->withoutDefer();
+        $this->configureForum();
+        $event = $this->linkThread(Event::factory()->create(), 321, 654, has_live_box: true);
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true)
+            ->shouldReceive('clear_event_box_cache')->andReturn(true));
+
+        $event->update([Event::VENUE_ADDRESS => '1 New Street']);
+
+        Queue::assertPushed(UpdateEventThreadJob::class);
+    }
+
+    private function configureForum(): void
+    {
+        config([
+            'plugins.xenforo.base_url' => 'https://xf.test',
+            'plugins.xenforo.api_key' => 'test-key',
+        ]);
     }
 
     public function test_updated_skips_thread_sync_when_only_thread_ids_change(): void

@@ -655,6 +655,27 @@ class XenforoServiceTest extends TestCase
         ];
     }
 
+    public function test_clear_event_box_cache_asks_the_forum_to_clear_only_that_event(): void
+    {
+        $this->configureForum();
+        Http::fake(['*' => Http::response(['success' => true], 200)]);
+
+        $this->assertTrue((new XenforoService)->clear_event_box_cache(12298));
+
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+            && $request->url() === 'https://xf.test/api/trooper-api/event-cache'
+            && $request->header('XF-Api-Key') === ['key']
+            && $request->data() === ['event_id' => 12298]);
+    }
+
+    public function test_clear_event_box_cache_reports_a_failure_without_throwing(): void
+    {
+        $this->configureForum();
+        Http::fake(['*' => Http::response([], 500)]);
+
+        $this->assertFalse((new XenforoService)->clear_event_box_cache(12298));
+    }
+
     /**
      * @param  array<int, mixed>  $arguments
      * @param  array<string, mixed>  $fields
@@ -691,6 +712,7 @@ class XenforoServiceTest extends TestCase
         return [
             'create_post' => ['create_post', [9, 'Hello', 555], 'POST', '/api/posts', '555', ['thread_id' => 9, 'message' => 'Hello'] + $bypass],
             'update_post' => ['update_post', [8, 'Edited', 555], 'POST', '/api/posts/8', '555', ['message' => 'Edited'] + $bypass],
+            'update_post silently' => ['update_post', [8, 'Edited', 555, true], 'POST', '/api/posts/8', '555', ['message' => 'Edited', 'silent' => 1, 'clear_edit' => 1] + $bypass],
             'move_thread' => ['move_thread', [9, 332], 'POST', '/api/threads/9/move', '42', ['target_node_id' => 332] + $bypass],
             'delete_thread' => ['delete_thread', [9], 'DELETE', '/api/threads/9', '42', []],
             'update_user' => ['update_user', [77, ['secondary_group_ids' => [5, 6]]], 'POST', '/api/users/77', '42', ['secondary_group_ids' => [5, 6]] + $bypass],

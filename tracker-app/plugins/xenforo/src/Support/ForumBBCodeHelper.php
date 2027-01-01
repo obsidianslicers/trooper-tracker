@@ -23,6 +23,28 @@ class ForumBBCodeHelper
     }
 
     /**
+     * The first post of a thread posted with the forum's live event box (add-on 1.3.0): the box,
+     * then only the event's name, address and a link to it on the tracker. The box shows
+     * everything else live; this text is what forum search, alert emails, quotes and readers
+     * see when the tracker can't be reached, so it changes only when one of these does.
+     */
+    public static function fallbackTemplate(Event $event): string
+    {
+        $bb = "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n"
+            .'[b]'.MarkdownToBBCode::escape($event->name).'[/b]';
+
+        $location = implode(', ', array_filter([$event->venue, $event->venue_address]));
+
+        if ($location !== '')
+        {
+            $bb .= "\n".MarkdownToBBCode::escape($location);
+        }
+
+        //  no emoji images: they come from the tracker, and this text is what shows when it's down
+        return $bb."\n".'[url="'.route('events.display', $event).'"]View this troop on Troop Tracker[/url]';
+    }
+
+    /**
      * Generate BBCode for a forum thread for an event.
      */
     public static function threadTemplate(Event $event, string $roster = '', string $guests = ''): string

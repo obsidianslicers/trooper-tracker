@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
+use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
 class EventGuestThreadObserverTest extends TestCase
 {
@@ -109,6 +110,35 @@ class EventGuestThreadObserverTest extends TestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_created_leaves_a_live_box_post_alone_and_clears_the_forums_cached_box(): void
+    {
+        $this->withoutDefer();
+        Queue::fake();
+        $this->configureXenforo();
+        $event = $this->createForumEvent(has_live_box: true);
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true)
+            ->shouldReceive('clear_event_box_cache')->once()->with($event->id)->andReturn(true));
+
+        EventGuest::factory()->forEventShift(EventShift::factory()->forEvent($event)->create())->create();
+
+        Queue::assertNotPushed(UpdateEventThreadJob::class);
+    }
+
+    public function test_created_still_rewrites_a_thread_posted_before_the_live_box(): void
+    {
+        Queue::fake();
+        $this->configureXenforo();
+        $event = $this->createForumEvent();
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true)
+            ->shouldReceive('clear_event_box_cache')->andReturn(true));
+
+        EventGuest::factory()->forEventShift(EventShift::factory()->forEvent($event)->create())->create();
+
+        Queue::assertPushed(UpdateEventThreadJob::class);
+    }
+
     private function assertThreadSyncQueued(Event $event): void
     {
         Queue::assertPushed(
@@ -126,10 +156,10 @@ class EventGuestThreadObserverTest extends TestCase
         ]);
     }
 
-    private function createForumEvent(): Event
+    private function createForumEvent(bool $has_live_box = false): Event
     {
         return $this->linkThread(Event::factory()
             ->withOrganization(Organization::factory()->create())
-            ->create(), 321, 654);
+            ->create(), 321, 654, has_live_box: $has_live_box);
     }
 }

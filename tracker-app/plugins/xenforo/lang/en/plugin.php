@@ -25,5 +25,6 @@ return [
     'The forum user the API acts as. Leave empty to use XENFORO_API_USER.' => 'The forum user the API acts as. Leave empty to use XENFORO_API_USER.',
     'Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used.' => 'Troopers must link their forum account to use the site. Until this is saved here, TRACKER_REQUIRE_XENFORO is used.',
     'Webhook secret' => 'Webhook secret',
+    'XenForo add-on 1.3.0 or newer' => 'XenForo add-on 1.3.0 or newer',
     'XenForo API' => 'XenForo API',
 ];
