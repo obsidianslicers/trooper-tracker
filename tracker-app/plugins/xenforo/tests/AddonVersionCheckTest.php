@@ -66,4 +66,26 @@ class AddonVersionCheckTest extends TestCase
 
         Http::assertSent(fn ($request): bool => $request->header('XF-Api-Key')[0] === 'key-1');
     }
+
+    public function test_get_cached_addon_version_asks_the_forum_once_an_hour(): void
+    {
+        Http::fake(['https://xf.test/api/trooper-api/version' => Http::response(['version' => '1.3.0'])]);
+
+        $subject = new XenforoService;
+
+        $this->assertSame('1.3.0', $subject->get_cached_addon_version());
+        $this->assertSame('1.3.0', $subject->get_cached_addon_version());
+        Http::assertSentCount(1);
+    }
+
+    public function test_get_cached_addon_version_remembers_a_forum_without_the_endpoint(): void
+    {
+        Http::fake(['https://xf.test/api/trooper-api/version' => Http::response([], 404)]);
+
+        $subject = new XenforoService;
+
+        $this->assertNull($subject->get_cached_addon_version());
+        $this->assertNull($subject->get_cached_addon_version());
+        Http::assertSentCount(1);
+    }
 }

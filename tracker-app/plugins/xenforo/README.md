@@ -19,7 +19,8 @@ The plugin is off until a System Owner enables it (**Command Staff > Plugins**, 
   ([obsidianslicers/troop-tracker-xenforo-addons](https://github.com/obsidianslicers/troop-tracker-xenforo-addons),
   XenForo 2.2+). The upgrade stats and user groups API features rely on it. For the forum's
   Tracker tab (1.3.0 or newer), set **Tracker URL** under Options > Troop Tracker and turn on
-  **Show Tracker tab**.
+  **Show Tracker tab**. On 1.3.0 or newer, event threads also start with the live event box
+  (`[TROOPTRACKER=id]`); the tracker checks the add-on version at most once an hour.
 - Create an OAuth client (for login) and a super user API key (for everything else).
 - For reply notifications, add a webhook to `{APP_URL}/webhooks/xenforo`, content type
   `application/json`, event **Post > Insert**, with the same secret as the plugin's

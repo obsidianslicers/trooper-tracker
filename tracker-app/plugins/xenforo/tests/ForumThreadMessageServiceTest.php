@@ -13,8 +13,10 @@ use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
+use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeHelper;
 
 class ForumThreadMessageServiceTest extends TestCase
@@ -93,5 +95,34 @@ class ForumThreadMessageServiceTest extends TestCase
         $this->assertNotFalse($guests_heading);
         $this->assertLessThan($guests_heading, $roster_end);
         $this->assertGreaterThan($guests_heading, strpos($result, '[tr][td]Leia Organa[/td][td]Jane Doe (TK-421)[/td][td][i]Going[/i][/td][/tr]'));
+    }
+
+    public function test_build_thread_message_starts_with_the_live_event_box_on_add_on_1_3_0(): void
+    {
+        $event = Event::factory()->forForumBbcodeTemplate()->create();
+
+        $result = (new ForumThreadMessageService($this->forumRunning('1.3.0')))->buildThreadMessage($event);
+
+        $this->assertStringStartsWith("[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n", $result);
+    }
+
+    public function test_build_thread_message_leaves_out_the_event_box_on_older_or_unknown_add_ons(): void
+    {
+        $event = Event::factory()->forForumBbcodeTemplate()->create();
+
+        foreach (['1.2.1', null] as $version)
+        {
+            $result = (new ForumThreadMessageService($this->forumRunning($version)))->buildThreadMessage($event);
+
+            $this->assertStringNotContainsString('[TROOPTRACKER', $result);
+        }
+    }
+
+    private function forumRunning(?string $version): XenforoService
+    {
+        $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldReceive('get_cached_addon_version')->andReturn($version);
+
+        return $xenforo;
     }
 }

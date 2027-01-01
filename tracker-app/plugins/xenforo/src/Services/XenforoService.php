@@ -733,6 +733,21 @@ class XenforoService
      * The TroopTracker add-on's version on the forum, or null when the forum can't be reached or runs an
      * add-on older than 1.3.0 (which has no version endpoint).
      */
+    /**
+     * The add-on version, asked of the forum at most once an hour, for thread posts that use
+     * its BB codes.
+     */
+    public function get_cached_addon_version(): ?string
+    {
+        $version = Cache::remember(
+            'plugins.xenforo.addon_version',
+            now()->addHour(),
+            fn (): string => $this->get_addon_version() ?? '',
+        );
+
+        return $version === '' ? null : $version;
+    }
+
     public function get_addon_version(): ?string
     {
         if (empty($this->base_url) || empty($this->api_key))
