@@ -39,8 +39,12 @@ class EventTrooperThreadObserver
 
     private function queueThreadSync(EventTrooper $event_trooper): void
     {
-        //  the forum's live event box shows sign-ups itself
-        if (!XenforoService::isConfigured() || app(XenforoService::class)->forum_shows_live_event_box())
+        // The forum's live event box shows sign-ups itself, but a sign-up can still change the
+        // thread's Full/Open prefix when thread prefixes are set
+        $prefixes_set = array_filter((array) config('plugins.xenforo.prefixes', [])) !== [];
+
+        if (!XenforoService::isConfigured()
+            || (!$prefixes_set && app(XenforoService::class)->forum_shows_live_event_box()))
         {
             return;
         }

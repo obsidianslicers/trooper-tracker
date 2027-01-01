@@ -123,4 +123,23 @@ class EventTrooperThreadObserverTest extends TestCase
 
         Queue::assertNotPushed(UpdateEventThreadJob::class);
     }
+
+    public function test_created_still_syncs_the_thread_for_its_prefix_when_thread_prefixes_are_set(): void
+    {
+        Queue::fake();
+        $this->configureXenforo();
+        config(['plugins.xenforo.prefixes' => ['full' => 10]]);
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true));
+
+        $event = $this->createForumEvent();
+        $event_shift = EventShift::factory()->forEvent($event)->create();
+
+        EventTrooper::factory()
+            ->forEventShift($event_shift)
+            ->forTrooper(Trooper::factory()->create())
+            ->create();
+
+        Queue::assertPushed(UpdateEventThreadJob::class);
+    }
 }
