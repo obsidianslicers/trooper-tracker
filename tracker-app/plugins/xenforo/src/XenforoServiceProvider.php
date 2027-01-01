@@ -12,6 +12,7 @@ use App\Models\EventGuest;
 use App\Models\EventTrooper;
 use App\Models\EventType;
 use App\Models\Organization;
+use App\Models\Trooper;
 use App\Plugins\PluginForms;
 use App\Plugins\PluginServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -43,6 +44,7 @@ use TroopTracker\Plugins\Xenforo\Notifications\ForumPostCommandStaffNotification
 use TroopTracker\Plugins\Xenforo\Observers\EventGuestThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventThreadObserver;
 use TroopTracker\Plugins\Xenforo\Observers\EventTrooperThreadObserver;
+use TroopTracker\Plugins\Xenforo\Observers\TrooperThemeObserver;
 use TroopTracker\Plugins\Xenforo\Socialite\XenforoProvider;
 use TroopTracker\Plugins\Xenforo\Threads\EventComments;
 
@@ -141,6 +143,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         Event::observe(EventThreadObserver::class);
         EventTrooper::observe(EventTrooperThreadObserver::class);
         EventGuest::observe(EventGuestThreadObserver::class);
+        Trooper::observe(TrooperThemeObserver::class);
 
         $this->addNotificationCategory(EventForumPostNotification::CATEGORY, 'xenforo::plugin.Event Forum Post');
         $this->addNotificationCategory(
