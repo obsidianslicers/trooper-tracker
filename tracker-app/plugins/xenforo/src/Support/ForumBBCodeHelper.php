@@ -37,11 +37,11 @@ class ForumBBCodeHelper
 
         if ($location !== '')
         {
-            $bb .= "\n".self::emoji(Emoji::PIN).' '.MarkdownToBBCode::escape($location);
+            $bb .= "\n".MarkdownToBBCode::escape($location);
         }
 
-        return $bb."\n".self::emoji(Emoji::LINK).' [url="'.route('events.display', $event).'"]'
-            .'View this troop on Troop Tracker[/url]';
+        //  no emoji images: they come from the tracker, and this text is what shows when it's down
+        return $bb."\n".'[url="'.route('events.display', $event).'"]View this troop on Troop Tracker[/url]';
     }
 
     /**
