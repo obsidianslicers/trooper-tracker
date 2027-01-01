@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Throwable;
+use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
 use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeRenderer;
 use TroopTracker\Plugins\Xenforo\Support\XenforoUpgradeHelper;
 
@@ -734,21 +735,44 @@ class XenforoService
      * add-on older than 1.3.0 (which has no version endpoint).
      */
     /**
-     * The add-on version, asked of the forum at most once an hour, for thread posts that use
-     * its BB codes.
+     * Whether the forum shows the live event box (the add-on's [TROOPTRACKER] BB code, with its
+     * live roster): add-on 1.3.0 or newer, the forum's Tracker read key set, and this tracker's
+     * Forum read key set. Asked of the forum at most once an hour. Event threads then leave
+     * the roster to the box, so a sign-up no longer rewrites the forum post.
      */
-    public function get_cached_addon_version(): ?string
+    public function forum_shows_live_event_box(): bool
     {
-        $version = Cache::remember(
-            'plugins.xenforo.addon_version',
-            now()->addHour(),
-            fn (): string => $this->get_addon_version() ?? '',
-        );
+        if (blank(config('plugins.xenforo.forum_key')))
+        {
+            return false;
+        }
 
-        return $version === '' ? null : $version;
+        return Cache::remember('plugins.xenforo.forum_event_box', now()->addHour(), function (): bool
+        {
+            $status = $this->get_addon_status();
+            $version = $status['version'] ?? null;
+
+            return is_string($version)
+                && version_compare($version, AddonVersionCheck::MINIMUM, '>=')
+                && ($status['event_box'] ?? false) === true;
+        });
     }
 
     public function get_addon_version(): ?string
+    {
+        $version = $this->get_addon_status()['version'] ?? null;
+
+        return is_string($version) ? $version : null;
+    }
+
+    /**
+     * The add-on's GET api/trooper-api/version answer (1.3.0 or newer): its version, and from
+     * then on whether the forum has its Tracker read key set (event_box). Null when the forum
+     * runs an older add-on or can't be reached.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function get_addon_status(): ?array
     {
         if (empty($this->base_url) || empty($this->api_key))
         {
@@ -769,9 +793,9 @@ class XenforoService
             return null;
         }
 
-        $version = $response->successful() ? $response->json('version') : null;
+        $status = $response->successful() ? $response->json() : null;
 
-        return is_string($version) ? $version : null;
+        return is_array($status) ? $status : null;
     }
 
     /**

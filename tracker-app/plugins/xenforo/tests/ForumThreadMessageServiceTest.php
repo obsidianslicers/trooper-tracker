@@ -97,31 +97,35 @@ class ForumThreadMessageServiceTest extends TestCase
         $this->assertGreaterThan($guests_heading, strpos($result, '[tr][td]Leia Organa[/td][td]Jane Doe (TK-421)[/td][td][i]Going[/i][/td][/tr]'));
     }
 
-    public function test_build_thread_message_starts_with_the_live_event_box_on_add_on_1_3_0(): void
+    public function test_build_thread_message_leaves_the_roster_to_the_live_event_box(): void
     {
         $event = Event::factory()->forForumBbcodeTemplate()->create();
+        $shift = EventShift::factory()->forEvent($event)->create();
+        $trooper = Trooper::factory()->withDisplayName('TK-421')->withLegalName('Jane Doe')->create();
+        EventTrooper::factory()->forEventShift($shift)->forTrooper($trooper)->asGoing()->create();
 
-        $result = (new ForumThreadMessageService($this->forumRunning('1.3.0')))->buildThreadMessage($event);
+        $result = (new ForumThreadMessageService($this->forumShowsEventBox(true)))->buildThreadMessage($event);
 
         $this->assertStringStartsWith("[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n", $result);
+        $this->assertStringContainsString($event->name, $result);
+        $this->assertStringNotContainsString('Event Roster', $result);
+        $this->assertStringNotContainsString('Jane Doe', $result);
     }
 
-    public function test_build_thread_message_leaves_out_the_event_box_on_older_or_unknown_add_ons(): void
+    public function test_build_thread_message_keeps_the_roster_when_the_forum_has_no_event_box(): void
     {
         $event = Event::factory()->forForumBbcodeTemplate()->create();
 
-        foreach (['1.2.1', null] as $version)
-        {
-            $result = (new ForumThreadMessageService($this->forumRunning($version)))->buildThreadMessage($event);
+        $result = (new ForumThreadMessageService($this->forumShowsEventBox(false)))->buildThreadMessage($event);
 
-            $this->assertStringNotContainsString('[TROOPTRACKER', $result);
-        }
+        $this->assertStringNotContainsString('[TROOPTRACKER', $result);
+        $this->assertStringContainsString('Event Roster', $result);
     }
 
-    private function forumRunning(?string $version): XenforoService
+    private function forumShowsEventBox(bool $shows): XenforoService
     {
         $xenforo = Mockery::mock(XenforoService::class);
-        $xenforo->shouldReceive('get_cached_addon_version')->andReturn($version);
+        $xenforo->shouldReceive('forum_shows_live_event_box')->andReturn($shows);
 
         return $xenforo;
     }

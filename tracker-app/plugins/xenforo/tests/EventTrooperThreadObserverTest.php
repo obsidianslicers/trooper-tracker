@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
+use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
 class EventTrooperThreadObserverTest extends TestCase
 {
@@ -103,5 +104,23 @@ class EventTrooperThreadObserverTest extends TestCase
         return $this->linkThread(Event::factory()
             ->withOrganization(Organization::factory()->create())
             ->create(), 321, 654);
+    }
+
+    public function test_created_leaves_the_post_alone_when_the_forum_shows_the_live_event_box(): void
+    {
+        Queue::fake();
+        $this->configureXenforo();
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true));
+
+        $event = $this->createForumEvent();
+        $event_shift = EventShift::factory()->forEvent($event)->create();
+
+        EventTrooper::factory()
+            ->forEventShift($event_shift)
+            ->forTrooper(Trooper::factory()->create())
+            ->create();
+
+        Queue::assertNotPushed(UpdateEventThreadJob::class);
     }
 }

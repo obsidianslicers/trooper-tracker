@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Xenforo\Services;
 
 use App\Models\Event;
-use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
 use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeHelper;
 
 /**
@@ -28,23 +27,15 @@ class ForumThreadMessageService
      */
     public function buildThreadMessage(Event $event): string
     {
+        //  the live event box (add-on 1.3.0) shows spots and the roster as they change, so the post
+        //  keeps only what rarely does; an older forum would show the tag as text
+        if (($this->xenforo ?? app(XenforoService::class))->forum_shows_live_event_box())
+        {
+            return "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n".ForumBBCodeHelper::threadTemplate($event);
+        }
+
         $roster = $this->buildRosterSummary($event);
 
-        $message = ForumBBCodeHelper::threadTemplate($event, $roster, ForumBBCodeHelper::guestSummary($event));
-
-        return $this->forumShowsEventBox()
-            ? "[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n".$message
-            : $message;
-    }
-
-    /**
-     * The live event box is the add-on's [TROOPTRACKER] BB code, new in add-on 1.3.0: an older
-     * forum would show the tag as text.
-     */
-    private function forumShowsEventBox(): bool
-    {
-        $version = ($this->xenforo ?? app(XenforoService::class))->get_cached_addon_version();
-
-        return $version !== null && version_compare($version, AddonVersionCheck::MINIMUM, '>=');
+        return ForumBBCodeHelper::threadTemplate($event, $roster, ForumBBCodeHelper::guestSummary($event));
     }
 }

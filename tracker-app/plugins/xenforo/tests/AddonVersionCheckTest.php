@@ -67,25 +67,44 @@ class AddonVersionCheckTest extends TestCase
         Http::assertSent(fn ($request): bool => $request->header('XF-Api-Key')[0] === 'key-1');
     }
 
-    public function test_get_cached_addon_version_asks_the_forum_once_an_hour(): void
+    public function test_forum_shows_live_event_box_on_1_3_0_with_both_read_keys_set(): void
     {
-        Http::fake(['https://xf.test/api/trooper-api/version' => Http::response(['version' => '1.3.0'])]);
+        config(['plugins.xenforo.forum_key' => 'read-key']);
+        Http::fake(['https://xf.test/api/trooper-api/version' => Http::response(['version' => '1.3.0', 'event_box' => true])]);
 
         $subject = new XenforoService;
 
-        $this->assertSame('1.3.0', $subject->get_cached_addon_version());
-        $this->assertSame('1.3.0', $subject->get_cached_addon_version());
+        $this->assertTrue($subject->forum_shows_live_event_box());
+        $this->assertTrue($subject->forum_shows_live_event_box());
         Http::assertSentCount(1);
     }
 
-    public function test_get_cached_addon_version_remembers_a_forum_without_the_endpoint(): void
+    public function test_forum_shows_no_event_box_without_the_forums_read_key(): void
     {
+        config(['plugins.xenforo.forum_key' => 'read-key']);
+        Http::fake(['https://xf.test/api/trooper-api/version' => Http::response(['version' => '1.3.0', 'event_box' => false])]);
+
+        $this->assertFalse((new XenforoService)->forum_shows_live_event_box());
+    }
+
+    public function test_forum_shows_no_event_box_on_an_older_add_on(): void
+    {
+        config(['plugins.xenforo.forum_key' => 'read-key']);
         Http::fake(['https://xf.test/api/trooper-api/version' => Http::response([], 404)]);
 
         $subject = new XenforoService;
 
-        $this->assertNull($subject->get_cached_addon_version());
-        $this->assertNull($subject->get_cached_addon_version());
+        $this->assertFalse($subject->forum_shows_live_event_box());
+        $this->assertFalse($subject->forum_shows_live_event_box());
         Http::assertSentCount(1);
+    }
+
+    public function test_forum_shows_no_event_box_without_this_trackers_read_key(): void
+    {
+        config(['plugins.xenforo.forum_key' => null]);
+        Http::fake();
+
+        $this->assertFalse((new XenforoService)->forum_shows_live_event_box());
+        Http::assertNothingSent();
     }
 }

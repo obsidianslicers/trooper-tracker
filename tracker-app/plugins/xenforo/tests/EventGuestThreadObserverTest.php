@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
+use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 
 class EventGuestThreadObserverTest extends TestCase
 {
@@ -107,6 +108,20 @@ class EventGuestThreadObserverTest extends TestCase
         EventGuest::factory()->forEventShift(EventShift::factory()->forEvent($event)->create())->create();
 
         Queue::assertNothingPushed();
+    }
+
+    public function test_created_leaves_the_post_alone_when_the_forum_shows_the_live_event_box(): void
+    {
+        Queue::fake();
+        $this->configureXenforo();
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true));
+
+        $event = $this->createForumEvent();
+
+        EventGuest::factory()->forEventShift(EventShift::factory()->forEvent($event)->create())->create();
+
+        Queue::assertNotPushed(UpdateEventThreadJob::class);
     }
 
     private function assertThreadSyncQueued(Event $event): void

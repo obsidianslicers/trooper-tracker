@@ -39,7 +39,8 @@ class EventGuestThreadObserver
 
     private function queueThreadSync(EventGuest $event_guest): void
     {
-        if (!XenforoService::isConfigured())
+        //  the forum's live event box shows sign-ups itself
+        if (!XenforoService::isConfigured() || app(XenforoService::class)->forum_shows_live_event_box())
         {
             return;
         }
