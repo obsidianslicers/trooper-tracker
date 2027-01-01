@@ -15,8 +15,8 @@ FROM php:8.5-cli-trixie AS base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        git unzip libfreetype6-dev libicu-dev libjpeg62-turbo-dev libpng-dev libzip-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+        git unzip libfreetype6-dev libicu-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" bcmath exif gd intl pcntl pdo_mysql zip \
     && rm -rf /var/lib/apt/lists/*
 

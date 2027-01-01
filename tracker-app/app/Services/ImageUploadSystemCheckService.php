@@ -25,8 +25,8 @@ class ImageUploadSystemCheckService
 
     private const UPLOAD_DIRECTORY = 'uploads/events';
 
-    // GD holds the decoded photo plus two square canvases (original + thumbnail clone) at
-    // 4 bytes per pixel; for a 4:3 photo that peaks around 15 bytes per photo pixel.
+    // GD holds the decoded photo at 4 bytes per pixel, and copies it to convert its colours or
+    // turn it upright. 15 bytes per photo pixel leaves headroom for those copies.
     private const GD_BYTES_PER_PIXEL = 15;
 
     // Full-resolution shots from current phone main cameras are ~48 megapixels.

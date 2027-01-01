@@ -201,6 +201,24 @@ php artisan tracker:prune-missing-uploads [--delete] [--force]
 
 ---
 
+### `tracker:rebuild-event-thumbnails`
+
+Makes event photo thumbnails again from the full-size photos when they were made at another size than the app uses now (`EventImageUploadService::THUMBNAIL_SIZE`), and removes the old thumbnail files. Photos that are already up to date are skipped, so it is safe to run again or to stop halfway.
+
+Legacy uploads (a bare filename) have no thumbnail of their own and are left alone. A photo that can't be read keeps its old thumbnail and is listed in the output.
+
+Run it once after a deploy that changes the thumbnail size, as the web server's user, because that user owns the photo folders. The site stays up, and the first run goes through every photo, so it can take a while:
+
+```bash
+sudo -u www-data php artisan tracker:rebuild-event-thumbnails [--isolated]
+```
+
+| Option | Description |
+|---|---|
+| `--isolated` | Do nothing if another run is still going |
+
+---
+
 ### `tracker:mimic-trooper-permissions`
 
 Copies the `membership_role` and all `TrooperAssignment` records from a source trooper to a target trooper. Saves a snapshot of the target's original permissions before applying the change so it can be fully reverted. Useful for testing authorization flows as a specific role without changing accounts. **Dev use only.**
