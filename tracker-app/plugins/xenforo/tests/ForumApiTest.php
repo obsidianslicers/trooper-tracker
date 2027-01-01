@@ -17,7 +17,6 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTroopersCont
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumUpcomingEventsController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumEventController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\RequireForumKey;
-use TroopTracker\Plugins\Xenforo\Models\TrooperForumSetting;
 
 /**
  * @see RequireForumKey
@@ -192,23 +191,6 @@ class ForumApiTest extends TestCase
         $this->assertSame([$active->id], array_keys($response->json('troopers')));
     }
 
-    public function test_trooper_cards_leave_out_troopers_who_hid_their_card(): void
-    {
-        $shown = Trooper::factory()->asActive()->create();
-        $hidden = Trooper::factory()->asActive()->create();
-        TrooperForumSetting::create([
-            TrooperForumSetting::TROOPER_ID => $hidden->id,
-            TrooperForumSetting::IS_CARD_HIDDEN => true,
-        ]);
-
-        $response = $this->getJson(
-            route('plugins.xenforo.forum-api.troopers.index', ['ids' => "{$shown->id},{$hidden->id}"]),
-            [RequireForumKey::HEADER => self::KEY],
-        );
-
-        $this->assertSame([$shown->id], array_keys($response->json('troopers')));
-    }
-
     public function test_next_troop_is_the_readers_soonest_shift_they_are_going_to(): void
     {
         $trooper = Trooper::factory()->asActive()->create();
@@ -252,5 +234,9 @@ class ForumApiTest extends TestCase
         $this->assertSame('#ff9900', $rebel['colors']['primary']);
         $this->assertSame('#0d0f0d', $rebel['colors']['body_bg']);
         $this->assertSame('Permanent Marker', $rebel['heading_font']);
+        $this->assertSame(
+            ['stormtrooper'],
+            collect($response->json('themes'))->where('is_default', true)->pluck('key')->all(),
+        );
     }
 }

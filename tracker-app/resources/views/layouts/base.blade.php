@@ -7,7 +7,7 @@
     @include('partials.head')
 </head>
 
-<body class="bg-black d-flex flex-column min-vh-100 theme-{{ Auth::user()->theme ?? 'stormtrooper' }}">
+<body class="bg-black d-flex flex-column min-vh-100 theme-{{ Auth::user()?->theme?->value ?? \App\Enums\TrooperTheme::default()->value }}">
     <a class="visually-hidden-focusable"
        href="#main-content">{{ __('layout.Skip to main content') }}</a>
     @include('partials.navbar')

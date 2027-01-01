@@ -34,4 +34,12 @@ enum TrooperTheme: string
      * A theme based on the dark side's Sith Lords.
      */
     case SITH = 'sith';
+
+    /**
+     * The theme for guests and for troopers who haven't picked one (the column's default).
+     */
+    public static function default(): self
+    {
+        return self::STORMTROOPER;
+    }
 }

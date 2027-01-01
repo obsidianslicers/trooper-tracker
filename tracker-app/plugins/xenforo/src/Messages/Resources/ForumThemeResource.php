@@ -28,6 +28,7 @@ final class ForumThemeResource extends JsonResource
             'name' => $theme->label(),
             'colors' => $this->resource['colors'],
             'heading_font' => $this->resource['heading_font'],
+            'is_default' => $theme === TrooperTheme::default(),
         ];
     }
 }

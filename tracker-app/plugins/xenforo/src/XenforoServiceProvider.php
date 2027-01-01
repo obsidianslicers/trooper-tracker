@@ -28,7 +28,6 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\AccountLinkRequiredController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumReplyController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
-use TroopTracker\Plugins\Xenforo\Http\Controllers\UpdateTrooperCardController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\CheckXenforoBan;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\EnsureXenforoLinked;
@@ -305,8 +304,6 @@ class XenforoServiceProvider extends PluginServiceProvider
                     ->name('index');
                 Route::get('/required', AccountLinkRequiredController::class)
                     ->name('required');
-                Route::post('/card', UpdateTrooperCardController::class)
-                    ->name('card.update');
             });
     }
 
