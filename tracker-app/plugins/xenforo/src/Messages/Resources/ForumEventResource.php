@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TroopTracker\Plugins\Xenforo\Messages\Resources;
+
+use App\Enums\EventStatus;
+use App\Models\Event;
+use App\Models\EventShift;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * An event for the forum: the event box in its thread and the upcoming troops widget. `path` is
+ * the event page on the tracker, for the add-on to open through /go.
+ *
+ * @mixin Event
+ */
+final class ForumEventResource extends JsonResource
+{
+    public function __construct(Event $event, private readonly ?bool $signed_up = null)
+    {
+        parent::__construct($event);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $shifts = $this->event_shifts->sortBy(EventShift::SHIFT_STARTS_AT)->values();
+
+        return [
+            Event::ID => $this->id,
+            Event::NAME => $this->name,
+            Event::STATUS => $this->status->value,
+            'status_label' => $this->status->label(),
+            'is_open' => $this->status === EventStatus::OPEN,
+            'date' => $this->full_date_display,
+            'starts_at' => $this->event_start?->toIso8601String(),
+            'path' => route('events.display', ['event' => $this->resource], false),
+            'shifts' => ForumShiftResource::collection($shifts)->resolve($request),
+            'signed_up' => $this->signed_up,
+        ];
+    }
+}

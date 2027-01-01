@@ -114,4 +114,11 @@ class EventTrooperFactory extends BaseEventTrooperFactory
             EventTrooper::SIGNED_UP_AT => $date,
         ]);
     }
+
+    public function asNotHandler(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            EventTrooper::IS_HANDLER => false,
+        ]);
+    }
 }

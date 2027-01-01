@@ -12,6 +12,7 @@ return [
     'api_user' => env('XENFORO_API_USER'),
     'name' => env('XENFORO_NAME'),
     'webhook_secret' => env('XENFORO_WEBHOOK_SECRET'),
+    'forum_key' => env('XENFORO_FORUM_KEY'),
     'require_xenforo' => (bool) env('TRACKER_REQUIRE_XENFORO', false),
     // OAuth paths, so different XenForo setups can be supported. These default
     // to the standard XenForo 2.3 endpoints.

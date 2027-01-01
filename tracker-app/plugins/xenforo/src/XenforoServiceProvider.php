@@ -60,6 +60,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         'client_secret' => 'plugins.xenforo.client_secret',
         'redirect' => 'plugins.xenforo.redirect',
         'webhook_secret' => 'plugins.xenforo.webhook_secret',
+        'forum_key' => 'plugins.xenforo.forum_key',
         'require_xenforo' => 'plugins.xenforo.require_xenforo',
     ];
 

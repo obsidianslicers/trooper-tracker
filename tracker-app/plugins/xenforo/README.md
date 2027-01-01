@@ -41,6 +41,7 @@ removed afterwards.
 | **OAuth client secret** (`client_secret`) | secret | `XENFORO_CLIENT_SECRET` |
 | **OAuth redirect URL** (`redirect`) | url | `XENFORO_REDIRECT_URI` |
 | **Webhook secret** (`webhook_secret`) | secret | `XENFORO_WEBHOOK_SECRET` |
+| **Forum read key** (`forum_key`), shared with the add-on's **Tracker API key** | secret | `XENFORO_FORUM_KEY` |
 | **Require a linked forum account** (`require_xenforo`) | boolean | `TRACKER_REQUIRE_XENFORO` |
 
 The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_TOKEN_PATH` and
@@ -89,6 +90,18 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
   header) and queues notifications to the event's watchers.
 - Two notification preference categories: **Event Forum Post** (`event_forum_post`) and
   **Forum Post Command Staff** (`forum_post_command_staff`, command staff only).
+
+**Forum read API (for add-on 1.3.0 or newer)**
+
+Read-only JSON the forum add-on uses for its event boxes, trooper cards and upcoming troops widget.
+Every request needs the `X-Tracker-Key` header set to the **Forum read key**; with no key saved,
+the routes answer 404. Limited to 240 requests a minute.
+
+| Route | Returns |
+|-------|---------|
+| `GET /plugins/xenforo/forum-api/events/{event}?trackerid=` | The event's name, status, date, tracker path, each shift's spots left and stand-by count, and whether that trooper is going (drafts 404) |
+| `GET /plugins/xenforo/forum-api/events?limit=5` | The next open events (up to 10), soonest first, in the same shape |
+| `GET /plugins/xenforo/forum-api/troopers?ids=1,2` | Troop count and service record path per trooper, keyed by id. Minors and troopers who aren't active are left out |
 
 **Permission requests and service records**
 
