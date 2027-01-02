@@ -22,7 +22,7 @@
             "key": "menu_until",
             "label": "Shown in the menu until",
             "type": "text",
-            "default": "01-31",
+            "default": "01-15",
             "help": "The last day of the next year that the menu links to the past year's Wrapped, as month-day (MM-DD). Past years can always be watched again from the service record."
         },
         {

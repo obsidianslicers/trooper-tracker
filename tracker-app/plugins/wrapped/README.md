@@ -16,7 +16,7 @@ The plugin is off until a System Owner enables it (**Command Staff > Plugins**, 
   watch it, and every past year they trooped in, from **Wrapped** (`/plugins/wrapped`, also a
   button on their own service record).
 - **The menu links the new year** (`:year Wrapped`, a glowing item in the navbar, left of Events,
-  `navbar.start` slot) from the opening day until the end of January. On phones it sits beside
+  `navbar.start` slot) from the opening day until January 15. On phones it sits beside
   the menu button instead of inside the menu (`navbar.compact` slot). The menu link and the
   corner star play the story over the page the trooper is on (`/plugins/wrapped/{year}/story`
   loads it as JSON); opened in a new tab, they go to the Wrapped page.
@@ -45,7 +45,7 @@ everyone's troops that year.
 | Setting | Type | Default | Purpose |
 |---------|------|---------|---------|
 | **Opens on** (`opens_on`) | text, `MM-DD` | `12-01` | The day each year's Wrapped opens and troopers are notified. |
-| **Shown in the menu until** (`menu_until`) | text, `MM-DD` | `01-31` | The last day of the next year that the menu links the past year. |
+| **Shown in the menu until** (`menu_until`) | text, `MM-DD` | `01-15` | The last day of the next year that the menu links the past year. |
 | **Troops needed for a Wrapped** (`minimum_troops`) | number | 1 | Fewer troops in the year: no Wrapped, no notification. |
 | **Notify troopers when their Wrapped is ready** (`notify`) | boolean | on | Turn off to open Wrapped without notifying anyone. |
 | **Command Staff preview** (`preview`) | boolean | off | Command Staff can watch this year's Wrapped before it opens. |

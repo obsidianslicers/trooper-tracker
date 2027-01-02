@@ -11,7 +11,7 @@ use Carbon\CarbonInterface;
 
 /**
  * When a year's Wrapped can be watched: from its opening day (December 1st by default) on, for
- * ever. The menu points at it from that day until the end of January, and its numbers keep up
+ * ever. The menu points at it from that day until January 15, and its numbers keep up
  * with late troops until a week after the year ends, then stay as they are. With the preview setting
  * on, Command Staff ($viewer) can watch this year's before it opens.
  */
@@ -23,7 +23,7 @@ final class WrappedSeason
 
     private const DEFAULT_OPENS_ON = '12-01';
 
-    private const DEFAULT_MENU_UNTIL = '01-31';
+    private const DEFAULT_MENU_UNTIL = '01-15';
 
     public function __construct(private readonly PluginManager $plugins) {}
 
