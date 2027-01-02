@@ -93,6 +93,28 @@ class SyncForumThreadPrefixesTest extends TestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_the_command_says_so_when_the_forum_gives_no_prefixes(): void
+    {
+        Http::fake([
+            'https://xf.test/api/trooper-api/version' => Http::response(['thread_prefixes' => true]),
+            'https://xf.test/api/trooper-api/thread-prefixes' => Http::response(['message' => 'error'], 500),
+        ]);
+
+        $this->artisan('xenforo:sync-thread-prefixes')
+            ->expectsOutputToContain('The forum add-on gave no thread prefixes')
+            ->assertFailed();
+    }
+
+    public function test_the_command_succeeds_when_the_forum_gives_the_prefixes(): void
+    {
+        Queue::fake();
+        $this->fakeForum();
+
+        $this->artisan('xenforo:sync-thread-prefixes')
+            ->expectsOutputToContain('Forum thread prefixes synchronized.')
+            ->assertSuccessful();
+    }
+
     public function test_the_job_sets_the_prefix_on_upcoming_threads_only(): void
     {
         Cache::forever(ForumThreadPrefix::FORUM_PREFIXES_CACHE, self::PREFIXES);

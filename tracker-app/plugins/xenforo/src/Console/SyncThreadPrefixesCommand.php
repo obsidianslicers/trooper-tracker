@@ -15,7 +15,14 @@ class SyncThreadPrefixesCommand extends Command
 
     public function handle(): int
     {
-        SyncForumThreadPrefixes::call();
+        if (!SyncForumThreadPrefixes::call())
+        {
+            $this->warn('The forum add-on gave no thread prefixes (it needs 1.3.1 or newer, or see the log). '
+                .'Prefix IDs saved in the plugin settings are still used.');
+
+            return self::FAILURE;
+        }
+
         $this->info('Forum thread prefixes synchronized.');
 
         return self::SUCCESS;

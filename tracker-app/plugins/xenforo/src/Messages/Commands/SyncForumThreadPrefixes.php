@@ -17,7 +17,7 @@ use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
  * (first set up, or IDs saved in the plugin settings), upcoming event threads are relabelled
  * once instead of waiting for their next sign-up or edit.
  *
- * @method static void call()
+ * @method static bool call() whether the forum add-on gave its prefixes
  */
 final class SyncForumThreadPrefixes extends Message
 {
@@ -25,11 +25,11 @@ final class SyncForumThreadPrefixes extends Message
 
     public function __construct() {}
 
-    public function handle(XenforoService $xenforo): void
+    public function handle(XenforoService $xenforo): bool
     {
         if (!XenforoService::isConfigured())
         {
-            return;
+            return false;
         }
 
         $forum_ids = GetEventForums::call()->pluck('event_forum_id')->all();
@@ -42,12 +42,12 @@ final class SyncForumThreadPrefixes extends Message
 
         $ids = ForumThreadPrefix::ids();
 
-        if (array_filter($ids) === [] || Cache::get(self::APPLIED_CACHE) === $ids)
+        if (array_filter($ids) !== [] && Cache::get(self::APPLIED_CACHE) !== $ids)
         {
-            return;
+            Cache::forever(self::APPLIED_CACHE, $ids);
+            dispatch(new UpdateEventThreadPrefixesJob);
         }
 
-        Cache::forever(self::APPLIED_CACHE, $ids);
-        dispatch(new UpdateEventThreadPrefixesJob);
+        return $prefixes !== null;
     }
 }
