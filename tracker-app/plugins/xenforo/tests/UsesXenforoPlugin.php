@@ -32,11 +32,13 @@ trait UsesXenforoPlugin
         ?int $thread_id,
         ?int $post_id = null,
         bool $should_create_thread = true,
+        bool $has_live_box = false,
     ): Event {
         EventThread::store($event->id, [
             EventThread::THREAD_ID => $thread_id,
             EventThread::POST_ID => $post_id,
             EventThread::SHOULD_CREATE_THREAD => $should_create_thread,
+            EventThread::HAS_LIVE_BOX => $has_live_box,
         ]);
 
         return $event;

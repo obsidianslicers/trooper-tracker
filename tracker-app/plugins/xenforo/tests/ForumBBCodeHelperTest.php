@@ -46,6 +46,24 @@ class ForumBBCodeHelperTest extends TestCase
         );
     }
 
+    public function test_fallback_template_is_the_box_then_only_the_name_address_and_tracker_link(): void
+    {
+        $event = Event::factory()->forForumBbcodeTemplate()->create([
+            Event::NAME => 'Tampa Bay Comic Con',
+            Event::VENUE => 'Fairgrounds',
+            Event::VENUE_ADDRESS => '4800 US-301, Tampa, FL',
+            Event::COMMENTS => 'Bring water',
+        ]);
+
+        $result = ForumBBCodeHelper::fallbackTemplate($event);
+
+        $this->assertStringStartsWith("[TROOPTRACKER={$event->id}][/TROOPTRACKER]\n\n[b]Tampa Bay Comic Con[/b]", $result);
+        $this->assertStringContainsString('Fairgrounds, 4800 US-301, Tampa, FL', $result);
+        $this->assertStringContainsString('[url="'.route('events.display', $event).'"]View this troop on Troop Tracker[/url]', $result);
+        $this->assertStringNotContainsString('Bring water', $result);
+        $this->assertStringNotContainsString('Website', $result);
+    }
+
     public function test_thread_template_says_when_the_event_does_not_count(): void
     {
         $event_type = EventType::factory()->uncounted()->create([EventType::NAME => 'Armor Party']);

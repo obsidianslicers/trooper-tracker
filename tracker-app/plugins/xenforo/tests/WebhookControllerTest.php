@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
+use TroopTracker\Plugins\Xenforo\Jobs\SendForumMentionNotificationsJob;
 use TroopTracker\Plugins\Xenforo\Jobs\SendForumPostNotificationsJob;
 
 /**
@@ -142,5 +143,33 @@ class WebhookControllerTest extends TestCase
 
         $response->assertStatus(204);
         Queue::assertNotPushed(SendForumPostNotificationsJob::class);
+    }
+
+    public function test_invoke_sends_mentions_in_any_thread_to_the_mention_job(): void
+    {
+        Queue::fake();
+        $this->configureSecret();
+        $payload = $this->validPayload(555);
+        $payload['data']['message'] = 'Ask [USER=7]@Vader[/USER] and [USER=8]@Rex[/USER]';
+
+        $response = $this->postJson('/webhooks/xenforo', $payload, [
+            'xf-webhook-secret' => 'test-secret',
+        ]);
+
+        $response->assertStatus(204);
+        Queue::assertNotPushed(SendForumPostNotificationsJob::class);
+        Queue::assertPushed(SendForumMentionNotificationsJob::class, 1);
+    }
+
+    public function test_invoke_leaves_the_mention_job_out_of_posts_without_mentions(): void
+    {
+        Queue::fake();
+        $this->configureSecret();
+
+        $this->postJson('/webhooks/xenforo', $this->validPayload(555), [
+            'xf-webhook-secret' => 'test-secret',
+        ])->assertStatus(204);
+
+        Queue::assertNotPushed(SendForumMentionNotificationsJob::class);
     }
 }

@@ -11,6 +11,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 use TroopTracker\Plugins\Xenforo\Support\ForumThreadTitle;
 
 class UpdateEventThreadJob implements ShouldBeUnique, ShouldQueue
@@ -82,10 +83,28 @@ class UpdateEventThreadJob implements ShouldBeUnique, ShouldQueue
         ForumThreadMessageService $messages
     ): void {
         $event = $thread->event;
-        $message = $messages->buildThreadMessage($event);
-        $user_id = $xenforo->resolve_user_id_for_trooper($event->created_id);
+        $message = $messages->buildThreadMessage($event, $thread->has_live_box);
 
-        $xenforo->update_thread((int) $thread->thread_id, ForumThreadTitle::for($event));
-        $xenforo->update_post((int) $thread->post_id, $message, $user_id);
+        $xenforo->update_thread(
+            (int) $thread->thread_id,
+            ForumThreadTitle::for($event),
+            ForumThreadPrefix::for($event),
+        );
+
+        //  under the live box the post changes only with the name or address; an edit that
+        //  changes nothing would still add to the post's edit history
+        if ($thread->postIs($message))
+        {
+            return;
+        }
+
+        $user_id = $xenforo->resolve_user_id_for_trooper($event->created_id);
+        $result = $xenforo->update_post((int) $thread->post_id, $message, $user_id, silent: true);
+        $status = (int) ($result['status'] ?? 0);
+
+        if ($status >= 200 && $status < 300)
+        {
+            $thread->update([EventThread::POST_HASH => EventThread::hashPost($message)]);
+        }
     }
 }

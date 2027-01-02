@@ -12,6 +12,7 @@ use TroopTracker\Plugins\Xenforo\Models\EventTypeForum;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
 use TroopTracker\Plugins\Xenforo\Services\ForumThreadMessageService;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 use TroopTracker\Plugins\Xenforo\Support\ForumThreadTitle;
 
 /**
@@ -36,11 +37,15 @@ class CreateEventThread implements ShouldQueue
             return;
         }
 
+        $live_box = $this->xenforo->forum_shows_live_event_box();
+        $message = $this->messages->buildThreadMessage($event, $live_box);
+
         $result = $this->xenforo->create_thread(
             $forum_id,
             ForumThreadTitle::for($event),
-            $this->messages->buildThreadMessage($event),
+            $message,
             $this->xenforo->resolve_user_id_for_trooper($event->created_id),
+            ForumThreadPrefix::for($event),
         );
 
         $status = (int) ($result['status'] ?? 0);
@@ -57,7 +62,7 @@ class CreateEventThread implements ShouldQueue
             return;
         }
 
-        $this->storeThread($event->id, $result['body']['thread'] ?? []);
+        $this->storeThread($event->id, $result['body']['thread'] ?? [], $live_box, $message);
     }
 
     private function shouldCreate(int $event_id): bool
@@ -71,7 +76,7 @@ class CreateEventThread implements ShouldQueue
     /**
      * @param  array<string, mixed>  $thread
      */
-    private function storeThread(int $event_id, array $thread): void
+    private function storeThread(int $event_id, array $thread, bool $live_box, string $message): void
     {
         $values = array_filter([
             EventThread::THREAD_ID => $this->numberOrNull($thread['thread_id'] ?? null),
@@ -80,7 +85,10 @@ class CreateEventThread implements ShouldQueue
 
         if ($values !== [])
         {
-            EventThread::store($event_id, $values);
+            EventThread::store($event_id, $values + [
+                EventThread::HAS_LIVE_BOX => $live_box,
+                EventThread::POST_HASH => EventThread::hashPost($message),
+            ]);
         }
     }
 

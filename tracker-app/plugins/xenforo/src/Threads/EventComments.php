@@ -90,6 +90,14 @@ final class EventComments
             ->all();
     }
 
+    /**
+     * Replies post as the trooper's own forum account, so only a trooper with one may reply.
+     */
+    public function canReply(?int $trooper_id): bool
+    {
+        return $this->xenforo->resolve_user_id_for_trooper($trooper_id) !== null;
+    }
+
     public function smilies(): array
     {
         if (!XenforoService::isConfigured())

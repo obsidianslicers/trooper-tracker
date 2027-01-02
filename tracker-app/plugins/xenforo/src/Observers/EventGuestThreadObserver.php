@@ -8,6 +8,7 @@ use App\Models\EventGuest;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumEventBoxCache;
 
 /**
  * Refreshes the guest list in an event's forum thread when its guests change.
@@ -48,7 +49,12 @@ class EventGuestThreadObserver
 
         $event_id = $event_guest->event_shift?->event?->getKey();
 
-        if ($event_id !== null && EventThread::linked($event_id)?->hasFirstPost())
+        ForumEventBoxCache::clear($event_id);
+
+        //  a thread with the live event box shows guests in the box
+        $thread = $event_id === null ? null : EventThread::linked($event_id);
+
+        if ($thread?->hasFirstPost() && !$thread->has_live_box)
         {
             dispatch(new UpdateEventThreadJob($event_id));
         }

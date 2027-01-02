@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Throwable;
+use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
 use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeRenderer;
 use TroopTracker\Plugins\Xenforo\Support\XenforoUpgradeHelper;
 
@@ -482,6 +483,73 @@ class XenforoService
      *
      * @return array{status:int,body:mixed}
      */
+    /**
+     * The threads in a forum, newest activity first, leaving out sticky ones. Each is
+     * thread_id, title, post_date, last_post_date (Unix times) and view_url.
+     *
+     * @return array<int, array{thread_id:int, title:string, post_date:int, last_post_date:int, view_url:string}>|null
+     *                                                                                                                 null when the forum can't be read
+     */
+    public function get_forum_threads(int $node_id, int $max_pages = 10): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key) || $node_id <= 0)
+        {
+            return null;
+        }
+
+        $url = $this->base_url.'/api/forums/'.$node_id.'/threads';
+        $threads = [];
+
+        for ($page = 1; $page <= max(1, $max_pages); $page++)
+        {
+            try
+            {
+                $response = Http::withHeaders($this->buildApiHeaders())
+                    ->acceptJson()
+                    ->timeout(10)
+                    ->get($url, ['page' => $page]);
+            }
+            catch (Throwable $e)
+            {
+                Log::warning('Failed to fetch XenForo forum threads', [
+                    'node_id' => $node_id,
+                    'page' => $page,
+                    'message' => $e->getMessage(),
+                ]);
+
+                return $page === 1 ? null : $threads;
+            }
+
+            if (!$response->successful())
+            {
+                return $page === 1 ? null : $threads;
+            }
+
+            foreach ((array) $response->json('threads', []) as $thread)
+            {
+                if (!is_array($thread) || empty($thread['thread_id']) || !empty($thread['sticky']))
+                {
+                    continue;
+                }
+
+                $threads[] = [
+                    'thread_id' => (int) $thread['thread_id'],
+                    'title' => (string) ($thread['title'] ?? ''),
+                    'post_date' => (int) ($thread['post_date'] ?? 0),
+                    'last_post_date' => (int) ($thread['last_post_date'] ?? 0),
+                    'view_url' => (string) ($thread['view_url'] ?? $this->base_url.'/threads/'.$thread['thread_id'].'/'),
+                ];
+            }
+
+            if ($page >= (int) $response->json('pagination.last_page', 1))
+            {
+                break;
+            }
+        }
+
+        return $threads;
+    }
+
     public function move_thread(int $thread_id, int $target_node_id): array
     {
         if (empty($this->base_url) || empty($this->api_key) || $thread_id <= 0 || $target_node_id <= 0)
@@ -520,7 +588,8 @@ class XenforoService
      */
     public function update_thread(
         int $thread_id,
-        string $title
+        string $title,
+        ?int $prefix_id = null
     ): array {
         if (empty($this->base_url) || empty($this->api_key))
         {
@@ -544,6 +613,11 @@ class XenforoService
             'title' => $title,
             'api_bypass_permissions' => 1,
         ];
+
+        if ($prefix_id !== null)
+        {
+            $payload['prefix_id'] = $prefix_id;
+        }
 
         $headers = $this->buildApiHeaders();
 
@@ -641,7 +715,8 @@ class XenforoService
     public function update_post(
         int $post_id,
         string $message,
-        ?int $user_id = null
+        ?int $user_id = null,
+        bool $silent = false
     ): array {
         if (empty($this->base_url) || empty($this->api_key))
         {
@@ -671,6 +746,13 @@ class XenforoService
             'api_bypass_permissions' => 1,
         ];
 
+        //  no "last edited" line, edit history entry or alert for an edit the tracker makes
+        if ($silent)
+        {
+            $payload['silent'] = 1;
+            $payload['clear_edit'] = 1;
+        }
+
         $headers = $this->buildApiHeaders($user_id);
 
         $response = Http::withHeaders($headers)->asForm()->post($url, $payload);
@@ -679,6 +761,96 @@ class XenforoService
             'status' => $response->status(),
             'body' => $response->json(),
         ];
+    }
+
+    /**
+     * Forum members whose username starts with the given text, for @mentions in the reply box
+     * (XenForo's GET users/find-name). An empty list when the forum can't be reached.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function find_users(string $prefix): array
+    {
+        $prefix = trim($prefix);
+
+        if (empty($this->base_url) || empty($this->api_key) || mb_strlen($prefix) < 2)
+        {
+            return [];
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->timeout(3)
+                ->get($this->base_url.'/api/users/find-name', ['username' => $prefix]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to search XenForo members', ['message' => $e->getMessage()]);
+
+            return [];
+        }
+
+        if (!$response->successful())
+        {
+            return [];
+        }
+
+        $exact = $response->json('exact');
+        $users = array_merge(
+            is_array($exact) ? [$exact] : [],
+            (array) ($response->json('recommendations') ?? []),
+        );
+
+        return array_values(array_filter($users, fn (mixed $user): bool => is_array($user)
+            && !empty($user['username'])
+            && ($user['user_state'] ?? 'valid') === 'valid'
+            && !($user['is_banned'] ?? false)));
+    }
+
+    /**
+     * Puts a forum member on the Troop Tracker style built for this tracker theme (add-on 1.3.0),
+     * after they picked the theme on the tracker. False when the forum has no such style, is
+     * older, or can't be reached; that is logged, and the member keeps their forum style.
+     */
+    public function set_forum_style(int $user_id, string $theme): bool
+    {
+        if (empty($this->base_url) || empty($this->api_key) || $user_id <= 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->asForm()
+                ->timeout(3)
+                ->post($this->base_url.'/api/trooper-api/trooper-style', [
+                    'user_id' => $user_id,
+                    'theme' => $theme,
+                ]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to set the forum style for a tracker theme', [
+                'xenforo_user_id' => $user_id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        if (!$response->successful())
+        {
+            Log::warning('Failed to set the forum style for a tracker theme', [
+                'xenforo_user_id' => $user_id,
+                'status' => $response->status(),
+            ]);
+        }
+
+        return $response->successful();
     }
 
     /**
@@ -730,9 +902,167 @@ class XenforoService
     }
 
     /**
+     * The TroopTracker add-on's version on the forum, or null when the forum can't be reached or runs an
+     * add-on older than 1.3.0 (which has no version endpoint).
+     */
+    /**
+     * Whether the forum shows the live event box (the add-on's [TROOPTRACKER] BB code, with its
+     * live roster): add-on 1.3.0 or newer, the forum's Tracker read key set, and this tracker's
+     * Forum read key set. Asked of the forum at most once an hour. Event threads then leave
+     * the roster to the box, so a sign-up no longer rewrites the forum post.
+     */
+    public function forum_shows_live_event_box(): bool
+    {
+        if (blank(config('plugins.xenforo.forum_key')))
+        {
+            return false;
+        }
+
+        return Cache::remember('plugins.xenforo.forum_event_box', now()->addHour(), function (): bool
+        {
+            $status = $this->get_addon_status();
+            $version = $status['version'] ?? null;
+
+            return is_string($version)
+                && version_compare($version, AddonVersionCheck::MINIMUM, '>=')
+                && ($status['event_box'] ?? false) === true;
+        });
+    }
+
+    /**
+     * Tells the forum add-on to drop what it cached about one event, so its live box shows the
+     * change on the next page view. Authenticated with the forum API key like every other call.
+     * A failure is logged and otherwise harmless: the forum's cache expires within 5 minutes.
+     */
+    public function clear_event_box_cache(int $event_id): bool
+    {
+        if (empty($this->base_url) || empty($this->api_key) || $event_id <= 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->asForm()
+                ->timeout(3)
+                ->post($this->base_url.'/api/trooper-api/event-cache', ['event_id' => $event_id]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to clear the forum event box cache', [
+                'event' => $event_id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        if (!$response->successful())
+        {
+            Log::warning('Failed to clear the forum event box cache', [
+                'event' => $event_id,
+                'status' => $response->status(),
+            ]);
+        }
+
+        return $response->successful();
+    }
+
+    public function get_addon_version(): ?string
+    {
+        $version = $this->get_addon_status()['version'] ?? null;
+
+        return is_string($version) ? $version : null;
+    }
+
+    /**
+     * The add-on's GET api/trooper-api/version answer (1.3.0 or newer): its version, and from
+     * then on whether the forum has its Tracker read key set (event_box). Null when the forum
+     * runs an older add-on or can't be reached.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function get_addon_status(): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key))
+        {
+            return null;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->timeout(5)
+                ->get($this->base_url.'/api/trooper-api/version');
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to fetch the XenForo add-on version', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $status = $response->successful() ? $response->json() : null;
+
+        return is_array($status) ? $status : null;
+    }
+
+    /**
      * Resolve a XenForo user ID for a given trooper via OAuth mapping.
      * Returns null if no XenForo OAuth login is linked.
      */
+    /**
+     * The forum user's unviewed alerts, newest first, read as that user: how many there are and
+     * the first few. Null when the forum can't be reached.
+     *
+     * @return array{count: int, alerts: array<int, array{text: string, url: ?string}>}|null
+     */
+    public function get_unviewed_alerts(int $user_id, int $limit = 3): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key))
+        {
+            return null;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders($user_id))
+                ->acceptJson()
+                ->timeout(3)
+                ->get($this->base_url.'/api/alerts', ['unviewed' => 1]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to fetch XenForo alerts', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        if (!$response->successful())
+        {
+            return null;
+        }
+
+        $alerts = collect($response->json('alerts') ?? [])
+            ->filter(fn ($alert): bool => is_array($alert))
+            ->values();
+
+        return [
+            'count' => (int) ($response->json('pagination.total') ?? $alerts->count()),
+            'alerts' => $alerts->take($limit)
+                ->map(fn (array $alert): array => [
+                    'text' => trim(strip_tags((string) ($alert['alert_text'] ?? ''))),
+                    'url' => is_string($alert['alert_url'] ?? null) ? $alert['alert_url'] : null,
+                ])
+                ->filter(fn (array $alert): bool => $alert['text'] !== '')
+                ->values()
+                ->all(),
+        ];
+    }
+
     public function resolve_user_id_for_trooper(?int $trooper_id): ?int
     {
         if ($trooper_id === null)

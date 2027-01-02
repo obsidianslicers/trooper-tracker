@@ -57,13 +57,14 @@ class EventThreadsTest extends TestCase
         $messages->shouldReceive('buildThreadMessage')->once()->andReturn('[b]Thread[/b]');
 
         $xenforo = Mockery::mock(XenforoService::class);
+        $xenforo->shouldReceive('forum_shows_live_event_box')->andReturn(false);
         $xenforo->shouldReceive('resolve_user_id_for_trooper')
             ->once()
             ->with($creator->id)
             ->andReturn(9876);
         $xenforo->shouldReceive('create_thread')
             ->once()
-            ->with(42, '2026/03/14 Sat - Hospital Visit', '[b]Thread[/b]', 9876)
+            ->with(42, '2026/03/14 Sat - Hospital Visit', '[b]Thread[/b]', 9876, null)
             ->andReturn([
                 'status' => 201,
                 'body' => ['thread' => ['thread_id' => 321, 'first_post_id' => 654]],
@@ -74,6 +75,8 @@ class EventThreadsTest extends TestCase
         $thread = EventThread::forEvent($event->id);
         $this->assertSame(321, $thread->thread_id);
         $this->assertSame(654, $thread->post_id);
+        $this->assertFalse($thread->has_live_box);
+        $this->assertSame(EventThread::hashPost('[b]Thread[/b]'), $thread->post_hash);
     }
 
     public function test_posting_skips_events_that_opted_out_or_already_have_a_thread(): void
@@ -201,6 +204,7 @@ class EventThreadsTest extends TestCase
                 ->once()
                 ->with(321, 654, 50, 20)
                 ->andReturn([['username' => 'TK-421', 'message' => 'See you there']]);
+            $mock->shouldReceive('resolve_user_id_for_trooper')->andReturn(99);
         });
 
         $response = $this->actingAs($trooper)->get(route('events.display', $event));
@@ -217,6 +221,30 @@ class EventThreadsTest extends TestCase
                     && str_contains($discussion, 'action="'.route('events.forum-reply', $event).'"')
                     && str_contains($discussion, 'data-inertia-form')
                     && str_contains($share, 'https://forums.example.com/posts/654/');
+            }));
+    }
+
+    public function test_event_page_asks_a_trooper_without_a_forum_account_to_link_it_before_replying(): void
+    {
+        $trooper = Trooper::factory()->asActive()->withVerifiedEmail()->create();
+        $event = $this->linkThread(Event::factory()->create(), 321, 654);
+
+        $this->mock(XenforoService::class, function (MockInterface $mock) use ($trooper): void
+        {
+            $mock->shouldReceive('get_smilies')->andReturn([]);
+            $mock->shouldReceive('get_thread_posts')->andReturn([]);
+            $mock->shouldReceive('resolve_user_id_for_trooper')->with($trooper->id)->andReturn(null);
+        });
+
+        $response = $this->actingAs($trooper)->get(route('events.display', $event));
+
+        $response->assertInertia(fn ($page) => $page
+            ->where('event_slots', function ($slots) use ($event): bool
+            {
+                $discussion = (string) collect($slots)->get('events.display.discussion');
+
+                return str_contains($discussion, 'Link your forum account to reply.')
+                    && !str_contains($discussion, route('events.forum-reply', $event));
             }));
     }
 
@@ -242,6 +270,7 @@ class EventThreadsTest extends TestCase
                 ['post_id' => 2, 'user_id' => 77, 'tracker_id' => $by_profile->id, 'username' => 'Smuggler', 'message' => 'Profile poster'],
                 ['post_id' => 3, 'user_id' => 99, 'username' => 'Stranger', 'message' => 'Unknown poster'],
             ]);
+            $mock->shouldReceive('resolve_user_id_for_trooper')->andReturn(null);
         });
 
         $response = $this->actingAs($viewer)->get(route('events.display', $event));

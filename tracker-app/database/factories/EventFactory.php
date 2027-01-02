@@ -152,6 +152,20 @@ class EventFactory extends BaseEventFactory
         ]);
     }
 
+    public function asCancelled(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            Event::STATUS => EventStatus::CANCELLED,
+        ]);
+    }
+
+    public function withTroopersAllowed(?int $troopers_allowed): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            Event::TROOPERS_ALLOWED => $troopers_allowed,
+        ]);
+    }
+
     public function asClosed(): static
     {
         return $this->state(fn (array $attributes): array => [
@@ -170,6 +184,13 @@ class EventFactory extends BaseEventFactory
     {
         return $this->state(fn (array $attributes): array => [
             Event::EVENT_END => $date,
+        ]);
+    }
+
+    public function asDraft(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            Event::STATUS => EventStatus::DRAFT,
         ]);
     }
 }
