@@ -34,7 +34,7 @@ final class ForumThreadPrefix
 
     public static function enabled(): bool
     {
-        return (bool) config('plugins.xenforo.use_prefixes', true);
+        return (bool) config('plugins.xenforo.use_prefixes', false);
     }
 
     public static function configured(): bool

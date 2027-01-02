@@ -26,6 +26,7 @@ class ForumThreadPrefixTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        config(['plugins.xenforo.use_prefixes' => true]);
         config(['plugins.xenforo.prefixes' => ['open' => 11, 'full' => 12, 'cancelled' => 13, 'completed' => 14]]);
     }
 
@@ -81,5 +82,14 @@ class ForumThreadPrefixTest extends TestCase
             ['open' => 21, 'full' => 22, 'cancelled' => 23, 'completed' => 14],
             ForumThreadPrefix::ids(),
         );
+    }
+
+    public function test_prefixes_are_off_until_switched_on(): void
+    {
+        $defaults = require dirname(__DIR__).'/config/config.php';
+        config(['plugins.xenforo.use_prefixes' => $defaults['use_prefixes']]);
+
+        $this->assertFalse(ForumThreadPrefix::enabled());
+        $this->assertFalse(ForumThreadPrefix::configured());
     }
 }

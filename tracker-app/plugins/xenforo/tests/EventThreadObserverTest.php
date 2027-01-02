@@ -25,6 +25,7 @@ class EventThreadObserverTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        config(['plugins.xenforo.use_prefixes' => true]);
     }
 
     public function test_updated_queues_forum_thread_sync_when_thread_visible_fields_change(): void

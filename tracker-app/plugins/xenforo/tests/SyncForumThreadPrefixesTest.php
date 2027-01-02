@@ -33,6 +33,7 @@ class SyncForumThreadPrefixesTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        config(['plugins.xenforo.use_prefixes' => true]);
         config([
             'plugins.xenforo.base_url' => 'https://xf.test',
             'plugins.xenforo.api_key' => 'key-1',

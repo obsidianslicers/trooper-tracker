@@ -48,7 +48,7 @@ removed afterwards.
 | **OAuth redirect URL** (`redirect`) | url | `XENFORO_REDIRECT_URI` |
 | **Webhook secret** (`webhook_secret`) | secret | `XENFORO_WEBHOOK_SECRET` |
 | **Forum read key** (`forum_key`), shared with the add-on's **Tracker API key** | secret | `XENFORO_FORUM_KEY` |
-| **Use thread prefixes** (`use_prefixes`) | on / off, on by default | `XENFORO_USE_PREFIXES` |
+| **Use thread prefixes** (`use_prefixes`) | on / off, off by default | `XENFORO_USE_PREFIXES` |
 | **Thread prefixes: Open, Full, Cancelled, Completed** (`prefix_open`, `prefix_full`, `prefix_cancelled`, `prefix_completed`) | text (a thread prefix ID) | `XENFORO_PREFIX_OPEN`, `_FULL`, `_CANCELLED`, `_COMPLETED` |
 | **Require a linked forum account** (`require_xenforo`) | boolean | `TRACKER_REQUIRE_XENFORO` |
 
@@ -109,9 +109,10 @@ must be allowed in the event forums, XenForo: Forums > Thread prefixes). Wheneve
 use change, upcoming event threads are relabelled once (title and prefix only; posts aren't
 touched). With an older add-on and no settings, thread prefixes are left as they are.
 
-**Use thread prefixes** (`use_prefixes`, on unless turned off; `XENFORO_USE_PREFIXES`) switches
-all of this off: the tracker stops setting prefixes and stops asking the add-on for them.
-Prefixes already on threads stay until someone edits the thread.
+All of this needs **Use thread prefixes** (`use_prefixes`; `XENFORO_USE_PREFIXES`), which is off
+until switched on, so a forum gets no prefixes it didn't ask for. Turned off again, the tracker
+stops setting prefixes and stops asking the add-on for them; prefixes already on threads stay
+until someone edits the thread.
 
 **Notifications**
 
