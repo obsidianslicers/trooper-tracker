@@ -278,24 +278,21 @@ class SyncForumThreadPrefixesTest extends TestCase
         $this->assertSame(self::PREFIXES, ForumThreadPrefix::ids());
     }
 
-    public function test_a_prefix_the_forum_did_not_take_fails_the_relabel(): void
+    public function test_a_prefix_the_forum_did_not_take_is_logged_without_failing_the_relabel(): void
     {
         Log::spy();
         $this->fakeForum(thread_body: ['success' => true, 'thread' => ['thread_id' => 101, 'prefix_id' => 0]]);
         $this->upcomingThread(101);
 
-        $this->expectException(RuntimeException::class);
+        SyncForumThreadPrefixes::call();
 
-        try
-        {
-            SyncForumThreadPrefixes::call();
-        }
-        finally
-        {
-            Log::shouldHaveReceived('warning')->withArgs(
-                fn (string $message, array $context): bool => $context === ['thread_id' => 101, 'prefix_id' => 0]
-            );
-        }
+        Log::shouldHaveReceived('warning')->withArgs(
+            fn (string $message, array $context): bool => $context === ['thread_id' => 101, 'prefix_id' => 0]
+        );
+        $this->assertSame(
+            ForumThreadPrefix::ids(),
+            Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)),
+        );
     }
 
     public function test_another_forum_does_not_reuse_the_first_forums_prefixes(): void

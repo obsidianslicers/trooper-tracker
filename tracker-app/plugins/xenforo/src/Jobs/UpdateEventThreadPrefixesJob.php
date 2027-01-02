@@ -75,23 +75,22 @@ class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * The forum answers OK but drops a prefix its forum doesn't allow, so check what it kept.
+     * The forum answers OK but drops a prefix its forum doesn't allow (a thread moved out of the
+     * event forums). Retrying can't fix that, so it's logged and the other threads carry on.
      */
-    private function tookPrefix(mixed $body, int $thread_id, int $prefix_id): bool
+    private function warnIfDropped(mixed $body, int $thread_id, int $prefix_id): void
     {
         $kept = is_array($body) ? ($body['thread']['prefix_id'] ?? null) : null;
 
         if ($kept === null || (int) $kept === $prefix_id)
         {
-            return true;
+            return;
         }
 
         Log::warning('The forum did not keep an event thread\'s prefix', [
             'thread_id' => $thread_id,
             'prefix_id' => (int) $kept,
         ]);
-
-        return false;
     }
 
     /**
@@ -132,7 +131,9 @@ class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
 
         if ($status >= 200 && $status < 300)
         {
-            return $this->tookPrefix($result['body'] ?? null, (int) $thread->thread_id, $prefix_id);
+            $this->warnIfDropped($result['body'] ?? null, (int) $thread->thread_id, $prefix_id);
+
+            return true;
         }
 
         if ($status !== 0)
