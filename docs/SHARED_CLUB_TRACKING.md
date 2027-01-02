@@ -63,7 +63,7 @@ A shared system also helps ensure that the event host has a clearer picture of w
 
 Members benefit from a simpler experience. They can find events, RSVP, track their participation, and view their history in one place.
 
-This is especially important for members who are active in more than one club. Many Star Wars costumers are not members of only one organization. A person may be a member of the 501st Legion, Rebel Legion, Mandalorian Mercs, Droid Builders, Saber Guild, Galactic Academy, or other related clubs.
+This is especially important for members who are active in more than one club. Many Star Wars customers are not members of only one organization. A person may be a member of the 501st Legion, Rebel Legion, Mandalorian Mercs, Droid Builders, Saber Guild, Galactic Academy, or other related clubs.
 
 When these members participate in shared events, they should not have to duplicate their sign-ups or worry about whether their participation was properly recorded.
 

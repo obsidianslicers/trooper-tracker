@@ -6,7 +6,7 @@ The forest floor is soft and wet under my shoulders. It smells of rot and crushe
 
 Heh. My helmet split when they dropped that rock on me. How did I not see them? Half the visor is gone, and the half that's left keeps trying to do its job, letting me know it's out of power and the comms are dead. I don't need the hardware to tell me how I feel right now. Through the broken half I can see the sky with my own eye. I've been inside a helmet so long I forgot what the sky looked like.
 
-The trees, they go up forever. Their trunks are wider than a walker's legs, and their bark is scarred from my blaster bolts. Something is still moving up there. I know it. I can hear the branches creak under the patter of their feet, as they scurry away. They've left me alone, for dead. They must be off to finish the rest of their work.
+The trees, they go up forever. Their trunks are wider than a walker's legs, and their bark is scarred from my blaster bolts. Something is still moving up there. I know it. I can hear the branches creak under the pattern of their feet, as they scurry away. They've left me alone, for dead. They must be off to finish the rest of their work.
 
 Nobody is coming for me. I called until the comm went to static. Whoever was on the other end had stopped listening long before that.
 

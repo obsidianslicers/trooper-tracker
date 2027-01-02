@@ -34,7 +34,7 @@ And the deserter was right.
 
 They won't remember me.
 
-The sergeant on Hoth never knew where I went. Oduya's got a new class by now, forty-one of them in a line in front of the beacon. Rannik and the others are on some other world, or under it. Hask, if he's alive, has a holo table with one red point on it that just went out. Somewhere a clerk will take five digits off a list, and recycle them to somebody else. Somebody younger. Somebody hungry.
+The sergeant on Hoth never knew where I went. Oduya's got a new class by now, forty-one of them in a line in front of the beacon. Rannik and the others are on some other world, or under it. Hash, if he's alive, has a holo table with one red point on it that just went out. Somewhere a clerk will take five digits off a list, and recycle them to somebody else. Somebody younger. Somebody hungry.
 
 Thirteen will be forgotten. Deadeye will be forgotten.
 
