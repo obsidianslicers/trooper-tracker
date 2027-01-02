@@ -381,7 +381,7 @@ class XenforoServiceProvider extends PluginServiceProvider
                 if ($forum->wasChanged($forum::EVENT_FORUM_ID)
                     || ($forum->wasRecentlyCreated && $forum->event_forum_id !== null))
                 {
-                    dispatch(new SyncForumThreadPrefixesJob);
+                    dispatch(new SyncForumThreadPrefixesJob(relabel: true));
                 }
             });
         }

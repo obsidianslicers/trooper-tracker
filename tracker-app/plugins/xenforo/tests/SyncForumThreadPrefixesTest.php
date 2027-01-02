@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
+use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Messages\Commands\SyncForumThreadPrefixes;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
@@ -144,6 +145,19 @@ class SyncForumThreadPrefixesTest extends TestCase
         SyncForumThreadPrefixes::call();
 
         Queue::assertPushed(UpdateEventThreadPrefixesJob::class, 2);
+    }
+
+    public function test_a_new_event_forum_relabels_threads_even_when_the_prefixes_are_the_same(): void
+    {
+        $this->fakeForum();
+        SyncForumThreadPrefixes::call();
+        Queue::fake();
+
+        (new SyncForumThreadPrefixesJob)->handle();
+        Queue::assertNothingPushed();
+
+        (new SyncForumThreadPrefixesJob(relabel: true))->handle();
+        Queue::assertPushed(UpdateEventThreadPrefixesJob::class, 1);
     }
 
     public function test_the_job_sets_the_prefix_on_upcoming_threads_only(): void

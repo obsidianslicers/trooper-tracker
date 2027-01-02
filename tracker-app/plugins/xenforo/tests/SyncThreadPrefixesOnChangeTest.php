@@ -43,7 +43,7 @@ class SyncThreadPrefixesOnChangeTest extends TestCase
 
         OrganizationForum::store($organization->id, [OrganizationForum::EVENT_FORUM_ID => 42]);
 
-        Queue::assertPushed(SyncForumThreadPrefixesJob::class);
+        Queue::assertPushed(SyncForumThreadPrefixesJob::class, fn ($job): bool => $job->relabel);
     }
 
     public function test_there_is_no_hourly_prefix_check(): void
