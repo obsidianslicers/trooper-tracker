@@ -27,7 +27,15 @@ final class SyncForumThreadPrefixes extends Message
 
     public function handle(XenforoService $xenforo): bool
     {
-        if (!XenforoService::isConfigured() || !ForumThreadPrefix::enabled())
+        if (!ForumThreadPrefix::enabled())
+        {
+            // Threads change while prefixes are off, so switching back on relabels them once
+            Cache::forget(self::APPLIED_CACHE);
+
+            return false;
+        }
+
+        if (!XenforoService::isConfigured())
         {
             return false;
         }

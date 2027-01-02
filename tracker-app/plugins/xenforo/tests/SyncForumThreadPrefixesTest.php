@@ -131,6 +131,21 @@ class SyncForumThreadPrefixesTest extends TestCase
         $this->assertNull(ForumThreadPrefix::for(Event::factory()->create()));
     }
 
+    public function test_switching_prefixes_back_on_relabels_threads_once(): void
+    {
+        Queue::fake();
+        $this->fakeForum();
+        config(['plugins.xenforo.prefixes.open' => 5]);
+
+        SyncForumThreadPrefixes::call();
+        config(['plugins.xenforo.use_prefixes' => false]);
+        SyncForumThreadPrefixes::call();
+        config(['plugins.xenforo.use_prefixes' => true]);
+        SyncForumThreadPrefixes::call();
+
+        Queue::assertPushed(UpdateEventThreadPrefixesJob::class, 2);
+    }
+
     public function test_the_job_sets_the_prefix_on_upcoming_threads_only(): void
     {
         Cache::forever(ForumThreadPrefix::FORUM_PREFIXES_CACHE, self::PREFIXES);
