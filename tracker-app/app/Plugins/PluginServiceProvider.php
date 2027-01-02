@@ -13,7 +13,7 @@ use Hyperdrive\Events\MessageHandling;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -328,7 +328,8 @@ abstract class PluginServiceProvider extends ServiceProvider
         Route::middleware('web')
             ->post('/webhooks/'.ltrim($path, '/'), $action)
             ->withoutMiddleware([
-                ValidateCsrfToken::class,
+                // The web group's CSRF check since Laravel 13 (ValidateCsrfToken extends it)
+                PreventRequestForgery::class,
                 CheckVisitorAccessMiddleware::class,
             ])
             ->name("webhooks.{$name}");
