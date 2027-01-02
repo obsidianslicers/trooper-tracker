@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
+use TroopTracker\Plugins\Xenforo\Enums\ThreadPrefixSyncOutcome;
 use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Messages\Commands\SyncForumThreadPrefixes;
@@ -317,6 +318,27 @@ class SyncForumThreadPrefixesTest extends TestCase
         }
 
         $this->assertNull(Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)));
+    }
+
+    public function test_an_add_on_without_the_version_endpoint_is_too_old_not_unreachable(): void
+    {
+        Http::fake(['https://xf.test/api/trooper-api/version' => Http::response(['message' => 'not found'], 404)]);
+
+        $this->assertSame(ThreadPrefixSyncOutcome::ADDON_TOO_OLD, SyncForumThreadPrefixes::call());
+    }
+
+    public function test_saving_an_event_forum_while_the_forum_is_down_does_not_break_the_save(): void
+    {
+        Log::spy();
+        Http::fake(['https://xf.test/*' => Http::response(null, 503)]);
+        $organization = $this->createForumOrganization();
+
+        OrganizationForum::store($organization->id, [OrganizationForum::EVENT_FORUM_ID => 43]);
+
+        $this->assertSame(43, (int) OrganizationForum::query()
+            ->where(OrganizationForum::ORGANIZATION_ID, $organization->id)
+            ->value(OrganizationForum::EVENT_FORUM_ID));
+        Log::shouldHaveReceived('error');
     }
 
     public function test_a_forced_relabel_whose_sync_fails_still_relabels_next_time(): void

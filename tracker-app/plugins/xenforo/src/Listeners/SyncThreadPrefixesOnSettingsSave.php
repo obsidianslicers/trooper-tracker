@@ -33,13 +33,15 @@ class SyncThreadPrefixesOnSettingsSave
 
             if ($value !== null && $value !== '' && !str_starts_with($setting, 'prefix_'))
             {
-                config([$config_key => $value]);
+                config([$config_key => $setting === 'base_url' ? rtrim((string) $value, '/') : $value]);
             }
         }
 
+        // An emptied prefix ID falls back to XENFORO_PREFIX_*, as at boot
         foreach (ForumThreadPrefix::KEYS as $key)
         {
-            $prefix_id = (int) ($event->result->settings["prefix_{$key}"] ?? 0);
+            $saved = (int) ($event->result->settings["prefix_{$key}"] ?? 0);
+            $prefix_id = $saved > 0 ? $saved : (int) env('XENFORO_PREFIX_'.strtoupper($key), 0);
             config(["plugins.xenforo.prefixes.{$key}" => $prefix_id]);
         }
 

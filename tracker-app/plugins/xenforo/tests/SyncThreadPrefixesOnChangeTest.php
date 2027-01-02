@@ -48,6 +48,26 @@ class SyncThreadPrefixesOnChangeTest extends TestCase
         Queue::assertPushed(SyncForumThreadPrefixesJob::class, fn ($job): bool => $job->relabel);
     }
 
+    public function test_an_emptied_prefix_id_falls_back_to_the_env_and_the_url_is_trimmed(): void
+    {
+        putenv('XENFORO_PREFIX_FULL=33');
+
+        try
+        {
+            UpdatePluginSettings::call(slug: 'xenforo', settings: [
+                'base_url' => 'https://xf.test/',
+                'prefix_full' => '',
+            ]);
+        }
+        finally
+        {
+            putenv('XENFORO_PREFIX_FULL');
+        }
+
+        $this->assertSame(33, config('plugins.xenforo.prefixes.full'));
+        $this->assertSame('https://xf.test', config('plugins.xenforo.base_url'));
+    }
+
     public function test_there_is_no_hourly_prefix_check(): void
     {
         $this->artisan('schedule:list')

@@ -1035,8 +1035,9 @@ class XenforoService
 
     /**
      * The add-on's GET api/trooper-api/version answer (1.3.0 or newer): its version, and from
-     * then on whether the forum has its Tracker read key set (event_box). Null when the forum
-     * runs an older add-on or can't be reached.
+     * then on whether the forum has its Tracker read key set (event_box). ['not_found' => true]
+     * when the forum answers but has no such endpoint (add-on 1.2.1 or older); null when it
+     * can't be reached or answers with an error.
      *
      * @return array<string, mixed>|null
      */
@@ -1059,6 +1060,11 @@ class XenforoService
             Log::warning('Failed to fetch the XenForo add-on version', ['message' => $e->getMessage()]);
 
             return null;
+        }
+
+        if ($response->status() === 404)
+        {
+            return ['not_found' => true];
         }
 
         $status = $response->successful() ? $response->json() : null;

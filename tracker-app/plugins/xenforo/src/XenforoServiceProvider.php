@@ -14,6 +14,7 @@ use App\Models\EventType;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Plugins\PluginForms;
+use App\Plugins\PluginGuard;
 use App\Plugins\PluginServiceProvider;
 use App\Services\SystemCheckResult;
 use Hyperdrive\Events\MessageHandled;
@@ -381,7 +382,12 @@ class XenforoServiceProvider extends PluginServiceProvider
                 if ($forum->wasChanged($forum::EVENT_FORUM_ID)
                     || ($forum->wasRecentlyCreated && $forum->event_forum_id !== null))
                 {
-                    dispatch(new SyncForumThreadPrefixesJob(relabel: true));
+                    // Not returned, so the job is dispatched inside the guard (a sync queue runs
+                    // it there and then)
+                    PluginGuard::attempt('queue the thread prefix check in plugin [xenforo]', function (): void
+                    {
+                        dispatch(new SyncForumThreadPrefixesJob(relabel: true));
+                    });
                 }
             });
         }
