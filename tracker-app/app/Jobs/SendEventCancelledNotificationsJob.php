@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\DB;
  *
  * This job notifies all troopers with a "going" status for event shifts belonging
  * to a cancelled event. Only troopers with valid email addresses receive notifications.
- * The job runs once per event, tracked by the cancel_notifications_sent_at timestamp.
+ * The job runs once per event, tracked by the cancel_notifications_sent_at timestamp, and does
+ * nothing if the event was set back to another status before it ran.
  */
 class SendEventCancelledNotificationsJob implements ShouldQueue
 {
@@ -43,7 +44,8 @@ class SendEventCancelledNotificationsJob implements ShouldQueue
      */
     public function handle(): void
     {
-        if ($this->event->cancel_notifications_sent_at !== null)
+        if ($this->event->cancel_notifications_sent_at !== null
+            || $this->event->status !== EventStatus::CANCELLED)
         {
             return;
         }

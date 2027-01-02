@@ -132,6 +132,21 @@ class UpdateEventTest extends TestCase
         $this->assertTrue($open->fresh()->is_locked);
     }
 
+    public function test_handle_undoes_the_cancellation_when_a_cancelled_event_reopens(): void
+    {
+        $event = Event::factory()->asCancelled()->create();
+        $cancelled = $this->shift($event, EventStatus::CANCELLED);
+        $this->runAfterResponseWork();
+
+        $subject = new UpdateEvent($event, $this->form($event, EventStatus::OPEN), $this->admin);
+        $subject->handle();
+        $this->app->terminate();
+
+        $this->assertSame(EventStatus::OPEN, $cancelled->fresh()->status);
+        Queue::assertNotPushed(SendEventCreatedNotificationsJob::class);
+        Queue::assertNotPushed(SendEventCancelledNotificationsJob::class);
+    }
+
     /**
      * Fakes only the jobs, so the after-response closure that saves the shifts really runs.
      */

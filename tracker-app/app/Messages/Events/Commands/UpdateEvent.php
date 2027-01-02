@@ -16,7 +16,8 @@ use Hyperdrive\Message;
  * Saves the event edit form: details, organizations, then the roster and notifications that follow.
  *
  * Opening a draft opens its shifts and tells troopers about the event; unlocking a locked event
- * unlocks the shifts that took its lock; cancelling tells the roster.
+ * unlocks the shifts that took its lock; cancelling tells the roster; reopening a cancelled
+ * event undoes the cancellation (ReopenCancelledEvent).
  *
  * @method static void call(Event $event, array $data, Trooper $updated_by_trooper)
  */
@@ -56,6 +57,10 @@ final class UpdateEvent extends Message
         {
             $this->setShiftsAfterResponse($updated_status, only_from: EventStatus::SIGN_UP_LOCKED);
         }
+        elseif ($current_status === EventStatus::CANCELLED && $this->opensSignUps($updated_status))
+        {
+            $this->reopenAfterResponse($updated_status);
+        }
         elseif ($current_status !== EventStatus::DRAFT && $updated_status === EventStatus::CANCELLED)
         {
             dispatch(new SendEventCancelledNotificationsJob($this->event));
@@ -75,6 +80,13 @@ final class UpdateEvent extends Message
     {
         return $from === EventStatus::SIGN_UP_LOCKED
             && in_array($to, [EventStatus::OPEN, EventStatus::MANUAL_SELECTION], true);
+    }
+
+    private function reopenAfterResponse(EventStatus $status): void
+    {
+        $event = $this->event;
+
+        dispatch(fn () => ReopenCancelledEvent::call(event: $event, status: $status))->afterResponse();
     }
 
     /**
