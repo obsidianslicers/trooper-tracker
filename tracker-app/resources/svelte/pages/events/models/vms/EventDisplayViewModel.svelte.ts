@@ -129,6 +129,16 @@ export class EventDisplayViewModel {
     };
 
     /**
+     * The page was opened at the roster (the forum's Sign up links there): the shifts that can be
+     * signed up for open, so their Sign Up buttons are in view where the page lands.
+     */
+    openAtRoster(hash: string, shift_ids: number[]): void {
+        if (hash === "#mission-roster") {
+            shift_ids.forEach((id) => this.open_shifts.add(id));
+        }
+    }
+
+    /**
      * "Sign up" at the top, or in the phone bar: opens the shifts that can be signed up for. With
      * one, it goes straight to that shift's Sign up, ready to go ({@link requestSignUp}); with
      * several, or when the shift has no Sign up yet (the mission brief comes first), to the roster.
