@@ -25,7 +25,7 @@ class SendEventCancelledNotificationsJobTest extends TestCase
 
     public function test_handle_sends_commands_and_sets_cancelled_notification_timestamp(): void
     {
-        $event = Event::factory()->create();
+        $event = Event::factory()->asCancelled()->create();
         $shift_one = EventShift::factory()->forEvent($event)->create();
         $shift_two = EventShift::factory()->forEvent($event)->asClosed()->create();
 
@@ -81,7 +81,7 @@ class SendEventCancelledNotificationsJobTest extends TestCase
 
     public function test_handle_rolls_back_marker_and_statuses_when_dispatch_fails(): void
     {
-        $event = Event::factory()->create();
+        $event = Event::factory()->asCancelled()->create();
         $shift = EventShift::factory()->forEvent($event)->create();
         $event_trooper = EventTrooper::factory()
             ->forEventShift($shift)
@@ -121,7 +121,7 @@ class SendEventCancelledNotificationsJobTest extends TestCase
 
     public function test_handle_returns_early_when_notifications_were_already_sent(): void
     {
-        $event = Event::factory()->withCancelNotificationsSent()->create();
+        $event = Event::factory()->asCancelled()->withCancelNotificationsSent()->create();
         $shift = EventShift::factory()->forEvent($event)->create();
         $event_trooper = EventTrooper::factory()
             ->forEventShift($shift)
@@ -138,6 +138,27 @@ class SendEventCancelledNotificationsJobTest extends TestCase
         $messages->assertNotCalled(SendEventCancelledNotification::class);
 
         $this->assertNotNull($event->fresh()->cancel_notifications_sent_at);
+        $this->assertSame(EventStatus::OPEN, $shift->fresh()->status);
+        $this->assertSame(EventTrooperStatus::GOING, $event_trooper->fresh()->status);
+    }
+
+    public function test_handle_does_nothing_when_the_event_was_reopened_before_it_ran(): void
+    {
+        $event = Event::factory()->create([Event::STATUS => EventStatus::OPEN]);
+        $shift = EventShift::factory()->forEvent($event)->create();
+        $event_trooper = EventTrooper::factory()
+            ->forEventShift($shift)
+            ->forTrooper(Trooper::factory()->create())
+            ->asGoing()
+            ->create();
+
+        $messages = $this->fakeMessages([]);
+
+        $subject = new SendEventCancelledNotificationsJob($event);
+        $subject->handle();
+
+        $messages->assertNotCalled(SendEventCancelledNotification::class);
+        $this->assertNull($event->fresh()->cancel_notifications_sent_at);
         $this->assertSame(EventStatus::OPEN, $shift->fresh()->status);
         $this->assertSame(EventTrooperStatus::GOING, $event_trooper->fresh()->status);
     }
