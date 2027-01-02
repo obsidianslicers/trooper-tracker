@@ -178,8 +178,8 @@ describe('UpdateSettingsViewModel', () => {
     const vm = new UpdateSettingsViewModel({
         plugin: { slug: 'discord', name: 'Discord' },
         settings: [
-            { key: 'webhook_url', type: 'secret', label: 'Webhook URL', help: null, group: null, value: '', is_saved: true },
-            { key: 'is_loud', type: 'boolean', label: 'Loud', help: null, group: null, value: '0', is_saved: false },
+            { key: 'webhook_url', type: 'secret', label: 'Webhook URL', help: null, group: null, value: '', is_saved: true, is_from_environment: false },
+            { key: 'is_loud', type: 'boolean', label: 'Loud', help: null, group: null, value: '0', is_saved: false, is_from_environment: false },
         ],
     });
 
@@ -189,7 +189,7 @@ describe('UpdateSettingsViewModel', () => {
 
     it('puts each group in its own section, its settings together', () => {
         const field = (key: string, group: string | null) =>
-            ({ key, type: 'boolean', label: key, help: null, group, value: '0', is_saved: false }) as const;
+            ({ key, type: 'boolean', label: key, help: null, group, value: '0', is_saved: false, is_from_environment: false }) as const;
         const grouped = new UpdateSettingsViewModel({
             plugin: { slug: 'galactic-holidays', name: 'Galactic Holidays' },
             settings: [

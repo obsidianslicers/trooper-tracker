@@ -9,6 +9,7 @@ use App\Models\FaqSection;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Models\TrooperAssignment;
+use App\Plugins\PluginManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
@@ -201,7 +202,9 @@ class AskAssistantTest extends TestCase
 
     public function test_is_off_without_an_api_key_or_with_a_zero_cap(): void
     {
+        // As if ANTHROPIC_API_KEY were unset when the plugin loaded its config
         config(['plugins.assistant.api_key' => null]);
+        app(PluginManager::class)->rememberConfig('assistant', config('plugins.assistant'));
         $this->assertSame(AskOutcome::TURNED_OFF, AskAssistant::call(actor: $this->trooper, question: 'Hi?')->outcome);
 
         $this->enableAssistant(['monthly_cap' => 0]);

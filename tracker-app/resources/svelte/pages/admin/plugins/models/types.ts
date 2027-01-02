@@ -57,6 +57,7 @@ export type PluginSettingField = {
     group: string | null;
     value: string;
     is_saved: boolean;
+    is_from_environment: boolean;
 };
 
 export type PluginSettingSection = {

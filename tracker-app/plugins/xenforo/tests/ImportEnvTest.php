@@ -45,7 +45,7 @@ class ImportEnvTest extends TestCase
     {
         $plugins = $this->enableXenforo();
         $plugins->updateSettings('xenforo', ['base_url' => 'https://saved.example.com']);
-        config(['plugins.xenforo.base_url' => 'https://env.example.com']);
+        $this->loadEnv(['base_url' => 'https://env.example.com']);
 
         $this->artisan('xenforo:import-env', ['--force' => true])
             ->expectsOutputToContain('base_url')
@@ -57,7 +57,7 @@ class ImportEnvTest extends TestCase
     public function test_command_says_when_there_is_nothing_to_copy(): void
     {
         $this->enableXenforo();
-        config(['plugins.xenforo.base_url' => null, 'plugins.xenforo.api_key' => null]);
+        $this->loadEnv(['base_url' => null, 'api_key' => null]);
 
         $this->artisan('xenforo:import-env')
             ->expectsOutputToContain('Nothing to copy')
@@ -69,7 +69,7 @@ class ImportEnvTest extends TestCase
         $plugins = $this->app->make(PluginManager::class);
         $this->enableXenforo();
         $plugins->updateSettings('xenforo', ['name' => 'Saved Forum']);
-        config(['plugins.xenforo.api_user' => '5']);
+        $this->loadEnv(['api_user' => '5']);
 
         ImportXenforoEnv::call();
 
@@ -77,14 +77,42 @@ class ImportEnvTest extends TestCase
         $this->assertSame('5', $plugins->setting('xenforo', 'api_user'));
     }
 
+    public function test_import_keeps_a_saved_false(): void
+    {
+        $plugins = $this->enableXenforo();
+        $plugins->updateSettings('xenforo', ['require_xenforo' => false]);
+        $this->fakeEnv();
+
+        $subject = ImportXenforoEnv::call();
+
+        $this->assertNotContains('require_xenforo', $subject);
+        $this->assertFalse($plugins->setting('xenforo', 'require_xenforo'));
+    }
+
     private function fakeEnv(): void
     {
-        config([
-            'plugins.xenforo.base_url' => 'https://env.example.com',
-            'plugins.xenforo.api_key' => 'env-key',
-            'plugins.xenforo.client_secret' => 'env-secret',
-            'plugins.xenforo.webhook_secret' => '',
-            'plugins.xenforo.require_xenforo' => true,
+        $this->loadEnv([
+            'base_url' => 'https://env.example.com',
+            'api_key' => 'env-key',
+            'client_secret' => 'env-secret',
+            'webhook_secret' => '',
+            'require_xenforo' => true,
         ]);
+    }
+
+    /**
+     * Change the plugin's config as if config/config.php had read these from .env.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    private function loadEnv(array $values): void
+    {
+        foreach ($values as $key => $value)
+        {
+            config(["plugins.xenforo.{$key}" => $value]);
+        }
+
+        $this->app->make(PluginManager::class)
+            ->rememberConfig('xenforo', config('plugins.xenforo'));
     }
 }

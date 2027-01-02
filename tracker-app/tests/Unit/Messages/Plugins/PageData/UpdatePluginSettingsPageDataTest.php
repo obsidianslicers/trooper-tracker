@@ -41,6 +41,44 @@ class UpdatePluginSettingsPageDataTest extends TestCase
         $this->assertSame('Hello', $fields['greeting']['value']);
         $this->assertFalse($fields['api_key']['is_saved']);
         $this->assertSame('0', $fields['is_loud']['value']);
+        $this->assertSame('3', $fields['volume']['value']);
+        $this->assertFalse($fields['greeting']['is_from_environment']);
+    }
+
+    public function test_handle_shows_environment_values_but_never_an_environment_secret(): void
+    {
+        $plugins = $this->useFixturePlugins();
+        config(['plugins.hello' => [
+            'greeting' => 'Hi from env',
+            'api_key' => 'env-secret',
+            'is_loud' => true,
+            'levels' => ['volume' => '7'],
+        ]]);
+
+        $result = $this->payload($plugins);
+        $fields = collect($result['settings'])->keyBy('key');
+
+        $this->assertSame('Hi from env', $fields['greeting']['value']);
+        $this->assertSame('1', $fields['is_loud']['value']);
+        $this->assertSame('7', $fields['volume']['value']);
+        $this->assertSame('', $fields['api_key']['value']);
+        $this->assertFalse($fields['api_key']['is_saved']);
+        $this->assertTrue($fields['api_key']['is_from_environment']);
+        $this->assertTrue($fields['volume']['is_from_environment']);
+        $this->assertStringNotContainsString('env-secret', json_encode($result));
+    }
+
+    public function test_handle_prefers_saved_values_even_false_and_zero(): void
+    {
+        $plugins = $this->useFixturePlugins();
+        config(['plugins.hello' => ['is_loud' => true, 'levels' => ['volume' => '7']]]);
+        $plugins->updateSettings('hello', ['is_loud' => false, 'volume' => 0]);
+
+        $fields = collect($this->payload($plugins)['settings'])->keyBy('key');
+
+        $this->assertSame('0', $fields['is_loud']['value']);
+        $this->assertSame('0', $fields['volume']['value']);
+        $this->assertFalse($fields['volume']['is_from_environment']);
     }
 
     public function test_handle_sends_each_setting_s_group(): void

@@ -80,7 +80,8 @@ abstract class PluginServiceProvider extends ServiceProvider
     public function pluginEnabled(): void {}
 
     /**
-     * Read one of this plugin's admin-editable settings.
+     * Read one of this plugin's admin-editable settings: the saved value, else the matching value
+     * in the plugin's config/config.php, else the plugin.json default.
      */
     protected function setting(string $key, mixed $default = null): mixed
     {
@@ -343,6 +344,13 @@ abstract class PluginServiceProvider extends ServiceProvider
         {
             $this->mergeConfigFrom($path, "plugins.{$this->plugin->slug}");
         }
+
+        // Settings fall back to these values, so keep them as loaded: a plugin may later write
+        // its saved settings over its own config.
+        $this->app->make(PluginManager::class)->rememberConfig(
+            $this->plugin->slug,
+            (array) config("plugins.{$this->plugin->slug}", []),
+        );
     }
 
     private function loadConventionalResources(): void
