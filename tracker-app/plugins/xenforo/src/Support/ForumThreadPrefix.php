@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
  * The thread prefix an event's forum thread should carry: Open, Full (every shift's trooper
  * spots taken), Cancelled or Completed. A prefix ID saved in the plugin's Thread prefix settings
  * wins; otherwise it's the one the forum add-on made (SyncForumThreadPrefixes). Null when there
- * is neither, so the thread's prefix is left as it is.
+ * is neither, or "Use thread prefixes" is off, so the thread's prefix is left as it is.
  */
 final class ForumThreadPrefix
 {
@@ -32,6 +32,11 @@ final class ForumThreadPrefix
      */
     public const FORUM_PREFIXES_CACHE = 'plugins.xenforo.forum_thread_prefixes';
 
+    public static function enabled(): bool
+    {
+        return (bool) config('plugins.xenforo.use_prefixes', true);
+    }
+
     public static function configured(): bool
     {
         return array_filter(self::ids()) !== [];
@@ -44,6 +49,11 @@ final class ForumThreadPrefix
      */
     public static function ids(): array
     {
+        if (!self::enabled())
+        {
+            return array_fill_keys(self::KEYS, 0);
+        }
+
         $forum = (array) Cache::get(self::FORUM_PREFIXES_CACHE, []);
         $ids = [];
 

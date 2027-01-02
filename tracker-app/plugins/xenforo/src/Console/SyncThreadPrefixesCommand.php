@@ -6,6 +6,7 @@ namespace TroopTracker\Plugins\Xenforo\Console;
 
 use Illuminate\Console\Command;
 use TroopTracker\Plugins\Xenforo\Messages\Commands\SyncForumThreadPrefixes;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
 class SyncThreadPrefixesCommand extends Command
 {
@@ -15,6 +16,13 @@ class SyncThreadPrefixesCommand extends Command
 
     public function handle(): int
     {
+        if (!ForumThreadPrefix::enabled())
+        {
+            $this->info('Thread prefixes are turned off in the plugin settings.');
+
+            return self::SUCCESS;
+        }
+
         if (!SyncForumThreadPrefixes::call())
         {
             $this->warn('The forum add-on gave no thread prefixes (it needs 1.3.1 or newer, or see the log). '

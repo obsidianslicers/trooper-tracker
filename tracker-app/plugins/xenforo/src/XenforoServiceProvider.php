@@ -74,6 +74,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         'forum_key' => 'plugins.xenforo.forum_key',
         'require_xenforo' => 'plugins.xenforo.require_xenforo',
         'bell_alerts' => 'plugins.xenforo.bell_alerts',
+        'use_prefixes' => 'plugins.xenforo.use_prefixes',
         'prefix_open' => 'plugins.xenforo.prefixes.open',
         'prefix_full' => 'plugins.xenforo.prefixes.full',
         'prefix_cancelled' => 'plugins.xenforo.prefixes.cancelled',

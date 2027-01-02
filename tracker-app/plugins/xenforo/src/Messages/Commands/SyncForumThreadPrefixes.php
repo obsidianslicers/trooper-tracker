@@ -27,7 +27,7 @@ final class SyncForumThreadPrefixes extends Message
 
     public function handle(XenforoService $xenforo): bool
     {
-        if (!XenforoService::isConfigured())
+        if (!XenforoService::isConfigured() || !ForumThreadPrefix::enabled())
         {
             return false;
         }

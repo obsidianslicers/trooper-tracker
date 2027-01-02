@@ -41,5 +41,7 @@ return [
     'Full' => 'Full',
     'Open' => 'Open',
     'Thread prefixes' => 'Thread prefixes',
+    'Use thread prefixes' => 'Use thread prefixes',
+    'Event threads show Open, Full, Cancelled or Completed in front of their title. Turned off, the tracker stops setting prefixes and stops asking the forum add-on for them; prefixes already on threads stay until someone edits them.' => 'Event threads show Open, Full, Cancelled or Completed in front of their title. Turned off, the tracker stops setting prefixes and stops asking the forum add-on for them; prefixes already on threads stay until someone edits them.',
     'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).' => 'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).',
 ];

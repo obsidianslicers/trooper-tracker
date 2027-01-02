@@ -115,6 +115,21 @@ class SyncForumThreadPrefixesTest extends TestCase
             ->assertSuccessful();
     }
 
+    public function test_turning_prefixes_off_stops_asking_the_forum_and_setting_them(): void
+    {
+        Queue::fake();
+        $this->fakeForum();
+        config(['plugins.xenforo.use_prefixes' => false, 'plugins.xenforo.prefixes.open' => 5]);
+
+        $this->artisan('xenforo:sync-thread-prefixes')
+            ->expectsOutputToContain('Thread prefixes are turned off')
+            ->assertSuccessful();
+
+        Http::assertNothingSent();
+        Queue::assertNothingPushed();
+        $this->assertNull(ForumThreadPrefix::for(Event::factory()->create()));
+    }
+
     public function test_the_job_sets_the_prefix_on_upcoming_threads_only(): void
     {
         Cache::forever(ForumThreadPrefix::FORUM_PREFIXES_CACHE, self::PREFIXES);
