@@ -47,6 +47,23 @@ class KeepExistingThreadPrefixesOnMigrationTest extends TestCase
         $this->assertFalse($this->settings()['use_prefixes']);
     }
 
+    public function test_the_env_variable_is_saved_so_the_settings_page_shows_it(): void
+    {
+        $this->saveSettings([]);
+        putenv('XENFORO_USE_PREFIXES=true');
+
+        try
+        {
+            $this->migrate();
+        }
+        finally
+        {
+            putenv('XENFORO_USE_PREFIXES');
+        }
+
+        $this->assertTrue($this->settings()['use_prefixes']);
+    }
+
     /**
      * @param  array<string, mixed>  $settings
      */

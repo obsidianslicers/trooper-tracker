@@ -7,7 +7,7 @@ namespace TroopTracker\Plugins\Xenforo\Support;
 use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Models\EventShift;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * The thread prefix an event's forum thread should carry: Open, Full (every shift's trooper
@@ -28,9 +28,10 @@ final class ForumThreadPrefix
     public const KEYS = [self::OPEN, self::FULL, self::CANCELLED, self::COMPLETED];
 
     /**
-     * The prefix IDs the forum add-on made, saved by SyncForumThreadPrefixes.
+     * The prefix IDs the forum add-on made, saved by SyncForumThreadPrefixes per forum URL. A
+     * file rather than the cache, so clearing the cache doesn't stop threads being labelled.
      */
-    public const FORUM_PREFIXES_CACHE = 'plugins.xenforo.forum_thread_prefixes';
+    public const FORUM_PREFIXES_FILE = 'plugins/xenforo/thread-prefixes.json';
 
     /**
      * The prefix IDs upcoming threads were last relabelled with.
@@ -43,7 +44,26 @@ final class ForumThreadPrefix
      */
     public static function cacheKey(string $name): string
     {
-        return $name.'.'.md5((string) config('plugins.xenforo.base_url'));
+        return $name.'.'.self::forumKey();
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public static function forumPrefixes(): array
+    {
+        return array_map('intval', (array) (self::storedForumPrefixes()[self::forumKey()] ?? []));
+    }
+
+    /**
+     * @param  array<string, int>  $prefixes
+     */
+    public static function rememberForumPrefixes(array $prefixes): void
+    {
+        $stored = self::storedForumPrefixes();
+        $stored[self::forumKey()] = $prefixes;
+
+        Storage::disk('local')->put(self::FORUM_PREFIXES_FILE, (string) json_encode($stored));
     }
 
     /**
@@ -79,7 +99,7 @@ final class ForumThreadPrefix
             return array_fill_keys(self::KEYS, 0);
         }
 
-        $forum = (array) Cache::get(self::cacheKey(self::FORUM_PREFIXES_CACHE), []);
+        $forum = self::forumPrefixes();
         $ids = [];
 
         foreach (self::savedIds() as $key => $saved)
@@ -88,6 +108,24 @@ final class ForumThreadPrefix
         }
 
         return $ids;
+    }
+
+    private static function forumKey(): string
+    {
+        return md5((string) config('plugins.xenforo.base_url'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function storedForumPrefixes(): array
+    {
+        $disk = Storage::disk('local');
+        $stored = $disk->exists(self::FORUM_PREFIXES_FILE)
+            ? json_decode((string) $disk->get(self::FORUM_PREFIXES_FILE), true)
+            : null;
+
+        return is_array($stored) ? $stored : [];
     }
 
     /**

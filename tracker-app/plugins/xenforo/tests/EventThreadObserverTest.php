@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\Organization;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\DeleteEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
@@ -25,6 +26,7 @@ class EventThreadObserverTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        Storage::fake('local');
         config(['plugins.xenforo.use_prefixes' => true]);
     }
 

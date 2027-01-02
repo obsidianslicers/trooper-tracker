@@ -9,7 +9,7 @@ use App\Models\EventShift;
 use App\Models\EventTrooper;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
@@ -26,6 +26,7 @@ class ForumThreadPrefixTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        Storage::fake('local');
         config(['plugins.xenforo.use_prefixes' => true]);
         config(['plugins.xenforo.prefixes' => ['open' => 11, 'full' => 12, 'cancelled' => 13, 'completed' => 14]]);
     }
@@ -74,7 +75,7 @@ class ForumThreadPrefixTest extends TestCase
     public function test_the_forum_add_ons_prefixes_fill_in_for_empty_settings(): void
     {
         config(['plugins.xenforo.prefixes' => ['open' => 0, 'full' => 0, 'cancelled' => 0, 'completed' => 14]]);
-        Cache::forever(ForumThreadPrefix::cacheKey(ForumThreadPrefix::FORUM_PREFIXES_CACHE), [
+        ForumThreadPrefix::rememberForumPrefixes([
             'open' => 21, 'full' => 22, 'cancelled' => 23, 'completed' => 24,
         ]);
 

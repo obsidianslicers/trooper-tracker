@@ -46,7 +46,7 @@ final class SyncForumThreadPrefixes extends Message
 
         if ($prefixes !== null)
         {
-            Cache::forever(ForumThreadPrefix::cacheKey(ForumThreadPrefix::FORUM_PREFIXES_CACHE), $prefixes);
+            ForumThreadPrefix::rememberForumPrefixes($prefixes);
         }
 
         $ids = ForumThreadPrefix::ids();

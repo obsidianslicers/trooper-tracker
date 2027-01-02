@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
@@ -37,6 +38,7 @@ class SyncForumThreadPrefixesTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        Storage::fake('local');
         config(['plugins.xenforo.use_prefixes' => true]);
         config([
             'plugins.xenforo.base_url' => 'https://xf.test',
@@ -48,8 +50,14 @@ class SyncForumThreadPrefixesTest extends TestCase
         );
     }
 
-    private function fakeForum(bool $makes_prefixes = true, int $thread_status = 200): void
-    {
+    /**
+     * @param  array<string, mixed>  $thread_body
+     */
+    private function fakeForum(
+        bool $makes_prefixes = true,
+        int $thread_status = 200,
+        array $thread_body = ['success' => true],
+    ): void {
         Http::fake([
             'https://xf.test/api/trooper-api/version' => Http::response([
                 'version' => $makes_prefixes ? '1.3.1' : '1.3.0',
@@ -59,7 +67,7 @@ class SyncForumThreadPrefixesTest extends TestCase
                 'success' => true,
                 'prefixes' => self::PREFIXES,
             ]),
-            'https://xf.test/api/threads/*' => Http::response(['success' => true], $thread_status),
+            'https://xf.test/api/threads/*' => Http::response($thread_body, $thread_status),
         ]);
     }
 
@@ -259,6 +267,37 @@ class SyncForumThreadPrefixesTest extends TestCase
         Queue::assertPushed(UpdateEventThreadPrefixesJob::class, 1);
     }
 
+    public function test_clearing_the_cache_keeps_the_forums_prefixes(): void
+    {
+        Queue::fake();
+        $this->fakeForum();
+        SyncForumThreadPrefixes::call();
+
+        $this->artisan('cache:clear');
+
+        $this->assertSame(self::PREFIXES, ForumThreadPrefix::ids());
+    }
+
+    public function test_a_prefix_the_forum_did_not_take_fails_the_relabel(): void
+    {
+        Log::spy();
+        $this->fakeForum(thread_body: ['success' => true, 'thread' => ['thread_id' => 101, 'prefix_id' => 0]]);
+        $this->upcomingThread(101);
+
+        $this->expectException(RuntimeException::class);
+
+        try
+        {
+            SyncForumThreadPrefixes::call();
+        }
+        finally
+        {
+            Log::shouldHaveReceived('warning')->withArgs(
+                fn (string $message, array $context): bool => $context === ['thread_id' => 101, 'prefix_id' => 0]
+            );
+        }
+    }
+
     public function test_another_forum_does_not_reuse_the_first_forums_prefixes(): void
     {
         Queue::fake();
@@ -286,7 +325,7 @@ class SyncForumThreadPrefixesTest extends TestCase
 
     public function test_the_job_sets_the_prefix_on_upcoming_threads_only(): void
     {
-        Cache::forever(ForumThreadPrefix::cacheKey(ForumThreadPrefix::FORUM_PREFIXES_CACHE), self::PREFIXES);
+        ForumThreadPrefix::rememberForumPrefixes(self::PREFIXES);
         $upcoming = $this->linkThread(Event::factory()->asCancelled()->create([
             Event::EVENT_START => now()->addDays(2),
             Event::EVENT_END => now()->addDays(2)->addHours(3),

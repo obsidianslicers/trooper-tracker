@@ -7,6 +7,7 @@ namespace TroopTracker\Plugins\Xenforo\Tests;
 use App\Messages\Plugins\Commands\UpdatePluginSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Models\OrganizationForum;
@@ -21,6 +22,7 @@ class SyncThreadPrefixesOnChangeTest extends TestCase
         parent::setUp();
 
         $this->enableXenforo();
+        Storage::fake('local');
         Queue::fake();
     }
 

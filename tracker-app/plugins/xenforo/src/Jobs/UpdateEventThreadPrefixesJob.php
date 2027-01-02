@@ -75,6 +75,26 @@ class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
     }
 
     /**
+     * The forum answers OK but drops a prefix its forum doesn't allow, so check what it kept.
+     */
+    private function tookPrefix(mixed $body, int $thread_id, int $prefix_id): bool
+    {
+        $kept = is_array($body) ? ($body['thread']['prefix_id'] ?? null) : null;
+
+        if ($kept === null || (int) $kept === $prefix_id)
+        {
+            return true;
+        }
+
+        Log::warning('The forum did not keep an event thread\'s prefix', [
+            'thread_id' => $thread_id,
+            'prefix_id' => (int) $kept,
+        ]);
+
+        return false;
+    }
+
+    /**
      * False when the forum couldn't take the new prefix. A thread deleted on the forum (404)
      * has nothing to relabel, so it doesn't count.
      */
@@ -89,11 +109,12 @@ class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
 
         try
         {
-            $status = $xenforo->update_thread(
+            $result = $xenforo->update_thread(
                 (int) $thread->thread_id,
                 ForumThreadTitle::for($thread->event),
                 $prefix_id,
-            )['status'];
+            );
+            $status = $result['status'];
         }
         catch (Throwable $e)
         {
@@ -104,9 +125,14 @@ class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
             ]);
         }
 
-        if (($status >= 200 && $status < 300) || $status === 404)
+        if ($status === 404)
         {
             return true;
+        }
+
+        if ($status >= 200 && $status < 300)
+        {
+            return $this->tookPrefix($result['body'] ?? null, (int) $thread->thread_id, $prefix_id);
         }
 
         if ($status !== 0)
