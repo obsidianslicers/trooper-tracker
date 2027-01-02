@@ -319,6 +319,32 @@ class SyncForumThreadPrefixesTest extends TestCase
         $this->assertNull(Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)));
     }
 
+    public function test_a_forced_relabel_whose_sync_fails_still_relabels_next_time(): void
+    {
+        Log::spy();
+        Http::fake([
+            'https://xf.test/api/trooper-api/version' => Http::sequence()
+                ->push(['thread_prefixes' => true])
+                ->push(null, 503),
+            'https://xf.test/api/trooper-api/thread-prefixes' => Http::response(['prefixes' => self::PREFIXES]),
+            'https://xf.test/api/threads/*' => Http::response(['success' => true]),
+        ]);
+        $this->upcomingThread(101);
+        SyncForumThreadPrefixes::call();
+        $this->assertNotNull(Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)));
+
+        try
+        {
+            SyncForumThreadPrefixes::call(relabel: true);
+            $this->fail('The sync should have failed.');
+        }
+        catch (RuntimeException)
+        {
+        }
+
+        $this->assertNull(Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)));
+    }
+
     public function test_a_failed_write_of_the_forums_prefixes_fails_the_sync_so_it_is_retried(): void
     {
         $this->fakeForum();

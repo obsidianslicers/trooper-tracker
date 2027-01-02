@@ -41,6 +41,13 @@ final class SyncForumThreadPrefixes extends Message
             return ThreadPrefixSyncOutcome::NOT_CONNECTED;
         }
 
+        if ($this->relabel)
+        {
+            // Asked for before the forum answers, so a sync that gives up still leaves the
+            // next one to relabel
+            Cache::forget(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE));
+        }
+
         $forum_ids = GetEventForums::call()->pluck('event_forum_id')->all();
         $prefixes = $forum_ids === [] ? null : $xenforo->ensure_thread_prefixes($forum_ids);
 
