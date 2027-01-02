@@ -45,6 +45,9 @@ class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
             return;
         }
 
+        // Until every thread takes them, nothing counts as applied, so a failed run (forced or
+        // not) leaves the next sync to relabel again
+        Cache::forget(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE));
         $failed = 0;
 
         EventThread::query()

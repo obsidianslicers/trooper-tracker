@@ -8,6 +8,7 @@ use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Models\EventShift;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 /**
  * The thread prefix an event's forum thread should carry: Open, Full (every shift's trooper
@@ -63,7 +64,10 @@ final class ForumThreadPrefix
         $stored = self::storedForumPrefixes();
         $stored[self::forumKey()] = $prefixes;
 
-        Storage::disk('local')->put(self::FORUM_PREFIXES_FILE, (string) json_encode($stored));
+        if (!Storage::disk('local')->put(self::FORUM_PREFIXES_FILE, (string) json_encode($stored)))
+        {
+            throw new RuntimeException('Could not save the forum thread prefixes to '.self::FORUM_PREFIXES_FILE.'.');
+        }
     }
 
     /**

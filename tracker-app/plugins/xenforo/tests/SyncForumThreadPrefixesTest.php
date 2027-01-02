@@ -295,6 +295,54 @@ class SyncForumThreadPrefixesTest extends TestCase
         );
     }
 
+    public function test_a_failed_forced_relabel_forgets_the_applied_prefixes(): void
+    {
+        Log::spy();
+        Http::fake([
+            'https://xf.test/api/trooper-api/version' => Http::response(['thread_prefixes' => true]),
+            'https://xf.test/api/trooper-api/thread-prefixes' => Http::response(['prefixes' => self::PREFIXES]),
+            'https://xf.test/api/threads/*' => Http::sequence()->push(['success' => true])->push(null, 500),
+        ]);
+        $this->upcomingThread(101);
+        SyncForumThreadPrefixes::call();
+        $this->assertNotNull(Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)));
+
+        try
+        {
+            SyncForumThreadPrefixes::call(relabel: true);
+            $this->fail('The relabel should have failed.');
+        }
+        catch (RuntimeException)
+        {
+        }
+
+        $this->assertNull(Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE)));
+    }
+
+    public function test_a_failed_write_of_the_forums_prefixes_fails_the_sync_so_it_is_retried(): void
+    {
+        $this->fakeForum();
+        $disk = Storage::disk('local');
+        Storage::shouldReceive('disk')->with('local')->andReturn(new class($disk) {
+            public function __construct(private readonly mixed $disk) {}
+
+            public function put(string $path, string $contents): bool
+            {
+                return false;
+            }
+
+            public function __call(string $method, array $arguments): mixed
+            {
+                return $this->disk->{$method}(...$arguments);
+            }
+        });
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Could not save the forum thread prefixes');
+
+        (new SyncForumThreadPrefixesJob)->handle();
+    }
+
     public function test_another_forum_does_not_reuse_the_first_forums_prefixes(): void
     {
         Queue::fake();
