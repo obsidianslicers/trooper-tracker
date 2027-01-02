@@ -10,7 +10,8 @@ use TroopTracker\Plugins\Xenforo\XenforoServiceProvider;
 
 /**
  * Copies the XENFORO_* and TRACKER_REQUIRE_XENFORO .env values onto the
- * plugin's settings page. Settings already saved are kept unless overwritten.
+ * plugin's settings page. Settings already saved, false and 0 included, are kept unless
+ * overwritten.
  *
  * @method static array<int, string> call(bool $overwrite = false)
  */
@@ -25,41 +26,29 @@ final class ImportXenforoEnv extends Message
      */
     public function handle(PluginManager $plugins): array
     {
-        $saved = $plugins->settings(self::SLUG);
-        $values = $saved;
-        $copied = [];
+        $saved = $plugins->savedSettings(self::SLUG);
+        $settings = collect($plugins->findOrFail(self::SLUG)->settings)->keyBy('key');
+        $values = [];
 
-        foreach (XenforoServiceProvider::SETTING_CONFIG as $key => $config_key)
+        foreach (array_keys(XenforoServiceProvider::SETTING_CONFIG) as $key)
         {
-            $env_value = $this->envValue($config_key);
-            $is_saved = !$this->isEmpty($saved[$key] ?? null);
+            $setting = $settings->get($key);
+            $env_value = $setting === null ? null : $plugins->environmentValue(self::SLUG, $setting);
 
-            if ($env_value === null || ($is_saved && !$this->overwrite))
+            if ($env_value === null || $env_value === false
+                || (array_key_exists($key, $saved) && !$this->overwrite))
             {
                 continue;
             }
 
             $values[$key] = $env_value;
-            $copied[] = $key;
         }
 
-        if ($copied !== [])
+        if ($values !== [])
         {
             $plugins->updateSettings(self::SLUG, $values);
         }
 
-        return $copied;
-    }
-
-    private function envValue(string $config_key): mixed
-    {
-        $value = config($config_key);
-
-        return $this->isEmpty($value) ? null : $value;
-    }
-
-    private function isEmpty(mixed $value): bool
-    {
-        return $value === null || $value === '' || $value === false;
+        return array_keys($values);
     }
 }

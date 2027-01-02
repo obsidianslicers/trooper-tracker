@@ -471,6 +471,38 @@ The club synchronizers (`tracker:synchronize-organizations`) and the sign-up mem
 
 Each entry in `settings` becomes a field on the plugin's Settings page. Give settings the same `group` to show them together in a section under that name (Galactic Holidays has one per holiday); settings without a group show without a heading. Types: `text`, `url`, `email`, `number`, `boolean`, `secret`. Values are validated by type, and stored encrypted in `tt_plugins.settings`. A `secret` is never shown back; leaving it empty keeps the saved value. Read settings with `$this->setting('key')` in the provider, or `app(PluginManager::class)->setting('slug', 'key')` elsewhere.
 
+#### Settings backed by `.env`
+
+A setting can fall back to a value from the server's environment. Read the environment variable in the plugin's `config/config.php`, under the setting's key, and the framework does the rest:
+
+```php
+// config/config.php
+return [
+    'webhook_url' => env('HELLO_WEBHOOK_URL'),
+    'is_loud' => (bool) env('HELLO_LOUD', false),
+    'prefixes' => ['open' => env('HELLO_PREFIX_OPEN')],
+];
+```
+
+```json
+{ "key": "webhook_url", "label": "Webhook URL", "type": "secret" },
+{ "key": "is_loud", "label": "Loud", "type": "boolean", "default": true },
+{ "key": "prefix_open", "config": "prefixes.open", "label": "Open", "type": "text" }
+```
+
+Give a setting `"config"` (a dot path under the plugin's config) when its config entry has another name. Each setting's value, in the form and from `setting()`, is the first of:
+
+1. the value saved on the Settings page, `false` and `0` included;
+2. the value in the plugin's config, when it isn't `null` or empty, cast to the setting's type;
+3. the `default` in plugin.json.
+
+- Only call `env()` in `config/config.php`, never in plugin code. After `php artisan config:cache` Laravel no longer reads `.env`, so `env()` elsewhere returns `null`; the config values are cached and keep working.
+- The framework reads the config as the plugin loaded it, so a provider that writes its saved settings over its own config (as XenForo does) doesn't hide the `.env` value behind them.
+- The Settings page fills each field with its current value and says when it comes from the server's environment. A `secret` from `.env` stays hidden: the field is blank and only says it is set there.
+- Saving the page stores only the fields the admin changed. A field left as it was shown (an `.env` value or the default) stays unsaved, so it keeps following `.env` and the default. Emptying a saved `text`, `url`, `email` or `number` field removes the saved value, and the setting goes back to `.env` or the default. A saved `boolean` stays saved: switch it to match `.env` instead.
+- A disabled plugin's config isn't loaded, so its Settings page shows only saved values and defaults until the plugin is enabled. Saving it then doesn't store the defaults it showed.
+- `PluginManager::savedSettings('slug')` returns only what was saved on the page, and `environmentValue('slug', $setting)` the config value, for code such as an "import from .env" command that needs to tell them apart.
+
 ### When the plugin is enabled
 
 Override `pluginEnabled()` in the provider to run something each time the plugin is turned on (from the Plugins page or `plugins:enable`), after its migrations and boot. A failure there is logged and does not stop the plugin from being enabled. The XenForo plugin uses it to copy its `.env` values onto its settings page.
@@ -562,7 +594,7 @@ php artisan db:seed --class="TroopTracker\Plugins\Discord\Database\Seeders\Flori
 
 **Require a linked forum account** only applies while the plugin is enabled. With the plugin off, the site runs without XenForo: the XenForo login button is hidden, email and Google login work, and nobody is sent to the link page.
 
-Settings saved on its page win over the matching `.env` values (`XENFORO_*`, `TRACKER_REQUIRE_XENFORO`), which stay as the fallback until saved. Enabling the plugin copies those `.env` values onto the settings page, skipping anything already saved, so the `.env` lines can be removed afterwards. Run `php artisan xenforo:import-env` to copy them again (for example after editing `.env`), or `xenforo:import-env --force` to replace saved settings too. The `.env` names haven't changed; they are now read by the plugin's `config/config.php` instead of core's `config/services.php` and `config/tracker.php`. `XenforoTestThreadSeeder` (posts a test thread) moved to the plugin too:
+Settings saved on its page win over the matching `.env` values (`XENFORO_*`, `TRACKER_REQUIRE_XENFORO`), which stay as the fallback until saved, and show on the settings page until then. Enabling the plugin copies those `.env` values onto the settings page, skipping anything already saved, so the `.env` lines can be removed afterwards. Run `php artisan xenforo:import-env` to copy them again (for example after editing `.env`), or `xenforo:import-env --force` to replace saved settings too. The `.env` names haven't changed; they are now read by the plugin's `config/config.php` instead of core's `config/services.php` and `config/tracker.php`. `XenforoTestThreadSeeder` (posts a test thread) moved to the plugin too:
 
 ```bash
 php artisan db:seed --class="TroopTracker\Plugins\Xenforo\Database\Seeders\XenforoTestThreadSeeder"

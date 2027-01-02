@@ -6,9 +6,9 @@ namespace TroopTracker\Plugins\Xenforo\Listeners;
 
 use App\Messages\Plugins\Commands\UpdatePluginSettings;
 use App\Models\Plugin;
+use App\Plugins\PluginManager;
 use Hyperdrive\Events\MessageHandled;
 use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
-use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 use TroopTracker\Plugins\Xenforo\XenforoServiceProvider;
 
 /**
@@ -17,6 +17,8 @@ use TroopTracker\Plugins\Xenforo\XenforoServiceProvider;
  */
 class SyncThreadPrefixesOnSettingsSave
 {
+    public function __construct(private readonly PluginManager $plugins) {}
+
     public function handle(MessageHandled $event): void
     {
         if (!$event->message instanceof UpdatePluginSettings
@@ -26,23 +28,22 @@ class SyncThreadPrefixesOnSettingsSave
             return;
         }
 
-        // This request (and a sync queue) still has the config from before the save
+        // This request (and a sync queue) still has the config from before the save. An emptied
+        // field falls back to its .env value, as at boot.
+        $settings = $this->plugins->settings('xenforo');
+
         foreach (XenforoServiceProvider::SETTING_CONFIG as $setting => $config_key)
         {
-            $value = $event->result->settings[$setting] ?? null;
+            $value = $settings[$setting] ?? null;
 
-            if ($value !== null && $value !== '' && !str_starts_with($setting, 'prefix_'))
+            if (str_starts_with($setting, 'prefix_'))
+            {
+                config([$config_key => max(0, (int) $value)]);
+            }
+            elseif ($value !== null && $value !== '')
             {
                 config([$config_key => $setting === 'base_url' ? rtrim((string) $value, '/') : $value]);
             }
-        }
-
-        // An emptied prefix ID falls back to XENFORO_PREFIX_*, as at boot
-        foreach (ForumThreadPrefix::KEYS as $key)
-        {
-            $saved = (int) ($event->result->settings["prefix_{$key}"] ?? 0);
-            $prefix_id = $saved > 0 ? $saved : (int) env('XENFORO_PREFIX_'.strtoupper($key), 0);
-            config(["plugins.xenforo.prefixes.{$key}" => $prefix_id]);
         }
 
         dispatch(new SyncForumThreadPrefixesJob);

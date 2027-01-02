@@ -10,6 +10,7 @@ use App\Enums\PluginStatus;
 use App\Models\Plugin;
 use App\Models\PluginChange;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -53,6 +54,13 @@ class PluginManager
      * @var array<string, true>
      */
     private array $skipped = [];
+
+    /**
+     * Each plugin's config/config.php values as loaded, before the plugin changed any at runtime.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private array $loaded_config = [];
 
     public function __construct(
         private readonly Application $app,
@@ -588,19 +596,23 @@ class PluginManager
     }
 
     /**
-     * The plugin's stored settings, with the manifest defaults filled in.
+     * Each setting's effective value: the value saved on the settings page (false and 0
+     * included), else the environment-backed value from the plugin's config/config.php, else
+     * the plugin.json default.
      *
      * @return array<string, mixed>
      */
     public function settings(string $slug): array
     {
         $manifest = $this->findOrFail($slug);
-        $stored = $this->record($slug)?->settings ?? [];
+        $saved = $this->savedSettings($slug);
         $settings = [];
 
         foreach ($manifest->settings as $setting)
         {
-            $settings[$setting->key] = $stored[$setting->key] ?? $setting->default;
+            $settings[$setting->key] = array_key_exists($setting->key, $saved)
+                ? $saved[$setting->key]
+                : ($this->environmentValue($slug, $setting) ?? $setting->default);
         }
 
         return $settings;
@@ -612,8 +624,80 @@ class PluginManager
     }
 
     /**
-     * Save new setting values. Keys the manifest does not declare are ignored, and
-     * an empty secret keeps the value already stored.
+     * Only the settings saved on the settings page. A saved empty value (null or '') doesn't
+     * count, so an emptied field goes back to the environment value or the default.
+     *
+     * @return array<string, mixed>
+     */
+    public function savedSettings(string $slug): array
+    {
+        return array_filter(
+            $this->record($slug)?->settings ?? [],
+            fn (mixed $value): bool => $value !== null && $value !== '',
+        );
+    }
+
+    /**
+     * The setting's value from the plugin's config/config.php (where .env is read), cast to the
+     * setting's type; null when it has none. Reads the config as the plugin loaded it, before
+     * any runtime changes, and never calls env(), so it works with a cached config.
+     */
+    public function environmentValue(string $slug, PluginSetting $setting): mixed
+    {
+        $config = $this->loaded_config[$slug] ?? config("plugins.{$slug}");
+        $value = is_array($config) ? Arr::get($config, $setting->configKey()) : null;
+
+        if (!is_scalar($value) || $value === '')
+        {
+            return null;
+        }
+
+        return $setting->cast($value);
+    }
+
+    /**
+     * @internal Called by PluginServiceProvider once the plugin's config/config.php is merged.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    public function rememberConfig(string $slug, array $config): void
+    {
+        $this->loaded_config[$slug] = $config;
+    }
+
+    /**
+     * The submitted values that differ from the settings' effective values. A settings form
+     * sends back every field, including values it only showed (an .env value or a default);
+     * saving just the changes keeps those unsaved, so they carry on following .env.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    public function changedSettings(string $slug, array $values): array
+    {
+        $manifest = $this->findOrFail($slug);
+        $current = $this->settings($slug);
+        $changed = [];
+
+        foreach ($manifest->settings as $setting)
+        {
+            $value = $values[$setting->key] ?? null;
+            $keeps_secret = $setting->type === 'secret' && ($value === null || $value === '');
+
+            if (array_key_exists($setting->key, $values)
+                && !$keeps_secret
+                && !$setting->isSameValue($value, $current[$setting->key]))
+            {
+                $changed[$setting->key] = $value;
+            }
+        }
+
+        return $changed;
+    }
+
+    /**
+     * Save new setting values. Settings not in $values keep what they have, keys the manifest
+     * does not declare are ignored, and an empty secret keeps the value already stored.
      *
      * @param  array<string, mixed>  $values
      */
@@ -625,7 +709,12 @@ class PluginManager
 
         foreach ($manifest->settings as $setting)
         {
-            $value = $values[$setting->key] ?? null;
+            if (!array_key_exists($setting->key, $values))
+            {
+                continue;
+            }
+
+            $value = $values[$setting->key];
 
             if ($setting->type === 'secret' && ($value === null || $value === ''))
             {

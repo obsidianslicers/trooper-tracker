@@ -11,8 +11,9 @@ use App\Plugins\PluginSetting;
 use Hyperdrive\Message;
 
 /**
- * The settings form a plugin declares in its plugin.json. Saved secrets never leave the server:
- * the form only learns that one is set.
+ * The settings form a plugin declares in its plugin.json, filled with each setting's effective
+ * value (saved, else from .env through the plugin's config, else the default). Secrets never leave
+ * the server: the form only learns that one is set, and where.
  *
  * @method static array call(string $slug)
  */
@@ -27,6 +28,7 @@ final class UpdatePluginSettingsPageData extends Message
     {
         $manifest = $plugins->find($this->slug) ?? abort(404);
         $values = $plugins->settings($this->slug);
+        $saved = $plugins->savedSettings($this->slug);
 
         return [
             'plugin' => new PluginSettingsPluginResource($manifest),
@@ -35,6 +37,9 @@ final class UpdatePluginSettingsPageData extends Message
                     $setting,
                     $manifest,
                     $values[$setting->key] ?? null,
+                    is_saved: array_key_exists($setting->key, $saved),
+                    is_from_environment: !array_key_exists($setting->key, $saved)
+                        && $plugins->environmentValue($this->slug, $setting) !== null,
                 ),
                 $manifest->settings
             ),

@@ -11,8 +11,10 @@ const DAYS = ['april_fools', 'legion', 'fourth', 'fifth', 'anniversary', 'life_d
 
 // Turns every other preview off. April Fools' words stay as the page wrote them unless asked for.
 function preview(day, words = false) {
+    const previews = DAYS.map((other) => `'${other}_preview' => ${other === day}`).join(', ');
+
     tinker(`app(App\\Plugins\\PluginManager::class)->updateSettings('${SLUG}', [
-        '${day}_preview' => true, 'april_fools_missions' => true, 'april_fools_words' => ${words}]);`);
+        ${previews}, 'april_fools_missions' => true, 'april_fools_words' => ${words}]);`);
 }
 
 function heading(page, name = 'Upcoming Events') {
@@ -40,7 +42,7 @@ test.describe('Galactic Holidays', () => {
 
     test.afterAll(() => {
         tinker(`$plugins = app(App\\Plugins\\PluginManager::class);
-            $plugins->updateSettings('${SLUG}', []);
+            $plugins->record('${SLUG}')?->forceFill(['settings' => []])->save();
             $plugins->disable('${SLUG}');`);
     });
 

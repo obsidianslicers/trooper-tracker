@@ -17,12 +17,12 @@ return [
     'bell_alerts' => (bool) env('XENFORO_BELL_ALERTS', true),
     // Whether event threads get Open/Full/Cancelled/Completed prefixes at all.
     'use_prefixes' => (bool) env('XENFORO_USE_PREFIXES', false),
-    // Thread prefix ids for event threads; 0 leaves the prefix alone.
+    // Thread prefix ids for event threads; empty or 0 leaves the prefix alone.
     'prefixes' => [
-        'open' => (int) env('XENFORO_PREFIX_OPEN', 0),
-        'full' => (int) env('XENFORO_PREFIX_FULL', 0),
-        'cancelled' => (int) env('XENFORO_PREFIX_CANCELLED', 0),
-        'completed' => (int) env('XENFORO_PREFIX_COMPLETED', 0),
+        'open' => env('XENFORO_PREFIX_OPEN'),
+        'full' => env('XENFORO_PREFIX_FULL'),
+        'cancelled' => env('XENFORO_PREFIX_CANCELLED'),
+        'completed' => env('XENFORO_PREFIX_COMPLETED'),
     ],
     // OAuth paths, so different XenForo setups can be supported. These default
     // to the standard XenForo 2.3 endpoints.

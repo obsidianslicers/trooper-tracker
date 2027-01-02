@@ -142,9 +142,77 @@ class PluginManagerTest extends TestCase
         $settings = $this->subject->settings('hello');
 
         $this->assertSame(
-            ['greeting' => 'Hello', 'api_key' => null, 'is_loud' => false],
+            ['greeting' => 'Hello', 'api_key' => null, 'is_loud' => false, 'volume' => 3],
             $settings,
         );
+    }
+
+    public function test_settings_use_the_environment_value_when_nothing_is_saved(): void
+    {
+        $this->fakeEnvironment();
+
+        $this->assertSame(
+            ['greeting' => 'Hi from env', 'api_key' => 'env-secret', 'is_loud' => true, 'volume' => 7],
+            $this->subject->settings('hello'),
+        );
+    }
+
+    public function test_saved_settings_win_over_the_environment_even_false_and_zero(): void
+    {
+        $this->fakeEnvironment();
+
+        $this->subject->updateSettings('hello', [
+            'greeting' => 'Saved hi',
+            'api_key' => 'saved-secret',
+            'is_loud' => '0',
+            'volume' => '0',
+        ]);
+
+        $this->assertSame(
+            ['greeting' => 'Saved hi', 'api_key' => 'saved-secret', 'is_loud' => false, 'volume' => 0],
+            $this->subject->settings('hello'),
+        );
+    }
+
+    public function test_an_emptied_setting_goes_back_to_the_environment_value(): void
+    {
+        $this->fakeEnvironment();
+        $this->subject->updateSettings('hello', ['greeting' => 'Saved hi', 'volume' => '9']);
+
+        $this->subject->updateSettings('hello', ['greeting' => '', 'volume' => '']);
+
+        $this->assertSame('Hi from env', $this->subject->setting('hello', 'greeting'));
+        $this->assertSame(7, $this->subject->setting('hello', 'volume'));
+    }
+
+    public function test_environment_values_are_read_as_the_plugin_loaded_them(): void
+    {
+        $this->subject->rememberConfig('hello', ['greeting' => 'Loaded hi']);
+        config(['plugins.hello.greeting' => 'Written at runtime']);
+
+        $this->assertSame('Loaded hi', $this->subject->setting('hello', 'greeting'));
+    }
+
+    public function test_changed_settings_leaves_out_values_the_form_only_showed(): void
+    {
+        $this->fakeEnvironment();
+        $form = ['greeting' => 'Hi from env', 'api_key' => '', 'is_loud' => '1', 'volume' => '7.0'];
+
+        $this->assertSame([], $this->subject->changedSettings('hello', $form));
+        $this->assertSame(
+            ['is_loud' => '0', 'volume' => '0'],
+            $this->subject->changedSettings('hello', ['is_loud' => '0', 'volume' => '0'] + $form),
+        );
+    }
+
+    public function test_update_settings_leaves_settings_it_was_not_given(): void
+    {
+        $this->subject->updateSettings('hello', ['greeting' => 'Hi', 'is_loud' => '1']);
+
+        $this->subject->updateSettings('hello', ['greeting' => 'Howdy']);
+
+        $this->assertTrue($this->subject->setting('hello', 'is_loud'));
+        $this->assertArrayNotHasKey('volume', $this->subject->record('hello')->settings);
     }
 
     public function test_update_settings_casts_values_and_keeps_an_empty_secret(): void
@@ -155,7 +223,7 @@ class PluginManagerTest extends TestCase
         );
         $this->subject->updateSettings(
             'hello',
-            ['greeting' => 'Hi', 'api_key' => '', 'extra' => 'ignored'],
+            ['greeting' => 'Hi', 'api_key' => '', 'is_loud' => '', 'extra' => 'ignored'],
         );
 
         $settings = $this->subject->settings('hello');
@@ -199,5 +267,18 @@ class PluginManagerTest extends TestCase
 
         $this->assertTrue($this->subject->isEnabled('hello'));
         $this->assertTrue(Schema::hasTable('tt_hello_greetings'));
+    }
+
+    /**
+     * Values the hello plugin's config/config.php would read from .env.
+     */
+    private function fakeEnvironment(): void
+    {
+        config(['plugins.hello' => [
+            'greeting' => 'Hi from env',
+            'api_key' => 'env-secret',
+            'is_loud' => true,
+            'levels' => ['volume' => '7'],
+        ]]);
     }
 }

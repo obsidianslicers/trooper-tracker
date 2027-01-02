@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Xenforo\Tests;
 
 use App\Messages\Plugins\Commands\UpdatePluginSettings;
+use App\Plugins\PluginManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -50,19 +51,19 @@ class SyncThreadPrefixesOnChangeTest extends TestCase
 
     public function test_an_emptied_prefix_id_falls_back_to_the_env_and_the_url_is_trimmed(): void
     {
-        putenv('XENFORO_PREFIX_FULL=33');
+        $plugins = app(PluginManager::class);
+        // As loaded from XENFORO_PREFIX_FULL=33, then overwritten at boot by the saved 44
+        $plugins->rememberConfig('xenforo', array_replace_recursive(
+            config('plugins.xenforo'),
+            ['prefixes' => ['full' => '33']],
+        ));
+        $plugins->updateSettings('xenforo', ['prefix_full' => '44']);
+        config(['plugins.xenforo.prefixes.full' => 44]);
 
-        try
-        {
-            UpdatePluginSettings::call(slug: 'xenforo', settings: [
-                'base_url' => 'https://xf.test/',
-                'prefix_full' => '',
-            ]);
-        }
-        finally
-        {
-            putenv('XENFORO_PREFIX_FULL');
-        }
+        UpdatePluginSettings::call(slug: 'xenforo', settings: [
+            'base_url' => 'https://xf.test/',
+            'prefix_full' => '',
+        ]);
 
         $this->assertSame(33, config('plugins.xenforo.prefixes.full'));
         $this->assertSame('https://xf.test', config('plugins.xenforo.base_url'));

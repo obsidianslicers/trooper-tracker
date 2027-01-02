@@ -9,7 +9,9 @@ use App\Plugins\PluginManager;
 use Hyperdrive\Message;
 
 /**
- * Saves the admin-editable settings a plugin declares in its plugin.json.
+ * Saves the admin-editable settings a plugin declares in its plugin.json. Only the fields the
+ * admin changed are saved, so a value the form merely showed (from .env, or the default) isn't
+ * written over the configuration it came from.
  *
  * @method static Plugin call(string $slug, array $settings)
  */
@@ -25,6 +27,9 @@ final class UpdatePluginSettings extends Message
 
     public function handle(PluginManager $plugins): Plugin
     {
-        return $plugins->updateSettings($this->slug, $this->settings);
+        return $plugins->updateSettings(
+            $this->slug,
+            $plugins->changedSettings($this->slug, $this->settings),
+        );
     }
 }

@@ -25,7 +25,7 @@ class PluginManifestTest extends TestCase
             'provider' => '\\Acme\\MyPlugin\\MyServiceProvider',
             'settings' => [
                 ['key' => 'api_key', 'type' => 'secret'],
-                ['key' => 'greeting', 'group' => 'Manners'],
+                ['key' => 'greeting', 'group' => 'Manners', 'config' => 'texts.greeting'],
             ],
         ], '/plugins/my-plugin/');
 
@@ -40,6 +40,8 @@ class PluginManifestTest extends TestCase
         $this->assertSame('secret', $subject->settings[0]->type);
         $this->assertSame('', $subject->settings[0]->group);
         $this->assertSame('Manners', $subject->settings[1]->group);
+        $this->assertSame('api_key', $subject->settings[0]->configKey());
+        $this->assertSame('texts.greeting', $subject->settings[1]->configKey());
     }
 
     public function test_from_array_reads_requirements(): void
@@ -132,6 +134,12 @@ class PluginManifestTest extends TestCase
                 'namespace' => 'A',
                 'settings' => [['key' => 'Bad-Key']],
             ]],
+            'bad setting config key' => [[
+                'slug' => 'ok',
+                'provider' => 'A\\B',
+                'namespace' => 'A',
+                'settings' => [['key' => 'ok', 'config' => 'plugins..x']],
+            ]],
         ];
     }
 
@@ -147,5 +155,19 @@ class PluginManifestTest extends TestCase
         $this->assertFalse($boolean->cast(null));
         $this->assertSame('https://x.test', $url->cast(' https://x.test '));
         $this->assertContains('url', $url->rules());
+    }
+
+    public function test_setting_compares_values_once_cast_to_its_type(): void
+    {
+        $number = PluginSetting::fromArray(['key' => 'limit', 'type' => 'number']);
+        $boolean = PluginSetting::fromArray(['key' => 'flag', 'type' => 'boolean']);
+        $text = PluginSetting::fromArray(['key' => 'name']);
+
+        $this->assertTrue($number->isSameValue('7.0', 7));
+        $this->assertFalse($number->isSameValue('0', null));
+        $this->assertTrue($boolean->isSameValue('1', true));
+        $this->assertFalse($boolean->isSameValue('0', true));
+        $this->assertTrue($text->isSameValue(' Hi ', 'Hi'));
+        $this->assertFalse($text->isSameValue('', 'Hi'));
     }
 }
