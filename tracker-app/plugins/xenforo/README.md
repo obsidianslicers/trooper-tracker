@@ -102,9 +102,10 @@ An event thread gets a prefix when it is created and each time it is brought up 
 Full (every shift's trooper spots are taken), Cancelled, or Completed (closed). A status or
 trooper limit change updates it, and so does each sign-up.
 
-With the forum add-on 1.3.1 or newer there is nothing to set up: every hour
-`xenforo:sync-thread-prefixes` asks the add-on for its four prefixes, which it makes and allows
-in every event forum. A prefix ID saved in the Thread prefix settings wins over the add-on's (it
+With the forum add-on 1.3.1 or newer there is nothing to set up: saving the plugin settings, or
+an organization's or event type's event forum, asks the add-on for its four prefixes, which it
+makes and allows in every event forum. A prefix deleted on the forum comes back the next time
+the settings are saved; `php artisan xenforo:sync-thread-prefixes` does the same by hand. A prefix ID saved in the Thread prefix settings wins over the add-on's (it
 must be allowed in the event forums, XenForo: Forums > Thread prefixes). Whenever the prefixes in
 use change, upcoming event threads are relabelled once (title and prefix only; posts aren't
 touched). With an older add-on and no settings, thread prefixes are left as they are.

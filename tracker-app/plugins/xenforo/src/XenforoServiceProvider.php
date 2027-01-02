@@ -16,6 +16,7 @@ use App\Models\Trooper;
 use App\Plugins\PluginForms;
 use App\Plugins\PluginServiceProvider;
 use App\Services\SystemCheckResult;
+use Hyperdrive\Events\MessageHandled;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -38,8 +39,10 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\CheckXenforoBan;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\EnsureXenforoLinked;
+use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Listeners\ArchiveEventThread;
 use TroopTracker\Plugins\Xenforo\Listeners\CreateEventThread;
+use TroopTracker\Plugins\Xenforo\Listeners\SyncThreadPrefixesOnSettingsSave;
 use TroopTracker\Plugins\Xenforo\Listeners\SyncThreadWatch;
 use TroopTracker\Plugins\Xenforo\Messages\ImportXenforoEnv;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
@@ -120,7 +123,6 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->schedule(function (Schedule $schedule): void
         {
             $schedule->command(SyncUsersCommand::class)->hourly();
-            $schedule->command(SyncThreadPrefixesCommand::class)->hourly();
         });
 
         $this->addSystemCheck(
@@ -198,6 +200,8 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->listen(EventPosted::class, CreateEventThread::class);
         $this->listen(EventClosed::class, ArchiveEventThread::class);
         $this->listen(EventWatchChanging::class, SyncThreadWatch::class);
+        $this->listen(MessageHandled::class, SyncThreadPrefixesOnSettingsSave::class);
+        $this->syncThreadPrefixesWhenEventForumsChange();
 
         $this->registerEventViews();
         $this->registerEventRoutes();
@@ -366,6 +370,21 @@ class XenforoServiceProvider extends PluginServiceProvider
         Route::middleware('web')
             ->get('/go', EnterTrackerController::class)
             ->name('xenforo.go');
+    }
+
+    private function syncThreadPrefixesWhenEventForumsChange(): void
+    {
+        foreach ([OrganizationForum::class, EventTypeForum::class] as $model)
+        {
+            $model::saved(function (OrganizationForum|EventTypeForum $forum): void
+            {
+                if ($forum->wasChanged($forum::EVENT_FORUM_ID)
+                    || ($forum->wasRecentlyCreated && $forum->event_forum_id !== null))
+                {
+                    dispatch(new SyncForumThreadPrefixesJob);
+                }
+            });
+        }
     }
 
     private function applySettingsToConfig(): void
