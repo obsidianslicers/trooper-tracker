@@ -6,6 +6,7 @@ namespace TroopTracker\Plugins\Xenforo\Messages\Commands;
 
 use Hyperdrive\Message;
 use Illuminate\Support\Facades\Cache;
+use TroopTracker\Plugins\Xenforo\Enums\ThreadPrefixSyncOutcome;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Messages\Queries\GetEventForums;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
@@ -13,31 +14,31 @@ use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
 /**
  * Gets the event thread prefixes from the forum add-on (1.3.1), which makes them and allows them
- * in every event forum, so a garrison needs no prefix setup. Whenever the prefixes in use change
- * (first set up, or IDs saved in the plugin settings), upcoming event threads are relabelled
- * once instead of waiting for their next sign-up or edit.
+ * in every event forum, so a garrison needs no prefix setup. Whenever the prefixes in use differ
+ * from the ones upcoming threads were last relabelled with (first set up, IDs saved in the
+ * plugin settings, switched back on), or $relabel asks for it, upcoming event threads are
+ * relabelled once instead of waiting for their next sign-up or edit. UpdateEventThreadPrefixesJob
+ * records the IDs only once every thread took them. Throws when the forum can't be reached.
  *
- * @method static bool call() whether the forum add-on gave its prefixes
+ * @method static ThreadPrefixSyncOutcome call(bool $relabel = false)
  */
 final class SyncForumThreadPrefixes extends Message
 {
-    public const APPLIED_CACHE = 'plugins.xenforo.thread_prefixes_applied';
+    public function __construct(private readonly bool $relabel = false) {}
 
-    public function __construct() {}
-
-    public function handle(XenforoService $xenforo): bool
+    public function handle(XenforoService $xenforo): ThreadPrefixSyncOutcome
     {
         if (!ForumThreadPrefix::enabled())
         {
             // Threads change while prefixes are off, so switching back on relabels them once
-            Cache::forget(self::APPLIED_CACHE);
+            Cache::forget(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE));
 
-            return false;
+            return ThreadPrefixSyncOutcome::TURNED_OFF;
         }
 
         if (!XenforoService::isConfigured())
         {
-            return false;
+            return ThreadPrefixSyncOutcome::NOT_CONNECTED;
         }
 
         $forum_ids = GetEventForums::call()->pluck('event_forum_id')->all();
@@ -45,17 +46,22 @@ final class SyncForumThreadPrefixes extends Message
 
         if ($prefixes !== null)
         {
-            Cache::forever(ForumThreadPrefix::FORUM_PREFIXES_CACHE, $prefixes);
+            Cache::forever(ForumThreadPrefix::cacheKey(ForumThreadPrefix::FORUM_PREFIXES_CACHE), $prefixes);
         }
 
         $ids = ForumThreadPrefix::ids();
+        $applied = Cache::get(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE));
 
-        if (array_filter($ids) !== [] && Cache::get(self::APPLIED_CACHE) !== $ids)
+        if (array_filter($ids) !== [] && ($this->relabel || $applied !== $ids))
         {
-            Cache::forever(self::APPLIED_CACHE, $ids);
             dispatch(new UpdateEventThreadPrefixesJob);
         }
 
-        return $prefixes !== null;
+        return match (true)
+        {
+            $prefixes !== null => ThreadPrefixSyncOutcome::SYNCED,
+            $forum_ids === [] => ThreadPrefixSyncOutcome::NO_EVENT_FORUMS,
+            default => ThreadPrefixSyncOutcome::ADDON_TOO_OLD,
+        };
     }
 }

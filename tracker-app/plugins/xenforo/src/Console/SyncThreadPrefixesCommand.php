@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Xenforo\Console;
 
 use Illuminate\Console\Command;
+use Throwable;
+use TroopTracker\Plugins\Xenforo\Enums\ThreadPrefixSyncOutcome;
 use TroopTracker\Plugins\Xenforo\Messages\Commands\SyncForumThreadPrefixes;
-use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
 class SyncThreadPrefixesCommand extends Command
 {
@@ -16,25 +17,39 @@ class SyncThreadPrefixesCommand extends Command
 
     public function handle(): int
     {
-        $synchronized = SyncForumThreadPrefixes::call();
-
-        if (!ForumThreadPrefix::enabled())
+        try
         {
-            $this->info('Thread prefixes are turned off in the plugin settings.');
-
-            return self::SUCCESS;
+            $outcome = SyncForumThreadPrefixes::call();
         }
-
-        if (!$synchronized)
+        catch (Throwable $e)
         {
-            $this->warn('The forum add-on gave no thread prefixes (it needs 1.3.1 or newer, or see the log). '
-                .'Prefix IDs saved in the plugin settings are still used.');
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }
 
-        $this->info('Forum thread prefixes synchronized.');
+        return match ($outcome)
+        {
+            ThreadPrefixSyncOutcome::SYNCED => $this->succeedWith('Forum thread prefixes synchronized.'),
+            ThreadPrefixSyncOutcome::TURNED_OFF => $this->succeedWith('Thread prefixes are turned off in the plugin settings.'),
+            ThreadPrefixSyncOutcome::NOT_CONNECTED => $this->failWith('The XenForo API is not set up.'),
+            ThreadPrefixSyncOutcome::NO_EVENT_FORUMS => $this->failWith('No organization or event type has an event forum.'),
+            ThreadPrefixSyncOutcome::ADDON_TOO_OLD => $this->failWith('The forum add-on gave no thread prefixes '
+                .'(it needs 1.3.1 or newer). Prefix IDs saved in the plugin settings are still used.'),
+        };
+    }
+
+    private function succeedWith(string $message): int
+    {
+        $this->info($message);
 
         return self::SUCCESS;
+    }
+
+    private function failWith(string $message): int
+    {
+        $this->warn($message);
+
+        return self::FAILURE;
     }
 }

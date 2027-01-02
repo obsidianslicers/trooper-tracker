@@ -110,8 +110,13 @@ must be allowed in the event forums, XenForo: Forums > Thread prefixes). Wheneve
 use change, upcoming event threads are relabelled once (title and prefix only; posts aren't
 touched). With an older add-on and no settings, thread prefixes are left as they are.
 
-All of this needs **Use thread prefixes** (`use_prefixes`; `XENFORO_USE_PREFIXES`), which is off
-until switched on, so a forum gets no prefixes it didn't ask for. Turned off again, the tracker
+All of this needs **Use thread prefixes** (`use_prefixes`; `XENFORO_USE_PREFIXES` until the
+setting is saved), which is off until switched on, so a forum gets no prefixes it didn't ask for.
+A tracker that already had prefix IDs set up keeps them on: the upgrade saves the switch as on
+when prefix IDs are saved or in `XENFORO_PREFIX_*`, and until the switch is chosen those IDs
+still count. If the forum can't be reached or refuses a thread, the sync is retried (3 tries)
+and logged, and the threads are relabelled again on the next sync. The add-on's prefix IDs are
+cached per forum URL, so pointing the plugin at another forum asks that forum for its own. Turned off again, the tracker
 stops setting prefixes and stops asking the add-on for them; prefixes already on threads stay
 until someone edits the thread.
 

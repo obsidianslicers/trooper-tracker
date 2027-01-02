@@ -32,9 +32,34 @@ final class ForumThreadPrefix
      */
     public const FORUM_PREFIXES_CACHE = 'plugins.xenforo.forum_thread_prefixes';
 
+    /**
+     * The prefix IDs upcoming threads were last relabelled with.
+     */
+    public const APPLIED_CACHE = 'plugins.xenforo.thread_prefixes_applied';
+
+    /**
+     * A cache key for one forum, so pointing the plugin at another forum doesn't reuse the
+     * first forum's prefix IDs.
+     */
+    public static function cacheKey(string $name): string
+    {
+        return $name.'.'.md5((string) config('plugins.xenforo.base_url'));
+    }
+
+    /**
+     * On when switched on (setting or XENFORO_USE_PREFIXES). Until either is set, a tracker that
+     * already has prefix IDs set up keeps using them, as before the switch existed.
+     */
     public static function enabled(): bool
     {
-        return (bool) config('plugins.xenforo.use_prefixes', false);
+        $enabled = config('plugins.xenforo.use_prefixes');
+
+        if ($enabled === null)
+        {
+            return array_filter(self::savedIds()) !== [];
+        }
+
+        return (bool) $enabled;
     }
 
     public static function configured(): bool
@@ -54,13 +79,29 @@ final class ForumThreadPrefix
             return array_fill_keys(self::KEYS, 0);
         }
 
-        $forum = (array) Cache::get(self::FORUM_PREFIXES_CACHE, []);
+        $forum = (array) Cache::get(self::cacheKey(self::FORUM_PREFIXES_CACHE), []);
+        $ids = [];
+
+        foreach (self::savedIds() as $key => $saved)
+        {
+            $ids[$key] = $saved > 0 ? $saved : (int) ($forum[$key] ?? 0);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The prefix IDs typed into the settings (or XENFORO_PREFIX_*), 0 where there is none.
+     *
+     * @return array<string, int>
+     */
+    private static function savedIds(): array
+    {
         $ids = [];
 
         foreach (self::KEYS as $key)
         {
-            $saved = (int) config("plugins.xenforo.prefixes.{$key}", 0);
-            $ids[$key] = $saved > 0 ? $saved : (int) ($forum[$key] ?? 0);
+            $ids[$key] = max(0, (int) config("plugins.xenforo.prefixes.{$key}", 0));
         }
 
         return $ids;

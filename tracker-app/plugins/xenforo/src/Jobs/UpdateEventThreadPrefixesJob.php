@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace TroopTracker\Plugins\Xenforo\Jobs;
 
 use App\Models\Event;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use Throwable;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
@@ -14,38 +19,104 @@ use TroopTracker\Plugins\Xenforo\Support\ForumThreadTitle;
 
 /**
  * Puts the right prefix on every upcoming event's thread. Only the title and prefix are sent,
- * so the posts themselves aren't touched.
+ * so the posts themselves aren't touched. The prefix IDs count as applied only when every thread
+ * took them; otherwise the job is retried, and a later sync relabels again.
  */
-class UpdateEventThreadPrefixesJob implements ShouldQueue
+class UpdateEventThreadPrefixesJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 3;
+
+    /**
+     * @return array<int, int>
+     */
+    public function backoff(): array
+    {
+        return [60, 300];
+    }
+
     public function handle(XenforoService $xenforo): void
     {
-        if (!XenforoService::isConfigured())
+        $ids = ForumThreadPrefix::ids();
+
+        if (!XenforoService::isConfigured() || array_filter($ids) === [])
         {
             return;
         }
+
+        $failed = 0;
 
         EventThread::query()
             ->with('event')
             ->whereNotNull(EventThread::THREAD_ID)
             ->whereHas('event', fn ($query) => $query->where(Event::EVENT_END, '>=', now()))
-            ->chunkById(50, function ($threads) use ($xenforo): void
+            ->chunkById(50, function ($threads) use ($xenforo, &$failed): void
             {
                 foreach ($threads as $thread)
                 {
-                    $prefix_id = ForumThreadPrefix::for($thread->event);
-
-                    if ($prefix_id !== null)
-                    {
-                        $xenforo->update_thread(
-                            (int) $thread->thread_id,
-                            ForumThreadTitle::for($thread->event),
-                            $prefix_id,
-                        );
-                    }
+                    $failed += $this->relabel($xenforo, $thread) ? 0 : 1;
                 }
             });
+
+        if ($failed > 0)
+        {
+            throw new RuntimeException("{$failed} event thread(s) could not be relabelled.");
+        }
+
+        Cache::forever(ForumThreadPrefix::cacheKey(ForumThreadPrefix::APPLIED_CACHE), $ids);
+    }
+
+    public function failed(Throwable $e): void
+    {
+        Log::error('Gave up relabelling the event threads with their prefixes', [
+            'message' => $e->getMessage(),
+        ]);
+    }
+
+    /**
+     * False when the forum couldn't take the new prefix. A thread deleted on the forum (404)
+     * has nothing to relabel, so it doesn't count.
+     */
+    private function relabel(XenforoService $xenforo, EventThread $thread): bool
+    {
+        $prefix_id = ForumThreadPrefix::for($thread->event);
+
+        if ($prefix_id === null || (int) $thread->thread_id <= 0)
+        {
+            return true;
+        }
+
+        try
+        {
+            $status = $xenforo->update_thread(
+                (int) $thread->thread_id,
+                ForumThreadTitle::for($thread->event),
+                $prefix_id,
+            )['status'];
+        }
+        catch (Throwable $e)
+        {
+            $status = 0;
+            Log::warning('Failed to relabel an event thread', [
+                'thread_id' => $thread->thread_id,
+                'message' => $e->getMessage(),
+            ]);
+        }
+
+        if (($status >= 200 && $status < 300) || $status === 404)
+        {
+            return true;
+        }
+
+        if ($status !== 0)
+        {
+            Log::warning('Failed to relabel an event thread', [
+                'thread_id' => $thread->thread_id,
+                'status' => $status,
+            ]);
+        }
+
+        return false;
     }
 }

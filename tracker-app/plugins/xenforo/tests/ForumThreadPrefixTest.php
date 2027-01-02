@@ -74,7 +74,7 @@ class ForumThreadPrefixTest extends TestCase
     public function test_the_forum_add_ons_prefixes_fill_in_for_empty_settings(): void
     {
         config(['plugins.xenforo.prefixes' => ['open' => 0, 'full' => 0, 'cancelled' => 0, 'completed' => 14]]);
-        Cache::forever(ForumThreadPrefix::FORUM_PREFIXES_CACHE, [
+        Cache::forever(ForumThreadPrefix::cacheKey(ForumThreadPrefix::FORUM_PREFIXES_CACHE), [
             'open' => 21, 'full' => 22, 'cancelled' => 23, 'completed' => 24,
         ]);
 
@@ -87,9 +87,36 @@ class ForumThreadPrefixTest extends TestCase
     public function test_prefixes_are_off_until_switched_on(): void
     {
         $defaults = require dirname(__DIR__).'/config/config.php';
-        config(['plugins.xenforo.use_prefixes' => $defaults['use_prefixes']]);
+        config([
+            'plugins.xenforo.use_prefixes' => $defaults['use_prefixes'],
+            'plugins.xenforo.prefixes' => $defaults['prefixes'],
+        ]);
 
         $this->assertFalse(ForumThreadPrefix::enabled());
         $this->assertFalse(ForumThreadPrefix::configured());
+    }
+
+    public function test_prefix_ids_set_up_before_the_switch_keep_working_until_it_is_chosen(): void
+    {
+        config(['plugins.xenforo.use_prefixes' => null]);
+        $this->assertTrue(ForumThreadPrefix::enabled());
+
+        config(['plugins.xenforo.use_prefixes' => false]);
+        $this->assertFalse(ForumThreadPrefix::enabled());
+        $this->assertSame(['open' => 0, 'full' => 0, 'cancelled' => 0, 'completed' => 0], ForumThreadPrefix::ids());
+    }
+
+    public function test_the_env_variable_turns_prefixes_on_or_off(): void
+    {
+        foreach (['true' => true, 'false' => false] as $value => $expected)
+        {
+            putenv("XENFORO_USE_PREFIXES={$value}");
+            $config = require dirname(__DIR__).'/config/config.php';
+            config(['plugins.xenforo.use_prefixes' => $config['use_prefixes']]);
+
+            $this->assertSame($expected, ForumThreadPrefix::enabled());
+        }
+
+        putenv('XENFORO_USE_PREFIXES');
     }
 }
