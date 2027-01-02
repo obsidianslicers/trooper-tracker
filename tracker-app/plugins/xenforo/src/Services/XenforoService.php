@@ -930,6 +930,49 @@ class XenforoService
     }
 
     /**
+     * Asks the forum add-on (1.3.1 or newer) for its Open, Full, Cancelled and Completed thread
+     * prefixes, which it makes if needed and allows in the given forums. Null when the forum
+     * has an older add-on or can't be reached; that is logged.
+     *
+     * @param  array<int, int>  $forum_ids
+     * @return array<string, int>|null
+     */
+    public function ensure_thread_prefixes(array $forum_ids): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key)
+            || ($this->get_addon_status()['thread_prefixes'] ?? false) !== true)
+        {
+            return null;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->asForm()
+                ->timeout(10)
+                ->post($this->base_url.'/api/trooper-api/thread-prefixes', ['node_ids' => $forum_ids]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to set up the forum thread prefixes', ['message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $prefixes = $response->successful() ? $response->json('prefixes') : null;
+
+        if (!is_array($prefixes))
+        {
+            Log::warning('Failed to set up the forum thread prefixes', ['status' => $response->status()]);
+
+            return null;
+        }
+
+        return array_map('intval', $prefixes);
+    }
+
+    /**
      * Tells the forum add-on to drop what it cached about one event, so its live box shows the
      * change on the next page view. Authenticated with the forum API key like every other call.
      * A failure is logged and otherwise harmless: the forum's cache expires within 5 minutes.

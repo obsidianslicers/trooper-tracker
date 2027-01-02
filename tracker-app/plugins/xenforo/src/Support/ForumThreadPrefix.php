@@ -7,11 +7,13 @@ namespace TroopTracker\Plugins\Xenforo\Support;
 use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Models\EventShift;
+use Illuminate\Support\Facades\Cache;
 
 /**
- * The thread prefix an event's forum thread should carry, from the plugin's Thread prefix
- * settings: Open, Full (every shift's trooper spots taken), Cancelled or Completed. Null when
- * that prefix isn't set, so the thread's prefix is left as it is.
+ * The thread prefix an event's forum thread should carry: Open, Full (every shift's trooper
+ * spots taken), Cancelled or Completed. A prefix ID saved in the plugin's Thread prefix settings
+ * wins; otherwise it's the one the forum add-on made (SyncForumThreadPrefixes). Null when there
+ * is neither, so the thread's prefix is left as it is.
  */
 final class ForumThreadPrefix
 {
@@ -23,9 +25,35 @@ final class ForumThreadPrefix
 
     public const COMPLETED = 'completed';
 
+    public const KEYS = [self::OPEN, self::FULL, self::CANCELLED, self::COMPLETED];
+
+    /**
+     * The prefix IDs the forum add-on made, saved by SyncForumThreadPrefixes.
+     */
+    public const FORUM_PREFIXES_CACHE = 'plugins.xenforo.forum_thread_prefixes';
+
     public static function configured(): bool
     {
-        return array_filter((array) config('plugins.xenforo.prefixes', [])) !== [];
+        return array_filter(self::ids()) !== [];
+    }
+
+    /**
+     * The prefix ID for each key, 0 where there is none.
+     *
+     * @return array<string, int>
+     */
+    public static function ids(): array
+    {
+        $forum = (array) Cache::get(self::FORUM_PREFIXES_CACHE, []);
+        $ids = [];
+
+        foreach (self::KEYS as $key)
+        {
+            $saved = (int) config("plugins.xenforo.prefixes.{$key}", 0);
+            $ids[$key] = $saved > 0 ? $saved : (int) ($forum[$key] ?? 0);
+        }
+
+        return $ids;
     }
 
     public static function for(Event $event): ?int
@@ -40,7 +68,7 @@ final class ForumThreadPrefix
             default => null,
         };
 
-        $prefix_id = $key === null ? 0 : (int) config("plugins.xenforo.prefixes.{$key}", 0);
+        $prefix_id = $key === null ? 0 : self::ids()[$key];
 
         return $prefix_id > 0 ? $prefix_id : null;
     }

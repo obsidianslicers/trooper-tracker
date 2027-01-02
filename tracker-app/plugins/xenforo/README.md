@@ -97,11 +97,16 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
 
 **Thread prefixes**
 
-With any of the Thread prefix settings filled in, an event thread gets that prefix when it is
-created and each time it is brought up to date: Open, Full (every shift's trooper spots are taken),
-Cancelled, or Completed (closed). A status or trooper limit change updates it, and so does each
-sign-up. An empty setting leaves the thread's prefix as it is. The prefixes must be allowed in the
-event forums (XenForo: Forums > Thread prefixes).
+An event thread gets a prefix when it is created and each time it is brought up to date: Open,
+Full (every shift's trooper spots are taken), Cancelled, or Completed (closed). A status or
+trooper limit change updates it, and so does each sign-up.
+
+With the forum add-on 1.3.1 or newer there is nothing to set up: every hour
+`xenforo:sync-thread-prefixes` asks the add-on for its four prefixes, which it makes and allows
+in every event forum. A prefix ID saved in the Thread prefix settings wins over the add-on's (it
+must be allowed in the event forums, XenForo: Forums > Thread prefixes). Whenever the prefixes in
+use change, upcoming event threads are relabelled once (title and prefix only; posts aren't
+touched). With an older add-on and no settings, thread prefixes are left as they are.
 
 **Notifications**
 

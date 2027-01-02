@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 use TroopTracker\Plugins\Xenforo\Auth\XenforoLoginProvider;
 use TroopTracker\Plugins\Xenforo\Console\ImportEnvCommand;
+use TroopTracker\Plugins\Xenforo\Console\SyncThreadPrefixesCommand;
 use TroopTracker\Plugins\Xenforo\Console\SyncUserCommand;
 use TroopTracker\Plugins\Xenforo\Console\SyncUsersCommand;
 use TroopTracker\Plugins\Xenforo\Donations\XenforoDonationSource;
@@ -94,6 +95,7 @@ class XenforoServiceProvider extends PluginServiceProvider
             ImportEnvCommand::class,
             SyncUserCommand::class,
             SyncUsersCommand::class,
+            SyncThreadPrefixesCommand::class,
         ]);
 
         $this->registerLogin();
@@ -117,6 +119,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->schedule(function (Schedule $schedule): void
         {
             $schedule->command(SyncUsersCommand::class)->hourly();
+            $schedule->command(SyncThreadPrefixesCommand::class)->hourly();
         });
 
         $this->addSystemCheck(
