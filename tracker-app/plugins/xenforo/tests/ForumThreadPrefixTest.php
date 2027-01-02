@@ -97,14 +97,14 @@ class ForumThreadPrefixTest extends TestCase
         $this->assertFalse(ForumThreadPrefix::configured());
     }
 
-    public function test_prefix_ids_set_up_before_the_switch_keep_working_until_it_is_chosen(): void
+    public function test_typed_prefix_ids_are_only_used_while_prefixes_are_switched_on(): void
     {
-        config(['plugins.xenforo.use_prefixes' => null]);
-        $this->assertTrue(ForumThreadPrefix::enabled());
-
         config(['plugins.xenforo.use_prefixes' => false]);
         $this->assertFalse(ForumThreadPrefix::enabled());
         $this->assertSame(['open' => 0, 'full' => 0, 'cancelled' => 0, 'completed' => 0], ForumThreadPrefix::ids());
+
+        config(['plugins.xenforo.use_prefixes' => true]);
+        $this->assertSame(['open' => 11, 'full' => 12, 'cancelled' => 13, 'completed' => 14], ForumThreadPrefix::ids());
     }
 
     public function test_the_env_variable_turns_prefixes_on_or_off(): void

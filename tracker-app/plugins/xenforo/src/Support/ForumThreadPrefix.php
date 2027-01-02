@@ -67,19 +67,11 @@ final class ForumThreadPrefix
     }
 
     /**
-     * On when switched on (setting or XENFORO_USE_PREFIXES). Until either is set, a tracker that
-     * already has prefix IDs set up keeps using them, as before the switch existed.
+     * Off unless switched on in the settings, or with XENFORO_USE_PREFIXES until they're saved.
      */
     public static function enabled(): bool
     {
-        $enabled = config('plugins.xenforo.use_prefixes');
-
-        if ($enabled === null)
-        {
-            return array_filter(self::savedIds()) !== [];
-        }
-
-        return (bool) $enabled;
+        return (bool) config('plugins.xenforo.use_prefixes', false);
     }
 
     public static function configured(): bool
