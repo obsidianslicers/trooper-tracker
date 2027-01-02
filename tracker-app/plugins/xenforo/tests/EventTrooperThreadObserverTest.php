@@ -11,9 +11,11 @@ use App\Models\Organization;
 use App\Models\Trooper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
 class EventTrooperThreadObserverTest extends TestCase
 {
@@ -149,7 +151,29 @@ class EventTrooperThreadObserverTest extends TestCase
     {
         Queue::fake();
         $this->configureXenforo();
-        config(['plugins.xenforo.prefixes' => ['full' => 10]]);
+        config(['plugins.xenforo.use_prefixes' => true, 'plugins.xenforo.prefixes' => ['full' => 10]]);
+        $this->partialMock(XenforoService::class, fn ($mock) => $mock
+            ->shouldReceive('forum_shows_live_event_box')->andReturn(true)
+            ->shouldReceive('clear_event_box_cache')->andReturn(true));
+
+        $event = $this->createForumEvent(has_live_box: true);
+        $event_shift = EventShift::factory()->forEvent($event)->create();
+
+        EventTrooper::factory()
+            ->forEventShift($event_shift)
+            ->forTrooper(Trooper::factory()->create())
+            ->create();
+
+        Queue::assertPushed(UpdateEventThreadJob::class);
+    }
+
+    public function test_created_syncs_the_thread_for_its_prefix_with_the_forum_add_ons_prefixes(): void
+    {
+        Storage::fake('local');
+        Queue::fake();
+        $this->configureXenforo();
+        config(['plugins.xenforo.use_prefixes' => true]);
+        ForumThreadPrefix::rememberForumPrefixes(['open' => 21, 'full' => 22, 'cancelled' => 23, 'completed' => 24]);
         $this->partialMock(XenforoService::class, fn ($mock) => $mock
             ->shouldReceive('forum_shows_live_event_box')->andReturn(true)
             ->shouldReceive('clear_event_box_cache')->andReturn(true));

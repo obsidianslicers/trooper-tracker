@@ -56,6 +56,7 @@ class ForumMentionsTest extends TestCase
     public function test_mentioned_troopers_are_told_but_not_the_poster_or_unlinked_members(): void
     {
         Notification::fake();
+        config(['plugins.xenforo.bell_alerts' => false]);
         $vader = $this->forumTrooper(7);
         $poster = $this->forumTrooper(9);
         $unlinked = Trooper::factory()->asActive()->create();

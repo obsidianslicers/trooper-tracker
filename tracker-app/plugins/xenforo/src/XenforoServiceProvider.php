@@ -14,14 +14,17 @@ use App\Models\EventType;
 use App\Models\Organization;
 use App\Models\Trooper;
 use App\Plugins\PluginForms;
+use App\Plugins\PluginGuard;
 use App\Plugins\PluginServiceProvider;
 use App\Services\SystemCheckResult;
+use Hyperdrive\Events\MessageHandled;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 use TroopTracker\Plugins\Xenforo\Auth\XenforoLoginProvider;
 use TroopTracker\Plugins\Xenforo\Console\ImportEnvCommand;
+use TroopTracker\Plugins\Xenforo\Console\SyncThreadPrefixesCommand;
 use TroopTracker\Plugins\Xenforo\Console\SyncUserCommand;
 use TroopTracker\Plugins\Xenforo\Console\SyncUsersCommand;
 use TroopTracker\Plugins\Xenforo\Donations\XenforoDonationSource;
@@ -37,8 +40,10 @@ use TroopTracker\Plugins\Xenforo\Http\Controllers\ShowForumAttachmentController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\WebhookController;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\CheckXenforoBan;
 use TroopTracker\Plugins\Xenforo\Http\Middleware\EnsureXenforoLinked;
+use TroopTracker\Plugins\Xenforo\Jobs\SyncForumThreadPrefixesJob;
 use TroopTracker\Plugins\Xenforo\Listeners\ArchiveEventThread;
 use TroopTracker\Plugins\Xenforo\Listeners\CreateEventThread;
+use TroopTracker\Plugins\Xenforo\Listeners\SyncThreadPrefixesOnSettingsSave;
 use TroopTracker\Plugins\Xenforo\Listeners\SyncThreadWatch;
 use TroopTracker\Plugins\Xenforo\Messages\ImportXenforoEnv;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
@@ -73,6 +78,7 @@ class XenforoServiceProvider extends PluginServiceProvider
         'forum_key' => 'plugins.xenforo.forum_key',
         'require_xenforo' => 'plugins.xenforo.require_xenforo',
         'bell_alerts' => 'plugins.xenforo.bell_alerts',
+        'use_prefixes' => 'plugins.xenforo.use_prefixes',
         'prefix_open' => 'plugins.xenforo.prefixes.open',
         'prefix_full' => 'plugins.xenforo.prefixes.full',
         'prefix_cancelled' => 'plugins.xenforo.prefixes.cancelled',
@@ -94,6 +100,7 @@ class XenforoServiceProvider extends PluginServiceProvider
             ImportEnvCommand::class,
             SyncUserCommand::class,
             SyncUsersCommand::class,
+            SyncThreadPrefixesCommand::class,
         ]);
 
         $this->registerLogin();
@@ -194,6 +201,8 @@ class XenforoServiceProvider extends PluginServiceProvider
         $this->listen(EventPosted::class, CreateEventThread::class);
         $this->listen(EventClosed::class, ArchiveEventThread::class);
         $this->listen(EventWatchChanging::class, SyncThreadWatch::class);
+        $this->listen(MessageHandled::class, SyncThreadPrefixesOnSettingsSave::class);
+        $this->syncThreadPrefixesWhenEventForumsChange();
 
         $this->registerEventViews();
         $this->registerEventRoutes();
@@ -362,6 +371,26 @@ class XenforoServiceProvider extends PluginServiceProvider
         Route::middleware('web')
             ->get('/go', EnterTrackerController::class)
             ->name('xenforo.go');
+    }
+
+    private function syncThreadPrefixesWhenEventForumsChange(): void
+    {
+        foreach ([OrganizationForum::class, EventTypeForum::class] as $model)
+        {
+            $model::saved(function (OrganizationForum|EventTypeForum $forum): void
+            {
+                if ($forum->wasChanged($forum::EVENT_FORUM_ID)
+                    || ($forum->wasRecentlyCreated && $forum->event_forum_id !== null))
+                {
+                    // Not returned, so the job is dispatched inside the guard (a sync queue runs
+                    // it there and then)
+                    PluginGuard::attempt('queue the thread prefix check in plugin [xenforo]', function (): void
+                    {
+                        dispatch(new SyncForumThreadPrefixesJob(relabel: true));
+                    });
+                }
+            });
+        }
     }
 
     private function applySettingsToConfig(): void

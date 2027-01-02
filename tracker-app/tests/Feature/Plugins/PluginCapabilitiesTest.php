@@ -8,6 +8,7 @@ use App\Models\Trooper;
 use App\Plugins\PluginManager;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
@@ -83,7 +84,15 @@ class PluginCapabilitiesTest extends TestCase
         $route = $this->app['router']->getRoutes()->getByName('webhooks.hooks');
 
         $this->assertSame('webhooks/hooks', $route->uri());
-        $this->assertContains(ValidateCsrfToken::class, $route->excludedMiddleware());
+        $csrf = array_filter(
+            $this->app->make(HttpKernel::class)->getMiddlewareGroups()['web'],
+            fn (string $middleware): bool => is_a($middleware, PreventRequestForgery::class, true),
+        );
+        $this->assertNotEmpty($csrf);
+        foreach ($csrf as $middleware)
+        {
+            $this->assertContains($middleware, $route->excludedMiddleware());
+        }
         $this->assertNotContains(
             'webhooks/*',
             (new ReflectionProperty(ValidateCsrfToken::class, 'neverVerify'))->getValue(),

@@ -6,6 +6,7 @@ namespace TroopTracker\Plugins\Xenforo\Tests;
 
 use App\Models\OauthLogin;
 use App\Models\Trooper;
+use App\Plugins\PluginManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -29,6 +30,11 @@ class ForumAlertsTest extends TestCase
             'plugins.xenforo.api_key' => 'key-1',
             'plugins.xenforo.bell_alerts' => true,
         ]);
+    }
+
+    public function test_forum_alerts_are_on_until_the_setting_is_turned_off(): void
+    {
+        $this->assertTrue(app(PluginManager::class)->settings('xenforo')['bell_alerts']);
     }
 
     private function linkedTrooper(): Trooper

@@ -48,6 +48,7 @@ removed afterwards.
 | **OAuth redirect URL** (`redirect`) | url | `XENFORO_REDIRECT_URI` |
 | **Webhook secret** (`webhook_secret`) | secret | `XENFORO_WEBHOOK_SECRET` |
 | **Forum read key** (`forum_key`), shared with the add-on's **Tracker API key** | secret | `XENFORO_FORUM_KEY` |
+| **Use thread prefixes** (`use_prefixes`) | on / off, off by default | `XENFORO_USE_PREFIXES` |
 | **Thread prefixes: Open, Full, Cancelled, Completed** (`prefix_open`, `prefix_full`, `prefix_cancelled`, `prefix_completed`) | text (a thread prefix ID) | `XENFORO_PREFIX_OPEN`, `_FULL`, `_CANCELLED`, `_COMPLETED` |
 | **Require a linked forum account** (`require_xenforo`) | boolean | `TRACKER_REQUIRE_XENFORO` |
 
@@ -97,11 +98,25 @@ The OAuth endpoint paths can be changed with `XENFORO_AUTHORIZE_PATH`, `XENFORO_
 
 **Thread prefixes**
 
-With any of the Thread prefix settings filled in, an event thread gets that prefix when it is
-created and each time it is brought up to date: Open, Full (every shift's trooper spots are taken),
-Cancelled, or Completed (closed). A status or trooper limit change updates it, and so does each
-sign-up. An empty setting leaves the thread's prefix as it is. The prefixes must be allowed in the
-event forums (XenForo: Forums > Thread prefixes).
+An event thread gets a prefix when it is created and each time it is brought up to date: Open,
+Full (every shift's trooper spots are taken), Cancelled, or Completed (closed). A status or
+trooper limit change updates it, and so does each sign-up.
+
+With the forum add-on 1.3.1 or newer there is nothing to set up: saving the plugin settings, or
+an organization's or event type's event forum, asks the add-on for its four prefixes, which it
+makes and allows in every event forum. A prefix deleted on the forum comes back the next time
+the settings are saved; `php artisan xenforo:sync-thread-prefixes` does the same by hand. A prefix ID saved in the Thread prefix settings wins over the add-on's (it
+must be allowed in the event forums, XenForo: Forums > Thread prefixes). Whenever the prefixes in
+use change, upcoming event threads are relabelled once (title and prefix only; posts aren't
+touched). With an older add-on and no settings, thread prefixes are left as they are.
+
+All of this needs **Use thread prefixes** (`use_prefixes`; `XENFORO_USE_PREFIXES` until the
+setting is saved), which is off until switched on, so a forum gets no prefixes it didn't ask for.
+That includes a tracker that already had prefix IDs set up: switch it on to keep using them. If the forum can't be reached or refuses a thread, the sync is retried (3 tries)
+and logged, and the threads are relabelled again on the next sync. The add-on's prefix IDs are
+cached per forum URL, so pointing the plugin at another forum asks that forum for its own. Turned off again, the tracker
+stops setting prefixes and stops asking the add-on for them; prefixes already on threads stay
+until someone edits the thread.
 
 **Notifications**
 
@@ -127,6 +142,7 @@ the routes answer 404. Limited to 240 requests a minute.
 | `GET /plugins/xenforo/forum-api/events?limit=5` | The next open events (up to 10), soonest first, in the same shape without rosters |
 | `GET /plugins/xenforo/forum-api/next-troop?trackerid=` | The soonest shift that trooper is going to or tentative for (event name, shift start, tracker path), or `null` |
 | `GET /plugins/xenforo/forum-api/troopers?ids=1,2` | Troop count and service record path per trooper, keyed by id. Minors and troopers who aren't active are left out |
+| `GET /plugins/xenforo/forum-api/trooper-themes?ids=1,2` | Each trooper's tracker theme, keyed by id (up to 500 ids), so the forum's Build can match members' styles |
 | `GET /plugins/xenforo/forum-api/themes` | Each tracker theme's colours and heading font, read from `resources/css/theme.css`, for the add-on's matching forum styles |
 
 A trooper's theme follows them both ways: picking a theme on the tracker puts their linked forum account on the matching Troop Tracker style (through `POST api/trooper-api/trooper-style` on the forum), and picking one of those styles on the forum sets their tracker theme (the add-on posts `trackerid` and `theme` to `/webhooks/xenforo/trooper-theme` with the Forum read key). Other forum styles leave the tracker alone.

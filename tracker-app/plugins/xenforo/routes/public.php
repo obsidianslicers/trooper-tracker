@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumThemesController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTroopersController;
+use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumTrooperThemesController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ListForumUpcomingEventsController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumEventController;
 use TroopTracker\Plugins\Xenforo\Http\Controllers\ForumApi\ShowForumNextTroopController;
@@ -28,4 +29,5 @@ Route::middleware([RequireForumKey::class, 'throttle:240,1'])
         Route::get('/next-troop', ShowForumNextTroopController::class)->name('next-troop.show');
         Route::get('/themes', ListForumThemesController::class)->name('themes.index');
         Route::get('/troopers', ListForumTroopersController::class)->name('troopers.index');
+        Route::get('/trooper-themes', ListForumTrooperThemesController::class)->name('trooper-themes.index');
     });

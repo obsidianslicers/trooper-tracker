@@ -34,6 +34,8 @@ club, Charity, and the Mission Roster. How members use the event page:
   backup costume, and Going or Tentative when both are offered. Then press Confirm. Until a
   costume (or no costume) is picked, the spot isn't confirmed. Costumes come from their account's
   Costumes tab, so a missing costume is added there first.
+- Sign up from the forum: the Sign up button in a forum event thread opens the event page at the
+  Mission Roster with the shifts that still have spots already open.
 - Warnings before Confirm (never a block; "Sign up anyway" goes ahead): "Overlapping sign-up"
   when they're already signed up for another shift at the same time, on this or another event;
   "Face character taken" when someone on that shift is already signed up as the same character

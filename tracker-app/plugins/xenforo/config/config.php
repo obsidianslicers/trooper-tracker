@@ -15,6 +15,8 @@ return [
     'forum_key' => env('XENFORO_FORUM_KEY'),
     'require_xenforo' => (bool) env('TRACKER_REQUIRE_XENFORO', false),
     'bell_alerts' => (bool) env('XENFORO_BELL_ALERTS', true),
+    // Whether event threads get Open/Full/Cancelled/Completed prefixes at all.
+    'use_prefixes' => (bool) env('XENFORO_USE_PREFIXES', false),
     // Thread prefix ids for event threads; 0 leaves the prefix alone.
     'prefixes' => [
         'open' => (int) env('XENFORO_PREFIX_OPEN', 0),

@@ -9,6 +9,7 @@ use TroopTracker\Plugins\Xenforo\Jobs\UpdateEventThreadJob;
 use TroopTracker\Plugins\Xenforo\Models\EventThread;
 use TroopTracker\Plugins\Xenforo\Services\XenforoService;
 use TroopTracker\Plugins\Xenforo\Support\ForumEventBoxCache;
+use TroopTracker\Plugins\Xenforo\Support\ForumThreadPrefix;
 
 /**
  * Refreshes the roster in an event's forum thread when its sign-ups change.
@@ -54,10 +55,8 @@ class EventTrooperThreadObserver
         $thread = $event_id === null ? null : EventThread::linked($event_id);
 
         // A thread with the live event box shows sign-ups in the box, but a sign-up can still
-        // change its Full/Open prefix when thread prefixes are set
-        $prefixes_set = array_filter((array) config('plugins.xenforo.prefixes', [])) !== [];
-
-        if ($thread?->hasFirstPost() && (!$thread->has_live_box || $prefixes_set))
+        // change its Full/Open prefix when thread prefixes are in use
+        if ($thread?->hasFirstPost() && (!$thread->has_live_box || ForumThreadPrefix::configured()))
         {
             dispatch(new UpdateEventThreadJob($event_id));
         }

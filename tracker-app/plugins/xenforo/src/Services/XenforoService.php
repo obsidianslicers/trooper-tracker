@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 use TroopTracker\Plugins\Xenforo\Support\AddonVersionCheck;
 use TroopTracker\Plugins\Xenforo\Support\ForumBBCodeRenderer;
@@ -930,6 +931,61 @@ class XenforoService
     }
 
     /**
+     * Asks the forum add-on (1.3.1 or newer) for its Open, Full, Cancelled and Completed thread
+     * prefixes, which it makes if needed and allows in the given forums. Null when the forum
+     * isn't set up or has an older add-on; throws (and logs) when it can't be reached or
+     * answers with an error, so a queued sync is retried.
+     *
+     * @param  array<int, int>  $forum_ids
+     * @return array<string, int>|null
+     */
+    public function ensure_thread_prefixes(array $forum_ids): ?array
+    {
+        if (empty($this->base_url) || empty($this->api_key))
+        {
+            return null;
+        }
+
+        $status = $this->get_addon_status();
+
+        if ($status === null)
+        {
+            throw new RuntimeException('The forum could not be reached to set up the thread prefixes.');
+        }
+
+        if (($status['thread_prefixes'] ?? false) !== true)
+        {
+            return null;
+        }
+
+        try
+        {
+            $response = Http::withHeaders($this->buildApiHeaders())
+                ->acceptJson()
+                ->asForm()
+                ->timeout(10)
+                ->post($this->base_url.'/api/trooper-api/thread-prefixes', ['node_ids' => $forum_ids]);
+        }
+        catch (Throwable $e)
+        {
+            Log::warning('Failed to set up the forum thread prefixes', ['message' => $e->getMessage()]);
+
+            throw new RuntimeException('The forum could not be reached to set up the thread prefixes.', 0, $e);
+        }
+
+        $prefixes = $response->successful() ? $response->json('prefixes') : null;
+
+        if (!is_array($prefixes))
+        {
+            Log::warning('Failed to set up the forum thread prefixes', ['status' => $response->status()]);
+
+            throw new RuntimeException("The forum answered HTTP {$response->status()} when setting up the thread prefixes.");
+        }
+
+        return array_map('intval', $prefixes);
+    }
+
+    /**
      * Tells the forum add-on to drop what it cached about one event, so its live box shows the
      * change on the next page view. Authenticated with the forum API key like every other call.
      * A failure is logged and otherwise harmless: the forum's cache expires within 5 minutes.
@@ -979,8 +1035,9 @@ class XenforoService
 
     /**
      * The add-on's GET api/trooper-api/version answer (1.3.0 or newer): its version, and from
-     * then on whether the forum has its Tracker read key set (event_box). Null when the forum
-     * runs an older add-on or can't be reached.
+     * then on whether the forum has its Tracker read key set (event_box). ['not_found' => true]
+     * when the forum answers but has no such endpoint (add-on 1.2.1 or older); null when it
+     * can't be reached or answers with an error.
      *
      * @return array<string, mixed>|null
      */
@@ -1003,6 +1060,11 @@ class XenforoService
             Log::warning('Failed to fetch the XenForo add-on version', ['message' => $e->getMessage()]);
 
             return null;
+        }
+
+        if ($response->status() === 404)
+        {
+            return ['not_found' => true];
         }
 
         $status = $response->successful() ? $response->json() : null;

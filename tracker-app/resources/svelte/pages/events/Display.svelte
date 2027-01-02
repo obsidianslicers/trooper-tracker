@@ -8,7 +8,7 @@
     import PluginSlot from "$lib/components/PluginSlot.svelte";
     import pageState from "$lib/states/page-state.svelte";
     import { usePage } from "@inertiajs/svelte";
-    import { untrack } from "svelte";
+    import { onMount, untrack } from "svelte";
     import CharitySection from "./components/display/CharitySection.svelte";
     import ContactSection from "./components/display/ContactSection.svelte";
     import DeploymentLimits from "./components/display/DeploymentLimits.svelte";
@@ -33,6 +33,8 @@
     const vm = new EventDisplayViewModel(untrack(() => page.props.shifts));
 
     $effect(() => vm.sync(page.props.shifts));
+
+    onMount(() => vm.openAtRoster(window.location.hash, page.props.my_sign_ups.open_shift_ids));
 
     const event = $derived(page.props.event);
     const slots = $derived(page.props.event_slots ?? {});

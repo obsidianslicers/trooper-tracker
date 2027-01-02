@@ -4,7 +4,7 @@
 // plus labels the plugin registers. See docs/LOCALIZATION.md.
 
 return [
-    'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false.' => 'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here or with XENFORO_BELL_ALERTS=false.',
+    'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here.' => 'Adds a trooper\'s unread forum alerts to the tracker\'s notification bell, for troopers with a linked forum account. On unless turned off here.',
     'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.' => 'A XenForo super user API key. Leave empty to use XENFORO_API_KEY.',
     'API key' => 'API key',
     'API user ID' => 'API user ID',
@@ -34,12 +34,14 @@ return [
     'XenForo add-on 1.3.0 or newer' => 'XenForo add-on 1.3.0 or newer',
     'XenForo API' => 'XenForo API',
     'Cancelled' => 'Cancelled',
-    'Cancelled events. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'Cancelled events. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
+    'Cancelled events. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).' => 'Cancelled events. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).',
     'Completed' => 'Completed',
-    'Event threads open for sign-ups. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'Event threads open for sign-ups. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
-    'Events that are over and closed. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'Events that are over and closed. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
+    'Event threads open for sign-ups. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).' => 'Event threads open for sign-ups. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).',
+    'Events that are over and closed. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).' => 'Events that are over and closed. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).',
     'Full' => 'Full',
     'Open' => 'Open',
     'Thread prefixes' => 'Thread prefixes',
-    'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.' => 'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to leave the prefix alone.',
+    'Use thread prefixes' => 'Use thread prefixes',
+    'Off until switched on here; until this is saved, XENFORO_USE_PREFIXES is used. Event threads then show Open, Full, Cancelled or Completed in front of their title, and the forum add-on makes those prefixes unless you type your own prefix IDs below. Turned off again, the tracker stops setting them; prefixes already on threads stay until someone edits them.' => 'Off until switched on here; until this is saved, XENFORO_USE_PREFIXES is used. Event threads then show Open, Full, Cancelled or Completed in front of their title, and the forum add-on makes those prefixes unless you type your own prefix IDs below. Turned off again, the tracker stops setting them; prefixes already on threads stay until someone edits them.',
+    'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).' => 'When every shift has all its trooper spots taken. The forum\'s thread prefix ID (Forums > Thread prefixes). Leave empty to use the prefix the forum add-on makes (1.3.1 or newer).',
 ];

@@ -289,4 +289,21 @@ describe('EventDisplayViewModel', () => {
         await going;
         expect(vm.isOpen(1) && vm.isOpen(2)).toBe(true);
     });
+
+    it('opens the shifts with spots when the page is opened at the roster', () => {
+        const vm = new EventDisplayViewModel([shift(1), shift(2), shift(3)]);
+
+        vm.openAtRoster('#mission-roster', [1, 3]);
+
+        expect([vm.isOpen(1), vm.isOpen(2), vm.isOpen(3)]).toEqual([true, false, true]);
+    });
+
+    it('leaves the shifts closed when the page is opened anywhere else', () => {
+        const vm = new EventDisplayViewModel([shift(1), shift(2)]);
+
+        vm.openAtRoster('', [1, 2]);
+        vm.openAtRoster('#uploads', [1, 2]);
+
+        expect(vm.isOpen(1) || vm.isOpen(2)).toBe(false);
+    });
 });

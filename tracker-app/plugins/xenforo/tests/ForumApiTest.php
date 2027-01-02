@@ -275,4 +275,24 @@ class ForumApiTest extends TestCase
             collect($response->json('themes'))->where('is_default', true)->pluck('key')->all(),
         );
     }
+
+    public function test_trooper_themes_give_each_asked_troopers_theme(): void
+    {
+        $sith = Trooper::factory()->create([Trooper::THEME => 'sith']);
+        $plain = Trooper::factory()->create();
+
+        $this->getJson(
+            route('plugins.xenforo.forum-api.trooper-themes.index', ['ids' => "{$sith->id},{$plain->id},999999"]),
+            [RequireForumKey::HEADER => self::KEY],
+        )->assertOk()->assertExactJson(['themes' => [
+            (string) $sith->id => 'sith',
+            (string) $plain->id => 'stormtrooper',
+        ]]);
+    }
+
+    public function test_trooper_themes_need_the_forum_key(): void
+    {
+        $this->getJson(route('plugins.xenforo.forum-api.trooper-themes.index', ['ids' => '1']))
+            ->assertNotFound();
+    }
 }
